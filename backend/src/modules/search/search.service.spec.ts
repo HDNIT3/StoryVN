@@ -5,18 +5,17 @@ import { Types } from 'mongoose';
 import {
   GeminiEmbeddingService,
   VECTOR_DIMENSIONS,
-} from './gemini-embedding.service.js';
-import { SearchService } from './search.service.js';
-import { SearchEmbeddingService } from './search-embedding.service.js';
-import { mergeSearchRanks } from '../utils/search.util.js';
+} from './services/gemini-embedding.service.js';
+import { SearchService } from './services/search.service.js';
+import { mergeSearchRanks } from './utils/search.util.js';
 import {
   StorySchema,
   StoryStatus,
   StoryVisibility,
-} from '../../stories/schemas/story.schema.js';
-import { AdminStoriesService } from '../../stories/services/admin-stories.service.js';
-import { GenresService } from '../../genres/services/genres.service.js';
-import { TagsService } from '../../tags/services/tags.service.js';
+} from '../stories/schemas/story.schema.js';
+import { AdminStoriesService } from '../stories/services/admin-stories.service.js';
+import { GenresService } from '../genres/services/genres.service.js';
+import { TagsService } from '../tags/services/tags.service.js';
 
 const id = new Types.ObjectId();
 const vector = Array.from({ length: VECTOR_DIMENSIONS }, (_, i) =>
@@ -53,21 +52,14 @@ function harness(enabled = true) {
   const gemini = {
     enabled,
     embed: vi.fn().mockResolvedValue(vector),
-    query: vi.fn().mockResolvedValue(vector),
   };
-  const service = new SearchEmbeddingService(
-    stories as any,
-    taxonomy as any,
-    taxonomy as any,
-    gemini as any,
-  );
   const search = new SearchService(
     stories as any,
     taxonomy as any,
     taxonomy as any,
     gemini as any,
   );
-  return { service, search, stories, taxonomy, gemini };
+  return { search, stories, taxonomy, gemini };
 }
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -97,7 +89,6 @@ describe('vector index initialization', () => {
       },
     );
     expect(gemini.embed).not.toHaveBeenCalled();
-    expect(gemini.query).not.toHaveBeenCalled();
     expect(stories.updateOne).not.toHaveBeenCalled();
   });
 
@@ -139,8 +130,8 @@ describe('Gemini embedding client', () => {
       new ConfigService({ GEMINI_API_KEY: 'test' }),
     );
     const [a, b] = await Promise.all([
-      client.query(' Nữ   chính '),
-      client.query('nữ chính'),
+      client.embed(' Nữ   chính ', 'RETRIEVAL_QUERY'),
+      client.embed('nữ chính', 'RETRIEVAL_QUERY'),
     ]);
     expect(a).toEqual(b);
     expect(fetcher).toHaveBeenCalledTimes(1);
@@ -161,8 +152,12 @@ describe('Gemini embedding client', () => {
     const client = new GeminiEmbeddingService(
       new ConfigService({ GEMINI_API_KEY: 'test' }),
     );
-    await expect(client.query('trọng sinh')).rejects.toThrow('429');
-    await expect(client.query('trọng sinh')).rejects.toThrow('429');
+    await expect(client.embed('trọng sinh', 'RETRIEVAL_QUERY')).rejects.toThrow(
+      '429',
+    );
+    await expect(client.embed('trọng sinh', 'RETRIEVAL_QUERY')).rejects.toThrow(
+      '429',
+    );
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
@@ -173,21 +168,24 @@ describe('Gemini embedding client', () => {
     });
     vi.stubGlobal('fetch', fetcher);
     await expect(
-      new GeminiEmbeddingService(new ConfigService()).query('truyện'),
+      new GeminiEmbeddingService(new ConfigService()).embed(
+        'truyện',
+        'RETRIEVAL_QUERY',
+      ),
     ).rejects.toThrow();
     expect(fetcher).not.toHaveBeenCalled();
     await expect(
       new GeminiEmbeddingService(
         new ConfigService({ GEMINI_API_KEY: 'test' }),
-      ).query('truyện'),
+      ).embed('truyện', 'RETRIEVAL_QUERY'),
     ).rejects.toThrow('Invalid');
   });
 });
 
 describe('embedding events', () => {
   it('has no startup backfill and ignores events without a key', async () => {
-    const { service, stories, gemini } = harness(false);
-    service.storyChanged(String(id));
+    const { search, stories, gemini } = harness(false);
+    search.storyChanged(String(id));
     expect(stories.findOne).not.toHaveBeenCalled();
     expect(gemini.embed).not.toHaveBeenCalled();
     expect(StorySchema.path('embedding').options.select).toBe(false);
@@ -195,8 +193,8 @@ describe('embedding events', () => {
   });
 
   it('writes only embedding from official content without changing story timestamps', async () => {
-    const { service, stories, gemini } = harness();
-    service.storyChanged(String(id));
+    const { search, stories, gemini } = harness();
+    search.storyChanged(String(id));
     await vi.waitFor(() => expect(stories.updateOne).toHaveBeenCalledTimes(1));
     expect(gemini.embed.mock.calls[0][0]).toContain(
       'Giới thiệu: Quay về quá khứ',
@@ -210,22 +208,22 @@ describe('embedding events', () => {
   });
 
   it('skips failed or superseded embedding writes without retry', async () => {
-    const { service, stories, gemini } = harness();
+    const { search, stories, gemini } = harness();
     gemini.embed.mockRejectedValueOnce(new Error('429'));
-    service.storyChanged(String(id));
-    await vi.waitFor(() => expect((service as any).draining).toBe(false));
+    search.storyChanged(String(id));
+    await vi.waitFor(() => expect((search as any).draining).toBe(false));
     expect(gemini.embed).toHaveBeenCalledTimes(1);
     expect(stories.updateOne).not.toHaveBeenCalled();
     stories.findOne
       .mockReturnValueOnce(chain(official))
       .mockReturnValueOnce(chain({ ...official, title: 'Changed' }));
-    service.storyChanged(String(id));
-    await vi.waitFor(() => expect((service as any).draining).toBe(false));
+    search.storyChanged(String(id));
+    await vi.waitFor(() => expect((search as any).draining).toBe(false));
     expect(stories.updateOne).not.toHaveBeenCalled();
   });
 
   it('taxonomy events stream only previously embedded stories', async () => {
-    const { service, stories } = harness();
+    const { search, stories } = harness();
     const close = vi.fn();
     const cursor = {
       async *[Symbol.asyncIterator]() {
@@ -236,7 +234,7 @@ describe('embedding events', () => {
     const query = chain([]);
     query.cursor = () => cursor;
     stories.find.mockReturnValue(query);
-    service.taxonomyChanged('tagIds', String(id));
+    search.taxonomyChanged('tagIds', String(id));
     await vi.waitFor(() => expect(close).toHaveBeenCalled());
     expect(stories.find.mock.calls[0][0]).toMatchObject({
       'embedding.0': { $exists: true },
@@ -273,7 +271,7 @@ describe('embedding events', () => {
   );
 
   it('approval succeeds while the asynchronous Gemini job fails', async () => {
-    const { service: search, gemini } = harness();
+    const { search, gemini } = harness();
     gemini.embed.mockRejectedValue(new Error('provider unavailable'));
     const story = {
       ...official,
@@ -350,9 +348,9 @@ describe('search suggestions', () => {
       ]),
     );
 
-    const result = await search.suggest('Truyện về phiêu lưu');
+    const result = await search.suggest('phiêu lưu');
     const matches = {
-      $regex: expect.stringContaining('phiêu'),
+      $regex: 'phiêu lưu',
       $options: 'i',
     };
     expect(taxonomy.find).toHaveBeenCalledWith({
@@ -374,5 +372,41 @@ describe('search suggestions', () => {
       'cuoc-doi-thu-hai',
       'mot-the-gioi-moi',
     ]);
+  });
+
+  it.each(['zzzzsssssssssssss:', 'aaaaaaaa', '...'])(
+    'returns no suggestions for %s without calling MongoDB or Gemini',
+    async (input) => {
+      const { search, stories, taxonomy, gemini } = harness();
+      await expect(search.suggest(input)).resolves.toEqual({
+        mode: 'keyword',
+        items: [],
+      });
+      expect(gemini.embed).not.toHaveBeenCalled();
+      expect(stories.aggregate).not.toHaveBeenCalled();
+      expect(stories.find).not.toHaveBeenCalled();
+      expect(taxonomy.find).not.toHaveBeenCalled();
+    },
+  );
+
+  it('requires a relevant vector or a full keyword phrase before hydrating results', async () => {
+    const { search, stories, taxonomy } = harness();
+    const query = 'Cách cài đặt Windows 11';
+
+    await expect(search.suggest(query)).resolves.toEqual({
+      mode: 'hybrid',
+      items: [],
+    });
+    expect(stories.aggregate).toHaveBeenCalledWith(
+      expect.arrayContaining([
+        { $project: { _id: 1, score: { $meta: 'vectorSearchScore' } } },
+        { $match: { score: { $gte: 0.7 } } },
+      ]),
+    );
+    expect(taxonomy.find).toHaveBeenCalledWith({
+      isActive: true,
+      name: { $regex: query, $options: 'i' },
+    });
+    expect(stories.find).not.toHaveBeenCalled();
   });
 });

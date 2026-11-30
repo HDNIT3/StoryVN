@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
 export const VECTOR_DIMENSIONS = 768;
+type EmbeddingTask = 'RETRIEVAL_QUERY' | 'RETRIEVAL_DOCUMENT';
 
 @Injectable()
 export class GeminiEmbeddingService {
@@ -10,17 +11,25 @@ export class GeminiEmbeddingService {
     string,
     { expires: number; value: Promise<number[]> }
   >();
+
+  // Inject cấu hình để đọc model và API key của Gemini.
   constructor(private readonly config: ConfigService) {}
 
+  // Kiểm tra Gemini đã có API key để các luồng gọi quyết định có thể dùng embedding.
   get enabled(): boolean {
     return Boolean(this.config.get<string>('GEMINI_API_KEY')?.trim());
   }
 
-  query(text: string): Promise<number[]> {
+  // Tạo vector cho truy vấn hoặc truyện. Chỉ cache embedding của truy vấn.
+  embed(text: string, taskType: EmbeddingTask): Promise<number[]> {
+    if (taskType === 'RETRIEVAL_DOCUMENT')
+      return this.requestEmbedding(text, taskType);
+
+    // Cache Promise để các request trùng query dùng chung một lượt gọi Gemini.
     const key = text.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
     const cached = this.cache.get(key);
     if (cached && cached.expires > Date.now()) return cached.value;
-    const value = this.embed(key, 'RETRIEVAL_QUERY');
+    const value = this.requestEmbedding(key, taskType);
     this.cache.delete(key);
     this.cache.set(key, { expires: Date.now() + 300_000, value });
     if (this.cache.size > 100)
@@ -31,9 +40,10 @@ export class GeminiEmbeddingService {
     return value;
   }
 
-  async embed(
+  // Gọi Gemini với timeout theo loại tác vụ, rồi kiểm tra số chiều và chuẩn hóa vector.
+  private async requestEmbedding(
     text: string,
-    taskType: 'RETRIEVAL_QUERY' | 'RETRIEVAL_DOCUMENT',
+    taskType: EmbeddingTask,
   ): Promise<number[]> {
     if (!this.enabled || this.active >= 3)
       throw new Error('Embedding unavailable');

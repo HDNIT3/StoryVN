@@ -1,4 +1,4 @@
-import { SearchEmbeddingService } from '../../search/services/search-embedding.service.js';
+import { SearchService } from '../../search/services/search.service.js';
 import {
   BadRequestException,
   ConflictException,
@@ -23,7 +23,7 @@ export class GenresService {
   constructor(
     @InjectModel(Genre.name) private readonly genreModel: Model<GenreDocument>,
     @InjectModel(Story.name) private readonly storyModel: Model<StoryDocument>,
-    @Optional() private readonly searchEmbedding?: SearchEmbeddingService,
+    @Optional() private readonly searchEmbedding?: SearchService,
   ) {}
 
   async create(dto: CreateGenreDto): Promise<GenreDocument> {
