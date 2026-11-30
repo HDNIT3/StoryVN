@@ -5,7 +5,6 @@ import { Genre, GenreSchema } from '../genres/schemas/genre.schema.js';
 import { Tag, TagSchema } from '../tags/schemas/tag.schema.js';
 import { GeminiEmbeddingService } from './services/gemini-embedding.service.js';
 import { SearchService } from './services/search.service.js';
-import { SearchEmbeddingService } from './services/search-embedding.service.js';
 import { SearchController } from './controllers/search.controller.js';
 
 @Global()
@@ -18,7 +17,7 @@ import { SearchController } from './controllers/search.controller.js';
     ]),
   ],
   controllers: [SearchController],
-  providers: [GeminiEmbeddingService, SearchService, SearchEmbeddingService],
-  exports: [SearchEmbeddingService],
+  providers: [GeminiEmbeddingService, SearchService],
+  exports: [SearchService],
 })
 export class SearchModule {}

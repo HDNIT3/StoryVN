@@ -1,4 +1,4 @@
-import { SearchEmbeddingService } from '../../search/services/search-embedding.service.js';
+import { SearchService } from '../../search/services/search.service.js';
 import {
   BadRequestException,
   Injectable,
@@ -58,7 +58,7 @@ export class AdminStoriesService {
     @Optional()
     @InjectModel(StoryDailyView.name)
     private readonly storyDailyViewModel?: Model<StoryDailyViewDocument>,
-    @Optional() private readonly searchEmbedding?: SearchEmbeddingService,
+    @Optional() private readonly searchEmbedding?: SearchService,
   ) { }
 
   private async computePeriodViewsMap(
