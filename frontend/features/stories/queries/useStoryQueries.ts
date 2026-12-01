@@ -9,6 +9,7 @@ import {
 import { storyService } from "../services/story.service";
 import { storyKeys } from "./story.keys";
 import { toast } from "@/lib/toast";
+import { useAuth } from "@/lib/context/AuthContext";
 import type { DateRange } from "@/components/statistics";
 import type {
   CreateStoryPayload,
@@ -95,26 +96,32 @@ export function useSameGenreStories(slug: string, limit = 6, enabled = true) {
 }
 
 export function useMyStories(params?: QueryMyStoriesParams) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: storyKeys.myList(params as Record<string, unknown>),
+    queryKey: [...storyKeys.myList(params && { ...params }), user?._id],
     queryFn: async () => {
       const res = await storyService.getMyStories(params);
       return res.data;
     },
-    placeholderData: keepPreviousData,
+    enabled: Boolean(user?._id),
+    refetchOnMount: "always",
   });
 }
 
 export function useMyStoryCounts(range: DateRange) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: [...storyKeys.all, "my-counts", range],
+    queryKey: [...storyKeys.all, "my-counts", range, user?._id],
     queryFn: async () => (await storyService.getMyCounts(range)).data,
+    enabled: Boolean(user?._id),
+    refetchOnMount: "always",
   });
 }
 
 export function useMyStoryDetail(slugOrId: string) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: storyKeys.detail(slugOrId),
+    queryKey: [...storyKeys.detail(slugOrId), user?._id],
     queryFn: async () => {
       const res = await storyService.getMyStories({ limit: 100 });
       const found = res.data?.items?.find(
@@ -125,18 +132,21 @@ export function useMyStoryDetail(slugOrId: string) {
       }
       return found;
     },
-    enabled: Boolean(slugOrId),
+    enabled: Boolean(slugOrId && user?._id),
+    refetchOnMount: "always",
   });
 }
 
 export function useMyStoryRevisions(slugOrId: string, enabled = true) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: storyKeys.revisions(slugOrId),
+    queryKey: [...storyKeys.revisions(slugOrId), user?._id],
     queryFn: async () => {
       const res = await storyService.getMyStoryRevisions(slugOrId);
       return res.data;
     },
-    enabled: Boolean(slugOrId) && enabled,
+    enabled: Boolean(slugOrId && user?._id) && enabled,
+    refetchOnMount: "always",
   });
 }
 

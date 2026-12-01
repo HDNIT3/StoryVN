@@ -23,6 +23,7 @@ export function useEarnings() {
     queryFn: () => get<Earnings>("/authors/me/earnings"),
     enabled: !!user,
     refetchOnWindowFocus: true,
+    refetchOnMount: "always",
   });
 }
 export function useWithdrawals(admin: boolean, filters: Filters) {

@@ -268,7 +268,7 @@ export function MyForumPostsView() {
                 key={post._id}
                 className="group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs transition hover:border-slate-300 hover:shadow-xs"
               >
-                {/* Header row: Title & Status */}
+                {/* Status and actions */}
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2.5 flex-wrap">
@@ -282,14 +282,6 @@ export function MyForumPostsView() {
                         </span>
                       )}
                     </div>
-                    <Link
-                      href={`/dien-dan/${post.slug || post._id}`}
-                      className="mt-2 block hover:text-sky-600 transition"
-                    >
-                      <h2 className="break-words text-lg font-bold text-slate-900 group-hover:text-sky-600 transition">
-                        {post.title}
-                      </h2>
-                    </Link>
                   </div>
 
                   {/* Actions dropdown/buttons */}
@@ -314,6 +306,12 @@ export function MyForumPostsView() {
                     </Button>
                   </div>
                 </div>
+
+                <Link href={`/dien-dan/${post.slug || post._id}`} className="mt-3 block min-w-0">
+                  <h2 className="text-lg font-bold leading-tight text-slate-900 transition group-hover:text-sky-700 [overflow-wrap:anywhere] [text-wrap:wrap] sm:text-xl">
+                    {post.title}
+                  </h2>
+                </Link>
 
                 {/* Status Notice Alert */}
                 {isPending && (
@@ -342,7 +340,7 @@ export function MyForumPostsView() {
                 )}
 
                 {/* Snippet preview */}
-                <div className="mt-3 max-h-24 overflow-hidden text-sm text-slate-600">
+                <div className="mt-2.5 max-w-[68ch] border-l-2 border-slate-200 pl-3 sm:mt-3">
                   <ForumContent post={post} preview={160} />
                 </div>
 

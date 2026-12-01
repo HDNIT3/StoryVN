@@ -51,20 +51,28 @@ export function sanitizeForumHtml(value: string, localUrls?: Set<string>): strin
   return container.innerHTML;
 }
 
-export const forumContentClass = "break-words text-base leading-7 text-slate-700 [&_h2]:my-4 [&_h2]:text-xl [&_h2]:font-bold [&_h3]:my-3 [&_h3]:text-lg [&_h3]:font-semibold [&_p]:my-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-4 [&_blockquote]:border-l-4 [&_blockquote]:border-sky-300 [&_blockquote]:bg-sky-50 [&_blockquote]:px-4 [&_blockquote]:italic [&_a]:text-sky-700 [&_a]:underline [&_img]:mx-auto [&_img]:my-4 [&_img]:block [&_img]:max-h-[32rem] [&_img]:max-w-full [&_img]:rounded-xl [&_img]:object-contain [&_hr]:my-6";
+const contentTextClass = "text-base leading-[1.7] text-slate-700 [overflow-wrap:anywhere]";
+const previewTextClass = "line-clamp-3 text-sm leading-relaxed text-slate-600 [overflow-wrap:anywhere]";
+export const forumContentClass = `${contentTextClass} [&_h2]:my-4 [&_h2]:text-xl [&_h2]:font-bold [&_h3]:my-3 [&_h3]:text-lg [&_h3]:font-semibold [&_p]:my-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_blockquote]:my-4 [&_blockquote]:border-l-4 [&_blockquote]:border-sky-300 [&_blockquote]:bg-sky-50 [&_blockquote]:px-4 [&_blockquote]:italic [&_a]:text-sky-700 [&_a]:underline [&_img]:mx-auto [&_img]:my-4 [&_img]:block [&_img]:max-h-[32rem] [&_img]:max-w-full [&_img]:rounded-xl [&_img]:object-contain [&_hr]:my-6 [&>:first-child]:mt-0 [&>:last-child]:mb-0`;
 const subscribe = () => () => {};
 
 export function ForumContent({ post, preview }: { post: Pick<ForumPost, "content" | "contentFormat">; preview?: number }) {
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
-  if (post.contentFormat !== "html") return <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">{preview && post.content.length > preview ? `${post.content.slice(0, preview)}…` : post.content}</p>;
-  if (!mounted) return <p className="text-sm text-slate-400">Đang tải nội dung…</p>;
-  const html = sanitizeForumHtml(post.content);
+  const isHtml = post.contentFormat === "html";
+  if (isHtml && !mounted) return <p className="text-sm text-slate-500">Đang tải nội dung…</p>;
+  const html = isHtml ? sanitizeForumHtml(post.content) : null;
   if (preview) {
-    const container = document.createElement("div");
-    container.innerHTML = html;
-    container.querySelectorAll("p,h2,h3,li,br,blockquote").forEach(el => el.append(" "));
-    const text = container.textContent?.replace(/\s+/g, " ").trim() || "Bài viết có hình ảnh";
-    return <p className="break-words text-sm leading-7 text-slate-600">{text.length > preview ? `${text.slice(0, preview)}…` : text}</p>;
+    let text = post.content;
+    if (html !== null) {
+      const container = document.createElement("div");
+      container.innerHTML = html;
+      container.querySelectorAll("p,h2,h3,li,br,blockquote,hr").forEach((element) => element.after(" "));
+      text = container.textContent || "";
+    }
+    text = text.replace(/\s+/g, " ").trim();
+    if (!text && isHtml) text = "Bài viết có hình ảnh";
+    return <p className={previewTextClass}>{text.length > preview ? `${text.slice(0, preview).trimEnd()}…` : text}</p>;
   }
+  if (html === null) return <p className={`${contentTextClass} whitespace-pre-wrap`}>{post.content}</p>;
   return <div className={forumContentClass} dangerouslySetInnerHTML={{ __html: html }} />;
 }

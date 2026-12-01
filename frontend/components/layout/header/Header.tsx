@@ -93,8 +93,7 @@ export function Header({
         <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5 lg:gap-3">
           {logo === DEFAULT_LOGO ? <BrandMark tagline="Chào trở lại" /> : <HeaderLogo {...logo} />}
 
-          {/* Desktop Navigation (visible on xl screens and up to prevent overflowing header) */}
-          <div className="hidden items-center lg:flex">
+          <div className="hidden items-center min-[1180px]:flex">
             <HeaderNav
               items={navItems}
               activeNavId={activeNavId}
@@ -104,7 +103,7 @@ export function Header({
         </div>
 
         {/* Center: Search Bar (fluidly shrinks without forcing overflow) */}
-        <div className="hidden min-w-0 flex-1 items-center md:flex">
+        <div className="hidden min-w-0 flex-1 items-center md:flex md:min-w-52">
           <HeaderSearch className="w-full" {...search} />
         </div>
 
@@ -121,7 +120,6 @@ export function Header({
             }}
           />
 
-          {/* Mobile/Tablet Menu Button & Drawer (visible on < xl screens) */}
           <HeaderMobileMenu
             navItems={navItems}
             activeNavId={activeNavId}

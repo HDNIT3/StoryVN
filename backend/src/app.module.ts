@@ -23,7 +23,6 @@ import { ReportsModule } from './modules/reports/reports.module.js';
 import { StoriesModule } from './modules/stories/stories.module.js';
 import { StoryRatingsModule } from './modules/story-ratings/story-ratings.module.js';
 import { SupportModule } from './modules/support/support.module.js';
-import { SystemConfigModule } from './modules/system-config/system-config.module.js';
 import { TagsModule } from './modules/tags/tags.module.js';
 import { UploadModule } from './modules/upload/upload.module.js';
 import { UsersModule } from './modules/users/users.module.js';
@@ -51,7 +50,6 @@ import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.
     FollowsModule,
     ReportsModule,
     SupportModule,
-    SystemConfigModule,
     ForumModule,
     StoryRatingsModule,
     CommentsModule,

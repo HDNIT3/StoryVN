@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useMyStories } from "@/features/stories";
@@ -30,7 +30,7 @@ export function AuthorChapterHistoryView() {
     "";
 
   // Fetch author stories for dropdown filter
-  const { data: storiesData } = useMyStories({ limit: 100, sortBy: "updatedAt" });
+  const { data: storiesData, isLoading: isLoadingStories, isError: storiesError, refetch: refetchStories } = useMyStories({ limit: 100, sortBy: "updatedAt" });
   const stories = useMemo(() => storiesData?.items || [], [storiesData]);
 
   // Resolve story object from slug or ID
@@ -44,8 +44,7 @@ export function AuthorChapterHistoryView() {
   }, [stories, storyQueryParam]);
 
   // Filters
-  const [selectedStoryId, setSelectedStoryId] = useState<string>("");
-  const [selectedChapterId, setSelectedChapterId] = useState<string>("");
+  const selectedStoryId = matchedStory?._id || matchedStory?.id || "";
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [searchKeyword, setSearchKeyword] = useState<string>("");
   const [page, setPage] = useState<number>(1);
@@ -53,42 +52,19 @@ export function AuthorChapterHistoryView() {
   // Selected revision for detail preview
   const [selectedRevisionId, setSelectedRevisionId] = useState<string | null>(null);
 
-  // Sync selected story ID when stories or URL param changes
-  useEffect(() => {
-    if (matchedStory) {
-      setSelectedStoryId(matchedStory._id || matchedStory.id || "");
-    } else if (storyQueryParam && stories.length > 0) {
-      const byId = stories.find((s) => (s._id || s.id) === storyQueryParam);
-      if (byId) setSelectedStoryId(byId._id || byId.id || "");
-    } else if (!storyQueryParam) {
-      setSelectedStoryId("");
-    }
-  }, [matchedStory, storyQueryParam, stories]);
-
-  // Query chapters of selected story
-  const { data: storyChaptersData } = useStoryChapters(
+  const isChapterId = /^[0-9a-fA-F]{24}$/.test(chapterQueryParam);
+  const needsChapterLookup = Boolean(chapterQueryParam && !isChapterId && selectedStoryId);
+  const { data: storyChaptersData, isLoading: isLoadingChapters, isError: lookupError, refetch: refetchChapters } = useStoryChapters(
     { storyId: selectedStoryId, limit: 200 },
-    Boolean(selectedStoryId)
+    needsChapterLookup,
   );
-
-  useEffect(() => {
-    if (!chapterQueryParam) {
-      setSelectedChapterId("");
-      return;
-    }
-    if (chapterQueryParam.length === 24 && /^[0-9a-fA-F]+$/.test(chapterQueryParam)) {
-      setSelectedChapterId(chapterQueryParam);
-      return;
-    }
-    if (!isNaN(Number(chapterQueryParam)) && storyChaptersData?.items) {
-      const foundCh = storyChaptersData.items.find(
-        (c) => c.chapterNumber === Number(chapterQueryParam)
-      );
-      if (foundCh) {
-        setSelectedChapterId(foundCh._id);
-      }
-    }
-  }, [chapterQueryParam, storyChaptersData]);
+  const matchedChapter = needsChapterLookup
+    ? storyChaptersData?.items.find((chapter) => chapter.chapterNumber === Number(chapterQueryParam))
+    : undefined;
+  const selectedChapterId = isChapterId ? chapterQueryParam : matchedChapter?._id || "";
+  const waitingForFilters = (Boolean(storyQueryParam) && isLoadingStories) || isLoadingChapters;
+  const filtersError = (Boolean(storyQueryParam) && storiesError && !storiesData) || (needsChapterLookup && lookupError && !storyChaptersData);
+  const unresolvedFilter = (Boolean(storyQueryParam) && !selectedStoryId) || (Boolean(chapterQueryParam) && !selectedChapterId);
 
   // Fetch history list
   const { data: historyData, isLoading, isError, refetch } = useAllChapterHistory({
@@ -98,17 +74,11 @@ export function AuthorChapterHistoryView() {
     search: searchKeyword.trim() || undefined,
     page,
     limit: 20,
-  });
+  }, !unresolvedFilter);
 
   const historyItems = useMemo(() => historyData?.items || [], [historyData]);
   const totalItems = historyData?.total || 0;
   const totalPages = historyData?.totalPages || 1;
-
-  useEffect(() => {
-    if (historyItems.length > 0 && !selectedRevisionId) {
-      setSelectedRevisionId(historyItems[0]._id);
-    }
-  }, [historyItems, selectedRevisionId]);
 
   const selectedRevision = useMemo(
     () => historyItems.find((item) => item._id === selectedRevisionId) || historyItems[0] || null,
@@ -180,13 +150,13 @@ export function AuthorChapterHistoryView() {
       selectedRevision?.chapterId &&
       typeof selectedRevision.chapterId === "object"
     ) {
-      return `Chương #${(selectedRevision.chapterId as any).chapterNumber}: ${(selectedRevision.chapterId as any).title}`;
+      return `Chương #${selectedRevision.chapterId.chapterNumber}: ${selectedRevision.chapterId.title}`;
     }
     return "Chương đang chọn";
   }, [targetChapter, selectedRevision]);
 
   const handleClearChapterFilter = () => {
-    setSelectedChapterId("");
+    setPage(1);
     const params = new URLSearchParams();
     if (currentStory?.slug) {
       params.append("story", currentStory.slug);
@@ -195,8 +165,6 @@ export function AuthorChapterHistoryView() {
   };
 
   const handleStoryChange = (storyId: string) => {
-    setSelectedStoryId(storyId);
-    setSelectedChapterId("");
     setPage(1);
     const targetStory = stories.find((s) => (s._id || s.id) === storyId);
     const params = new URLSearchParams();
@@ -359,7 +327,7 @@ export function AuthorChapterHistoryView() {
       </div>
 
       {/* Main Content Area */}
-      {isLoading ? (
+      {isLoading || waitingForFilters ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-5 space-y-3">
             {[1, 2, 3, 4].map((i) => (
@@ -368,12 +336,16 @@ export function AuthorChapterHistoryView() {
           </div>
           <div className="lg:col-span-7 bg-white rounded-lg border border-zinc-200 p-6 animate-pulse h-96" />
         </div>
-      ) : isError ? (
+      ) : filtersError || isError ? (
         <div className="bg-white rounded-lg border border-red-200 p-8 text-center">
           <p className="text-sm font-semibold text-red-600">Không thể tải danh sách lịch sử sửa đổi</p>
           <button
             type="button"
-            onClick={() => refetch()}
+            onClick={() => {
+              if (!filtersError) void refetch();
+              else if (storiesError && !storiesData) void refetchStories();
+              else void refetchChapters();
+            }}
             className="mt-3 px-3.5 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded-md text-xs font-semibold cursor-pointer"
           >
             Thử lại
@@ -388,16 +360,14 @@ export function AuthorChapterHistoryView() {
           </div>
           <h3 className="text-sm sm:text-base font-bold text-zinc-900">Chưa có lịch sử chỉnh sửa nào</h3>
           <p className="text-xs sm:text-sm text-zinc-500 mt-1 max-w-sm mb-4">
-            {selectedChapterId || selectedStoryId || statusFilter !== "ALL" || searchKeyword
+            {unresolvedFilter || selectedChapterId || selectedStoryId || statusFilter !== "ALL" || searchKeyword
               ? "Không có bản sửa đổi nào phù hợp với bộ lọc hiện tại của bạn."
               : "Khi bạn chỉnh sửa các chương đã xuất bản, các phiên bản cập nhật sẽ được lưu lại tại đây."}
           </p>
-          {(selectedChapterId || selectedStoryId || statusFilter !== "ALL" || searchKeyword) && (
+          {(unresolvedFilter || selectedChapterId || selectedStoryId || statusFilter !== "ALL" || searchKeyword) && (
             <button
               type="button"
               onClick={() => {
-                setSelectedChapterId("");
-                setSelectedStoryId("");
                 setStatusFilter("ALL");
                 setSearchKeyword("");
                 setPage(1);
@@ -414,7 +384,7 @@ export function AuthorChapterHistoryView() {
           <RevisionListSidebar
             historyItems={historyItems}
             totalItems={totalItems}
-            selectedRevisionId={selectedRevisionId}
+            selectedRevisionId={selectedRevision?._id ?? null}
             onSelectRevisionId={setSelectedRevisionId}
             page={page}
             totalPages={totalPages}

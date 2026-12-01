@@ -27,36 +27,15 @@ export function AuthorChaptersListView() {
   const storyParam = searchParams.get("story");
 
   // Fetch author's stories
-  const { data: storiesData, isLoading: isLoadingStories } = useMyStories({
+  const { data: storiesData, isLoading: isLoadingStories, isError: storiesError, refetch: refetchStories } = useMyStories({
     limit: 100,
     sortBy: "updatedAt",
   });
   const stories = useMemo(() => storiesData?.items || [], [storiesData]);
 
-  // Selected story state
-  const [selectedStoryId, setSelectedStoryId] = useState<string>("");
-
-  useEffect(() => {
-    if (stories.length > 0) {
-      if (storyParam) {
-        const found = stories.find(
-          (s) => s.slug === storyParam || s._id === storyParam || s.id === storyParam
-        );
-        if (found) {
-          setSelectedStoryId(found._id || found.id || "");
-          return;
-        }
-      }
-      if (!selectedStoryId) {
-        setSelectedStoryId(stories[0]._id || stories[0].id || "");
-      }
-    }
-  }, [stories, storyParam, selectedStoryId]);
-
-  const currentStory = useMemo(
-    () => stories.find((s) => (s._id || s.id) === selectedStoryId),
-    [stories, selectedStoryId]
-  );
+  const currentStory = stories.find((story) => storyParam &&
+    (story.slug === storyParam || story._id === storyParam || story.id === storyParam)) ?? stories[0];
+  const selectedStoryId = currentStory?._id || currentStory?.id || "";
 
   // Filters
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -66,6 +45,8 @@ export function AuthorChaptersListView() {
   const {
     data: chaptersData,
     isLoading: isLoadingChapters,
+    isError: chaptersError,
+    refetch: refetchChapters,
   } = useStoryChapters(
     {
       storyId: selectedStoryId,
@@ -105,9 +86,7 @@ export function AuthorChaptersListView() {
         c.status === "DRAFT" ||
         c.status === "REJECTED" ||
         (c.status === "PUBLISHED" &&
-          (c as any).pendingRevision &&
-          ((c as any).pendingRevision.status === "DRAFT" ||
-            (c as any).pendingRevision.status === "REJECTED"))
+          (c.pendingRevision?.status === "DRAFT" || c.pendingRevision?.status === "REJECTED"))
     );
   }, [filteredChapters]);
 
@@ -273,6 +252,10 @@ export function AuthorChaptersListView() {
           <div className="h-5 bg-zinc-200 rounded w-1/4 mb-3" />
           <div className="h-14 bg-zinc-100 rounded-lg" />
         </div>
+      ) : storiesError && !storiesData ? (
+        <p role="alert" className="rounded-lg border border-red-200 bg-white p-4 text-sm text-red-700">
+          Không thể tải danh sách tác phẩm. <button type="button" className="underline" onClick={() => void refetchStories()}>Thử lại</button>
+        </p>
       ) : stories.length === 0 ? (
         <div className="bg-white rounded-lg border border-zinc-200 p-10 sm:p-12 text-center flex flex-col items-center justify-center">
           <div className="w-12 h-12 rounded-lg bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
@@ -303,10 +286,10 @@ export function AuthorChaptersListView() {
                   stories={stories}
                   selectedStoryId={selectedStoryId}
                   onSelectStory={(story: StoryItem) => {
-                    setSelectedStoryId(story._id || story.id || "");
-                    if (story.slug) {
-                      router.replace(`/tac-gia/chuong-truyen?story=${story.slug}`);
-                    }
+                    const identifier = story.slug || story._id || story.id;
+                    if (!identifier) return;
+                    setSelectedIds([]);
+                    router.replace(`/tac-gia/chuong-truyen?story=${encodeURIComponent(identifier)}`, { scroll: false });
                   }}
                 />
 
@@ -363,7 +346,10 @@ export function AuthorChaptersListView() {
             onStatusChange={setStatusFilter}
           />
 
-          <AuthorChapterTable
+          {chaptersError && <p role="alert" className="p-4 text-sm text-red-700">
+            Không thể cập nhật danh sách chương. <button type="button" className="underline" onClick={() => void refetchChapters()}>Thử lại</button>
+          </p>}
+          {(!chaptersError || chaptersData) && <AuthorChapterTable
             chapters={filteredChapters}
             isLoading={isLoadingChapters}
             searchKeyword={searchKeyword}
@@ -376,7 +362,7 @@ export function AuthorChaptersListView() {
             onPreview={setPreviewChapter}
             onQuickSubmitReview={handleQuickSubmitReview}
             onDelete={setChapterToDelete}
-          />
+          />}
         </div>
       )}
 

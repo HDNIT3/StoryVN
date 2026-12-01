@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { BrandMark } from "./BrandMark";
-import { useFooterConfig } from "@/features/system-config/queries/useSystemConfigQueries";
 
 const columns = [
   {
@@ -35,19 +34,15 @@ const columns = [
 ];
 
 export function Footer() {
-  const { data: config } = useFooterConfig();
   return (
     <footer className="story-footer">
       <div className="story-footer-art" aria-hidden="true" />
       <div className="story-footer-inner">
         <div className="story-footer-grid">
           <div className="story-footer-brand">
-            <BrandMark
-              tagline={config?.["footer.tagline"]?.trim() || "Tiểu thuyết trực tuyến"}
-            />
+            <BrandMark tagline="Tiểu thuyết trực tuyến" />
             <p>
-              {config?.["footer.description"]?.trim() ||
-                "Một chốn dừng chân giữa những trang sách. Cùng đọc, cùng viết và sống trọn từng câu chuyện."}
+              StoryVN là nền tảng đọc truyện chữ, truyện dịch online miễn phí chất lượng cao với hàng ngàn bộ truyện tiên hiệp, huyền huyễn, đô thị được cập nhật liên tục mỗi ngày.
             </p>
           </div>
           {columns.map((column) => (
@@ -68,14 +63,10 @@ export function Footer() {
             © {new Date().getFullYear()} StoryVN. Bản quyền thuộc về tác giả và
             dịch giả.
           </p>
-          <p>
-            {config?.["footer.credit"]?.trim() ||
-              "Kết nối những tâm hồn yêu truyện"}
-          </p>
+          <p>Phát triển bởi nhóm sinh viên SPKT (HCMUTE)</p>
         </div>
         <p className="story-footer-disclaimer">
-          {config?.["footer.disclaimer"]?.trim() ||
-            "Website đồ án phục vụ mục đích học tập, không có giá trị thương mại."}
+          Lưu ý: Đây là website đồ án phục vụ mục đích học tập, không có giá trị thương mại.
         </p>
       </div>
     </footer>

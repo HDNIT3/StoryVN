@@ -11,6 +11,7 @@ import {
 import type { AuthorListItem } from "@/features/author";
 import { FeaturedStory, FeaturedAuthors, HomeRanking, HomeBooks, LatestChapters } from "./HomeShowcase";
 import { HomeRecommendationsSection } from "./HomeRecommendationsSection";
+import { HomeOffers } from "./HomeOffers";
 import { useRecommendations } from '@/features/stories/queries/useRecommendations';
 
 export interface HomeViewInitialData {
@@ -62,6 +63,7 @@ export function HomeView({
         <HomeBooks stories={newestStories} isLoading={isLoadingNewest} isError={isNewestError} onRetry={() => void refetchNewest()} />
         <LatestChapters stories={latestStories} isLoading={isLoadingLatest} isError={isLatestError} onRetry={() => void refetchLatest()} />
       </div>
+      <HomeOffers />
     </div>
   );
 }

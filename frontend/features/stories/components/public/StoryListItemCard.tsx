@@ -149,7 +149,7 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
       </div>
 
       {/* Cột thống kê & Nút thao tác bên phải */}
-      <div className="sm:w-36 shrink-0 flex flex-col justify-between sm:items-end border-t sm:border-t-0 sm:border-l sm:border-zinc-100 pt-3 sm:pt-0 sm:pl-4 text-xs">
+      <div className="sm:w-40 shrink-0 flex flex-col justify-between gap-3 sm:items-end border-t sm:border-t-0 sm:border-l sm:border-zinc-100 pt-3 sm:pt-0 sm:pl-3 text-xs">
         <div className="space-y-1.5 text-zinc-600 sm:text-right w-full">
           <div className="flex sm:justify-end items-center gap-1.5 text-zinc-700">
             <BookIcon className="w-3.5 h-3.5 text-zinc-400" />
@@ -180,10 +180,10 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
         </div>
 
         {/* Nút Đọc ngay & Bookmark */}
-        <div className="flex items-center gap-2 mt-3 sm:mt-auto">
+        <div className="flex items-center gap-2">
           <Link
             href={`/truyen/${story.slug}`}
-            className="px-3.5 py-1.5 bg-[#0d5c46] hover:bg-[#084232] text-white text-xs font-semibold rounded-lg transition-colors shadow-2xs"
+            className="inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[#0d5c46] px-2.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-[#084232]"
           >
             Đọc ngay
           </Link>
@@ -194,7 +194,7 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
             aria-pressed={isFollowing}
             aria-label={isFollowing ? "Bỏ lưu truyện" : "Lưu truyện"}
             title={isFollowing ? "Bỏ lưu truyện" : "Lưu truyện"}
-            className={`p-1.5 rounded-lg border transition-colors cursor-pointer disabled:opacity-60 ${
+            className={`inline-flex size-9 shrink-0 items-center justify-center rounded-lg border transition-colors cursor-pointer disabled:opacity-60 ${
               isFollowing
                 ? "border-emerald-200 bg-emerald-50 text-[#0d5c46] hover:bg-emerald-100"
                 : "border-zinc-200 text-zinc-500 hover:text-zinc-800 hover:bg-zinc-50"

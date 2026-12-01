@@ -186,19 +186,6 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     ),
   },
 
-  {
-    id: "cau-hinh",
-    label: "Quản lý cấu hình",
-    href: "/quan-ly/cau-hinh",
-    roles: ["ADMIN"],
-    section: "taxonomy",
-    icon: (
-      <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4" />
-      </svg>
-    ),
-  },
-
   // Nhóm 3: Người dùng & Tài chính
   {
     id: "nguoi-dung",
