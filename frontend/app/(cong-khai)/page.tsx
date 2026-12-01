@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HomeView, type HomeViewInitialData } from "@/features/home";
+import { HomeBanner } from "@/features/home/components/HomeBanner";
 
 export const metadata: Metadata = {
   title: "StoryVN - Thế giới truyện chữ & tiểu thuyết online",
@@ -55,5 +56,10 @@ async function getHomeInitialData(): Promise<HomeViewInitialData> {
 
 export default async function HomePage() {
   const initialData = await getHomeInitialData();
-  return <HomeView initialData={initialData} />;
+  return (
+    <>
+      <HomeBanner />
+      <HomeView initialData={initialData} />
+    </>
+  );
 }

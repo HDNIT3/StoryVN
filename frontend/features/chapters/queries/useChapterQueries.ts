@@ -7,6 +7,7 @@ import { storyKeys } from "@/features/stories";
 import { walletKeys } from "@/features/wallet";
 import { toast } from "@/lib/toast";
 import { getApiErrorMessage } from "@/lib/api";
+import { useAuth } from "@/lib/context/AuthContext";
 import type {
   CreateChapterPayload,
   QueryChaptersParams,
@@ -15,24 +16,28 @@ import type {
 } from "../types";
 
 export function useStoryChapters(params: QueryChaptersParams, enabled = true) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: chapterKeys.byStory(params),
+    queryKey: [...chapterKeys.byStory(params), user?._id],
     queryFn: async () => {
       const res = await chapterService.getChapters(params);
       return res.data;
     },
-    enabled: Boolean(params.storyId) && enabled,
+    enabled: Boolean(params.storyId && user?._id) && enabled,
+    refetchOnMount: "always",
   });
 }
 
 export function useChapterDetail(id: string, enabled = true) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: chapterKeys.detail(id),
+    queryKey: [...chapterKeys.detail(id), user?._id],
     queryFn: async () => {
       const res = await chapterService.getChapterDetail(id);
       return res.data;
     },
-    enabled: Boolean(id) && enabled,
+    enabled: Boolean(id && user?._id) && enabled,
+    refetchOnMount: "always",
   });
 }
 
@@ -58,13 +63,15 @@ export function useAllChapterHistory(
   },
   enabled = true
 ) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ["chapters", "allHistory", params],
+    queryKey: ["chapters", "allHistory", params, user?._id],
     queryFn: async () => {
       const res = await chapterService.getAllChapterHistory(params);
       return res.data;
     },
-    enabled,
+    enabled: enabled && Boolean(user?._id),
+    refetchOnMount: "always",
   });
 }
 

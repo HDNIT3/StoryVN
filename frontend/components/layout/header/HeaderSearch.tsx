@@ -5,12 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSearchSuggestions } from "@/features/search/hooks/useSearchSuggestions";
+import { isSearchQueryValid, normalizeSearchQuery, readRecentSearches, rememberSearch, SEARCH_QUERY_HINT } from "@/features/search/search-query";
 import { HeaderSearchProps, DEFAULT_SEARCH, SMART_SEARCH_LABEL } from "./header.config";
-
-const EXAMPLE_QUERIES = [
-  "Truyện về người quay lại quá khứ để cứu gia đình",
-  "Truyện phiêu lưu khám phá một thế giới mới",
-];
 
 function storyHref(slug: string) {
   return `/truyen/${encodeURIComponent(slug)}`;
@@ -27,6 +23,7 @@ export function HeaderSearch({
 }: HeaderSearchProps) {
   const router = useRouter();
   const [query, setQuery] = useState(defaultValue);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [internalOpen, setInternalOpen] = useState(false);
   const open = controlledOpen ?? internalOpen;
   const setOpen = (value: boolean) => {
@@ -41,8 +38,10 @@ export function HeaderSearch({
   const panelId = React.useId();
   const listId = React.useId();
   const { items, loading, error, searchedQuery, search, reset } = useSearchSuggestions();
-  const hasQuery = query.trim().length >= 2 && !composing;
+  const canSearch = !composing && isSearchQueryValid(query);
   const showResults = Boolean(searchedQuery) && !loading && !error;
+  const showRecentSearches = recentSearches.length > 0 && !loading &&
+    (!normalizeSearchQuery(query) || (showResults && items.length === 0));
 
   const updateQuery = (value: string) => {
     reset();
@@ -66,7 +65,7 @@ export function HeaderSearch({
       const viewportTop = viewport?.offsetTop ?? 0;
       const gutter = viewportWidth < 640 ? 8 : 16;
       const centered = window.innerWidth < 1280;
-      const width = Math.min(560, viewportWidth - gutter * 2);
+      const width = Math.min(640, viewportWidth - gutter * 2);
       const left = centered || !trigger
         ? viewportLeft + (viewportWidth - width) / 2
         : Math.max(viewportLeft + gutter, Math.min(trigger.left + (trigger.width - width) / 2, viewportLeft + viewportWidth - width - gutter));
@@ -75,10 +74,11 @@ export function HeaderSearch({
       const top = centered
         ? viewportTop + viewportHeight / 2
         : Math.max(viewportTop + gutter, Math.min((trigger?.bottom ?? viewportTop) + 10, bottom - minimumHeight - gutter));
+      const availableHeight = centered ? viewportHeight - gutter * 2 : bottom - top - gutter;
       Object.assign(panel.style, {
         width: `${width}px`, left: `${left}px`, top: `${top}px`,
         transform: centered ? "translateY(-50%)" : "none",
-        maxHeight: `${Math.max(0, Math.min(520, centered ? viewportHeight - gutter * 2 : bottom - top - gutter))}px`,
+        maxHeight: `${Math.max(0, availableHeight)}px`,
       });
     };
     positionPanel();
@@ -109,11 +109,16 @@ export function HeaderSearch({
 
   // Closing only hides the panel; keep the query and results for the next visit.
   const close = () => { setOpen(false); setActive(-1); };
+  const runSearch = (value: string) => {
+    const normalized = normalizeSearchQuery(value);
+    if (composing || loading || !isSearchQueryValid(normalized)) return;
+    setRecentSearches(rememberSearch(normalized, recentSearches));
+    setActive(-1);
+    void search(normalized);
+  };
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (composing || loading || !hasQuery) return;
-    setActive(-1);
-    void search(query);
+    runSearch(query);
   };
 
   return (
@@ -140,7 +145,11 @@ export function HeaderSearch({
         aria-modal="false"
         aria-labelledby={`${panelId}-title`}
         onToggle={(event) => {
-          if (event.newState === "open") setOpen(true);
+          if (event.newState === "open") {
+            setOpen(true);
+            const stored = readRecentSearches();
+            if (stored.length) setRecentSearches(stored);
+          }
           else { setOpen(false); setActive(-1); }
         }}
         onKeyDown={(event) => {
@@ -162,7 +171,7 @@ export function HeaderSearch({
               <button type="button" onClick={close} aria-label="Đóng tìm kiếm" className="flex h-11 w-11 shrink-0 cursor-pointer sm:h-9 sm:w-9 items-center justify-center rounded-lg text-sm text-slate-500 transition hover:bg-slate-100 hover:text-slate-900">✕</button>
             </div>
             <div className="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 px-2 py-0.5 sm:gap-2 sm:px-2.5 sm:py-1 focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-100">
-              <button type="submit" disabled={!hasQuery || loading} aria-label={loading ? "Đang phân tích" : "Tìm kiếm"} title="Tìm kiếm" className="flex h-11 w-11 shrink-0 cursor-pointer sm:h-9 sm:w-9 items-center justify-center rounded-lg transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="submit" disabled={!canSearch || loading} aria-label={loading ? "Đang phân tích" : "Tìm kiếm"} title="Tìm kiếm" className="flex h-11 w-11 shrink-0 cursor-pointer sm:h-9 sm:w-9 items-center justify-center rounded-lg transition hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-50">
                 {loading ? <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-600 motion-reduce:animate-none" /> : <Image src={iconSrc} alt="" width={22} height={22} />}
               </button>
               <input
@@ -200,12 +209,13 @@ export function HeaderSearch({
                 role="combobox"
                 aria-autocomplete="none"
                 aria-expanded={showResults && items.length > 0}
-                aria-controls={showResults ? listId : undefined}
+                aria-controls={showResults && items.length > 0 ? listId : undefined}
                 aria-activedescendant={showResults && items[active] ? `${listId}-${active}` : undefined}
                 autoComplete="off"
                 maxLength={256}
                 placeholder={placeholder}
                 aria-label={SMART_SEARCH_LABEL}
+                aria-describedby={`${panelId}-status`}
                 className="w-full min-w-0 bg-transparent text-base text-slate-900 placeholder:text-slate-400 focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
               />
               {query && <button type="button" onClick={() => { updateQuery(""); inputRef.current?.focus(); }} aria-label="Xóa từ khóa" className="flex h-11 w-9 shrink-0 sm:h-9 cursor-pointer items-center justify-center rounded text-slate-400 hover:bg-slate-200 hover:text-slate-700">✕</button>}
@@ -213,29 +223,34 @@ export function HeaderSearch({
           </div>
 
           <div aria-busy={loading} className="min-h-0 overflow-y-auto overscroll-contain p-2">
-            <div role="status" aria-live="polite" className="px-2 py-2 text-xs leading-relaxed text-slate-500 sm:px-3 sm:py-2">
+            <div id={`${panelId}-status`} role="status" aria-live="polite" className="px-2 py-2 text-xs leading-relaxed text-slate-500 sm:px-3 sm:py-2">
               {loading ? (
                 <div className="flex items-center gap-3 py-3">
                   <span aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-emerald-100 border-t-emerald-600 motion-reduce:animate-none" />
                   <span className="font-medium text-slate-700">Đang phân tích nội dung tìm kiếm…</span>
                 </div>
-              ) : error ? "Tìm kiếm chưa thành công. Vui lòng thử lại." : !searchedQuery ? "Nhập tên hoặc mô tả truyện rồi nhấn Enter." : items.length ? `${items.length} kết quả phù hợp` : "Không tìm thấy truyện phù hợp."}
+              ) : error ? "Tìm kiếm chưa thành công. Vui lòng thử lại." : !searchedQuery ? (canSearch ? "Nhấn Enter hoặc bấm biểu tượng tìm kiếm." : SEARCH_QUERY_HINT) : items.length ? `${items.length} kết quả phù hợp` : "Không tìm thấy truyện phù hợp."}
             </div>
-            {!query.trim() && (
-              <div className="flex flex-wrap gap-2 px-2 pb-2 sm:px-3">
-                {EXAMPLE_QUERIES.map((example) => (
-                  <button
-                    key={example}
-                    type="button"
-                    onClick={() => { updateQuery(example); inputRef.current?.focus(); }}
-                    className="cursor-pointer rounded-lg border border-slate-200 px-3 py-2 text-left text-xs text-slate-700 hover:border-emerald-300 hover:bg-emerald-50"
-                  >
-                    {example}
-                  </button>
-                ))}
+            {showRecentSearches && (
+              <div className="px-2 pb-2 sm:px-3">
+                <p className="mb-1.5 text-xs font-semibold text-slate-700">Tìm gần đây</p>
+                <ul aria-label="Tìm gần đây" className="space-y-1 px-0.5 py-1">
+                  {recentSearches.map((recent) => (
+                    <li key={recent} className="min-w-0">
+                      <button
+                        type="button"
+                        title={recent}
+                        onClick={() => { updateQuery(recent); runSearch(recent); inputRef.current?.focus(); }}
+                        className="block w-full cursor-pointer rounded-lg border border-slate-200 px-3 py-2 text-left text-xs text-slate-700 hover:border-emerald-300 hover:bg-emerald-50"
+                      >
+                        <span className="block max-w-[48ch] truncate">{recent}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
-            {showResults && <ul id={listId} role="listbox" aria-label="Kết quả tìm truyện" className="space-y-1">
+            {showResults && items.length > 0 && <ul id={listId} role="listbox" aria-label="Kết quả tìm truyện" className="space-y-1">
               {items.map((item, index) => (
                 <li key={item._id} id={`${listId}-${index}`} role="option" aria-selected={active === index}>
                   <Link href={storyHref(item.slug)} onClick={close} className={`flex items-start gap-3 rounded-lg p-2 transition-colors hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-500 ${active === index ? "bg-emerald-50" : ""}`}>

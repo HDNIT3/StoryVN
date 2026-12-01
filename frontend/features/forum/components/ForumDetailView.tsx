@@ -122,7 +122,7 @@ export function ForumDetailView({ id }: { id: string }) {
       </div>
 
       {/* Main Post Card */}
-      <article className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-9">
+      <article className="min-w-0 space-y-5 rounded-3xl border border-slate-200 bg-white p-4 shadow-xs sm:space-y-6 sm:p-8 lg:p-9">
         {/* Header meta */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
           <ForumAuthor post={post} />
@@ -151,12 +151,14 @@ export function ForumDetailView({ id }: { id: string }) {
         )}
 
         {/* Title */}
-        <h1 className="break-words text-2xl font-extrabold leading-9 text-slate-900 sm:text-3xl">
-          {post.title}
-        </h1>
+        <header className="border-b border-slate-200 pb-4 sm:pb-5">
+          <h1 className="text-2xl font-extrabold leading-tight text-slate-900 [overflow-wrap:anywhere] [text-wrap:wrap] sm:text-3xl">
+            {post.title}
+          </h1>
+        </header>
 
         {/* Full Content */}
-        <div className="min-h-36 text-base leading-8 text-slate-800">
+        <div className="max-w-[68ch]">
           <ForumContent post={post} />
         </div>
 

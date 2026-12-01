@@ -5,7 +5,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/context/AuthContext";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminHeader } from "./AdminHeader";
-import { PageBanner } from "@/components/layout/PageBanner";
 
 interface AdminLayoutViewProps {
   children: React.ReactNode;
@@ -15,7 +14,6 @@ const ADMIN_ONLY_ROUTES = [
   "/quan-ly/media",
   "/quan-ly/goi-nap",
   "/quan-ly/nguoi-dung",
-  "/quan-ly/cau-hinh",
 ];
 
 export function AdminLayoutView({ children }: AdminLayoutViewProps) {
@@ -81,7 +79,6 @@ export function AdminLayoutView({ children }: AdminLayoutViewProps) {
 
         {/* Main page content */}
         <main className="admin-page-content flex-1 p-4 sm:p-5 lg:p-6 w-full min-w-0 max-w-full overflow-x-hidden">
-          <PageBanner embedded />
           {children}
         </main>
       </div>

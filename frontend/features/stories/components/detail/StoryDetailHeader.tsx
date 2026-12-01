@@ -302,7 +302,7 @@ export const StoryDetailHeader: React.FC<StoryDetailHeaderProps> = ({
             </div>
           )}
           {/* Nút thao tác CTA */}
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div role="group" aria-label="Thao tác truyện" className="mt-6 flex flex-wrap items-center justify-start gap-3 [&>*]:whitespace-nowrap">
             {firstChapter ? (
               <Link
                 href={`/truyen/${slugParam}/chuong/${readingContext?.chapterNumber ?? firstChapter.chapterNumber}`}
@@ -367,7 +367,7 @@ export const StoryDetailHeader: React.FC<StoryDetailHeaderProps> = ({
               type="button"
               onClick={() => setIsReporting(true)}
               title="Báo cáo tác phẩm vi phạm"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 hover:border-rose-200 shadow-2xs active:scale-[0.98] transition-all cursor-pointer sm:ml-auto"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 hover:border-rose-200 shadow-2xs active:scale-[0.98] transition-all cursor-pointer"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />

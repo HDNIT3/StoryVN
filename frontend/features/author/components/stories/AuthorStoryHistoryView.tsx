@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -32,7 +32,7 @@ export function AuthorStoryHistoryView() {
     searchParams.get("storyId") ||
     "";
 
-  const { data: storiesData } = useMyStories({ limit: 100, sortBy: "updatedAt" });
+  const { data: storiesData, isLoading: isLoadingStories, isError: storiesError, refetch: refetchStories } = useMyStories({ limit: 100, sortBy: "updatedAt" });
   const stories = useMemo(() => storiesData?.items || [], [storiesData]);
 
   const matchedStory = useMemo(() => {
@@ -44,31 +44,12 @@ export function AuthorStoryHistoryView() {
     );
   }, [stories, storyQueryParam]);
 
-  const [selectedStoryId, setSelectedStoryId] = useState<string>("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [searchKeyword, setSearchKeyword] = useState<string>("");
   const [selectedRevisionId, setSelectedRevisionId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (matchedStory) {
-      setSelectedStoryId(matchedStory._id || matchedStory.id || "");
-    } else if (!storyQueryParam && stories.length > 0) {
-      setSelectedStoryId((prev) => prev || stories[0]._id || stories[0].id || "");
-    } else if (storyQueryParam && stories.length > 0) {
-      const found = stories.find(
-        (s) => s.slug === storyQueryParam || (s._id || s.id) === storyQueryParam
-      );
-      if (found) setSelectedStoryId(found._id || found.id || "");
-    }
-  }, [matchedStory, storyQueryParam, stories]);
-
-  const currentStory = useMemo(() => {
-    if (matchedStory) return matchedStory;
-    if (!selectedStoryId) return null;
-    return (
-      stories.find((s) => (s._id || s.id) === selectedStoryId) || null
-    );
-  }, [matchedStory, selectedStoryId, stories]);
+  const currentStory = storyQueryParam ? matchedStory : stories[0];
+  const selectedStoryId = currentStory?._id || currentStory?.id || "";
 
   const identifier = currentStory?.slug || selectedStoryId;
 
@@ -95,16 +76,6 @@ export function AuthorStoryHistoryView() {
       return true;
     });
   }, [allRevisions, statusFilter, searchKeyword]);
-
-  useEffect(() => {
-    if (filteredRevisions.length === 0) {
-      setSelectedRevisionId(null);
-      return;
-    }
-    if (!filteredRevisions.some((revision) => revision._id === selectedRevisionId)) {
-      setSelectedRevisionId(filteredRevisions[0]._id);
-    }
-  }, [filteredRevisions, selectedRevisionId]);
 
   const selectedRevision = useMemo(
     () =>
@@ -142,11 +113,11 @@ export function AuthorStoryHistoryView() {
   };
 
   const handleStoryChange = (storyId: string) => {
-    setSelectedStoryId(storyId);
     setSelectedRevisionId(null);
     const targetStory = stories.find((s) => (s._id || s.id) === storyId);
     router.replace(
-      `/tac-gia/tac-pham/lich-su?story=${targetStory?.slug || storyId}`
+      `/tac-gia/tac-pham/lich-su?story=${encodeURIComponent(targetStory?.slug || storyId)}`,
+      { scroll: false },
     );
   };
 
@@ -269,7 +240,11 @@ export function AuthorStoryHistoryView() {
       </div>
 
       {/* Main Content Area */}
-      {!identifier ? (
+      {isLoadingStories ? (
+        <p role="status" className="text-sm text-zinc-600">Đang tải danh sách tác phẩm…</p>
+      ) : storiesError && !storiesData ? (
+        <p role="alert" className="text-sm text-red-700">Không thể tải danh sách tác phẩm. <button type="button" className="underline" onClick={() => void refetchStories()}>Thử lại</button></p>
+      ) : !identifier ? (
         <div className="bg-white rounded-lg border border-zinc-200 p-10 sm:p-14 text-center flex flex-col items-center justify-center">
           <div className="w-12 h-12 rounded-lg bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -339,7 +314,7 @@ export function AuthorStoryHistoryView() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <StoryRevisionListSidebar
             items={filteredRevisions}
-            selectedRevisionId={selectedRevisionId}
+            selectedRevisionId={selectedRevision?._id ?? null}
             onSelectRevisionId={setSelectedRevisionId}
           />
           <div className="lg:col-span-7 bg-white rounded-lg border border-zinc-200 shadow-2xs overflow-hidden sticky top-6">

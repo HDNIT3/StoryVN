@@ -74,12 +74,14 @@ function SectionIcon({
 }
 
 export function ShowcaseHeading({
+  headingId,
   title,
   icon,
   href,
   linkText = "Xem tất cả",
   children,
 }: {
+  headingId?: string;
   title: string;
   icon: "flower" | "trophy" | "feather" | "star" | "book";
   href?: string;
@@ -90,7 +92,7 @@ export function ShowcaseHeading({
     <div className="story-section-header">
       <div className="story-section-heading">
         <SectionIcon kind={icon} />
-        <h2>{title}</h2>
+        <h2 id={headingId}>{title}</h2>
       </div>
       {href && (
         <Link href={href}>
@@ -389,6 +391,7 @@ export function HomeBooks({
   isError: boolean;
   onRetry: () => void;
 }) {
+  const visibleCount = 8;
   return (
     <section id="truyen-moi-nhat" aria-label="Truyện mới lên kệ">
       <ShowcaseHeading
@@ -402,7 +405,7 @@ export function HomeBooks({
       </p>
       {isLoading ? (
         <div className="story-book-grid">
-          {Array.from({ length: 4 }, (_, i) => (
+          {Array.from({ length: visibleCount }, (_, i) => (
             <div key={i} className="story-skeleton !min-h-60" />
           ))}
         </div>
@@ -419,7 +422,7 @@ export function HomeBooks({
         </p>
       ) : (
         <div className="story-book-grid">
-          {stories.slice(0, 4).map((story) => (
+          {stories.slice(0, visibleCount).map((story) => (
             <Link
               key={story._id}
               href={`/truyen/${story.slug}`}
@@ -430,7 +433,7 @@ export function HomeBooks({
                   src={story.coverUrl || "/image/banners/jade-landscape.webp"}
                   alt={`Bìa truyện ${story.title}`}
                   fill
-                  sizes="(max-width: 479px) 45vw, (max-width: 767px) 23vw, 180px"
+                  sizes="(max-width: 479px) 45vw, (max-width: 1023px) 23vw, 180px"
                 />
                 <span className="story-book-label">Mới lên kệ</span>
               </div>

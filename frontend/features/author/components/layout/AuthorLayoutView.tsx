@@ -4,7 +4,6 @@ import React, { useEffect } from "react";
 import { notFound, usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/context/AuthContext";
 import { AuthorSidebar } from "../dashboard/AuthorSidebar";
-import { PageBanner } from "@/components/layout/PageBanner";
 
 interface AuthorLayoutViewProps {
   children: React.ReactNode;
@@ -70,7 +69,7 @@ export function AuthorLayoutView({ children }: AuthorLayoutViewProps) {
       <AuthorSidebar />
 
       {/* Main Content Area */}
-      <main className="story-author-content flex-1 min-w-0 w-full"><PageBanner embedded />{children}</main>
+      <main className="flex-1 min-w-0 w-full">{children}</main>
     </div>
   );
 }

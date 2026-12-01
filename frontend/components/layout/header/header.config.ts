@@ -93,7 +93,7 @@ export const DEFAULT_LOGO: LogoProps = {
 /** Chỉ giữ các mục trỏ tới route thực tế (đã loại các link 404). */
 export const DEFAULT_NAV_ITEMS: NavItem[] = [
   { id: "home", label: "Trang chủ", href: "/" },
-  { id: "truyen", label: "Danh sách truyện", href: "/truyen" },
+  { id: "truyen", label: "Truyện", href: "/truyen" },
   { id: "bang-xep-hang", label: "BXH", href: "/bang-xep-hang" },
   { id: "tac-gia", label: "Tác giả", href: "/tac-gia" },
   { id: "dien-dan", label: "Diễn đàn", href: "/dien-dan" },

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getSearchSuggestions, type SearchSuggestion } from "../services/search.service";
+import { isSearchQueryValid, normalizeSearchQuery } from "../search-query";
 
 const EMPTY = { items: [] as SearchSuggestion[], loading: false, error: false, searchedQuery: "" };
 
@@ -18,8 +19,8 @@ export function useSearchSuggestions() {
   }, []);
 
   const search = useCallback(async (query: string) => {
-    const q = query.normalize("NFC").replace(/\s+/g, " ").trim();
-    if (q.length < 2 || controllerRef.current) return;
+    const q = normalizeSearchQuery(query);
+    if (!isSearchQueryValid(q) || controllerRef.current) return;
     const controller = new AbortController();
     controllerRef.current = controller;
     setState({ items: [], loading: true, error: false, searchedQuery: q });
