@@ -10,7 +10,7 @@ export function RankingsPageView() {
   const [target, setTarget] = useState<RankingTarget>('stories');
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] pb-16">
+    <div className="min-h-screen bg-paper pb-16">
       <div className="mx-auto max-w-7xl space-y-8 px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
         <header className="relative overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white px-6 py-8 shadow-[0_24px_70px_-48px_rgba(15,23,42,0.35)] sm:px-10 sm:py-10">
           <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-sky-100/80 blur-3xl" />

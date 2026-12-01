@@ -5,6 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/lib/context/AuthContext";
 import { SmartHeader } from "@/components/layout/header";
 import { Footer } from "@/components/layout/Footer";
+import { PageBanner } from "@/components/layout/PageBanner";
 
 export default function NguoiDungLayout({
   children,
@@ -44,8 +45,9 @@ export default function NguoiDungLayout({
     pathname?.startsWith("/tac-gia") && !pathname?.startsWith("/tac-gia/dang-ky");
 
   return (
-    <div className="min-h-screen flex flex-col overflow-x-clip bg-zinc-50/50">
+    <div className="story-shell min-h-screen flex flex-col overflow-x-clip">
       <SmartHeader />
+      {!isAuthorDashboard && <PageBanner />}
       <main className="flex-1 w-full min-w-0 overflow-x-clip">{children}</main>
       {!isAuthorDashboard && <Footer />}
     </div>

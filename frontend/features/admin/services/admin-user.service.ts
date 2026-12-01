@@ -12,11 +12,40 @@ export interface AdminUserItem {
   updatedAt?: string;
 }
 
+interface AdminAuthorInfo {
+  penName?: string | null;
+  biography?: string | null;
+  website?: string | null;
+  socialLinks?: { facebook?: string | null; tiktok?: string | null } | null;
+  bankName?: string | null;
+  bankAccountNumber?: string | null;
+  bankAccountName?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
 export interface AdminUserDetail {
-  user: AdminUserItem & Record<string, unknown>;
-  authorProfile: Record<string, unknown> | null;
-  authorRequest: Record<string, unknown> | null;
-  managerProfile: Record<string, unknown> | null;
+  user: AdminUserItem;
+  authorProfile: (AdminAuthorInfo & {
+    slug?: string | null;
+    coverUrl?: string | null;
+    followerCount?: number | null;
+    storyCount?: number | null;
+    totalViews?: number | null;
+    status?: "ACTIVE" | "INACTIVE" | null;
+  }) | null;
+  authorRequest: (AdminAuthorInfo & {
+    reason?: string | null;
+    status?: "PENDING" | "APPROVED" | "REJECTED" | null;
+    processedAt?: string | null;
+    adminNote?: string | null;
+  }) | null;
+  managerProfile: {
+    status?: "ACTIVE" | "INACTIVE" | null;
+    genreIds?: { _id: string; name: string; slug?: string }[];
+    createdAt?: string | null;
+    updatedAt?: string | null;
+  } | null;
 }
 
 export interface AdminUserStats {

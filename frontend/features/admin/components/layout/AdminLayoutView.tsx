@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/context/AuthContext";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminHeader } from "./AdminHeader";
+import { PageBanner } from "@/components/layout/PageBanner";
 
 interface AdminLayoutViewProps {
   children: React.ReactNode;
@@ -61,7 +62,7 @@ export function AdminLayoutView({ children }: AdminLayoutViewProps) {
   if (user.role !== "ADMIN" && user.role !== "MANAGER") return null;
 
   return (
-    <div className="min-h-screen admin-crm-bg flex text-slate-800 antialiased font-sans">
+    <div className="story-shell min-h-screen admin-crm-bg flex text-slate-800 antialiased font-sans">
       {/* Sidebar */}
       <AdminSidebar
         collapsed={collapsed}
@@ -80,6 +81,7 @@ export function AdminLayoutView({ children }: AdminLayoutViewProps) {
 
         {/* Main page content */}
         <main className="admin-page-content flex-1 p-4 sm:p-5 lg:p-6 w-full min-w-0 max-w-full overflow-x-hidden">
+          <PageBanner embedded />
           {children}
         </main>
       </div>

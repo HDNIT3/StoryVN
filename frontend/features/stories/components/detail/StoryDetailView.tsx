@@ -204,7 +204,7 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
   // Skeleton
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#fafaf8] py-8">
+      <div className="min-h-screen bg-paper py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="h-4 bg-zinc-200 rounded w-48 mb-6 animate-pulse" />
 
@@ -250,7 +250,7 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
   // Not found
   if (isError || !story) {
     return (
-      <div className="min-h-screen bg-[#fafaf8] py-16 flex items-center justify-center px-4">
+      <div className="min-h-screen bg-paper py-16 flex items-center justify-center px-4">
         <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-zinc-200/80 shadow-sm text-center">
           <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center">
             <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -281,7 +281,7 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
   }
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] pb-16">
+    <div className="min-h-screen bg-paper pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-zinc-500 mb-6 overflow-hidden">

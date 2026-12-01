@@ -80,7 +80,7 @@ export class AdminUsersService {
       this.userModel.countDocuments(filter),
       this.userModel
         .find(filter)
-        .select('-passwordHash')
+        .select('_id email displayName avatarUrl role status createdAt updatedAt')
         .sort(sort)
         .skip(query.skip)
         .limit(query.limit)
@@ -138,7 +138,10 @@ export class AdminUsersService {
       throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
     }
 
-    const user = await this.userModel.findById(id).select('-passwordHash').lean();
+    // Inclusion projection prevents new credential fields from leaking into this response.
+    const user = await this.userModel.findById(id)
+      .select('_id email displayName avatarUrl role status createdAt updatedAt')
+      .lean();
     if (!user) {
       throw new NotFoundException(ErrorCode.USER_NOT_FOUND);
     }
@@ -150,22 +153,25 @@ export class AdminUsersService {
     if (user.role === UserRole.AUTHOR) {
       authorProfile = await this.authorProfileModel
         .findOne({ userId: user._id })
+        .select('_id userId penName slug coverUrl biography website socialLinks.facebook socialLinks.tiktok bankName bankAccountNumber bankAccountName followerCount storyCount totalViews status createdAt updatedAt')
         .lean();
       authorRequest = await this.authorRequestModel
         .findOne({ userId: user._id })
         .sort({ createdAt: -1 })
+        .select('_id userId penName biography website socialLinks.facebook socialLinks.tiktok bankName bankAccountNumber bankAccountName reason status processedBy processedAt adminNote createdAt updatedAt')
         .lean();
     } else if (user.role === UserRole.MANAGER) {
       managerProfile = await this.managerProfileModel
         .findOne({ userId: user._id })
+        .select('_id userId genreIds status createdAt updatedAt')
         .populate('genreIds', 'name slug')
         .lean();
     }
 
     return {
       user,
-      authorProfile,
-      authorRequest,
+      authorProfile: maskBankDetails(authorProfile),
+      authorRequest: maskBankDetails(authorRequest),
       managerProfile,
     };
   }
@@ -281,4 +287,15 @@ export class AdminUsersService {
       updatedAt: targetUser.updatedAt,
     };
   }
+}
+
+// Only this read-only detail endpoint receives masked banking fields.
+function maskBankDetails<T extends { bankAccountNumber?: string | null; bankAccountName?: string | null }>(profile: T | null): T | null {
+  if (!profile) return null;
+  const account = profile.bankAccountNumber?.trim();
+  return {
+    ...profile,
+    bankAccountNumber: account ? `••••${account.length > 4 ? account.slice(-4) : ''}` : null,
+    bankAccountName: profile.bankAccountName?.trim() ? '••••' : null,
+  };
 }

@@ -1,12 +1,19 @@
-import React from "react";
-import type { AdminUserItem, AdminUserDetail } from "@/features/admin";
+"use client";
+
+import React, { useEffect, useId, useRef, useState } from "react";
+import Image from "next/image";
+import type { AdminUserItem, AdminUserDetail } from "../../services/admin-user.service";
 import type { UserRole } from "@/features/user";
-import { ROLE_COLOR, ROLE_LABEL, STATUS_COLOR, STATUS_LABEL, formatDate } from "./UserTypes";
+import { ROLE_COLOR, ROLE_LABEL, STATUS_COLOR, STATUS_LABEL } from "./UserTypes";
+import { detailText, UserDetailFields, type UserDetailTab } from "./UserDetailFields";
+import styles from "./UserDetailModal.module.css";
 
 interface UserDetailModalProps {
-  user: AdminUserItem | null;
+  user: AdminUserItem;
   detail?: AdminUserDetail;
   isLoadingDetail?: boolean;
+  isDetailError?: boolean;
+  onRetryDetail: () => void;
   currentUserRole: UserRole;
   onClose: () => void;
   onBan: (u: AdminUserItem) => void;
@@ -14,147 +21,119 @@ interface UserDetailModalProps {
   onChangeRole: (u: AdminUserItem, role: UserRole) => void;
 }
 
+const tabs: { id: UserDetailTab; label: string }[] = [
+  { id: "account", label: "Tài khoản" },
+  { id: "author", label: "Hồ sơ tác giả" },
+  { id: "request", label: "Yêu cầu tác giả" },
+];
+
 export const UserDetailModal: React.FC<UserDetailModalProps> = ({
-  user,
-  currentUserRole,
-  detail,
-  isLoadingDetail = false,
-  onClose,
-  onBan,
-  onUnban,
-  onChangeRole,
+  user, detail, isLoadingDetail = false, isDetailError = false, onRetryDetail,
+  currentUserRole, onClose, onBan, onUnban, onChangeRole,
 }) => {
-  if (!user) return null;
+  const [tab, setTab] = useState<UserDetailTab>("account");
+  const [closing, setClosing] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const id = useId();
 
-  const canChangeRole = currentUserRole === "ADMIN";
-  const isBanned = user.status === "BANNED";
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const previousFocus = document.activeElement;
+    const overflow = document.body.style.overflow;
+    dialog?.showModal();
+    document.body.style.overflow = "hidden";
+    return () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+      dialog?.close();
+      document.body.style.overflow = overflow;
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, []);
 
-  return (
-    <div
-      className="admin-dialog-overlay fixed inset-0 z-[70] flex items-center justify-center bg-gray-950/50 p-4"
-      onClick={onClose}
-    >
-      <div
-        className="admin-dialog bg-white rounded-2xl shadow-2xl w-full max-w-lg p-5 sm:p-7 max-h-[calc(100dvh-3rem)] overflow-y-auto relative"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Close */}
-        <button
-          onClick={onClose}
-          className="admin-dialog-close absolute top-4 right-4 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg p-1.5 transition-colors cursor-pointer"
-          aria-label="Đóng"
-        >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+  const dismiss = (action = onClose) => {
+    if (closeTimer.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { action(); return; }
+    setClosing(true);
+    closeTimer.current = setTimeout(action, 160);
+  };
 
-        {/* Avatar + Name */}
-        <div className="flex items-center gap-4 mb-6">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-admin-brand-500 text-white flex items-center justify-center text-xl sm:text-2xl font-semibold shadow-admin-card shrink-0">
-            {user.avatarUrl ? (
-              <img
-                src={user.avatarUrl}
-                alt={user.displayName}
-                className="w-full h-full rounded-2xl object-cover"
-              />
-            ) : (
-              (user.displayName || "?").charAt(0).toUpperCase()
-            )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <h2 className="admin-dialog-title text-lg sm:text-xl font-semibold text-gray-900 truncate">{user.displayName}</h2>
-            <div className="flex flex-wrap items-center gap-2 mt-1.5">
-              <span className={`text-xs font-medium px-2.5 py-0.5 rounded-full ${ROLE_COLOR[user.role] || "bg-gray-100 text-gray-600"}`}>
-                {ROLE_LABEL[user.role] || user.role}
-              </span>
-              <span className={`text-xs font-medium px-2.5 py-0.5 rounded-full ${STATUS_COLOR[user.status] || "bg-gray-100 text-gray-600"}`}>
-                {STATUS_LABEL[user.status] || user.status}
-              </span>
-            </div>
-          </div>
+  return <dialog ref={dialogRef} aria-labelledby={`${id}-title`} aria-modal="true"
+    className={`admin-dialog ${styles.dialog} ${closing ? styles.closing : ""}`}
+    style={{ maxHeight: "90dvh", overflow: "hidden" }}
+    onCancel={event => { event.preventDefault(); dismiss(); }}
+    onKeyDown={event => {
+      if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); dismiss(); }
+    }}
+    onClick={event => {
+      if (event.target !== event.currentTarget) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dismiss();
+    }}>
+    <header className="admin-dialog-header">
+      <div className="flex min-w-0 items-center gap-3">
+        <div aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-admin-brand-500 text-xl font-semibold text-white shadow-admin-card">
+          {user.avatarUrl && (/^https?:\/\//i.test(user.avatarUrl) || /^\/(?![\/\\])/.test(user.avatarUrl))
+            ? <Image src={user.avatarUrl} alt="" width={48} height={48} className="h-full w-full rounded-2xl object-cover" />
+            : (user.displayName || "?").charAt(0).toUpperCase()}
         </div>
-
-        {/* Info Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6 text-sm">
-          <div className="bg-gray-50 rounded-xl p-3.5">
-            <p className="text-xs text-gray-400 font-semibold uppercase mb-1">Email</p>
-            <p className="font-semibold text-gray-800 truncate">{user.email}</p>
-          </div>
-          <div className="bg-gray-50 rounded-xl p-3.5">
-            <p className="text-xs text-gray-400 font-semibold uppercase mb-1">ID</p>
-            <p className="font-mono text-xs text-gray-600 truncate">{user._id}</p>
-          </div>
-          <div className="bg-gray-50 rounded-xl p-3.5">
-            <p className="text-xs text-gray-400 font-semibold uppercase mb-1">Ngày tạo</p>
-            <p className="font-semibold text-gray-800">{formatDate(user.createdAt)}</p>
-          </div>
-          <div className="bg-gray-50 rounded-xl p-3.5">
-            <p className="text-xs text-gray-400 font-semibold uppercase mb-1">Cập nhật</p>
-            <p className="font-semibold text-gray-800">{formatDate(user.updatedAt)}</p>
-          </div>
-        </div>
-
-        {isLoadingDetail ? <p className="mb-5 text-sm text-gray-500">Đang tải hồ sơ đầy đủ...</p> : detail && <section className="mb-4 rounded-xl border border-gray-200 p-3.5">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Full account details</h3>
-          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">{Object.entries(detail.user).filter(([key]) => !["_id", "__v", "passwordHash", "displayName", "username", "email", "role", "status", "avatarUrl", "createdAt", "updatedAt"].includes(key)).map(([key, value]) => <div key={key} className="min-w-0"><dt className="text-xs text-gray-400">{key}</dt><dd className="break-words text-xs font-medium text-gray-700">{typeof value === "object" && value !== null ? JSON.stringify(value) : String(value ?? "Not provided")}</dd></div>)}</dl>
-        </section>}
-        {isLoadingDetail ? null : (detail?.authorProfile || detail?.authorRequest || detail?.managerProfile) && <div className="space-y-3 mb-6">
-          {([["Hồ sơ tác giả", detail?.authorProfile], ["Yêu cầu tác giả", detail?.authorRequest], ["Hồ sơ quản lý", detail?.managerProfile]] as const).map(([title, profile]) => profile && <section key={title} className="rounded-xl border border-gray-200 p-3.5">
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">{title}</h3>
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">{Object.entries(profile).filter(([key]) => key !== "_id" && key !== "__v" && key !== "userId").map(([key, value]) => <div key={key} className="min-w-0"><dt className="text-xs text-gray-400">{key}</dt><dd className="break-words text-xs font-medium text-gray-700">{typeof value === "object" && value !== null ? JSON.stringify(value) : String(value ?? "Not provided")}</dd></div>)}</dl>
-          </section>)}
-        </div>}
-
-        {/* Actions */}
-        <div className="flex flex-col gap-3">
-          {/* Đổi vai trò — chỉ ADMIN */}
-          {canChangeRole && user.role !== "ADMIN" && (
-            <div>
-              <p className="text-xs font-medium text-gray-500 mb-2 uppercase tracking-wide">Đổi vai trò</p>
-              <div className="flex flex-wrap gap-2">
-                {(["USER", "AUTHOR", "MANAGER"] as UserRole[])
-                  .filter((r) => r !== user.role)
-                  .map((role) => (
-                    <button
-                      key={role}
-                      onClick={() => onChangeRole(user, role)}
-                      className={`text-sm font-medium px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${ROLE_COLOR[role]} border-current/20 hover:opacity-80`}
-                    >
-                      → {ROLE_LABEL[role]}
-                    </button>
-                  ))}
-              </div>
-            </div>
-          )}
-
-          {/* Ban / Unban */}
-          <div className="flex gap-3 pt-1">
-            {isBanned ? (
-              <button
-                onClick={() => onUnban(user)}
-                className="flex-1 py-2.5 rounded-lg text-sm font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer"
-              >
-                ✅ Mở khóa tài khoản
-              </button>
-            ) : (
-              <button
-                disabled={user.role === "ADMIN"}
-                onClick={() => onBan(user)}
-                className="flex-1 py-2.5 rounded-lg text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                🚫 Cấm tài khoản
-              </button>
-            )}
-            <button
-              onClick={onClose}
-              className="flex-1 py-2.5 rounded-lg text-sm font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer"
-            >
-              Đóng
-            </button>
+        <div className="min-w-0">
+          <h2 id={`${id}-title`} className="admin-dialog-title">Chi tiết người dùng</h2>
+          <p className="truncate text-sm text-gray-600" title={detailText(user.displayName)}>{detailText(user.displayName)}</p>
+          <div className="mt-1 flex flex-wrap gap-1.5">
+            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${ROLE_COLOR[user.role] ?? "bg-gray-100"}`}>{user.role === "ADMIN" ? "Quản trị viên" : ROLE_LABEL[user.role] ?? "Chưa xác định"}</span>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLOR[user.status] ?? "bg-gray-100"}`}>{STATUS_LABEL[user.status] ?? "Chưa xác định"}</span>
           </div>
         </div>
       </div>
+      <button type="button" autoFocus onClick={() => dismiss()} className="admin-dialog-close" aria-label="Đóng chi tiết người dùng">✕</button>
+    </header>
+
+    <div role="tablist" aria-label="Thông tin người dùng" className="grid shrink-0 grid-cols-3 gap-1 border-b border-gray-200 px-3 py-2 sm:px-6">
+      {tabs.map((item, index) => <button type="button" key={item.id} role="tab"
+        id={`${id}-${item.id}-tab`} aria-selected={tab === item.id} aria-controls={`${id}-panel`}
+        tabIndex={tab === item.id ? 0 : -1}
+        className={`min-w-0 rounded-lg px-1 py-2 text-xs font-medium sm:text-sm ${tab === item.id ? "bg-admin-brand-50 text-admin-brand-700" : "text-gray-500 hover:bg-gray-50"}`}
+        onClick={() => setTab(item.id)}
+        onKeyDown={event => {
+          let next = index;
+          if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+          else if (event.key === "ArrowLeft") next = (index + tabs.length - 1) % tabs.length;
+          else if (event.key === "Home") next = 0;
+          else if (event.key === "End") next = tabs.length - 1;
+          else return;
+          event.preventDefault();
+          setTab(tabs[next].id);
+          document.getElementById(`${id}-${tabs[next].id}-tab`)?.focus();
+        }}>{item.label}</button>)}
     </div>
-  );
+
+    <div className="admin-dialog-body min-h-0 flex-1" role="tabpanel" key={tab}
+      id={`${id}-panel`} aria-labelledby={`${id}-${tab}-tab`} tabIndex={0} aria-busy={isLoadingDetail}>
+      {isLoadingDetail ? <p role="status" className="py-8 text-center text-sm text-gray-500">Đang tải thông tin người dùng…</p>
+        : isDetailError ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+          <p>Không thể tải thông tin người dùng. Vui lòng thử lại.</p>
+          <button type="button" onClick={onRetryDetail} className="mt-3 rounded-lg border border-red-200 px-3 py-2 font-medium">Thử lại</button>
+        </div>
+        : !detail ? <p role="status" className="py-8 text-center text-sm text-gray-500">Chưa có dữ liệu chi tiết người dùng.</p>
+        : <UserDetailFields tab={tab} user={user} detail={detail} />}
+    </div>
+
+    <footer className="admin-dialog-footer">
+      {currentUserRole === "ADMIN" && user.role !== "ADMIN" && <div className="flex flex-wrap gap-2" role="group" aria-label="Đổi vai trò">
+        {(["USER", "AUTHOR", "MANAGER"] as UserRole[]).filter(role => role !== user.role).map(role =>
+          <button type="button" key={role} onClick={() => dismiss(() => onChangeRole(user, role))}
+            className={`border border-current/20 transition-colors hover:opacity-80 ${ROLE_COLOR[role]}`}>
+            → {ROLE_LABEL[role]}
+          </button>)}
+      </div>}
+      <div className="flex flex-1 gap-2">
+        <button type="button" disabled={user.role === "ADMIN"} onClick={() => dismiss(() => user.status === "BANNED" ? onUnban(user) : onBan(user))}
+          className={`flex-1 border transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${user.status === "BANNED" ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100" : "border-red-200 bg-red-50 text-red-600 hover:bg-red-100"}`}>
+          {user.status === "BANNED" ? "Mở khóa tài khoản" : "Cấm tài khoản"}
+        </button>
+        <button type="button" onClick={() => dismiss()} className="bg-gray-100 text-gray-600 transition-colors hover:bg-gray-200">Đóng</button>
+      </div>
+    </footer>
+  </dialog>;
 };

@@ -316,7 +316,7 @@ export function AdminSidebar({
           >
             <div className="relative w-9 h-9 rounded-xl overflow-hidden shadow-xs group-hover:shadow-md transition-shadow border border-slate-200/80 shrink-0">
               <Image
-                src="/icon/iconweb.png"
+                src="/image/story-book.svg"
                 alt="StoryVN Logo"
                 width={36}
                 height={36}
@@ -326,7 +326,7 @@ export function AdminSidebar({
             </div>
             <div className="flex flex-col select-none">
               <span className="font-bold text-2xl tracking-tight text-gray-900 flex items-center leading-none">
-                Story<span className="text-[#465fff] ml-0.5">VN</span>
+                Story<span className="text-[#52775b] ml-0.5">VN</span>
               </span>
               <span className="text-[9px] font-bold tracking-widest text-slate-400 mt-1 uppercase leading-none">
                 TIỂU THUYẾT TRỰC TUYẾN
@@ -341,7 +341,7 @@ export function AdminSidebar({
               title="StoryVN - Về trang chủ"
             >
               <Image
-                src="/icon/iconweb.png"
+                src="/image/story-book.svg"
                 alt="StoryVN Logo"
                 width={40}
                 height={40}
@@ -426,7 +426,7 @@ export function AdminSidebar({
                           onClick={onMobileClose}
                           className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors cursor-pointer ${
                             isActive
-                              ? "bg-[#ecf3ff] text-[#465fff] font-medium"
+                              ? "bg-[#edf2e9] text-[#52775b] font-medium"
                               : "text-gray-700 hover:bg-gray-100 hover:text-gray-900 font-medium"
                           }`}
                           title={collapsed ? item.label : undefined}
@@ -437,7 +437,7 @@ export function AdminSidebar({
                           <div
                             className={`shrink-0 transition-colors ${
                               isActive
-                                ? "text-[#465fff]"
+                                ? "text-[#52775b]"
                                 : "text-gray-500 group-hover:text-gray-700"
                             }`}
                           >
@@ -452,8 +452,8 @@ export function AdminSidebar({
                                 collapsed ? "lg:hidden" : ""
                               } ${
                                 isActive
-                                  ? "bg-[#465fff] text-white"
-                                  : "bg-[#ecf3ff] text-[#465fff]"
+                                  ? "bg-[#52775b] text-white"
+                                  : "bg-[#edf2e9] text-[#52775b]"
                               }`}
                             >
                               {item.badge > 99 ? "99+" : item.badge}

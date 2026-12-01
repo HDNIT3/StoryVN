@@ -3,6 +3,7 @@ import {
   Be_Vietnam_Pro,
   Geist_Mono,
   Plus_Jakarta_Sans,
+  Lora,
 } from "next/font/google";
 import "./globals.css";
 import { ClientProviders } from "./providers";
@@ -30,6 +31,12 @@ const geistMono = Geist_Mono({
   preload: false,
 });
 
+const lora = Lora({
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-story-serif",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "https://story-vn.vercel.app"
@@ -37,9 +44,9 @@ export const metadata: Metadata = {
   title: "StoryVN — Web Đọc Truyện Online",
   description: "Nền tảng đọc truyện chữ, truyện dịch online mới nhất và hấp dẫn nhất",
   icons: {
-    icon: "/icon/iconweb.png",
-    shortcut: "/icon/iconweb.png",
-    apple: "/icon/iconweb.png",
+    icon: "/image/story-book.svg",
+    shortcut: "/image/story-book.svg",
+    apple: "/icon/story-book.png",
   },
 };
 
@@ -51,7 +58,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${plusJakarta.variable} ${beVietnamPro.variable} ${geistMono.variable} antialiased`}
+      className={`${plusJakarta.variable} ${beVietnamPro.variable} ${geistMono.variable} ${lora.variable} antialiased`}
     >
       <body className="min-h-screen flex flex-col font-sans">
         <ClientProviders>{children}</ClientProviders>

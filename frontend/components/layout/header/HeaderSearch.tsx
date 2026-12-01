@@ -123,6 +123,7 @@ export function HeaderSearch({
         type="button"
         onClick={() => { setActive(-1); setOpen(!open); }}
         aria-haspopup="dialog"
+        aria-label={SMART_SEARCH_LABEL}
         aria-expanded={open}
         aria-controls={panelId}
         className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-slate-200 bg-white/95 px-4 py-2.5 text-sm font-medium text-slate-700 shadow-2xs transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 sm:text-base"
