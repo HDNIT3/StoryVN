@@ -73,7 +73,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     <header className="admin-dialog-header">
       <div className="flex min-w-0 items-center gap-3">
         <div aria-hidden="true" className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-admin-brand-500 text-xl font-semibold text-white shadow-admin-card">
-          {user.avatarUrl && /^https?:\/\//i.test(user.avatarUrl)
+          {user.avatarUrl && (/^https?:\/\//i.test(user.avatarUrl) || /^\/(?![\/\\])/.test(user.avatarUrl))
             ? <Image src={user.avatarUrl} alt="" width={48} height={48} className="h-full w-full rounded-2xl object-cover" />
             : (user.displayName || "?").charAt(0).toUpperCase()}
         </div>
