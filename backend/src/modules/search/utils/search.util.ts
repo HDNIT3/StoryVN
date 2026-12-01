@@ -1,7 +1,9 @@
 import sanitizeHtml from 'sanitize-html';
 
+// Chuyển giới thiệu có HTML thành văn bản cho embedding và phần mô tả gợi ý.
 export function plainText(value: string): string {
   return sanitizeHtml(
+    // Giữ khoảng cách giữa các đoạn để từ ở hai thẻ liền nhau không bị dính.
     value.replace(/<br\s*\/?>|<\/(?:p|div|li|h[1-6]|blockquote)>/gi, ' '),
     {
       allowedTags: [],
@@ -25,6 +27,7 @@ export function plainText(value: string): string {
     .trim();
 }
 
+// Bỏ dấu tiếng Việt, thống nhất chữ thường và khoảng trắng để so sánh tên truyện.
 export function normalizeSearch(value: string): string {
   return value
     .normalize('NFD')
@@ -35,16 +38,19 @@ export function normalizeSearch(value: string): string {
     .trim();
 }
 
+// Hợp hạng keyword và vector theo RRF. Mỗi ID xuất hiện một lần trong kết quả.
 export function mergeSearchRanks(
   keyword: string[],
   semantic: string[],
   exact: string[] = [],
 ): string[] {
   const scores = new Map<string, number>();
+  // Mỗi nguồn cộng 1 / (60 + thứ hạng), với thứ hạng bắt đầu từ 1.
   for (const list of [keyword, semantic])
     list.forEach((id, i) =>
       scores.set(id, (scores.get(id) || 0) + 1 / (61 + i)),
     );
+  // Đưa tên khớp chính xác lên trước và dùng ID để giữ thứ tự ổn định khi hòa điểm.
   const pinned = new Set(exact);
   return [...scores.keys()].sort(
     (a, b) =>
