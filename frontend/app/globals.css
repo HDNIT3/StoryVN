@@ -418,13 +418,6 @@ body {
   --admin-brand: #52775b;
   --admin-brand-soft: #edf2e9;
   --admin-border: #e8dccb;
-  --color-sky-50: var(--color-admin-brand-50);
-  --color-sky-100: var(--color-admin-brand-100);
-  --color-sky-200: var(--color-admin-brand-200);
-  --color-sky-400: var(--color-admin-brand-400);
-  --color-sky-500: var(--color-admin-brand-500);
-  --color-sky-600: var(--color-admin-brand-600);
-  --color-sky-700: var(--color-admin-brand-700);
 }
 
 .admin-crm-bg :where(button, a):focus-visible {

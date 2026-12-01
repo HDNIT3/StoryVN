@@ -42,7 +42,9 @@ export function Footer() {
       <div className="story-footer-inner">
         <div className="story-footer-grid">
           <div className="story-footer-brand">
-            <BrandMark />
+            <BrandMark
+              tagline={config?.["footer.tagline"]?.trim() || "Tiểu thuyết trực tuyến"}
+            />
             <p>
               {config?.["footer.description"]?.trim() ||
                 "Một chốn dừng chân giữa những trang sách. Cùng đọc, cùng viết và sống trọn từng câu chuyện."}

@@ -91,7 +91,7 @@ export function Header({
       <div className="relative mx-auto flex h-16 w-full max-w-7xl min-w-0 items-center justify-between gap-2 px-4 sm:h-20 sm:gap-3 sm:px-6 lg:gap-4 lg:px-8">
         {/* Left Side: Logo & Desktop Navigation */}
         <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5 lg:gap-3">
-          {logo === DEFAULT_LOGO ? <BrandMark /> : <HeaderLogo {...logo} />}
+          {logo === DEFAULT_LOGO ? <BrandMark tagline="Chào trở lại" /> : <HeaderLogo {...logo} />}
 
           {/* Desktop Navigation (visible on xl screens and up to prevent overflowing header) */}
           <div className="hidden items-center lg:flex">
