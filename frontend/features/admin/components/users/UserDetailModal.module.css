@@ -1,0 +1,27 @@
+.dialog {
+  width: min(900px, calc(100vw - 1.5rem));
+  max-width: 900px;
+  margin: auto;
+  padding: 0;
+  color: inherit;
+  animation: user-detail-in 160ms ease-out;
+}
+.dialog[open] { display: flex; flex-direction: column; }
+.dialog::backdrop { background: rgb(3 7 18 / 50%); animation: user-backdrop-in 160ms ease-out; }
+.closing { animation: user-detail-out 160ms ease-in forwards; }
+.closing::backdrop { animation: user-backdrop-out 160ms ease-in forwards; }
+@keyframes user-detail-in { from { opacity: 0; transform: translateY(8px) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes user-detail-out { to { opacity: 0; transform: translateY(6px) scale(.99); } }
+@keyframes user-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes user-backdrop-out { to { opacity: 0; } }
+@media (max-width: 639px) {
+  .dialog footer > div { width: 100%; }
+}
+@media (max-height: 480px) {
+  .dialog :global(.admin-dialog-header), .dialog :global(.admin-dialog-footer) { padding: .5rem 1rem; }
+  .dialog :global(.admin-dialog-title) { font-size: 1rem; }
+  .dialog :global(.admin-dialog-footer) { gap: .5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog, .dialog::backdrop { animation: none; }
+}

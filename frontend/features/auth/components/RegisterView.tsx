@@ -53,7 +53,7 @@ export function RegisterView() {
           <Link href="/" className="lg:hidden flex items-center gap-2">
             <div className="relative w-7 h-7 rounded-lg overflow-hidden border border-zinc-200 shadow-2xs">
               <Image
-                src="/icon/iconweb.png"
+                src="/image/story-book.svg"
                 alt="StoryVN Icon"
                 width={28}
                 height={28}

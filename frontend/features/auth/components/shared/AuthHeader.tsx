@@ -13,9 +13,9 @@ export function AuthHeader({ title, subtitle, align = "left" }: AuthHeaderProps)
 
   return (
     <div className={`space-y-1.5 ${alignClass}`}>
-      <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900">
+      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900">
         {title}
-      </h2>
+      </h1>
       <p className="text-sm text-zinc-500 font-normal">
         {subtitle}
       </p>
