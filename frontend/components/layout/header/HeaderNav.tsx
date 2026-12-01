@@ -49,10 +49,10 @@ function ArrowUpRightIcon({ className = "h-4 w-4" }: { className?: string }) {
 // ─── Shared nav item styles ───────────────────────────────────────
 function getNavItemClasses(isActive: boolean, className = "") {
   const activeClasses = isActive
-    ? "bg-sky-50 text-sky-600 font-semibold shadow-[inset_0_0_0_1px_rgba(14,165,233,0.14),0_8px_24px_-18px_rgba(14,165,233,0.9)]"
+    ? "story-nav-active bg-sky-600 text-white font-semibold shadow-sm"
     : "text-slate-600 font-medium hover:text-sky-600 hover:bg-sky-50/70";
 
-  return `inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg px-2.5 xl:px-3.5 py-2 text-sm xl:text-[15px] transition-colors select-none ${activeClasses} ${className}`;
+  return `inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-2.5 xl:px-3 py-2 text-sm transition-colors select-none ${activeClasses} ${className}`;
 }
 
 // ─── Single nav item ──────────────────────────────────────────────

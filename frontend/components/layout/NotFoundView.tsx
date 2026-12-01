@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export function NotFoundView() {
   return (
-    <div className="flex min-h-[60vh] items-center justify-center bg-[#fafaf8] px-4 py-16">
+    <div className="flex min-h-[60vh] items-center justify-center bg-paper px-4 py-16">
       <div className="w-full max-w-md rounded-3xl border border-zinc-200/80 bg-white p-8 text-center shadow-sm">
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-50 text-2xl font-black text-sky-600">
           404

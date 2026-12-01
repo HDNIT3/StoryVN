@@ -75,7 +75,7 @@ export function AdminHeader({ onMobileOpen }: AdminHeaderProps) {
         >
           <div className="relative w-7 h-7 rounded-lg overflow-hidden border border-slate-200 shadow-2xs shrink-0">
             <Image
-              src="/icon/iconweb.png"
+              src="/image/story-book.svg"
               alt="StoryVN"
               width={28}
               height={28}
@@ -116,7 +116,7 @@ export function AdminHeader({ onMobileOpen }: AdminHeaderProps) {
         {/* Return to public site */}
         <Link
           href="/"
-          className="text-sm font-medium text-gray-600 hover:text-[#465fff] flex items-center gap-2 px-3 py-2.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 transition-colors"
+          className="text-sm font-medium text-gray-600 hover:text-[#52775b] flex items-center gap-2 px-3 py-2.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 transition-colors"
         >
           <svg className="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
@@ -138,7 +138,7 @@ export function AdminHeader({ onMobileOpen }: AdminHeaderProps) {
           className="flex items-center gap-3 px-1 py-1 rounded-lg bg-white transition-colors cursor-pointer group"
           title={`Đang đăng nhập: ${user.displayName}`}
         >
-          <div className="w-10 h-10 rounded-full bg-[#ecf3ff] flex items-center justify-center text-sm font-semibold text-[#465fff] shrink-0 overflow-hidden">
+          <div className="w-10 h-10 rounded-full bg-[#edf2e9] flex items-center justify-center text-sm font-semibold text-[#52775b] shrink-0 overflow-hidden">
             {user.avatarUrl ? (
               <Image
                 src={user.avatarUrl}
@@ -151,7 +151,7 @@ export function AdminHeader({ onMobileOpen }: AdminHeaderProps) {
               (user.displayName || "A").charAt(0).toUpperCase()
             )}
           </div>
-          <span className="text-sm font-medium text-gray-700 max-w-[120px] truncate hidden sm:inline group-hover:text-[#465fff]">
+          <span className="text-sm font-medium text-gray-700 max-w-[120px] truncate hidden sm:inline group-hover:text-[#52775b]">
             {user.displayName}
           </span>
         </Link>

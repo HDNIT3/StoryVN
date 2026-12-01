@@ -76,7 +76,7 @@ export function ForgotPasswordView() {
           <Link href="/" className="lg:hidden flex items-center gap-2">
             <div className="relative w-7 h-7 rounded-lg overflow-hidden border border-zinc-200 shadow-2xs">
               <Image
-                src="/icon/iconweb.png"
+                src="/image/story-book.svg"
                 alt="StoryVN Icon"
                 width={28}
                 height={28}
@@ -160,7 +160,7 @@ export function ForgotPasswordView() {
                 id="btn-forgot-send-email"
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 px-4 bg-[#0ea5e9] hover:bg-[#0284c7] active:bg-[#0369a1] text-white font-bold text-sm rounded-xl shadow-sm hover:shadow active:scale-[0.99] transition-all duration-150 flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+                className="w-full py-3 px-4 bg-[#6e9270] hover:bg-[#52775b] active:bg-[#42634a] text-white font-bold text-sm rounded-xl shadow-sm hover:shadow active:scale-[0.99] transition-all duration-150 flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed mt-2"
               >
                 {isLoading ? "Đang gửi..." : "Gửi Mã Xác Thực"}
               </button>
@@ -191,7 +191,7 @@ export function ForgotPasswordView() {
                 id="btn-forgot-verify-otp"
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 px-4 bg-[#0ea5e9] hover:bg-[#0284c7] active:bg-[#0369a1] text-white font-bold text-sm rounded-xl shadow-sm hover:shadow active:scale-[0.99] transition-all duration-150 flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+                className="w-full py-3 px-4 bg-[#6e9270] hover:bg-[#52775b] active:bg-[#42634a] text-white font-bold text-sm rounded-xl shadow-sm hover:shadow active:scale-[0.99] transition-all duration-150 flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed mt-2"
               >
                 {isLoading ? "Đang xác thực..." : "Xác Nhận Mã OTP"}
               </button>
@@ -246,7 +246,7 @@ export function ForgotPasswordView() {
                 id="btn-forgot-reset-password"
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 px-4 bg-[#0ea5e9] hover:bg-[#0284c7] active:bg-[#0369a1] text-white font-bold text-sm rounded-xl shadow-sm hover:shadow active:scale-[0.99] transition-all duration-150 flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed mt-2"
+                className="w-full py-3 px-4 bg-[#6e9270] hover:bg-[#52775b] active:bg-[#42634a] text-white font-bold text-sm rounded-xl shadow-sm hover:shadow active:scale-[0.99] transition-all duration-150 flex items-center justify-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed mt-2"
               >
                 {isLoading ? "Đang xử lý..." : "Đặt Lại Mật Khẩu"}
               </button>

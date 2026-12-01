@@ -21,6 +21,7 @@ import { HeaderNav } from "./HeaderNav";
 import { HeaderSearch } from "./HeaderSearch";
 import { HeaderActions } from "./HeaderActions";
 import { HeaderMobileMenu } from "./HeaderMobileMenu";
+import { BrandMark } from "../BrandMark";
 
 // ─── Logo ─────────────────────────────────────────────────────────
 function HeaderLogo({
@@ -78,7 +79,7 @@ export function Header({
 }: HeaderProps = {}) {
   return (
     <header
-      className={`w-full border-b border-slate-200/80 bg-white/95 transition-all ${sticky ? "sticky top-0 z-50 shadow-xs" : "relative"
+      className={`story-header w-full border-b border-slate-200/80 bg-white/95 transition-all ${sticky ? "sticky top-0 z-50 shadow-xs" : "relative"
         } ${className}`}
     >
       {sticky && (
@@ -90,10 +91,10 @@ export function Header({
       <div className="relative mx-auto flex h-16 w-full max-w-7xl min-w-0 items-center justify-between gap-2 px-4 sm:h-20 sm:gap-3 sm:px-6 lg:gap-4 lg:px-8">
         {/* Left Side: Logo & Desktop Navigation */}
         <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5 lg:gap-3">
-          <HeaderLogo {...logo} />
+          {logo === DEFAULT_LOGO ? <BrandMark /> : <HeaderLogo {...logo} />}
 
           {/* Desktop Navigation (visible on xl screens and up to prevent overflowing header) */}
-          <div className="hidden items-center xl:flex">
+          <div className="hidden items-center lg:flex">
             <HeaderNav
               items={navItems}
               activeNavId={activeNavId}

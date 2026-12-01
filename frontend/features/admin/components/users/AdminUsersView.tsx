@@ -362,9 +362,12 @@ export const AdminUsersView: React.FC = () => {
       {/* Detail Modal */}
       {selectedUser && (
         <UserDetailModal
+          key={selectedUser._id}
           user={userDetailQuery.data?.user ?? selectedUser}
           detail={userDetailQuery.data}
-          isLoadingDetail={userDetailQuery.isLoading}
+          isLoadingDetail={userDetailQuery.isFetching && !userDetailQuery.data}
+          isDetailError={userDetailQuery.isError}
+          onRetryDetail={() => { void userDetailQuery.refetch(); }}
           currentUserRole={currentUser?.role as UserRole}
           onClose={() => setSelectedUser(null)}
           onBan={openBan}

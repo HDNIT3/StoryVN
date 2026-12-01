@@ -199,7 +199,7 @@ export const PublicStoriesListView: React.FC = () => {
   }, [selectedSort, selectedTimeFrame]);
 
   return (
-    <div className="min-h-screen bg-[#fafaf8] py-5 sm:py-8">
+    <div className="min-h-screen bg-paper py-5 sm:py-8">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-xs sm:text-sm text-zinc-500 mb-4 sm:mb-6 select-none">
