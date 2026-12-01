@@ -5,11 +5,17 @@
   --font-sans: var(--font-plus-jakarta), var(--font-be-vietnam-pro), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-serif: var(--font-story-serif), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-geist-mono), monospace;
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.96875rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.55;
 }
 
 :root {
   --background: #fbf6ee;
-  --foreground: #49362c;
+  --foreground: #36271f;
 }
 
 html {
@@ -23,7 +29,8 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-plus-jakarta), var(--font-be-vietnam-pro), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 1rem;
+  font-size: var(--text-base);
+  font-weight: 500;
   line-height: 1.6;
   letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
@@ -31,6 +38,16 @@ body {
   min-height: 100vh;
   max-width: 100%;
   overflow-x: clip;
+}
+
+@layer base {
+  :is(h1, h2, h3) { text-wrap: balance; }
+}
+
+@layer utilities {
+  .text-slate-400,
+  .text-zinc-400,
+  .text-gray-400 { color: #716052; }
 }
 
 .no-scrollbar::-webkit-scrollbar,
@@ -460,9 +477,9 @@ body {
 
 /* Shared visual rules for every management page and its existing dialogs. */
 .admin-page-content .admin-page-title {
-  font-size: 1.5rem;
-  line-height: 1.4;
-  font-weight: 600;
+  font-size: 1.625rem;
+  line-height: 1.3;
+  font-weight: 700;
   letter-spacing: -0.025em;
   color: #49362c;
 }

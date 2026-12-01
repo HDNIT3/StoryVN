@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { IllustratedPageBanner } from '@/components/layout/IllustratedPageBanner';
+import rankingsArt from '@/public/image/banners/rankings-spring.webp';
 import { AuthorRankingsSection } from './AuthorRankingsSection';
 import { StoryRankingsSection } from './StoryRankingsSection';
 
@@ -12,21 +14,13 @@ export function RankingsPageView() {
   return (
     <div className="min-h-screen bg-paper pb-16">
       <div className="mx-auto max-w-7xl space-y-8 px-4 pt-8 sm:px-6 sm:pt-12 lg:px-8">
-        <header className="relative overflow-hidden rounded-[2rem] border border-slate-200/70 bg-white px-6 py-8 shadow-[0_24px_70px_-48px_rgba(15,23,42,0.35)] sm:px-10 sm:py-10">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-sky-100/80 blur-3xl" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 left-1/3 h-64 w-64 rounded-full bg-indigo-100/60 blur-3xl" />
-          <div className="relative max-w-3xl">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-700">
-              Khám phá cộng đồng StoryVN
-            </p>
-            <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
-              Bảng xếp hạng
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
-              Theo dõi những truyện và tác giả được yêu thích theo lượt đọc, lượt theo dõi, đánh giá và mua chương.
-            </p>
-          </div>
-        </header>
+        <IllustratedPageBanner
+          headingId="rankings-heading"
+          label="Tuyển chọn từ cộng đồng StoryVN"
+          title="Bảng xếp hạng"
+          description="Tìm truyện được đọc nhiều nhất và những cây bút được theo dõi nhiều nhất. Chọn tiêu chí và khoảng thời gian bạn muốn khám phá."
+          image={rankingsArt}
+        />
 
         <div
           role="group"

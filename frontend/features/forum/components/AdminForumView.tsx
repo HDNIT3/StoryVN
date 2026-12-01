@@ -160,8 +160,8 @@ function PostDetailAndReportsModal({
 
               {/* Title & Rich Content */}
               <div>
-                <h2 className="text-xl font-semibold text-gray-900 leading-snug">{post.title}</h2>
-                <div className="mt-4 rounded-2xl border border-gray-100 p-5 bg-white shadow-admin-card">
+                <h2 className="text-xl font-bold leading-tight text-gray-900 [overflow-wrap:anywhere] [text-wrap:wrap]">{post.title}</h2>
+                <div className="mt-4 max-w-[68ch] rounded-2xl border border-gray-200 bg-white p-4 shadow-admin-card sm:p-5">
                   <ForumContent post={post} />
                 </div>
               </div>

@@ -15,46 +15,27 @@ export function AuthorNewChapterView() {
   const storyParam = searchParams.get("story");
 
   // Fetch author stories
-  const { data: storiesData, isLoading: isLoadingStories } = useMyStories({
+  const { data: storiesData, isLoading: isLoadingStories, isError: storiesError, refetch: refetchStories } = useMyStories({
     limit: 100,
     sortBy: "updatedAt",
   });
   const stories = useMemo(() => storiesData?.items || [], [storiesData]);
 
-  // Selected story
-  const [selectedStoryId, setSelectedStoryId] = useState<string>("");
-  const isStoryInitializedRef = useRef<boolean>(false);
-
-  useEffect(() => {
-    if (stories.length > 0 && !isStoryInitializedRef.current) {
-      isStoryInitializedRef.current = true;
-      if (storyParam) {
-        const found = stories.find(
-          (s) => s.slug === storyParam || s._id === storyParam || s.id === storyParam
-        );
-        if (found) {
-          setSelectedStoryId(found._id || found.id || "");
-          return;
-        }
-      }
-      setSelectedStoryId(stories[0]._id || stories[0].id || "");
-    }
-  }, [stories, storyParam]);
-
-  const currentStory = useMemo(
-    () => stories.find((s) => (s._id || s.id) === selectedStoryId),
-    [stories, selectedStoryId]
-  );
+  const currentStory = stories.find((story) => storyParam &&
+    (story.slug === storyParam || story._id === storyParam || story.id === storyParam)) ?? stories[0];
+  const selectedStoryId = currentStory?._id || currentStory?.id || "";
 
   // Fetch current chapters to auto-calculate chapterNumber
-  const { data: chaptersData } = useStoryChapters(
+  const { data: chaptersData, isPending: isPendingChapters, isError: chapterListError, refetch: refetchChapters } = useStoryChapters(
     { storyId: selectedStoryId },
     Boolean(selectedStoryId)
   );
   const existingChapters = useMemo(() => chaptersData?.items || [], [chaptersData]);
+  const [lastCreated, setLastCreated] = useState<{ storyId: string; number: number }>();
+  const lastNumber = lastCreated?.storyId === selectedStoryId ? lastCreated.number : 0;
+  const chapterNumber = Math.max(lastNumber, ...existingChapters.map((chapter) => chapter.chapterNumber || 0)) + 1;
 
   // Form states
-  const [chapterNumber, setChapterNumber] = useState<number>(1);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [wordCount, setWordCount] = useState(0);
@@ -67,16 +48,6 @@ export function AuthorNewChapterView() {
 
   const [editorKey, setEditorKey] = useState<number>(0);
   const isSubmittedRef = useRef<boolean>(false);
-
-  // Auto assign next chapter number when chapters load
-  useEffect(() => {
-    if (existingChapters.length > 0) {
-      const maxNum = Math.max(...existingChapters.map((c) => c.chapterNumber));
-      setChapterNumber(maxNum + 1);
-    } else {
-      setChapterNumber(1);
-    }
-  }, [existingChapters]);
 
   // Prevent accidental tab closing / reload when writing
   useEffect(() => {
@@ -119,7 +90,7 @@ export function AuthorNewChapterView() {
   };
 
   const handleSubmit = async (action: ChapterAction, continueCreating = false) => {
-    if (!validateForm() || !selectedStoryId) return;
+    if (!validateForm() || !selectedStoryId || !chaptersData) return;
 
     isSubmittedRef.current = true;
     await createChapterMutation.mutateAsync({
@@ -135,7 +106,7 @@ export function AuthorNewChapterView() {
     });
 
     if (continueCreating) {
-      setChapterNumber((prev) => prev + 1);
+      setLastCreated({ storyId: selectedStoryId, number: chapterNumber });
       setTitle("");
       setContent("");
       setScheduledAt("");
@@ -168,7 +139,7 @@ export function AuthorNewChapterView() {
         <div className="flex items-center gap-2.5">
           <button
             type="button"
-            disabled={createChapterMutation.isPending}
+            disabled={createChapterMutation.isPending || !chaptersData}
             onClick={() => handleSubmit("DRAFT")}
             className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition shadow-xs disabled:opacity-50"
           >
@@ -176,7 +147,7 @@ export function AuthorNewChapterView() {
           </button>
           <button
             type="button"
-            disabled={createChapterMutation.isPending}
+            disabled={createChapterMutation.isPending || !chaptersData}
             onClick={() => handleSubmit("SUBMIT")}
             className="px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-xl transition shadow-xs hover:shadow-md disabled:opacity-50"
           >
@@ -206,6 +177,10 @@ export function AuthorNewChapterView() {
           </label>
           {isLoadingStories ? (
             <div className="h-14 bg-slate-200 rounded-2xl animate-pulse" />
+          ) : storiesError && !storiesData ? (
+            <p role="alert" className="text-sm text-red-700">
+              Không thể tải danh sách tác phẩm. <button type="button" className="underline" onClick={() => void refetchStories()}>Thử lại</button>
+            </p>
           ) : stories.length === 0 ? (
             <div className="text-sm text-rose-500">
               Bạn chưa có tác phẩm nào. Vui lòng tạo tác phẩm trước!
@@ -217,11 +192,8 @@ export function AuthorNewChapterView() {
               onSelectStory={(story: StoryItem) => {
                 const newId = story._id || story.id || "";
                 if (newId && newId !== selectedStoryId) {
-                  setSelectedStoryId(newId);
                   setStorySwitchNotice({ title: story.title });
-                  if (story.slug) {
-                    window.history.replaceState(null, "", `/tac-gia/chuong-truyen/them-moi?story=${story.slug}`);
-                  }
+                  window.history.replaceState(null, "", `/tac-gia/chuong-truyen/them-moi?story=${encodeURIComponent(story.slug || newId)}`);
                 }
               }}
             />
@@ -260,7 +232,7 @@ export function AuthorNewChapterView() {
               </label>
               {existingChapters.length > 0 && (
                 <span className="text-[10px] text-sky-600 font-bold bg-sky-50 border border-sky-200/80 px-1.5 py-0.5 rounded">
-                  Tự động: #{Math.max(...existingChapters.map((c) => c.chapterNumber || 0), 0) + 1}
+                  Tự động: #{chapterNumber}
                 </span>
               )}
             </div>
@@ -271,14 +243,18 @@ export function AuthorNewChapterView() {
               <input
                 type="number"
                 min={1}
-                value={chapterNumber}
+                value={chaptersData ? chapterNumber : ""}
                 disabled
                 readOnly
                 title="Số thứ tự chương được cấp tự động theo chương tiếp theo"
                 className="w-full bg-slate-100 border border-slate-200 rounded-xl pl-8 pr-3.5 py-2.5 text-sm font-bold text-slate-600 cursor-not-allowed opacity-80 transition"
               />
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">Tự động gán số chương tiếp theo.</p>
+            {selectedStoryId && isPendingChapters ? (
+              <p role="status" className="mt-1 text-xs text-slate-600">Đang tải số chương tiếp theo…</p>
+            ) : chapterListError && !chaptersData ? (
+              <p role="alert" className="mt-1 text-xs text-red-700">Không thể tải số chương tiếp theo. <button type="button" className="underline" onClick={() => void refetchChapters()}>Thử lại</button></p>
+            ) : <p className="mt-1 text-xs text-slate-600">Tự động gán số chương tiếp theo.</p>}
           </div>
 
           <div className="sm:col-span-3">
@@ -382,7 +358,7 @@ export function AuthorNewChapterView() {
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              disabled={createChapterMutation.isPending}
+              disabled={createChapterMutation.isPending || !chaptersData}
               onClick={() => handleSubmit("DRAFT", false)}
               className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition disabled:opacity-50"
             >
@@ -390,7 +366,7 @@ export function AuthorNewChapterView() {
             </button>
             <button
               type="button"
-              disabled={createChapterMutation.isPending}
+              disabled={createChapterMutation.isPending || !chaptersData}
               onClick={() => handleSubmit("DRAFT", true)}
               className="px-4 py-2 text-xs sm:text-sm font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl transition disabled:opacity-50"
               title="Lưu bản nháp hiện tại và tạo ngay chương tiếp theo"
@@ -399,7 +375,7 @@ export function AuthorNewChapterView() {
             </button>
             <button
               type="button"
-              disabled={createChapterMutation.isPending}
+              disabled={createChapterMutation.isPending || !chaptersData}
               onClick={() => handleSubmit("SUBMIT", false)}
               className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-xl transition shadow-xs hover:shadow-md disabled:opacity-50"
             >

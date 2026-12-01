@@ -13,6 +13,7 @@ export function useAuthorAnalytics(range: { startDate?: string; endDate?: string
     queryFn: async () => (await authorService.getAnalytics(range, storyId)).data,
     enabled: enabled && !!user,
     staleTime: 60 * 1000,
+    refetchOnMount: "always",
     refetchOnWindowFocus: true,
   });
 }
@@ -34,6 +35,7 @@ export function useAuthorOverview(range: { startDate?: string; endDate?: string 
     },
     enabled: enabled && !!user,
     staleTime: 1000 * 60 * 2,
+    refetchOnMount: "always",
   });
 }
 
@@ -87,14 +89,16 @@ export function usePublicAuthorStories(
 }
 
 export function useMyAuthorStatus(enabled = true) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: authorRequestKeys.myStatus,
+    queryKey: [...authorRequestKeys.myStatus, user?._id],
     queryFn: async () => {
       const res = await authorRequestService.getAuthorProfileAndRequestStatus();
       return res.data;
     },
-    enabled,
+    enabled: enabled && Boolean(user?._id),
     staleTime: 1000 * 60 * 2,
+    refetchOnMount: "always",
   });
 }
 
@@ -142,14 +146,15 @@ export function useAuthorRevenueHistory(
   params?: QueryAuthorRevenueParams,
   enabled = true
 ) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: authorKeys.revenueHistory(params as Record<string, unknown>),
+    queryKey: [...authorKeys.revenueHistory(params && { ...params }), user?._id],
     queryFn: async () => {
       const res = await authorService.getAuthorRevenueHistory(params);
       return res.data;
     },
-    enabled,
-    placeholderData: keepPreviousData,
+    enabled: enabled && Boolean(user?._id),
     staleTime: 1000 * 60,
+    refetchOnMount: "always",
   });
 }

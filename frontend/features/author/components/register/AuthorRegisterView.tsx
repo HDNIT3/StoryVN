@@ -25,7 +25,7 @@ export function AuthorRegisterView() {
     }
   }, [user, router]);
 
-  const { data: statusData, isLoading: isLoadingStatus } = useMyAuthorStatus();
+  const { data: statusData, isLoading: isLoadingStatus, isError: statusError, refetch: refetchStatus } = useMyAuthorStatus();
 
   const createMutation = useCreateAuthorRequest();
   const updateMutation = useUpdateAuthorRequest();
@@ -59,6 +59,10 @@ export function AuthorRegisterView() {
           <div className="w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full animate-spin" />
           <p className="text-sm text-zinc-400">Đang kiểm tra trạng thái...</p>
         </div>
+      ) : statusError && !statusData ? (
+        <p role="alert" className="rounded-xl border border-red-200 bg-white p-4 text-sm text-red-700">
+          Không thể kiểm tra trạng thái đăng ký tác giả. <button type="button" className="underline" onClick={() => void refetchStatus()}>Thử lại</button>
+        </p>
       ) : isAuthor && statusData ? (
         <div className="space-y-6">
           <div className="flex items-center gap-3">

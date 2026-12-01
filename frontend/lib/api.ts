@@ -212,11 +212,14 @@ class ApiClient {
         ...fetchOptions,
         headers,
       });
-    } catch (networkError: any) {
+    } catch (networkError: unknown) {
+      if (networkError instanceof Error && networkError.name === "AbortError") {
+        throw networkError;
+      }
       const error: ApiError = {
         message: "Website chưa hoạt động vui lòng chờ",
         statusCode: 0,
-        error: networkError?.message,
+        error: networkError instanceof Error ? networkError.message : undefined,
       };
       if (typeof window !== "undefined") {
         toast.error(error.message);

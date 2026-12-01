@@ -1,15 +1,17 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/lib/context/AuthContext";
 import { toast } from "@/lib/toast";
 import { useForumPosts, useLikePost } from "../queries/useForumQueries";
-import { ForumAuthor, ForumBanner, ForumError, ForumPagination } from "./ForumShared";
+import { ForumAuthor, ForumError, ForumPagination } from "./ForumShared";
 import { ForumContent } from "./ForumContent";
 import { ForumShareModal } from "./ForumShareModal";
 import { ReportContentModal } from "@/features/reports";
 import type { ForumPost } from "../types";
+import forumTeahouse from "@/public/image/banners/forum-teahouse.webp";
 
 type SortMode = "NEWEST" | "POPULAR" | "DISCUSSED";
 
@@ -58,7 +60,7 @@ function ForumCard({
   };
 
   return (
-    <article className="group space-y-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-sky-200 hover:shadow-md sm:p-6">
+    <article className="group min-w-0 space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs transition-all hover:border-sky-200 hover:shadow-md sm:p-6">
       {/* Header Author & Views */}
       <div className="flex items-center justify-between gap-2 min-w-0">
         <div className="min-w-0 flex-1">
@@ -89,16 +91,13 @@ function ForumCard({
         </div>
       </div>
 
-      {/* Title */}
-      <Link href={`/dien-dan/${post.slug || post._id}`} className="block group-hover:text-sky-600 transition">
-        <h3 className="break-words text-lg sm:text-xl font-bold leading-7 text-slate-900 group-hover:text-sky-600 transition">
+      <Link href={`/dien-dan/${post.slug || post._id}`} className="block min-w-0">
+        <h3 className="text-lg font-bold leading-tight text-slate-900 transition group-hover:text-sky-700 [overflow-wrap:anywhere] [text-wrap:wrap] sm:text-xl">
           {post.title}
         </h3>
-      </Link>
-
-      {/* Content Preview */}
-      <Link href={`/dien-dan/${post.slug || post._id}`} className="block">
-        <ForumContent post={post} preview={280} />
+        <div className="mt-2.5 max-w-[68ch] border-l-2 border-slate-200 pl-3 sm:mt-3">
+          <ForumContent post={post} preview={280} />
+        </div>
       </Link>
 
       {/* Footer bar with Likes, Comments, Share */}
@@ -180,6 +179,9 @@ function ForumCard({
 
 export function ForumView() {
   const { isAuthenticated } = useAuth();
+  const createPostHref = isAuthenticated
+    ? "/tai-khoan/bai-viet/them-moi"
+    : "/dang-nhap?returnUrl=/tai-khoan/bai-viet/them-moi";
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [sortMode, setSortMode] = useState<SortMode>("NEWEST");
@@ -224,14 +226,34 @@ export function ForumView() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:px-6">
-      <ForumBanner
-        eyebrow="StoryVN · Diễn đàn cộng đồng"
-        title="Câu chuyện ngoài trang sách"
-        description="Góc giao lưu, chia sẻ cảm nhận giữa độc giả và tác giả, cùng thảo luận về tác phẩm và thế giới văn học."
-      />
+      <header className="story-banner story-banner-illustrated" aria-labelledby="forum-heading">
+        <div className="story-banner-art">
+          <Image
+            src={forumTeahouse}
+            alt=""
+            fill
+            preload
+            placeholder="blur"
+            sizes="(max-width: 1152px) 100vw, 1104px"
+            className="object-cover object-right"
+          />
+        </div>
+        <div className="story-banner-wash" />
+        <div className="story-banner-content">
+          <p className="story-banner-signature">Diễn đàn StoryVN</p>
+          <h1 id="forum-heading">Câu chuyện ngoài trang sách</h1>
+          <p className="story-banner-description">
+            Có chương truyện nào khiến bạn đọc mãi không quên? Chia sẻ cảm nhận, giới thiệu truyện hay và trò chuyện cùng những người mê đọc.
+          </p>
+          <div className="story-banner-actions">
+            <Link href="#thao-luan" className="story-cta">Xem thảo luận</Link>
+            <Link href={createPostHref} className="story-cta story-cta-outline">Viết bài mới</Link>
+          </div>
+        </div>
+      </header>
 
       <div className="grid items-start gap-7 lg:grid-cols-[1fr_300px]">
-        <section className="min-w-0 space-y-5">
+        <section id="thao-luan" aria-label="Thảo luận diễn đàn" className="min-w-0 scroll-mt-24 space-y-5">
           {/* Toolbar: Tabs, Search & Quick Create */}
           <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -366,11 +388,7 @@ export function ForumView() {
               Một cuốn sách hay, một nhân vật đáng nhớ hay một ý tưởng sáng tác mới. Hãy chia sẻ cùng cộng đồng.
             </p>
             <Link
-              href={
-                isAuthenticated
-                  ? "/tai-khoan/bai-viet/them-moi"
-                  : "/dang-nhap?returnUrl=/tai-khoan/bai-viet/them-moi"
-              }
+              href={createPostHref}
               className="mt-5 block rounded-xl bg-sky-500 px-4 py-3 text-center text-sm font-bold text-white shadow-xs transition hover:bg-sky-400"
             >
               + Viết bài mới
