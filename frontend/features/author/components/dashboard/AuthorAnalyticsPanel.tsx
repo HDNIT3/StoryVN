@@ -111,41 +111,36 @@ export function AuthorAnalyticsPanel({
 
   return (
     <div className="w-full min-w-0 space-y-5">
-      {detail && (
-        <section className={panel}>
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-slate-900">
-              Toàn cảnh tác phẩm
-            </h2>
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-500">
-              Số liệu hiện tại / toàn thời gian
-            </span>
-          </div>
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {[
-              [
-                "Lượt đọc toàn thời gian",
-                fmt(data.snapshot.views),
-              ],
-              [
-                "Chương xuất bản / tổng",
-                `${fmt(data.snapshot.publishedChapters)} / ${fmt(data.snapshot.chapters)}`,
-              ],
-              ["Theo dõi truyện", fmt(data.snapshot.follows)],
-              ["Điểm đánh giá", score(data.snapshot.ratingAverage)],
-              ["Số lượt đánh giá", fmt(data.snapshot.ratings)],
-              ["Tổng số từ", fmt(data.snapshot.words)],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-xs text-slate-500">{label}</dt>
-                <dd className="mt-1 text-lg font-bold text-slate-900 tabular-nums">
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
+      <section className={panel}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-slate-900">
+            {detail ? "Toàn cảnh tác phẩm" : "Toàn cảnh sáng tác"}
+          </h2>
+          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-500">
+            Số liệu hiện tại / toàn thời gian
+          </span>
+        </div>
+        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            ["Lượt đọc toàn thời gian", fmt(data.snapshot.views)],
+            [
+              "Chương xuất bản / tổng",
+              `${fmt(data.snapshot.publishedChapters)} / ${fmt(data.snapshot.chapters)}`,
+            ],
+            ["Theo dõi truyện", fmt(data.snapshot.follows)],
+            ["Điểm đánh giá", score(data.snapshot.ratingAverage)],
+            ["Số lượt đánh giá", fmt(data.snapshot.ratings)],
+            ["Tổng số từ", fmt(data.snapshot.words)],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-xs text-slate-500">{label}</dt>
+              <dd className="mt-1 text-lg font-bold text-slate-900 tabular-nums">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {metricCards.map((card) => (
           <AdminMetricCard
@@ -168,7 +163,10 @@ export function AuthorAnalyticsPanel({
               data.growth
                 ? {
                     value: data.growth[card.key],
-                    label: card.key === "ratings" ? "lượt đánh giá so với kỳ trước" : "so với kỳ trước cùng độ dài",
+                    label:
+                      card.key === "ratings"
+                        ? "lượt đánh giá so với kỳ trước"
+                        : "so với kỳ trước cùng độ dài",
                     isPositive: data.growth[card.key] >= 0,
                   }
                 : undefined

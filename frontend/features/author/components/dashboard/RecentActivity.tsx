@@ -2,14 +2,11 @@
 
 import React from "react";
 import Link from "next/link";
-import type {
-  AuthorRecentCommentItem,
-  AuthorRecentNotificationItem,
-} from "../../types";
+import { AuthorNotificationsPanel } from "./AuthorNotificationsPanel";
+import type { AuthorRecentCommentItem } from "../../types";
 
 interface RecentActivityProps {
   comments?: AuthorRecentCommentItem[];
-  notifications?: AuthorRecentNotificationItem[];
   isLoading?: boolean;
 }
 
@@ -33,26 +30,8 @@ function formatTimeAgo(dateStr?: string): string {
   }
 }
 
-function getNotificationIcon(type?: string): string {
-  switch (type) {
-    case "NEW_CHAPTER":
-      return "📖";
-    case "STORY_MILESTONE":
-      return "🎉";
-    case "COMMENT":
-    case "COMMENT_REPLY":
-      return "💬";
-    case "WALLET":
-    case "COIN":
-      return "💰";
-    default:
-      return "📢";
-  }
-}
-
 export function RecentActivity({
   comments = [],
-  notifications = [],
   isLoading = false,
 }: RecentActivityProps) {
   return (
@@ -75,7 +54,10 @@ export function RecentActivity({
         {isLoading ? (
           <div className="divide-y divide-slate-100">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="p-4 flex items-start gap-3.5 animate-pulse">
+              <div
+                key={i}
+                className="p-4 flex items-start gap-3.5 animate-pulse"
+              >
                 <div className="w-10 h-10 rounded-full bg-slate-200 shrink-0" />
                 <div className="flex-1 space-y-2">
                   <div className="h-3 bg-slate-200 rounded w-2/3" />
@@ -93,14 +75,14 @@ export function RecentActivity({
               Chưa có bình luận nào
             </p>
             <p className="text-xs text-slate-500 mt-1">
-              Khi độc giả bình luận ở tác phẩm hoặc chương truyện của bạn, nội dung sẽ hiển thị tại đây.
+              Khi độc giả bình luận ở tác phẩm hoặc chương truyện của bạn, nội
+              dung sẽ hiển thị tại đây.
             </p>
           </div>
         ) : (
           <div className="divide-y divide-slate-100">
             {comments.map((comment) => {
-              const displayName =
-                comment.user?.displayName || "Độc giả";
+              const displayName = comment.user?.displayName || "Độc giả";
               const storyTitle = comment.story?.title || "Tác phẩm";
               const storySlug = comment.story?.slug || "";
               const chapterNum = comment.chapter?.chapterNumber;
@@ -108,8 +90,8 @@ export function RecentActivity({
                 storySlug && chapterNum
                   ? `/truyen/${storySlug}/chuong/${chapterNum}`
                   : storySlug
-                  ? `/truyen/${storySlug}`
-                  : "/tac-gia/tac-pham";
+                    ? `/truyen/${storySlug}`
+                    : "/tac-gia/tac-pham";
 
               return (
                 <div
@@ -156,87 +138,7 @@ export function RecentActivity({
         )}
       </div>
 
-      {/* Notifications & Recent Milestones */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden min-w-0">
-        <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-4 border-b border-slate-100">
-          <h3 className="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2 truncate">
-            <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-            <span className="truncate">Hoạt động & Thông báo</span>
-          </h3>
-          <Link
-            href="/tac-gia/chuong-truyen"
-            className="text-xs font-semibold text-sky-600 hover:text-sky-700 transition shrink-0"
-          >
-            Quản lý chương →
-          </Link>
-        </div>
-
-        {isLoading ? (
-          <div className="divide-y divide-slate-100">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="p-4 flex items-start gap-3.5 animate-pulse">
-                <div className="w-10 h-10 rounded-xl bg-slate-200 shrink-0" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-3.5 bg-slate-200 rounded w-3/4" />
-                  <div className="h-3 bg-slate-100 rounded w-1/2" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : notifications.length === 0 ? (
-          <div className="p-8 text-center">
-            <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-2.5 text-xl">
-              🔔
-            </div>
-            <p className="text-xs sm:text-sm font-semibold text-slate-700">
-              Chưa có thông báo mới
-            </p>
-            <p className="text-xs text-slate-500 mt-1">
-              Các thông báo duyệt chương, cột mốc lượt đọc và tương tác mới sẽ xuất hiện tại đây.
-            </p>
-          </div>
-        ) : (
-          <div className="divide-y divide-slate-100">
-            {notifications.map((notif) => {
-              const href =
-                notif.storySlug && notif.chapterNumber
-                  ? `/truyen/${notif.storySlug}/chuong/${notif.chapterNumber}`
-                  : notif.storySlug
-                  ? `/truyen/${notif.storySlug}`
-                  : null;
-
-              const inner = (
-                <div className="p-4 flex items-start gap-3.5 hover:bg-slate-50/50 transition">
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0 text-lg">
-                    {getNotificationIcon(notif.type)}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-slate-800 mb-0.5 leading-snug break-words">
-                      {notif.title}
-                    </p>
-                    {notif.message && (
-                      <p className="text-xs text-slate-600 mb-1 leading-relaxed break-words">
-                        {notif.message}
-                      </p>
-                    )}
-                    <span className="text-[11px] text-slate-400">
-                      {formatTimeAgo(notif.createdAt)}
-                    </span>
-                  </div>
-                </div>
-              );
-
-              return href ? (
-                <Link key={notif._id} href={href} className="block">
-                  {inner}
-                </Link>
-              ) : (
-                <div key={notif._id}>{inner}</div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <AuthorNotificationsPanel />
     </div>
   );
 }
