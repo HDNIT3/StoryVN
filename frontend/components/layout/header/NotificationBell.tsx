@@ -1,23 +1,26 @@
 "use client";
 
-import React, {
-  useState,
-  useRef,
-  useEffect,
-  useCallback,
-} from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/lib/context/AuthContext";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { toast } from "@/lib/toast";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { notificationService, notificationKeys } from "@/features/notifications";
-import { commentService } from "@/features/comments";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  useMyNotifications,
+  useUnreadNotificationsCount,
+  notificationService,
+  notificationKeys,
+} from "@/features/notifications";
 import type { Notification } from "@/features/notifications";
+import { useNotificationNavigation } from "@/features/notifications/hooks/useNotificationNavigation";
 import { NotificationDropdown } from "./NotificationDropdown";
 
 function BellIcon({ className = "" }: { className?: string }) {
   return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg
+      className={className}
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -61,22 +64,12 @@ export function NotificationBell({
     };
   }, []);
 
-  const { data: unreadData } = useQuery({
-    queryKey: notificationKeys.unreadCount,
-    queryFn: () => notificationService.getUnreadCount(),
-    refetchInterval: 30_000,
-    staleTime: 15_000,
-  });
-
-  const { data: listData, isLoading } = useQuery({
-    queryKey: notificationKeys.list({ page: 1, limit: 20 }),
-    queryFn: () => notificationService.getMyNotifications({ page: 1, limit: 20 }),
-    enabled: isOpen,
-    staleTime: 10_000,
-  });
-
-  const unreadCount = unreadData?.data?.unreadCount ?? 0;
-  const notifications: Notification[] = listData?.data?.items ?? [];
+  const { data: unreadCount = 0 } = useUnreadNotificationsCount();
+  const { data: listData, isLoading } = useMyNotifications(
+    { page: 1, limit: 20 },
+    isOpen,
+  );
+  const notifications = listData?.items ?? [];
 
   const markOneMutation = useMutation({
     mutationFn: (id: string) => notificationService.markOneAsRead(id),
@@ -113,7 +106,10 @@ export function NotificationBell({
   useEffect(() => {
     if (!isOpen) return;
     function handleClickOutside(e: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
         setIsOpen(false);
       }
     }
@@ -125,157 +121,21 @@ export function NotificationBell({
     (id: string) => {
       markOneMutation.mutate(id);
     },
-    [markOneMutation]
+    [markOneMutation],
   );
 
   const handleDelete = useCallback(
     (id: string) => {
       deleteOneMutation.mutate(id);
     },
-    [deleteOneMutation]
+    [deleteOneMutation],
   );
 
-  const router = useRouter();
-  const { user } = useAuth();
-
-  const handleNavigate = useCallback(
-    async (notification: Notification) => {
-      setIsOpen(false);
-      if (notification.type === "SYSTEM") {
-        const ref = notification.referenceId ? String(notification.referenceId) : "";
-        if (ref.startsWith("withdrawal:")) {
-          router.push("/tac-gia/doanh-thu");
-          return;
-        }
-        if (ref.startsWith("support-admin:")) {
-          router.push("/quan-ly/ho-tro");
-          return;
-        }
-        if (ref.startsWith("support-user:")) {
-          const code = ref.replace("support-user:", "");
-          router.push(`/ho-tro?tab=inbox&code=${encodeURIComponent(code)}`);
-          return;
-        }
-      }
-
-      if (notification.type === "MODERATION") {
-        if (user?.role === "ADMIN" || user?.role === "MANAGER") {
-          router.push("/quan-ly/duyet-tac-gia");
-        } else {
-          router.push("/tac-gia/dang-ky");
-        }
-        return;
-      }
-
-      if (notification.type === "NEW_CHAPTER") {
-        const storySlug =
-          typeof notification.storyId === "object" && notification.storyId !== null
-            ? notification.storyId.slug
-            : notification.storyId;
-        const chapterNum =
-          typeof notification.chapterId === "object" && notification.chapterId !== null
-            ? notification.chapterId.chapterNumber
-            : null;
-
-        if (storySlug) {
-          if (chapterNum) {
-            router.push(`/truyen/${storySlug}/chuong/${chapterNum}`);
-          } else {
-            router.push(`/truyen/${storySlug}`);
-          }
-        }
-        return;
-      }
-
-      if (notification.type === "FORUM") {
-        const ref = notification.referenceId ? String(notification.referenceId) : "";
-        if (ref.includes(":")) {
-          const [forumPostId, commentId] = ref.split(":");
-          router.push(`/dien-dan/${forumPostId}?commentId=${commentId}#comment-${commentId}`);
-        } else if (ref) {
-          router.push(`/dien-dan/${ref}`);
-        } else {
-          router.push("/dien-dan");
-        }
-        return;
-      }
-
-      if (notification.type === "COMMENT" || notification.type === "REPLY") {
-        const commentId = notification.referenceId;
-        let storySlug =
-          typeof notification.storyId === "object" && notification.storyId !== null
-            ? notification.storyId.slug
-            : (notification.storyId as string | undefined);
-        let chapterNum =
-          typeof notification.chapterId === "object" && notification.chapterId !== null
-            ? notification.chapterId.chapterNumber
-            : null;
-        let parentId: string | null = null;
-
-        if (commentId) {
-          try {
-            const commentRes = await commentService.getCommentById(commentId);
-            const commentData = commentRes?.data as {
-              parentId?: string | { _id: string } | null;
-              storyId?: string | { slug: string } | null;
-              chapterId?: string | { chapterNumber: number } | null;
-            } | undefined;
-            if (commentData) {
-              if (commentData.parentId) {
-                parentId = typeof commentData.parentId === "object" ? commentData.parentId._id : commentData.parentId;
-              }
-              if (commentData.storyId && typeof commentData.storyId === "object") {
-                storySlug = commentData.storyId.slug;
-              }
-              if (commentData.chapterId && typeof commentData.chapterId === "object") {
-                chapterNum = commentData.chapterId.chapterNumber;
-              }
-            }
-          } catch {
-            // fallback to notification fields
-          }
-        }
-
-        if (storySlug) {
-          const queryParams = new URLSearchParams();
-          if (commentId) queryParams.set("commentId", commentId);
-          if (parentId) queryParams.set("parentId", parentId);
-
-          if (chapterNum) {
-            const hash = commentId ? `#comment-${commentId}` : "";
-            router.push(`/truyen/${storySlug}/chuong/${chapterNum}?${queryParams.toString()}${hash}`);
-          } else {
-            queryParams.set("tab", "comments");
-            const hash = commentId ? `#comment-${commentId}` : "";
-            router.push(`/truyen/${storySlug}?${queryParams.toString()}${hash}`);
-          }
-        }
-        return;
-      }
-
-      if (notification.type === "FOLLOW") {
-        const storySlug =
-          typeof notification.storyId === "object" && notification.storyId !== null
-            ? notification.storyId.slug
-            : notification.storyId;
-        if (storySlug) {
-          router.push(`/truyen/${storySlug}`);
-        } else {
-          router.push("/ho-so");
-        }
-        return;
-      }
-
-      if (notification.storyId) {
-        const storySlug =
-          typeof notification.storyId === "object" && notification.storyId !== null
-            ? notification.storyId.slug
-            : notification.storyId;
-        router.push(`/truyen/${storySlug}`);
-      }
-    },
-    [router, user]
-  );
+  const navigateNotification = useNotificationNavigation();
+  const handleNavigate = (notification: Notification) => {
+    setIsOpen(false);
+    void navigateNotification(notification);
+  };
 
   const iconSize = {
     sm: "w-4 h-4",
@@ -300,7 +160,10 @@ export function NotificationBell({
     : "sm:right-0 sm:left-auto sm:top-full sm:mt-2";
 
   return (
-    <div ref={dropdownRef} className={`relative inline-block shrink-0 ${className}`}>
+    <div
+      ref={dropdownRef}
+      className={`relative inline-block shrink-0 ${className}`}
+    >
       {/* Bell Button */}
       <button
         id="notification-bell-btn"
@@ -318,8 +181,8 @@ export function NotificationBell({
             isOpen
               ? "bg-sky-50 text-sky-600"
               : isRinging
-              ? "text-amber-600 bg-amber-50 ring-2 ring-amber-300"
-              : "text-zinc-600 hover:text-sky-600 hover:bg-sky-50"
+                ? "text-amber-600 bg-amber-50 ring-2 ring-amber-300"
+                : "text-zinc-600 hover:text-sky-600 hover:bg-sky-50"
           }
         `}
       >
@@ -328,8 +191,8 @@ export function NotificationBell({
             isRinging
               ? "animate-bell-ring text-amber-500"
               : isOpen
-              ? "rotate-12"
-              : ""
+                ? "rotate-12"
+                : ""
           }`}
         />
 
@@ -342,7 +205,9 @@ export function NotificationBell({
             {isRinging && (
               <span className="absolute inset-0 rounded-full bg-red-400 animate-ping opacity-75" />
             )}
-            <span className="relative z-10">{unreadCount > 99 ? "99+" : unreadCount}</span>
+            <span className="relative z-10">
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
           </span>
         )}
       </button>
