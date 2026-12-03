@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export function BrandMark({
   compact = false,
-  tagline = "Nền tảng đọc truyện số 1",
+  tagline = "Nền tảng đọc truyện trực tuyến",
 }: {
   compact?: boolean;
   tagline?: string;

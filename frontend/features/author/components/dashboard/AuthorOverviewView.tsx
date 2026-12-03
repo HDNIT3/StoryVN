@@ -10,6 +10,7 @@ import type { AuthorAnalyticsData } from "../../types/analytics.types";
 import { AuthorAnalyticsReport } from "./AuthorAnalyticsReport";
 import { MyStoriesPreview } from "./MyStoriesPreview";
 import { RecentActivity } from "./RecentActivity";
+import { AuthorNotificationsPanel } from "./AuthorNotificationsPanel";
 import { StoryViewsAnalyticsModal } from "../stories/StoryViewsAnalyticsModal";
 
 export function AuthorOverviewView() {
@@ -92,7 +93,7 @@ export function AuthorOverviewView() {
           onEdit={edit}
         />
       )}
-      {dateRange.isValid && (
+      {dateRange.isValid ? (
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-bold text-slate-900">
@@ -106,24 +107,28 @@ export function AuthorOverviewView() {
             </Link>
           </div>
           {isError ? (
-            <p role="alert" className="text-sm text-red-600">
-              Không thể tải hoạt động.{" "}
-              <button
-                type="button"
-                onClick={() => refetch()}
-                className="underline"
-              >
-                Thử lại
-              </button>
-            </p>
+            <div className="space-y-4">
+              <p role="alert" className="text-sm text-red-600">
+                Không thể tải hoạt động.{" "}
+                <button
+                  type="button"
+                  onClick={() => refetch()}
+                  className="underline"
+                >
+                  Thử lại
+                </button>
+              </p>
+              <AuthorNotificationsPanel />
+            </div>
           ) : (
             <RecentActivity
               comments={overview?.recentComments}
-              notifications={overview?.recentNotifications}
               isLoading={isLoading}
             />
           )}
         </section>
+      ) : (
+        <AuthorNotificationsPanel />
       )}
       <StoryViewsAnalyticsModal
         story={selectedStory}
