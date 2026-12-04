@@ -61,7 +61,7 @@ export function AuthorNotificationsPanel() {
   return (
     <section
       aria-label="Thông báo của bạn"
-      className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs"
+      className="min-w-0 overflow-hidden rounded-md border border-slate-200/90 bg-white shadow-xs"
     >
       <div className="space-y-3 border-b border-slate-100 p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">

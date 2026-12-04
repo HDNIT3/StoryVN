@@ -25,7 +25,7 @@ const colors: Record<string, string> = {
   REJECTED: "#f43f5e",
 };
 const panel =
-  "rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs min-w-0";
+  "rounded-md border border-slate-200 bg-white p-4 sm:p-5 shadow-xs min-w-0";
 
 function ChartSection({
   title,
@@ -144,6 +144,8 @@ export function AuthorAnalyticsPanel({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {metricCards.map((card) => (
           <AdminMetricCard
+            compactCorners
+            comparisonLabel={data.growth ? "Kỳ trước bằng 0; chưa tính tỷ lệ" : "Toàn bộ thời gian"}
             key={card.key}
             label={card.label}
             value={card.value}
@@ -160,14 +162,14 @@ export function AuthorAnalyticsPanel({
             }
             sparklineData={timeline.map((point) => point[card.key])}
             trend={
-              data.growth
+              data.growth && data.growth[card.key] !== null
                 ? {
-                    value: data.growth[card.key],
+                    value: data.growth[card.key]!,
                     label:
                       card.key === "ratings"
                         ? "lượt đánh giá so với kỳ trước"
                         : "so với kỳ trước cùng độ dài",
-                    isPositive: data.growth[card.key] >= 0,
+                    isPositive: data.growth[card.key]! >= 0,
                   }
                 : undefined
             }

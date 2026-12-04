@@ -208,25 +208,14 @@ export function AuthorProfileHeader({
               </span>
             </div>
 
-            {totalChaptersCount > 0 ? (
-              <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE7DF] text-center sm:text-left">
-                <span className="text-[11px] font-medium text-stone-500 block uppercase tracking-wider">
-                  Số chương
-                </span>
-                <span className="text-lg sm:text-xl font-bold text-stone-900 mt-0.5 block">
-                  {totalChaptersCount}
-                </span>
-              </div>
-            ) : (
-              <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE7DF] text-center sm:text-left">
-                <span className="text-[11px] font-medium text-stone-500 block uppercase tracking-wider">
-                  Đánh giá
-                </span>
-                <span className="text-lg sm:text-xl font-bold text-amber-600 mt-0.5 block">
-                  {author.ratingAverage > 0 ? `${author.ratingAverage.toFixed(1)} ⭐` : "5.0 ⭐"}
-                </span>
-              </div>
-            )}
+            <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE7DF] text-center sm:text-left">
+              <span className="text-[11px] font-medium text-stone-500 block uppercase tracking-wider">
+                Số chương
+              </span>
+              <span className="text-lg sm:text-xl font-bold text-stone-900 mt-0.5 block">
+                {totalChaptersCount}
+              </span>
+            </div>
 
             <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE7DF] text-center sm:text-left">
               <span className="text-[11px] font-medium text-stone-500 block uppercase tracking-wider">

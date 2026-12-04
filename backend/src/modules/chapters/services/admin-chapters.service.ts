@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
   Optional,
@@ -44,6 +45,41 @@ export class AdminChaptersService {
     @Optional()
     private readonly chapterReleaseService?: ChapterReleaseService,
   ) {}
+
+  private async loadModeration(id: string): Promise<ChapterDocument> {
+    const stored = await this.chapterModel.findById(id).select('+revisions').lean();
+    if (!stored) throw new NotFoundException(ErrorCode.CHAPTER_NOT_FOUND);
+    const document = this.chapterModel.hydrate(stored);
+    if (!document.revisions) document.revisions = [];
+    this.prepareModeration(document, stored);
+    return document;
+  }
+
+  private prepareModeration(
+    document: ChapterDocument,
+    stored: { status: string; updatedAt?: Date; revisions?: unknown } = document.toObject(),
+  ) {
+    const pending = getLatestRevisionWithStatus(document.revisions || [], [RevisionStatus.PENDING_REVIEW]);
+    if (document.status !== ChapterStatus.PENDING_REVIEW && !pending) {
+      throw new ConflictException('Nội dung không còn chờ duyệt. Vui lòng tải lại.');
+    }
+    document.$where = {
+      status: stored.status,
+      updatedAt: stored.updatedAt,
+      revisions: Object.prototype.hasOwnProperty.call(stored, 'revisions') ? stored.revisions : { $exists: false },
+    };
+  }
+
+  private async saveModeration(document: ChapterDocument) {
+    try {
+      await document.save();
+    } catch (error) {
+      if (['DocumentNotFoundError', 'VersionError'].includes((error as Error).name)) {
+        throw new ConflictException('Nội dung vừa thay đổi. Vui lòng tải lại trước khi duyệt.');
+      }
+      throw error;
+    }
+  }
 
   /**
    * Helper cập nhật thống kê hiển thị cho độc giả trong Story:
@@ -354,12 +390,7 @@ export class AdminChaptersService {
       throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
     }
 
-    const chapter = await this.chapterModel
-      .findById(id)
-      .select('+revisions');
-    if (!chapter) {
-      throw new NotFoundException(ErrorCode.CHAPTER_NOT_FOUND);
-    }
+    const chapter = await this.loadModeration(id);
 
     const story = await this.storyModel.findById(chapter.storyId);
     if (!story) {
@@ -393,7 +424,7 @@ export class AdminChaptersService {
       pendingRevision.updatedAt = new Date();
 
       trimRevisions(revisions);
-      await chapter.save();
+      await this.saveModeration(chapter);
       await this.updateStoryStats(story._id);
 
       try {
@@ -479,7 +510,7 @@ export class AdminChaptersService {
       trimRevisions(revisions);
     }
 
-    await chapter.save();
+    await this.saveModeration(chapter);
 
     await this.updateStoryStats(story._id);
 
@@ -526,12 +557,7 @@ export class AdminChaptersService {
       throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
     }
 
-    const chapter = await this.chapterModel
-      .findById(id)
-      .select('+revisions');
-    if (!chapter) {
-      throw new NotFoundException(ErrorCode.CHAPTER_NOT_FOUND);
-    }
+    const chapter = await this.loadModeration(id);
 
     const story = await this.storyModel.findById(chapter.storyId);
     if (!story) {
@@ -550,7 +576,7 @@ export class AdminChaptersService {
       pendingRevision.reviewerId = new Types.ObjectId(reviewerId);
       pendingRevision.reviewedAt = new Date();
       pendingRevision.updatedAt = new Date();
-      await chapter.save();
+      await this.saveModeration(chapter);
 
       try {
         await this.notificationsService.create({
@@ -573,7 +599,7 @@ export class AdminChaptersService {
 
     chapter.status = ChapterStatus.REJECTED;
     chapter.rejectReason = dto.reason.trim();
-    await chapter.save();
+    await this.saveModeration(chapter);
 
     await this.updateStoryStats(story._id);
 

@@ -16,7 +16,7 @@ export interface AuthorAnalyticsData {
     endDate: string | null;
   };
   period: AuthorAnalyticsMetrics & { ratingAverage: number | null };
-  growth: Record<keyof AuthorAnalyticsMetrics, number> | null;
+  growth: Record<keyof AuthorAnalyticsMetrics, number | null> | null;
   snapshot: {
     stories: number;
     chapters: number;

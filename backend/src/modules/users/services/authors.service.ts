@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { buildPaginationMeta, PaginatedResult } from '../../../common/dto/pagination.dto.js';
@@ -245,17 +245,23 @@ export class AuthorsService {
         $group: {
           _id: null,
           totalViews: { $sum: '$stats.viewCount' },
-          totalRatings: { $sum: '$stats.ratingCount' },
-          avgRating: { $avg: '$stats.ratingAverage' },
+          totalChapters: { $sum: '$stats.chapterCount' },
+          storyIds: { $push: '$_id' },
         },
       },
     ]);
 
     const aggregateResult = storyStatsAggregate[0] || {
       totalViews: 0,
-      totalRatings: 0,
-      avgRating: 5.0,
+      totalChapters: 0,
+      storyIds: [],
     };
+    const ratingStats = aggregateResult.storyIds.length
+      ? await this.storyRatingModel.aggregate([
+          { $match: { storyId: { $in: aggregateResult.storyIds }, status: StoryRatingStatus.VISIBLE } },
+          { $group: { _id: null, average: { $avg: '$rating' }, count: { $sum: 1 } } },
+        ])
+      : [];
 
     const penName =
       authorProfile?.penName || user.displayName;
@@ -265,17 +271,11 @@ export class AuthorsService {
     const website = authorProfile?.website || null;
     const socialLinks = authorProfile?.socialLinks || {};
     const followerCount = authorProfile?.followerCount ?? 0;
-    const totalViews =
-      authorProfile?.totalViews && authorProfile.totalViews > 0
-        ? authorProfile.totalViews
-        : aggregateResult.totalViews;
-    const storyCount =
-      authorProfile?.storyCount && authorProfile.storyCount > 0
-        ? authorProfile.storyCount
-        : totalPublishedStories;
-    const ratingAverage = Number(
-      (aggregateResult.avgRating || 5.0).toFixed(1),
-    );
+    const totalViews = aggregateResult.totalViews;
+    const storyCount = totalPublishedStories;
+    const ratingAverage = ratingStats[0]?.count
+      ? Number(ratingStats[0].average.toFixed(2))
+      : null;
 
     // Thông tin tài khoản ngân hàng để phục vụ độc giả ủng hộ (Donate / Tip)
     const donateInfo = {
@@ -297,6 +297,7 @@ export class AuthorsService {
       followerCount,
       storyCount,
       totalViews,
+      totalChapters: aggregateResult.totalChapters,
       ratingAverage,
       counts: {
         all: totalPublishedStories,
@@ -333,7 +334,7 @@ export class AuthorsService {
     }
 
     if (query.search && query.search.trim()) {
-      filter.title = { $regex: query.search.trim(), $options: 'i' };
+      filter.title = { $regex: query.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
     }
 
     const sort: any = {};
@@ -669,13 +670,26 @@ export class AuthorsService {
       profiles = allMatchedProfiles.slice(skip, skip + limit);
     } else {
       [profiles, totalItems] = await Promise.all([
-        this.authorProfileModel
-          .find(profileFilter)
-          .sort(sort)
-          .skip(skip)
-          .limit(limit)
-          .lean()
-          .exec(),
+        this.authorProfileModel.aggregate([
+          { $match: profileFilter },
+          { $lookup: {
+            from: 'stories',
+            let: { authorId: '$userId' },
+            pipeline: [
+              { $match: { $expr: { $eq: ['$authorId', '$$authorId'] }, status: StoryStatus.PUBLISHED, visibility: StoryVisibility.PUBLIC } },
+              { $group: { _id: null, count: { $sum: 1 }, totalViews: { $sum: '$stats.viewCount' } } },
+            ],
+            as: 'publicStoryCounts',
+          } },
+          { $set: {
+            storyCount: { $ifNull: [{ $arrayElemAt: ['$publicStoryCounts.count', 0] }, 0] },
+            totalViews: { $ifNull: [{ $arrayElemAt: ['$publicStoryCounts.totalViews', 0] }, 0] },
+          } },
+          { $unset: 'publicStoryCounts' },
+          { $sort: { ...sort, _id: 1 } },
+          { $skip: skip },
+          { $limit: limit },
+        ]),
         this.authorProfileModel.countDocuments(profileFilter),
       ]);
     }
@@ -755,12 +769,8 @@ export class AuthorsService {
         .slice(0, 3)
         .map((item) => item.genre);
 
-      const effectiveStoryCount =
-        p.storyCount && p.storyCount > 0 ? p.storyCount : authorStories.length;
-      const effectiveTotalViews =
-        p.totalViews && p.totalViews > 0
-          ? p.totalViews
-          : totalViewsFromStories;
+      const effectiveStoryCount = authorStories.length;
+      const effectiveTotalViews = totalViewsFromStories;
 
       return {
         _id: p._id,
@@ -1274,6 +1284,16 @@ export class AuthorsService {
     userId: string,
     options?: { page?: number; limit?: number; search?: string; storyId?: string },
   ) {
+    if (options?.search !== undefined &&
+        (typeof options.search !== 'string' || options.search.length > 200)) {
+      throw new BadRequestException('Từ khóa tìm kiếm tối đa 200 ký tự');
+    }
+    const search = options?.search?.trim();
+    const storyId = options?.storyId;
+    if (storyId !== undefined &&
+        (typeof storyId !== 'string' || !Types.ObjectId.isValid(storyId))) {
+      throw new BadRequestException('Mã tác phẩm không hợp lệ');
+    }
     const authorObjId = new Types.ObjectId(userId);
     const page = Math.max(1, Number(options?.page) || 1);
     const limit = Math.min(50, Math.max(1, Number(options?.limit) || 20));
@@ -1292,13 +1312,15 @@ export class AuthorsService {
     let targetStoryIds = authorStories.map((s) => s._id);
 
     // Lọc theo tác phẩm nếu có
-    if (options?.storyId && Types.ObjectId.isValid(options.storyId)) {
+    if (storyId !== undefined) {
+      const normalizedStoryId = new Types.ObjectId(storyId).toHexString();
       const filtered = targetStoryIds.filter(
-        (id) => id.toString() === options.storyId,
+        (id) => id.toString() === normalizedStoryId,
       );
-      if (filtered.length > 0) {
-        targetStoryIds = filtered;
+      if (filtered.length === 0) {
+        throw new NotFoundException('Không tìm thấy tác phẩm thuộc tài khoản của bạn');
       }
+      targetStoryIds = filtered;
     }
 
     if (targetStoryIds.length === 0 || !this.chapterUnlockModel) {
@@ -1416,8 +1438,9 @@ export class AuthorsService {
     // 4. Lọc bản ghi lịch sử theo từ khóa tìm kiếm (tên chương, số chương, tên độc giả)
     const filter: any = { chapterId: { $in: chapterIds } };
 
-    if (options?.search && options.search.trim()) {
-      const kw = options.search.trim();
+    if (search) {
+      const kw = search;
+      const escapedKeyword = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const matchedChapterIds = chapters
         .filter(
           (c) =>
@@ -1429,7 +1452,7 @@ export class AuthorsService {
       const matchedUsers = await this.userModel
         .find({
           $or: [
-            { displayName: { $regex: kw, $options: 'i' } },
+            { displayName: { $regex: escapedKeyword, $options: 'i' } },
           ],
         })
         .select('_id')

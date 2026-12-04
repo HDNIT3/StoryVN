@@ -710,7 +710,7 @@ export class CommentsService {
 
     const comment = await this.commentModel
       .findById(commentId)
-      .populate('userId', 'displayName avatarUrl role email')
+      .populate('userId', 'displayName avatarUrl role')
       .populate('replyToUserId', 'displayName avatarUrl role')
       .populate('storyId', 'title slug coverUrl authorId')
       .populate('forumPostId', 'title slug userId')

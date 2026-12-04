@@ -176,7 +176,8 @@ export interface PublicAuthorProfile {
   followerCount: number;
   storyCount: number;
   totalViews: number;
-  ratingAverage: number;
+  totalChapters: number;
+  ratingAverage: number | null;
   counts: {
     all: number;
     ongoing: number;
