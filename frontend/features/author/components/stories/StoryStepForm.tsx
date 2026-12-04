@@ -102,8 +102,10 @@ export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormPro
   const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   // Categories & Tags
-  const { data: apiCategories = [] } = useAllCategories();
-  const { data: tagsData } = useTags({ all: true });
+  const categoriesQuery = useAllCategories();
+  const tagsQuery = useTags({ all: true });
+  const apiCategories = categoriesQuery.data || [];
+  const tagsData = tagsQuery.data;
   const apiTags = tagsData?.items || [];
 
   const savedGenres = initialStory?.genreIds?.map((genre) =>
@@ -126,10 +128,10 @@ export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormPro
   if (!initialStory?.hiddenByModerator && visibility !== savedVisibility) settings.visibility = visibility;
   if (slug.trim() !== (initialStory?.slug ?? "") && slug.trim()) settings.slug = slug.trim();
   if (!sameSelection(resolvedGenreIds, resolveSelection(savedGenres, apiCategories))) {
-    settings.genreIds = resolvedGenreIds.filter((id) => /^[a-f\d]{24}$/i.test(id));
+    settings.genreIds = resolvedGenreIds;
   }
   if (!sameSelection(resolvedTagIds, resolveSelection(savedTags, apiTags))) {
-    settings.tagIds = resolvedTagIds.filter((id) => /^[a-f\d]{24}$/i.test(id));
+    settings.tagIds = resolvedTagIds;
   }
   const settingsChanged = Object.keys(settings).length > 0;
   const contentChanges: UpdateStoryPayload = {};
@@ -225,6 +227,19 @@ export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormPro
   const handleSubmit = async (action?: "DRAFT" | "SUBMIT") => {
     if ((!isEdit || contentChanged) && title.trim().length < 2) {
       toast.error("Tên tác phẩm phải từ 2 ký tự trở lên");
+      return;
+    }
+
+    const checkGenres = !isEdit || genreSelection !== null;
+    const checkTags = !isEdit || tagSelection !== null;
+    if ((checkGenres && (categoriesQuery.isPending || categoriesQuery.isError)) ||
+        (checkTags && (tagsQuery.isPending || tagsQuery.isError))) {
+      toast.error("Chưa tải được thể loại hoặc thẻ. Vui lòng thử tải lại trước khi lưu.");
+      return;
+    }
+    if ((checkGenres && resolvedGenreIds.some((id) => !apiCategories.some((item) => item._id === id))) ||
+        (checkTags && resolvedTagIds.some((id) => !apiTags.some((item) => item._id === id)))) {
+      toast.error("Có thể loại hoặc thẻ không còn trong danh sách. Vui lòng chọn lại.");
       return;
     }
 
@@ -520,21 +535,27 @@ export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormPro
       )}
 
       {/* Modals */}
-      <GenrePickerModal
+      {genreModalOpen && <GenrePickerModal
         isOpen={genreModalOpen}
         onClose={() => setGenreModalOpen(false)}
         availableGenres={apiCategories}
+        loading={categoriesQuery.isPending}
+        error={categoriesQuery.isError}
+        onRetry={() => { void categoriesQuery.refetch(); }}
         selectedGenres={selectedGenres}
         onConfirm={setGenreSelection}
-      />
+      />}
 
-      <TagPickerModal
+      {tagModalOpen && <TagPickerModal
         isOpen={tagModalOpen}
         onClose={() => setTagModalOpen(false)}
         availableTags={apiTags}
+        loading={tagsQuery.isPending}
+        error={tagsQuery.isError}
+        onRetry={() => { void tagsQuery.refetch(); }}
         selectedTags={selectedTags}
         onConfirm={setTagSelection}
-      />
+      />}
 
       <ImageCropperModal
         isOpen={cropperOpen}

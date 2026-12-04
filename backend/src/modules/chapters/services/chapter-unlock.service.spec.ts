@@ -51,7 +51,7 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     };
 
     mockStoryModel = {
-      findById: vi.fn(),
+      findById: vi.fn(() => createChainQuery({ _id: storyId, authorId, status: 'PUBLISHED', visibility: 'PUBLIC' })),
       findOne: vi.fn(),
       updateOne: vi.fn().mockResolvedValue({}),
     };
@@ -111,6 +111,8 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     mockStoryModel.findById.mockReturnValue(
       createChainQuery({
         _id: storyId,
+        status: 'PUBLISHED',
+        visibility: 'PUBLIC',
         authorId,
         title: 'Truyện Kiếm Hiệp',
       }),
@@ -186,7 +188,7 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     });
 
     mockStoryModel.findById.mockReturnValue(
-      createChainQuery({ _id: storyId, authorId }),
+      createChainQuery({ _id: storyId, authorId, status: 'PUBLISHED', visibility: 'PUBLIC' }),
     );
     mockChapterModel.findOne.mockReturnValue(createChainQuery(null));
 
@@ -222,7 +224,7 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     });
 
     mockStoryModel.findById.mockReturnValue(
-      createChainQuery({ _id: storyId, authorId }),
+      createChainQuery({ _id: storyId, authorId, status: 'PUBLISHED', visibility: 'PUBLIC' }),
     );
     mockChapterModel.findOne.mockReturnValue(createChainQuery(null));
     mockChapterUnlockModel.findOne.mockReturnValue(createChainQuery(null));
@@ -284,7 +286,7 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     });
 
     mockStoryModel.findById.mockReturnValue(
-      createChainQuery({ _id: storyId, authorId }),
+      createChainQuery({ _id: storyId, authorId, status: 'PUBLISHED', visibility: 'PUBLIC' }),
     );
     mockChapterModel.findOne.mockReturnValue(createChainQuery(null));
     mockChapterUnlockModel.findOne.mockReturnValue(createChainQuery(null));
@@ -324,7 +326,7 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     });
 
     mockStoryModel.findById.mockReturnValue(
-      createChainQuery({ _id: storyId, authorId }),
+      createChainQuery({ _id: storyId, authorId, status: 'PUBLISHED', visibility: 'PUBLIC' }),
     );
     mockChapterModel.findOne.mockReturnValue(createChainQuery(null));
     mockChapterUnlockModel.findOne.mockReturnValue(createChainQuery(null));
@@ -375,7 +377,7 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     });
 
     mockStoryModel.findById.mockReturnValue(
-      createChainQuery({ _id: storyId, authorId }),
+      createChainQuery({ _id: storyId, authorId, status: 'PUBLISHED', visibility: 'PUBLIC' }),
     );
 
     // Lần 1: unreleasedPrev = null; Lần 2: prevChapter = Chương 1 trả phí
@@ -409,6 +411,8 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     mockStoryModel.findOne.mockReturnValue(
       createChainQuery({
         _id: storyId,
+        status: 'PUBLISHED',
+        visibility: 'PUBLIC',
         title: 'Truyện VIP',
         slug: 'truyen-vip',
         authorId: { _id: authorId, displayName: 'Tác giả A' },
@@ -498,6 +502,8 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     mockStoryModel.findById.mockReturnValueOnce(
       createChainQuery({
         _id: storyId,
+        status: 'PUBLISHED',
+        visibility: 'PUBLIC',
         authorId,
       }),
     );
@@ -517,6 +523,8 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     mockStoryModel.findById.mockReturnValueOnce(
       createChainQuery({
         _id: storyId,
+        status: 'PUBLISHED',
+        visibility: 'PUBLIC',
         authorId,
       }),
     );
@@ -543,6 +551,8 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     mockStoryModel.findById.mockReturnValueOnce(
       createChainQuery({
         _id: storyId,
+        status: 'PUBLISHED',
+        visibility: 'PUBLIC',
         authorId,
       }),
     );
@@ -567,6 +577,8 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
             isFree: false,
             storyId: {
               _id: storyId,
+        status: 'PUBLISHED',
+        visibility: 'PUBLIC',
               title: 'Truyện Thần Thoại',
               slug: 'truyen-than-thoai',
               coverUrl: 'https://example.com/cover.jpg',
@@ -596,6 +608,8 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     mockStoryModel.findOne.mockReturnValue(
       createChainQuery({
         _id: storyId,
+        status: 'PUBLISHED',
+        visibility: 'PUBLIC',
         title: 'Truyện Hay',
         slug: 'truyen-hay',
         authorId,

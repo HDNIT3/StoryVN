@@ -51,7 +51,7 @@ export function MyStoriesPreview({ stories, onManageChapters, onEdit }: MyStorie
 
       {/* Grid */}
       {displayStories.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center flex flex-col items-center justify-center">
+        <div className="bg-white rounded-md border border-dashed border-slate-300 p-8 text-center flex flex-col items-center justify-center">
           <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -80,7 +80,7 @@ export function MyStoriesPreview({ stories, onManageChapters, onEdit }: MyStorie
             return (
               <div
                 key={story._id || story.id}
-                className="flex flex-col bg-white rounded-xl border border-zinc-200 overflow-hidden hover:border-zinc-300 hover:shadow-md transition-shadow"
+                className="flex flex-col bg-white rounded-md border border-zinc-200 overflow-hidden hover:border-zinc-300 hover:shadow-md transition-shadow"
               >
                 <div className="flex gap-3 p-3">
                   {/* Cover - giữ đúng tỉ lệ bìa truyện 2:3 */}

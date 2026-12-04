@@ -281,7 +281,7 @@ describe('embedding events', () => {
       revisions: [],
       save: vi.fn().mockResolvedValue(undefined),
     };
-    const model = { findById: () => ({ select: async () => story }) };
+    const model = { hydrate: () => story, findById: () => ({ select: () => ({ lean: async () => story }) }) };
     const admin = new AdminStoriesService(
       model as any,
       {} as any,

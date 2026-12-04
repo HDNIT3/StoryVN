@@ -8,43 +8,6 @@ export interface TagItemOption {
   slug?: string;
 }
 
-const DEFAULT_POPULAR_TAGS: TagItemOption[] = [
-  { name: "Xuyên Không" },
-  { name: "Trọng Sinh" },
-  { name: "Hệ Thống" },
-  { name: "Bàn Tay Vàng" },
-  { name: "Linh Khí Khôi Phục" },
-  { name: "Tận Thế Sinh Tồn" },
-  { name: "Gia Tộc Quản Lý" },
-  { name: "Làm Giàu" },
-  { name: "Thập Niên 70-80" },
-  { name: "Xuyên Sách" },
-  { name: "Vô Địch" },
-  { name: "Cẩu Đạo" },
-  { name: "Sát Phạt Quyết Đoán" },
-  { name: "Giả Heo Ăn Hổ" },
-  { name: "Cơ Trí" },
-  { name: "Lạnh Lùng" },
-  { name: "Hài Hước Bựa" },
-  { name: "Phản Phái" },
-  { name: "Nữ Cường" },
-  { name: "Điềm Đạm" },
-  { name: "Đơn Nữ Chính" },
-  { name: "Hậu Cung" },
-  { name: "Không Nữ Chính" },
-  { name: "Ngọt Sủng" },
-  { name: "Ngược Luyến" },
-  { name: "Cưới Trước Yêu Sau" },
-  { name: "Thanh Mai Trúc Mã" },
-  { name: "Gương Vỡ Lại Lành" },
-  { name: "Luyện Đan" },
-  { name: "Luyện Khí" },
-  { name: "Trận Pháp" },
-  { name: "Ngự Thú Sư" },
-  { name: "Kiếm Tu" },
-  { name: "Y Thuật" },
-];
-
 interface TagPickerModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -52,6 +15,9 @@ interface TagPickerModalProps {
   selectedTags: string[];
   onConfirm: (tags: string[]) => void;
   maxSelect?: number;
+  loading?: boolean;
+  error?: boolean;
+  onRetry?: () => void;
 }
 
 export function TagPickerModal({
@@ -61,23 +27,19 @@ export function TagPickerModal({
   selectedTags = [],
   onConfirm,
   maxSelect = 10,
+  loading = false,
+  error = false,
+  onRetry,
 }: TagPickerModalProps) {
   const [tempSelected, setTempSelected] = useState<string[]>(selectedTags);
   const [search, setSearch] = useState("");
 
-  React.useEffect(() => {
-    if (isOpen) {
-      setTempSelected(selectedTags);
-      setSearch("");
-    }
-  }, [isOpen, selectedTags]);
 
-  const allTags = useMemo(() => {
-    if (availableTags && availableTags.length > 0) {
-      return availableTags;
-    }
-    return DEFAULT_POPULAR_TAGS;
-  }, [availableTags]);
+
+  const allTags = useMemo(
+    () => loading || error ? [] : availableTags.filter((item) => item._id && /^[a-f\d]{24}$/i.test(item._id)),
+    [availableTags, loading, error],
+  );
 
   const filteredTags = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -89,6 +51,7 @@ export function TagPickerModal({
     if (tempSelected.includes(name)) {
       setTempSelected((prev) => prev.filter((t) => t !== name));
     } else {
+    if (loading || error || !allTags.some((item) => item.name === name)) return;
       if (tempSelected.length >= maxSelect) {
         return;
       }
@@ -96,17 +59,8 @@ export function TagPickerModal({
     }
   };
 
-  const handleAddCustomTag = () => {
-    const trimmed = search.trim();
-    if (!trimmed) return;
-    if (!tempSelected.includes(trimmed)) {
-      if (tempSelected.length >= maxSelect) return;
-      setTempSelected((prev) => [...prev, trimmed]);
-    }
-    setSearch("");
-  };
-
   const handleApply = () => {
+    if (loading || error || tempSelected.some((name) => !allTags.some((item) => item.name === name))) return;
     onConfirm(tempSelected);
     onClose();
   };
@@ -122,7 +76,7 @@ export function TagPickerModal({
         {/* Header */}
         <div className="px-4 py-3 border-b border-zinc-200 flex items-center justify-between bg-zinc-50/50">
           <div>
-            <h3 className="text-sm font-bold text-zinc-900">Chọn thẻ tag cho tác phẩm</h3>
+            <h3 className="text-sm font-bold text-zinc-900">Chọn thẻ cho tác phẩm</h3>
             <p className="text-xs text-zinc-500 mt-0.5">
               Đã chọn: <strong className="text-sky-600 font-semibold">{tempSelected.length}</strong>/{maxSelect} thẻ
             </p>
@@ -165,24 +119,10 @@ export function TagPickerModal({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  handleAddCustomTag();
-                }
-              }}
-              placeholder="Tìm kiếm hoặc nhập tag mới rồi Enter..."
+              placeholder="Tìm thẻ có sẵn..."
               className="flex-1 px-3 py-1.5 bg-zinc-50 border border-zinc-200 rounded text-xs text-zinc-900 focus:outline-hidden focus:ring-1 focus:ring-sky-500 focus:border-sky-500"
             />
-            {search.trim() && (
-              <button
-                type="button"
-                onClick={handleAddCustomTag}
-                className="px-2.5 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded text-xs font-semibold cursor-pointer shrink-0"
-              >
-                + Thêm &quot;{search.trim()}&quot;
-              </button>
-            )}
+
           </div>
         </div>
 
@@ -211,18 +151,12 @@ export function TagPickerModal({
             })}
           </div>
 
-          {filteredTags.length === 0 && (
+          {loading && <p role="status" className="py-6 text-center text-xs text-zinc-500">Đang tải thẻ...</p>}
+          {error && <div role="alert" className="py-6 text-center text-xs text-rose-700">Không tải được danh sách thẻ. <button type="button" onClick={onRetry} className="font-semibold underline">Thử lại</button></div>}
+          {!loading && !error && filteredTags.length === 0 && (
             <div className="text-center py-8 text-xs text-zinc-400">
-              <p>Không tìm thấy thẻ tag nào cho &quot;{search}&quot;</p>
-              {search.trim() && (
-                <button
-                  type="button"
-                  onClick={handleAddCustomTag}
-                  className="mt-2 text-sky-600 font-semibold hover:underline cursor-pointer"
-                >
-                  + Thêm &quot;{search.trim()}&quot; làm tag mới
-                </button>
-              )}
+              <p>Không tìm thấy thẻ nào cho &quot;{search}&quot;</p>
+
             </div>
           )}
         </div>
@@ -247,6 +181,7 @@ export function TagPickerModal({
             <button
               type="button"
               onClick={handleApply}
+              disabled={loading || error || tempSelected.some((name) => !allTags.some((item) => item.name === name))}
               className="px-4 py-1.5 rounded text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white transition cursor-pointer shadow-2xs"
             >
               Xác nhận ({tempSelected.length})
