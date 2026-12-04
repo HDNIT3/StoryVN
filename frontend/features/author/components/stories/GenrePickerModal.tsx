@@ -9,30 +9,6 @@ export interface GenreOption {
   description?: string | null;
 }
 
-const DEFAULT_GENRES_FALLBACK: GenreOption[] = [
-  { name: "Tiên Hiệp", slug: "tien-hiep", description: "Tu chân, luyện khí, trường sinh" },
-  { name: "Huyền Huyễn", slug: "huyen-huyen", description: "Dị giới, ma pháp, đấu khí" },
-  { name: "Đô Thị", slug: "do-thi", description: "Hiện đại, thương trường, dị năng" },
-  { name: "Ngôn Tình", slug: "ngon-tinh", description: "Tình cảm lãng mạn, sâu lắng" },
-  { name: "Kiếm Hiệp", slug: "kiem-hiep", description: "Giang hồ, võ lâm, ân oán" },
-  { name: "Khoa Huyễn", slug: "khoa-huyen", description: "Tương lai, cơ giáp, vũ trụ" },
-  { name: "Võng Du", slug: "vong-du", description: "Game thực tế ảo, eSports" },
-  { name: "Dị Giới", slug: "di-gioi", description: "Xuyên việt, sinh thái kỳ bí" },
-  { name: "Linh Dị", slug: "linh-di", description: "Trừ tà, bắt ma, huyền bí" },
-  { name: "Trinh Thám", slug: "trinh-tham", description: "Phá án, đấu trí, suy luận" },
-  { name: "Lịch Sử", slug: "lich-su", description: "Triều đại, mưu lược, quân sự" },
-  { name: "Mạt Thế", slug: "mat-the", description: "Tận thế, zombie, sinh tồn" },
-  { name: "Hài Hước", slug: "hai-huoc", description: "Giải trí, dí dỏm, tiếng cười" },
-  { name: "Đồng Nhân", slug: "dong-nhan", description: "Phóng tác anime, manga, game" },
-  { name: "Cổ Đại", slug: "co-dai", description: "Phương đông cổ xưa, gia tộc" },
-  { name: "Điền Văn", slug: "dien-van", description: "Nông thôn, ấm áp, gia đình" },
-  { name: "Cung Đấu", slug: "cung-dau", description: "Tranh sủng hậu cung, mưu quyền" },
-  { name: "Hào Môn Thế Gia", slug: "hao-mon-the-gia", description: "Tài phiệt, thượng lưu" },
-  { name: "Thanh Xuân Vườn Trường", slug: "thanh-xuan-vuon-truong", description: "Học đường, tuổi trẻ" },
-  { name: "Kỳ Huyễn", slug: "ky-huyen", description: "Ma pháp phương Tây, kỵ sĩ" },
-  { name: "Vô Hạn Lưu", slug: "vo-han-luu", description: "Phó bản sinh tử, không gian luân hồi" },
-];
-
 interface GenrePickerModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -40,6 +16,9 @@ interface GenrePickerModalProps {
   selectedGenres: string[];
   onConfirm: (genres: string[]) => void;
   maxSelect?: number;
+  loading?: boolean;
+  error?: boolean;
+  onRetry?: () => void;
 }
 
 export function GenrePickerModal({
@@ -49,21 +28,19 @@ export function GenrePickerModal({
   selectedGenres,
   onConfirm,
   maxSelect = 5,
+  loading = false,
+  error = false,
+  onRetry,
 }: GenrePickerModalProps) {
-  const allGenres = useMemo(() => {
-    if (availableGenres && availableGenres.length > 0) return availableGenres;
-    return DEFAULT_GENRES_FALLBACK;
-  }, [availableGenres]);
+  const allGenres = useMemo(
+    () => loading || error ? [] : availableGenres.filter((item) => item._id && /^[a-f\d]{24}$/i.test(item._id)),
+    [availableGenres, loading, error],
+  );
 
   const [tempSelected, setTempSelected] = useState<string[]>(selectedGenres || []);
   const [search, setSearch] = useState("");
 
-  React.useEffect(() => {
-    if (isOpen) {
-      setTempSelected(selectedGenres || []);
-      setSearch("");
-    }
-  }, [isOpen, selectedGenres]);
+
 
   const filteredGenres = useMemo(() => {
     if (!search.trim()) return allGenres;
@@ -77,6 +54,7 @@ export function GenrePickerModal({
     if (tempSelected.includes(name)) {
       setTempSelected((prev) => prev.filter((g) => g !== name));
     } else {
+    if (loading || error || !allGenres.some((item) => item.name === name)) return;
       if (tempSelected.length >= maxSelect) {
         return;
       }
@@ -85,6 +63,7 @@ export function GenrePickerModal({
   };
 
   const handleApply = () => {
+    if (loading || error || tempSelected.some((name) => !allGenres.some((item) => item.name === name))) return;
     onConfirm(tempSelected);
     onClose();
   };
@@ -179,7 +158,9 @@ export function GenrePickerModal({
             })}
           </div>
 
-          {filteredGenres.length === 0 && (
+          {loading && <p role="status" className="py-6 text-center text-xs text-zinc-500">Đang tải thể loại...</p>}
+          {error && <div role="alert" className="py-6 text-center text-xs text-rose-700">Không tải được danh sách thể loại. <button type="button" onClick={onRetry} className="font-semibold underline">Thử lại</button></div>}
+          {!loading && !error && filteredGenres.length === 0 && (
             <p className="text-center text-xs text-zinc-400 py-8">
               Không tìm thấy thể loại nào phù hợp với từ khóa.
             </p>
@@ -202,6 +183,7 @@ export function GenrePickerModal({
             <button
               type="button"
               onClick={handleApply}
+              disabled={loading || error || tempSelected.some((name) => !allGenres.some((item) => item.name === name))}
               className="px-4 py-1.5 rounded text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white transition cursor-pointer shadow-2xs"
             >
               Xác nhận

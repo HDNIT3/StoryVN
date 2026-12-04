@@ -42,7 +42,7 @@ export function AuthorOverviewView() {
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-6 px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-amber-200/50 bg-linear-to-r from-amber-500/10 via-sky-500/5 to-transparent p-4 sm:flex-row sm:items-center sm:p-6">
+      <div className="flex flex-col justify-between gap-4 rounded-md border border-amber-200/50 bg-linear-to-r from-amber-500/10 via-sky-500/5 to-transparent p-4 sm:flex-row sm:items-center sm:p-6">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
             Tổng quan tác giả

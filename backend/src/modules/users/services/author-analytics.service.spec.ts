@@ -137,6 +137,8 @@ describe('author analytics', () => {
       ratingCount: 10,
     });
     expect(data.growth?.views).toBe(100);
+    expect(data.growth?.chapters).toBeNull();
+    expect(data.growth?.unlocks).toBeNull();
   });
 
   it('reconciles daily, story and chapter totals using paid unlock amounts instead of current prices', async () => {
@@ -255,4 +257,5 @@ describe('author analytics', () => {
       'unlockedAt',
     );
   });
+
 });

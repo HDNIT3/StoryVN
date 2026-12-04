@@ -45,12 +45,12 @@ function preset(mode: DateRangeMode): Required<DateRange> {
 
 export function validateDateRange(range: DateRange) {
   if (range.startDate === undefined && range.endDate === undefined) return null;
-  if (!range.startDate || !range.endDate) return "NgÃ y báº¯t Ä‘áº§u vÃ  káº¿t thÃºc pháº£i Ä‘Æ°á»£c chá»n cÃ¹ng nhau";
+  if (!range.startDate || !range.endDate) return "Ngày bắt đầu và kết thúc phải được chọn cùng nhau";
   const start = parse(range.startDate); const end = parse(range.endDate);
-  if (!start || !end) return "NgÃ y khÃ´ng há»£p lá»‡";
+  if (!start || !end) return "Ngày không hợp lệ";
   const days = Math.floor((end.getTime() - start.getTime()) / DAY) + 1;
-  if (days < 1) return "NgÃ y báº¯t Ä‘áº§u pháº£i trÆ°á»›c ngÃ y káº¿t thÃºc";
-  if (days > 366) return "Khoáº£ng thá»i gian tá»‘i Ä‘a lÃ  366 ngÃ y";
+  if (days < 1) return "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc";
+  if (days > 366) return "Khoảng thời gian tối đa là 366 ngày";
   return null;
 }
 
@@ -77,7 +77,7 @@ export function useDateRange(initialRange?: DateRange) {
     sunday.setUTCDate(monday.getUTCDate() + 6);
     range = { startDate: iso(monday), endDate: iso(sunday) };
   }
-  const error = invalidWeek ? "Invalid ISO week for selected year" : validateDateRange(range);
+  const error = invalidWeek ? "Tuần ISO không hợp lệ trong năm đã chọn" : validateDateRange(range);
   const chooseMode = (next: DateRangeMode) => { setMode(next); const nextRange = preset(next); setValue(next === "month" ? nextRange.startDate.slice(0, 7) : next === "year" ? nextRange.startDate.slice(0, 4) : next === "week" ? isoWeekValue(iso(todayVietnam())) : nextRange.startDate); setEndValue(nextRange.endDate); };
   return { range, mode, setMode: chooseMode, value, setValue, endValue, setEndValue, error, isValid: !error };
 }

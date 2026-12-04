@@ -396,10 +396,9 @@ export class AuthorAnalyticsService {
         : Object.fromEntries(
             Object.entries(period).map(([key, value]) => [
               key,
-              calculateGrowthPercent(
-                value,
-                previousPeriod[key as keyof Metrics],
-              ),
+              previousPeriod[key as keyof Metrics] === 0 && value > 0
+                ? null
+                : calculateGrowthPercent(value, previousPeriod[key as keyof Metrics]),
             ]),
           ),
       snapshot: {

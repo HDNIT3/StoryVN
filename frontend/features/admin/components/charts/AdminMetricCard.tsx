@@ -16,6 +16,8 @@ interface AdminMetricCardProps {
   sparklineData?: number[];
   colorScheme?: "indigo" | "emerald" | "amber" | "sky" | "rose" | "violet";
   onClick?: () => void;
+  compactCorners?: boolean;
+  comparisonLabel?: string;
 }
 
 const COLOR_CLASSES = {
@@ -60,13 +62,15 @@ export function AdminMetricCard({
   sparklineData,
   colorScheme = "indigo",
   onClick,
+  compactCorners = false,
+  comparisonLabel,
 }: AdminMetricCardProps) {
   const styles = COLOR_CLASSES[colorScheme] || COLOR_CLASSES.indigo;
 
   return (
     <div
       onClick={onClick}
-      className={`admin-stat-card bg-white rounded-2xl p-4 sm:p-5 border transition-all duration-200 shadow-admin-card ${styles.border} ${
+      className={`admin-stat-card bg-white ${compactCorners ? "rounded-md" : "rounded-2xl"} p-4 sm:p-5 border transition-all duration-200 shadow-admin-card ${styles.border} ${
         onClick ? "cursor-pointer hover:shadow-md " : ""
       }`}
     >
@@ -114,7 +118,7 @@ export function AdminMetricCard({
             {trend.label && <span className="text-xs text-gray-400 font-normal">{trend.label}</span>}
           </div>
         ) : (
-          <span className="text-xs text-gray-400">Dữ liệu thời gian thực</span>
+          <span className="text-xs text-gray-400">{comparisonLabel || "Dữ liệu thời gian thực"}</span>
         )}
 
         {sparklineData && sparklineData.length > 1 && (

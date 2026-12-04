@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { authorService, authorKeys, AuthorStoryItem } from "@/features/author";
+import { authorService, authorKeys } from "@/features/author";
 import { useAuth } from "@/lib/context/AuthContext";
 import { useFollowStatus, useToggleFollow } from "@/features/follows";
 import { toast } from "@/lib/toast";
@@ -154,10 +154,7 @@ export function PublicAuthorDetailView({ slug }: PublicAuthorDetailViewProps) {
     return `https://img.vietqr.io/image/${bank}-${acc}-compact2.png?amount=0&addInfo=${memo}`;
   }, [author]);
 
-  const totalChaptersCount = useMemo(() => {
-    if (!stories || stories.length === 0) return 0;
-    return stories.reduce((sum: number, s: AuthorStoryItem) => sum + (s.stats?.chapterCount || 0), 0);
-  }, [stories]);
+  const totalChaptersCount = author?.totalChapters ?? 0;
 
   if (isLoadingAuthor) {
     return (

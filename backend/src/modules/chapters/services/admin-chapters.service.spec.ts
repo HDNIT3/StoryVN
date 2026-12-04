@@ -29,6 +29,7 @@ describe('AdminChaptersService - Follower Release Notification Trigger', () => {
   beforeEach(() => {
     mockChapterModel = {
       findById: vi.fn(),
+      hydrate: vi.fn((document: unknown) => document),
       findOne: vi.fn(),
       find: vi.fn(),
       countDocuments: vi.fn(),
@@ -87,7 +88,7 @@ describe('AdminChaptersService - Follower Release Notification Trigger', () => {
     mockChapterModel.findById = vi
       .fn()
       .mockImplementationOnce(() => ({
-        select: vi.fn().mockResolvedValue(chapterDoc),
+        select: vi.fn().mockReturnValue({ lean: async () => chapterDoc }),
       }))
       .mockImplementationOnce(() => createChainQuery(chapterDoc));
 
@@ -137,7 +138,7 @@ describe('AdminChaptersService - Follower Release Notification Trigger', () => {
     mockChapterModel.findById = vi
       .fn()
       .mockImplementationOnce(() => ({
-        select: vi.fn().mockResolvedValue(chapterDoc),
+        select: vi.fn().mockReturnValue({ lean: async () => chapterDoc }),
       }))
       .mockImplementationOnce(() => createChainQuery(chapterDoc));
 

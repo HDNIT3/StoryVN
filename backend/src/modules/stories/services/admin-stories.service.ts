@@ -1,6 +1,7 @@
 import { SearchService } from '../../search/services/search.service.js';
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
   Optional,
@@ -119,6 +120,41 @@ export class AdminStoriesService {
     }
 
     return result;
+  }
+
+  private async loadModeration(id: string): Promise<StoryDocument> {
+    const stored = await this.storyModel.findById(id).select('+revisions').lean();
+    if (!stored) throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
+    const document = this.storyModel.hydrate(stored);
+    if (!document.revisions) document.revisions = [];
+    this.prepareModeration(document, stored);
+    return document;
+  }
+
+  private prepareModeration(
+    document: StoryDocument,
+    stored: { status: string; updatedAt?: Date; revisions?: unknown } = document.toObject(),
+  ) {
+    const pending = getLatestRevisionWithStatus(document.revisions || [], [RevisionStatus.PENDING_REVIEW]);
+    if (document.status !== StoryStatus.PENDING_REVIEW && !pending) {
+      throw new ConflictException('Nội dung không còn chờ duyệt. Vui lòng tải lại.');
+    }
+    document.$where = {
+      status: stored.status,
+      updatedAt: stored.updatedAt,
+      revisions: Object.prototype.hasOwnProperty.call(stored, 'revisions') ? stored.revisions : { $exists: false },
+    };
+  }
+
+  private async saveModeration(document: StoryDocument) {
+    try {
+      await document.save();
+    } catch (error) {
+      if (['DocumentNotFoundError', 'VersionError'].includes((error as Error).name)) {
+        throw new ConflictException('Nội dung vừa thay đổi. Vui lòng tải lại trước khi duyệt.');
+      }
+      throw error;
+    }
   }
 
   /**
@@ -416,10 +452,7 @@ export class AdminStoriesService {
       throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
     }
 
-    const story = await this.storyModel.findById(id).select('+revisions');
-    if (!story) {
-      throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
-    }
+    const story = await this.loadModeration(id);
 
     const searchContent = () => JSON.stringify([story.title, story.description, story.genreIds, story.tagIds]);
     const previousSearchContent = searchContent();
@@ -470,7 +503,7 @@ export class AdminStoriesService {
     story.publishedAt = story.publishedAt || new Date();
 
     trimRevisions(revisions);
-    await story.save();
+    await this.saveModeration(story);
     if (firstPublication || searchContent() !== previousSearchContent) {
       this.searchEmbedding?.storyChanged(String(story._id));
     }
@@ -521,10 +554,7 @@ export class AdminStoriesService {
       throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
     }
 
-    const story = await this.storyModel.findById(id).select('+revisions');
-    if (!story) {
-      throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
-    }
+    const story = await this.loadModeration(id);
 
     const reason = dto.reason.trim();
     const revisions = (story.revisions || []) as any[];
@@ -542,7 +572,7 @@ export class AdminStoriesService {
       story.rejectReason = reason;
     }
 
-    await story.save();
+    await this.saveModeration(story);
 
     // Gửi thông báo từ chối kèm lý do
     try {

@@ -46,6 +46,7 @@ function setup() {
     exec: vi.fn().mockImplementation(async () => ({ ...story })),
   };
   const model = {
+    hydrate: vi.fn(() => story),
     findOne: vi.fn(() => ({ select: vi.fn().mockResolvedValue(story) })),
     findById: vi.fn().mockReturnValue(chain),
   };
@@ -107,7 +108,7 @@ describe('sửa tác phẩm', () => {
     expect(story.tagIds).toEqual([]);
     expect(story.revisions[0].status).toBe(RevisionStatus.PENDING_REVIEW);
 
-    chain.select.mockResolvedValueOnce(story);
+    chain.select.mockReturnValueOnce({ lean: async () => story });
     await admin.approveStory(identifier, reviewerId);
 
     expect(story.title).toBe('Tên chờ duyệt');
@@ -140,7 +141,7 @@ describe('sửa tác phẩm', () => {
   it('duyệt tên mới và giữ đường dẫn đang sử dụng', async () => {
     const { story, admin, reviewerId, identifier, queueRevision, chain } = setup();
     queueRevision('Tên mới');
-    chain.select.mockResolvedValueOnce(story);
+    chain.select.mockReturnValueOnce({ lean: async () => story });
 
     await admin.approveStory(identifier, reviewerId);
 

@@ -19,7 +19,7 @@ import {
 } from '../../../common/utils/revision.util.js';
 import { NotificationsService } from '../../notifications/notifications.service.js';
 import { UserRole } from '../../users/schemas/user.schema.js';
-import { Story, StoryDocument } from '../../stories/schemas/story.schema.js';
+import { Story, StoryDocument, StoryStatus, StoryVisibility } from '../../stories/schemas/story.schema.js';
 import {
   StoryDailyView,
   StoryDailyViewDocument,
@@ -45,6 +45,20 @@ import { UpdateChapterDto } from '../dto/update-chapter.dto.js';
 @Injectable()
 export class ChaptersService {
   private readonly inFlightUnlocks = new Set<string>();
+
+  private assertStoryReadable(
+    story: { authorId: unknown; status: StoryStatus; visibility: StoryVisibility; hiddenByModerator?: boolean },
+    userId?: string | Types.ObjectId,
+    userRole?: string,
+  ) {
+    const author = story.authorId as { _id?: Types.ObjectId; toString(): string };
+    const ownerId = author?._id?.toString() ?? author?.toString();
+    if ((userId && ownerId === userId.toString()) ||
+        userRole === UserRole.ADMIN || userRole === UserRole.MANAGER) return;
+    if (story.status !== StoryStatus.PUBLISHED || story.visibility !== StoryVisibility.PUBLIC || story.hiddenByModerator) {
+      throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
+    }
+  }
 
   constructor(
     @InjectModel(Chapter.name)
@@ -402,6 +416,7 @@ export class ChaptersService {
     if (!story) {
       throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
     }
+    this.assertStoryReadable(story, userId, userRole);
 
     const isOwner =
       userId && story.authorId.toString() === userId.toString();
@@ -575,6 +590,7 @@ export class ChaptersService {
     if (!story) {
       throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
     }
+    this.assertStoryReadable(story, userId, userRole);
 
     const isOwner =
       userId && story.authorId.toString() === userId.toString();
@@ -1410,6 +1426,7 @@ export class ChaptersService {
     if (!story) {
       throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
     }
+    this.assertStoryReadable(story, userId, userRole);
 
     // Chỉ hiển thị chương PUBLISHED mà scheduledAt <= now hoặc null cho độc giả
     const now = new Date();
@@ -1507,13 +1524,14 @@ export class ChaptersService {
   ) {
     const story = await this.storyModel
       .findOne({ slug })
-      .select('title slug coverUrl authorId status visibility')
+      .select('title slug coverUrl authorId status visibility hiddenByModerator')
       .populate('authorId', 'displayName')
       .lean();
 
     if (!story) {
       throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
     }
+    this.assertStoryReadable(story, userId, userRole);
 
     const chapter = await this.chapterModel.findOne({
       storyId: story._id,
@@ -1773,6 +1791,7 @@ export class ChaptersService {
     if (!story) {
       throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
     }
+    this.assertStoryReadable(story, userId, userRole);
 
     const isOwner = story.authorId.toString() === userObjectId.toString();
     const isAdminOrManager =
@@ -2008,6 +2027,10 @@ export class ChaptersService {
       throw new NotFoundException(ErrorCode.CHAPTER_NOT_FOUND);
     }
 
+    const story = await this.storyModel.findById(chapter.storyId).lean();
+    if (!story) throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
+    this.assertStoryReadable(story, userId, userRole);
+
     if (chapter.isFree || chapter.coinPrice === 0) {
       return {
         chapterId: chapter._id.toString(),
@@ -2031,7 +2054,6 @@ export class ChaptersService {
     }
 
     const userObjectId = new Types.ObjectId(userId.toString());
-    const story = await this.storyModel.findById(chapter.storyId).lean();
     const isOwner = story && story.authorId?.toString() === userObjectId.toString();
     const isAdminOrManager =
       userRole === UserRole.ADMIN || userRole === UserRole.MANAGER;
