@@ -24,6 +24,7 @@ export class AdminDashboardController {
   constructor(private readonly adminDashboardService: AdminDashboardService) {}
 
   @Get('financial-summary')
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Tổng tiền nạp xu và chi nhuận bút toàn hệ thống' })
   async getFinancialSummary() {
     return {
@@ -53,6 +54,7 @@ export class AdminDashboardController {
     type: Number,
   })
   @Get('overview')
+  @Roles(UserRole.ADMIN)
   @HttpCode(HttpStatus.OK)
   @ApiQuery({ name: 'startDate', required: false, example: '2026-01-01' })
   @ApiQuery({ name: 'endDate', required: false, example: '2026-01-31' })

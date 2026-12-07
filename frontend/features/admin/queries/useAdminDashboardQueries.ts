@@ -3,11 +3,11 @@ import { adminDashboardService } from "../services/admin-dashboard.service";
 
 export const adminFinancialSummaryQueryKey = ["admin", "financial-summary"] as const;
 
-export function useAdminFinancialSummary(userId?: string) {
+export function useAdminFinancialSummary(userId?: string, enabled = true) {
   return useQuery({
     queryKey: [...adminFinancialSummaryQueryKey, userId],
     queryFn: async () => (await adminDashboardService.getFinancialSummary()).data,
-    enabled: !!userId,
+    enabled: !!userId && enabled,
     refetchInterval: 30000,
   });
 }

@@ -106,12 +106,6 @@ export function AdminHeader({ onMobileOpen }: AdminHeaderProps) {
           <span>{todayStr}</span>
         </div>
 
-        {/* Status indicator */}
-        <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-100">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          <span>Hệ thống ổn định</span>
-        </div>
-
         {/* Return to public site */}
         <Link
           href="/"

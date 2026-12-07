@@ -1,6 +1,8 @@
 ﻿"use client";
 
-import React, { useEffect, useState } from "react";
+import { getApiErrorMessage } from "@/lib/api";
+
+import React, { useState } from "react";
 import { Button } from "@/components/ui";
 import { toSlug } from "@/lib/utils/slug";
 import type { CategoryItem } from "@/features/categories";
@@ -18,38 +20,27 @@ interface Props {
   }) => Promise<void>;
 }
 
-export function CategoryFormModal({
+export function CategoryFormModal(props: Props) {
+  if (!props.open) return null;
+  return <CategoryFormModalForm key={props.category?._id ?? "new"} {...props} />;
+}
+
+function CategoryFormModalForm({
   open,
   category,
   isLoading,
   onClose,
   onSubmit,
 }: Props) {
-  const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
-  const [description, setDescription] = useState("");
-  const [isManualSlug, setIsManualSlug] = useState(false);
-  const [isActive, setIsActive] = useState(true);
+  const [name, setName] = useState(category?.name ?? "");
+  const [slug, setSlug] = useState(category?.slug ?? "");
+  const [description, setDescription] = useState(category?.description ?? "");
+  const [isManualSlug, setIsManualSlug] = useState(Boolean(category));
+  const [isActive, setIsActive] = useState(category?.isActive ?? true);
   const [error, setError] = useState<string | null>(null);
 
   const isEdit = Boolean(category);
 
-  useEffect(() => {
-    if (category) {
-      setName(category.name);
-      setSlug(category.slug);
-      setDescription(category.description || "");
-      setIsActive(category.isActive);
-      setIsManualSlug(true);
-    } else {
-      setName("");
-      setSlug("");
-      setDescription("");
-      setIsActive(true);
-      setIsManualSlug(false);
-    }
-    setError(null);
-  }, [category, open]);
 
   if (!open) return null;
 
@@ -87,8 +78,8 @@ export function CategoryFormModal({
         isActive,
       });
       onClose();
-    } catch (err: any) {
-      setError(err?.message || "Đã có lỗi xảy ra");
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, "Đã có lỗi xảy ra"));
     }
   };
 

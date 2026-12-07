@@ -25,6 +25,7 @@ import { Roles } from '../../common/decorators/roles.decorator.js';
 import { UserRole } from '../users/schemas/user.schema.js';
 import { RateLimit } from '../../common/guards/rate-limit.guard.js';
 import { UploadService } from './upload.service.js';
+import { QueryMediaDto } from './dto/query-media.dto.js';
 
 @ApiTags('Upload')
 @ApiBearerAuth()
@@ -78,14 +79,12 @@ export class UploadController {
   @Get('media')
   @HttpCode(HttpStatus.OK)
   async getAllMedia(
-    @Query('page') page: string = '1',
-    @Query('limit') limit: string = '40',
-    @Query('source') source: 'all' | 'cloud' | 'local' = 'all',
+    @Query() query: QueryMediaDto,
   ) {
     const data = await this.uploadService.getAllMedia(
-      parseInt(page, 10) || 1,
-      parseInt(limit, 10) || 40,
-      source,
+      query.page,
+      query.limit,
+      query.source,
     );
     return {
       success: true,

@@ -322,6 +322,7 @@ export class AuthorRequestsService {
 
   async findAllRequests(
     query: QueryAuthorRequestsDto,
+    reviewerRole: UserRole = UserRole.ADMIN,
   ): Promise<PaginatedResult<AuthorRequestDocument>> {
     const { status, search, page = 1, limit = 10 } = query;
     const filter: Record<string, any> = {};
@@ -334,8 +335,9 @@ export class AuthorRequestsService {
       const searchRegex = this.literalPattern(search);
       filter.$or = [
         { penName: searchRegex },
-        { bankAccountName: searchRegex },
-        { bankAccountNumber: searchRegex },
+        ...(reviewerRole === UserRole.ADMIN
+          ? [{ bankAccountName: searchRegex }, { bankAccountNumber: searchRegex }]
+          : []),
       ];
     }
 
@@ -344,6 +346,7 @@ export class AuthorRequestsService {
     const [items, totalItems, pendingCount, approvedCount, rejectedCount, allCount] = await Promise.all([
       this.authorRequestModel
         .find(filter)
+        .select(reviewerRole === UserRole.MANAGER ? '-bankName -bankAccountNumber -bankAccountName' : '')
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)

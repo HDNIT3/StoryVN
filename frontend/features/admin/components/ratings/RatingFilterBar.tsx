@@ -145,7 +145,7 @@ export function RatingFilterBar({
             <span className="text-gray-500 font-medium">Sắp xếp:</span>
             <select
               value={sort}
-              onChange={(e) => onSortChange(e.target.value as any)}
+              onChange={(e) => onSortChange(e.target.value as RatingFilterBarProps["sort"])}
               className="px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg font-semibold text-gray-700 focus:outline-hidden focus:ring-2 focus:ring-admin-brand-500/20 focus:border-admin-brand-500 cursor-pointer"
             >
               <option value="NEWEST">Mới nhất</option>

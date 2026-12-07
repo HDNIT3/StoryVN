@@ -1,25 +1,20 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 
 const COOKIE_CONSENT_KEY = "storyvn_cookie_consent";
 
 export function CookieBanner() {
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    // Kiểm tra xem người dùng đã đồng ý cookie từ trước chưa
-    try {
-      const consent = localStorage.getItem(COOKIE_CONSENT_KEY);
-      if (!consent) {
-        setIsVisible(true);
-      }
-    } catch {
-      // Bỏ qua lỗi truy cập localStorage (nếu có chế độ private chặn)
-      setIsVisible(true);
-    }
-  }, []);
+  const [dismissed, setDismissed] = useState(false);
+  const needsConsent = useSyncExternalStore(
+    () => () => {},
+    () => {
+      try { return !localStorage.getItem(COOKIE_CONSENT_KEY); } catch { return true; }
+    },
+    () => false,
+  );
+  const isVisible = needsConsent && !dismissed;
 
   const handleAccept = () => {
     try {
@@ -27,7 +22,7 @@ export function CookieBanner() {
     } catch {
       // Ignored
     }
-    setIsVisible(false);
+    setDismissed(true);
   };
 
   if (!isVisible) return null;

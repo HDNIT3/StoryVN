@@ -27,17 +27,17 @@ export function RevisionDetailViewer({
 
   const storyTitle =
     typeof selectedRevision.storyId === "object"
-      ? (selectedRevision.storyId as any).title
+      ? selectedRevision.storyId.title
       : "Tác phẩm";
 
   const chapterNumber =
     typeof selectedRevision.chapterId === "object"
-      ? (selectedRevision.chapterId as any).chapterNumber
+      ? selectedRevision.chapterId.chapterNumber
       : null;
 
   const chapterId =
     typeof selectedRevision.chapterId === "object"
-      ? (selectedRevision.chapterId as any)._id
+      ? selectedRevision.chapterId._id
       : selectedRevision.chapterId;
 
   return (
@@ -155,7 +155,7 @@ export function RevisionDetailViewer({
             <span className="text-zinc-400 block text-[11px]">Người kiểm duyệt:</span>
             <span className="font-semibold text-zinc-800">
               {selectedRevision.reviewerId && typeof selectedRevision.reviewerId === "object"
-                ? (selectedRevision.reviewerId as any).displayName
+                ? selectedRevision.reviewerId.displayName
                 : "—"}
             </span>
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -51,14 +51,17 @@ export const PublicStoriesListView: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<number>(urlPage);
 
   // Đồng bộ state khi searchParams trên URL thay đổi (ví dụ: click thể loại từ Header)
-  useEffect(() => {
+  const filterKey = JSON.stringify([urlSearch, urlGenre, urlProgress, urlSort, urlTimeFrame, urlPage]);
+  const [previousFilterKey, setPreviousFilterKey] = useState(filterKey);
+  if (previousFilterKey !== filterKey) {
+    setPreviousFilterKey(filterKey);
     setSearchInput(urlSearch);
     setSelectedGenre(urlGenre);
     setSelectedProgress(urlProgress);
     setSelectedSort(urlSort);
     setSelectedTimeFrame(urlTimeFrame);
     setCurrentPage(urlPage);
-  }, [urlSearch, urlGenre, urlProgress, urlSort, urlTimeFrame, urlPage]);
+  }
 
   // Popover state
   const [openDropdown, setOpenDropdown] = useState<"genre" | "progress" | "sort" | null>(null);

@@ -211,7 +211,7 @@ export function StoryTable({
                         <div className="flex items-center gap-1 mt-0.5">
                           {story.genreIds?.[0] && (
                             <span className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.2 rounded font-medium truncate max-w-[90px]">
-                              {(story.genreIds[0] as any).name || "Thể loại"}
+                              {(typeof story.genreIds[0] === "string" ? undefined : story.genreIds[0].name) || "Thể loại"}
                             </span>
                           )}
                           {story.genreIds && story.genreIds.length > 1 && (

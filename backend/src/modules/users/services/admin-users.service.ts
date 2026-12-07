@@ -1,3 +1,4 @@
+import { escapeRegex } from '../../../common/utils/regex.util.js';
 import {
   BadRequestException,
   ForbiddenException,
@@ -64,7 +65,7 @@ export class AdminUsersService {
     }
 
     if (query.search && query.search.trim()) {
-      const searchRegex = new RegExp(query.search.trim(), 'i');
+      const searchRegex = new RegExp(escapeRegex(query.search.trim()), 'i');
       filter.$or = [
         { email: searchRegex },
 
@@ -252,6 +253,9 @@ export class AdminUsersService {
     }
 
     const previousRole = targetUser.role;
+    if (previousRole === UserRole.AUTHOR) {
+      throw new BadRequestException(ErrorCode.CANNOT_CHANGE_AUTHOR_ROLE);
+    }
     targetUser.role = dto.role;
 
     if (dto.role === UserRole.MANAGER) {

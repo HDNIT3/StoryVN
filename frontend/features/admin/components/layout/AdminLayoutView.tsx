@@ -14,6 +14,7 @@ const ADMIN_ONLY_ROUTES = [
   "/quan-ly/media",
   "/quan-ly/goi-nap",
   "/quan-ly/nguoi-dung",
+  "/quan-ly/giao-dich",
 ];
 
 export function AdminLayoutView({ children }: AdminLayoutViewProps) {
@@ -22,7 +23,7 @@ export function AdminLayoutView({ children }: AdminLayoutViewProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [redirecting, setRedirecting] = useState(false);
+  const redirecting = !isLoading && (!isAuthenticated || Boolean(user && user.role !== "ADMIN" && user.role !== "MANAGER"));
   const managerOnAdminOnlyRoute =
     user?.role === "MANAGER" &&
     ADMIN_ONLY_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
@@ -30,12 +31,10 @@ export function AdminLayoutView({ children }: AdminLayoutViewProps) {
   useEffect(() => {
     if (!isLoading) {
       if (!isAuthenticated) {
-        setRedirecting(true);
         router.replace(
           `/dang-nhap?returnUrl=${encodeURIComponent(window.location.pathname)}`
         );
       } else if (user && user.role !== "ADMIN" && user.role !== "MANAGER") {
-        setRedirecting(true);
         router.replace("/ho-so");
       } else if (managerOnAdminOnlyRoute) {
         router.replace("/quan-ly");

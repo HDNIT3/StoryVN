@@ -1,20 +1,43 @@
 "use client";
 
-import React, { Suspense, useEffect, useState, useCallback } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/lib/context/AuthContext";
+import { getApiErrorMessage } from "@/lib/api";
 import Image from "next/image";
-import { paymentService, type TransactionDetail } from "@/features/payments";
+import { paymentService } from "@/features/payments";
 import { toast } from "@/lib/toast";
 
 function PaymentReturnContent() {
   const searchParams = useSearchParams();
   const orderCode = searchParams.get("orderCode") || searchParams.get("vnp_TxnRef") || "";
 
-  const [transaction, setTransaction] = useState<TransactionDetail | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+  const router = useRouter();
+  const queryString = searchParams.toString();
+  const transactionQuery = useQuery({
+    queryKey: ["payment-return", user?._id, orderCode, queryString],
+    enabled: !authLoading && isAuthenticated && !!orderCode,
+    retry: false,
+    queryFn: () => paymentService.getTransactionByOrderCode(orderCode, Object.fromEntries(new URLSearchParams(queryString))),
+  });
+  const transaction = transactionQuery.data?.data ?? null;
+  const isLoading = authLoading || (isAuthenticated && !!orderCode && transactionQuery.isPending);
+  const isRefreshing = transactionQuery.isRefetching;
+  const errorMsg = !orderCode
+    ? "Không tìm thấy mã đơn hàng cần kiểm tra"
+    : !authLoading && !isAuthenticated
+      ? "Vui lòng đăng nhập để xem giao dịch của bạn"
+      : transactionQuery.isError
+        ? getApiErrorMessage(transactionQuery.error, "Không thể tải thông tin giao dịch từ máy chủ")
+        : null;
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      router.replace("/dang-nhap?returnUrl=" + encodeURIComponent("/payments/vnpay-return?" + queryString));
+    }
+  }, [authLoading, isAuthenticated, queryString, router]);
   const [copied, setCopied] = useState(false);
 
   const formatCurrency = (val: number) => {
@@ -48,50 +71,15 @@ function PaymentReturnContent() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const loadTransaction = useCallback(
-    async (showToast = false) => {
-      if (!orderCode) {
-        setIsLoading(false);
-        setErrorMsg("Không tìm thấy mã đơn hàng cần kiểm tra");
-        return;
-      }
-
-      try {
-        if (showToast) setIsRefreshing(true);
-
-        // Gom toàn bộ tham số VNPay (nếu có) để Backend xác thực chữ ký tức thì
-        const queryParams: Record<string, string> = {};
-        searchParams.forEach((val, key) => {
-          queryParams[key] = val;
-        });
-
-        const res = await paymentService.getTransactionByOrderCode(orderCode, queryParams);
-        if (res.data) {
-          setTransaction(res.data);
-          setErrorMsg(null);
-          if (showToast) {
-            if (res.data.status === "SUCCESS") {
-              toast.success("Giao dịch đã được xác nhận thành công!");
-            } else if (res.data.status === "FAILED") {
-              toast.error("Giao dịch thất bại!");
-            } else {
-              toast.info("Giao dịch đang được xử lý");
-            }
-          }
-        }
-      } catch (err: any) {
-        setErrorMsg(err.message || "Không thể tải thông tin giao dịch từ máy chủ");
-      } finally {
-        setIsLoading(false);
-        setIsRefreshing(false);
-      }
-    },
-    [orderCode, searchParams]
-  );
-
-  useEffect(() => {
-    loadTransaction(false);
-  }, [loadTransaction]);
+  const loadTransaction = async (showToast = false) => {
+    const result = await transactionQuery.refetch();
+    if (showToast && !result.error && result.data?.data) {
+      const status = result.data.data.status;
+      if (status === "SUCCESS") toast.success("Giao dịch đã được xác nhận thành công!");
+      else if (status === "FAILED") toast.error("Giao dịch thất bại!");
+      else toast.info("Giao dịch đang được xử lý");
+    }
+  };
 
   // Loading ban đầu: Hiệu ứng xoay tròn xanh hiện đại giống các web thanh toán
   if (isLoading) {

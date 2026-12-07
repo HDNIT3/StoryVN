@@ -29,8 +29,8 @@ export function RevisionListSidebar({
       <div className="space-y-2.5 max-h-[750px] overflow-y-auto pr-1">
         {historyItems.map((item) => {
           const isSelected = selectedRevisionId === item._id;
-          const chapterObj = typeof item.chapterId === "object" ? (item.chapterId as any) : null;
-          const storyObj = typeof item.storyId === "object" ? (item.storyId as any) : null;
+          const chapterObj = typeof item.chapterId === "object" ? item.chapterId : null;
+          const storyObj = typeof item.storyId === "object" ? item.storyId : null;
 
           return (
             <button

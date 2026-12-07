@@ -322,20 +322,20 @@ export function StoryDetailModal({
               Thể loại & Thẻ tag
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {story.genreIds?.map((g: any) => (
+              {story.genreIds?.map((g) => (
                 <span
-                  key={g._id || g}
+                  key={typeof g === "string" ? g : g._id}
                   className="px-2.5 py-1 rounded-full text-xs font-medium bg-admin-brand-50 text-admin-brand-700 border border-admin-brand-200"
                 >
-                  {g.name || "Thể loại"}
+                  {typeof g === "string" ? "Thể loại" : g.name || "Thể loại"}
                 </span>
               ))}
-              {story.tagIds?.map((t: any) => (
+              {story.tagIds?.map((t) => (
                 <span
-                  key={t._id || t}
+                  key={typeof t === "string" ? t : t._id}
                   className="px-2.5 py-1 rounded-full text-xs font-medium bg-violet-50 text-violet-700 border border-violet-200"
                 >
-                  #{t.name || "Tag"}
+                  #{typeof t === "string" ? "Tag" : t.name || "Tag"}
                 </span>
               ))}
               {!story.genreIds?.length && !story.tagIds?.length && (

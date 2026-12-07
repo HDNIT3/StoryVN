@@ -118,7 +118,7 @@ export function AuthorStoriesTab({
             <select
               id="sort-select"
               value={sortBy}
-              onChange={(e) => onSortByChange(e.target.value as any)}
+              onChange={(e) => onSortByChange(e.target.value as AuthorStoriesTabProps["sortBy"])}
               className="px-3 py-1.5 rounded-xl text-xs font-medium bg-[#FAF7F2] text-stone-800 border border-[#EDE7DF] focus:outline-none focus:ring-2 focus:ring-[#8B1E2D]/20 cursor-pointer shadow-2xs"
             >
               <option value="latest">Mới cập nhật</option>

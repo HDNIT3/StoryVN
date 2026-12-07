@@ -270,6 +270,7 @@ export const chapterService = {
       slug: string;
       coverUrl?: string;
       author: string;
+      authorId?: string;
     };
     prevChapter?: { chapterNumber: number; title: string } | null;
     nextChapter?: { chapterNumber: number; title: string } | null;

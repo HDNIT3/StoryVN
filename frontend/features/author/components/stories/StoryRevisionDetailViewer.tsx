@@ -43,12 +43,12 @@ export function StoryRevisionDetailViewer({
     REVISION_STATUS_CONFIG[selectedRevision.status] ||
     REVISION_STATUS_CONFIG.DRAFT;
 
-  const resolveNames = (refs: unknown, source: any[]) => {
+  const resolveNames = (refs: unknown, source: { _id: string; name: string }[]) => {
     if (!Array.isArray(refs)) return [];
     return refs
-      .map((ref: any) => {
-        if (typeof ref === "object" && ref !== null) return ref.name;
-        const matched = source.find((item: any) => item._id === ref);
+      .map((ref: unknown) => {
+        if (typeof ref === "object" && ref !== null) return "name" in ref && typeof ref.name === "string" ? ref.name : "";
+        const matched = source.find((item) => item._id === ref);
         return matched?.name || "";
       })
       .filter(Boolean);

@@ -1,3 +1,4 @@
+import { escapeRegex } from '../../../common/utils/regex.util.js';
 import {
   BadRequestException,
   ForbiddenException,
@@ -750,7 +751,7 @@ export class CommentsService {
     }
 
     if (search && search.trim()) {
-      const regex = new RegExp(search.trim(), 'i');
+      const regex = new RegExp(escapeRegex(search.trim()), 'i');
       const matchingUsers = this.userModel
         ? await this.userModel
             .find({ $or: [{ displayName: regex }, { email: regex }] })

@@ -81,7 +81,7 @@ function ToastCard({ item }: { item: ToastItem }) {
   const [isPaused, setIsPaused] = useState(false);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const remainingTimeRef = useRef<number>(item.duration);
-  const startTimeRef = useRef<number>(Date.now());
+  const startTimeRef = useRef<number>(0);
 
   const handleDismiss = useCallback(() => {
     setIsExiting(true);

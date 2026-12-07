@@ -14,7 +14,7 @@ export interface CreateAuthorRequestPayload {
   penName: string;
   biography?: string;
   website?: string;
-  socialLinks?: Record<string, any>;
+  socialLinks?: Record<string, string>;
   bankName?: string;
   bankAccountNumber?: string;
   bankAccountName?: string;
@@ -26,7 +26,7 @@ export interface UpdateAuthorRequestPayload {
   penName?: string;
   biography?: string;
   website?: string;
-  socialLinks?: Record<string, any>;
+  socialLinks?: Record<string, string>;
   bankName?: string;
   bankAccountNumber?: string;
   bankAccountName?: string;
@@ -74,7 +74,7 @@ export interface AuthorRequestItem {
   penName: string;
   biography?: string | null;
   website?: string | null;
-  socialLinks?: Record<string, any>;
+  socialLinks?: Record<string, string>;
   bankName?: string | null;
   bankAccountNumber?: string | null;
   bankAccountName?: string | null;
@@ -104,7 +104,7 @@ export interface AuthorProfileItem {
   coverUrl?: string | null;
   biography?: string | null;
   website?: string | null;
-  socialLinks?: Record<string, any>;
+  socialLinks?: Record<string, string>;
   bankName?: string | null;
   bankAccountNumber?: string | null;
   bankAccountName?: string | null;
@@ -149,7 +149,7 @@ export interface PaginatedAuthorRequests {
 }
 
 /** Cấu trúc chuẩn phản hồi từ API Author Request */
-export interface AuthorRequestApiResponse<T = any> {
+export interface AuthorRequestApiResponse<T = unknown> {
   success: boolean;
   message: string;
   data: T;
@@ -172,7 +172,7 @@ export interface PublicAuthorProfile {
   coverUrl?: string | null;
   biography?: string | null;
   website?: string | null;
-  socialLinks?: Record<string, any>;
+  socialLinks?: Record<string, string>;
   followerCount: number;
   storyCount: number;
   totalViews: number;

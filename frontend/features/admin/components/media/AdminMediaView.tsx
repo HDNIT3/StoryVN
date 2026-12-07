@@ -54,7 +54,7 @@ export const AdminMediaView: React.FC = () => {
         items={items}
         isLoading={isLoading}
         isError={isError}
-        errorMessage={(error as any)?.message}
+        errorMessage={error?.message}
         limit={limit}
         onRetry={() => refetch()}
         onPreview={setPreviewItem}

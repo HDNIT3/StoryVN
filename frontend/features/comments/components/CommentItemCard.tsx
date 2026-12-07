@@ -60,11 +60,11 @@ export const CommentItemCard: React.FC<CommentItemCardProps> = ({
   const [showReplies, setShowReplies] = useState(isParentOfTarget);
   const [isReporting, setIsReporting] = useState(false);
 
-  useEffect(() => {
-    if (isParentOfTarget) {
-      setShowReplies(true);
-    }
-  }, [isParentOfTarget]);
+  const [previousTargetParent, setPreviousTargetParent] = useState(isParentOfTarget);
+  if (previousTargetParent !== isParentOfTarget) {
+    setPreviousTargetParent(isParentOfTarget);
+    if (isParentOfTarget) setShowReplies(true);
+  }
 
   const cardRef = useRef<HTMLDivElement>(null);
   useEffect(() => {

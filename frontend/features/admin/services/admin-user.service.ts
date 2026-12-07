@@ -52,10 +52,13 @@ export interface AdminUserStats {
   totalUsers: number;
   status?: {
     active: number;
+    ACTIVE?: number;
+    BANNED?: number;
     banned: number;
   };
   roles?: {
     user: number;
+    AUTHOR?: number;
     author: number;
     manager: number;
     admin: number;

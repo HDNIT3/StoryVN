@@ -1,5 +1,7 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
+
 import React, { useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -54,10 +56,10 @@ export function UserCoinPackagesView() {
         toast.error("Không nhận được liên kết thanh toán từ cổng VNPay");
         setIsSubmittingPayment(false);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       setIsSubmittingPayment(false);
       toast.error(
-        err.message || "Không thể khởi tạo giao dịch thanh toán VNPay. Vui lòng thử lại sau ít phút!"
+        getApiErrorMessage(err, "Không thể khởi tạo giao dịch thanh toán VNPay. Vui lòng thử lại sau ít phút!")
       );
     }
   };

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AdminUsersService } from './admin-users.service.js';
 import { UserRole } from '../schemas/user.schema.js';
+import { ErrorCode } from '../../../common/enums/error-code.enum.js';
 
 const id = '507f1f77bcf86cd799439011';
 const userFields = '_id email displayName avatarUrl role status createdAt updatedAt';
@@ -90,5 +91,59 @@ describe('admin user detail privacy', () => {
     user.lean.mockResolvedValue(null);
     await expect(service.findById(id)).rejects.toThrow();
     expect(models[1].findOne).not.toHaveBeenCalled();
+  });
+});
+
+describe('admin role changes preserve the separate author approval flow', () => {
+  function roleFixture(role: UserRole) {
+    const target = { _id: id, role, versionToken: 2, save: vi.fn().mockResolvedValue(undefined) };
+    const users = { findById: vi.fn().mockResolvedValue(target) };
+    const manager = { findOneAndUpdate: vi.fn().mockResolvedValue(null) };
+    const refresh = { updateMany: vi.fn().mockResolvedValue({ modifiedCount: 1 }) };
+    const authors = { findOneAndUpdate: vi.fn() };
+    const requests = { findOneAndUpdate: vi.fn() };
+    const service: AdminUsersService = Reflect.construct(AdminUsersService, [users, authors, manager, requests, refresh]);
+    const admin = { _id: '507f1f77bcf86cd799439099', role: UserRole.ADMIN } as Parameters<AdminUsersService['updateRole']>[2];
+    return { service, target, users, authors, requests, manager, refresh, admin };
+  }
+
+  it.each([UserRole.USER, UserRole.MANAGER, UserRole.ADMIN])('rejects AUTHOR to %s before changing the account, profiles or sessions', async role => {
+    const f = roleFixture(UserRole.AUTHOR);
+    await expect(f.service.updateRole(id, { role }, f.admin)).rejects.toMatchObject({
+      response: ErrorCode.CANNOT_CHANGE_AUTHOR_ROLE,
+    });
+    expect(f.target.role).toBe(UserRole.AUTHOR);
+    expect(f.target.versionToken).toBe(2);
+    expect(f.target.save).not.toHaveBeenCalled();
+    expect(f.manager.findOneAndUpdate).not.toHaveBeenCalled();
+    expect(f.authors.findOneAndUpdate).not.toHaveBeenCalled();
+    expect(f.requests.findOneAndUpdate).not.toHaveBeenCalled();
+    expect(f.refresh.updateMany).not.toHaveBeenCalled();
+  });
+
+  it.each([UserRole.USER, UserRole.MANAGER, UserRole.ADMIN])('rejects assigning AUTHOR directly from %s', async role => {
+    const f = roleFixture(role);
+    await expect(f.service.updateRole(id, { role: UserRole.AUTHOR }, f.admin)).rejects.toMatchObject({
+      response: ErrorCode.AUTHOR_ROLE_USE_REQUEST_FLOW,
+    });
+    expect(f.users.findById).not.toHaveBeenCalled();
+    expect(f.target.save).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [UserRole.USER, UserRole.MANAGER],
+    [UserRole.MANAGER, UserRole.USER],
+  ])('preserves the existing %s to %s transition', async (from, to) => {
+    const f = roleFixture(from);
+    const result = await f.service.updateRole(id, { role: to }, f.admin);
+    expect(result.role).toBe(to);
+    expect(f.target.versionToken).toBe(3);
+    expect(f.target.save).toHaveBeenCalledOnce();
+    expect(f.manager.findOneAndUpdate).toHaveBeenCalledWith(
+      { userId: id },
+      expect.objectContaining({ status: to === UserRole.MANAGER ? 'ACTIVE' : 'INACTIVE' }),
+      ...(to === UserRole.MANAGER ? [expect.any(Object)] : []),
+    );
+    expect(f.refresh.updateMany).toHaveBeenCalledOnce();
   });
 });

@@ -83,7 +83,7 @@ export interface CreateStoryPayload {
   action?: StoryAction;
 }
 
-export interface UpdateStoryPayload extends Partial<CreateStoryPayload> {}
+export type UpdateStoryPayload = Partial<CreateStoryPayload>;
 
 export type MyStorySortOption =
   | "updatedAt"
@@ -185,7 +185,7 @@ export interface AdminStoryAuthor {
 }
 
 export interface AdminStoryItem extends Omit<StoryItem, "authorId"> {
-  authorId?: AdminStoryAuthor | any;
+  authorId?: AdminStoryAuthor | string | null;
   authorProfile?: {
     penName?: string;
     bio?: string;

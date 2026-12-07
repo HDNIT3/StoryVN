@@ -1,5 +1,7 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
+
 import React, { useState, useRef, ChangeEvent, DragEvent } from "react";
 import Image from "next/image";
 import { uploadService } from "@/features/upload";
@@ -74,10 +76,10 @@ export function ImageUploader({
       } else {
         throw new Error(res.message || "Tải ảnh thất bại");
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       const errorMsg =
-        err?.message && !err.message.includes("Failed to fetch")
-          ? err.message
+        getApiErrorMessage(err, "") && !getApiErrorMessage(err, "").includes("Failed to fetch")
+          ? getApiErrorMessage(err, "")
           : "Không thể tải ảnh lên, vui lòng thử lại";
       toast.error(errorMsg);
     } finally {
