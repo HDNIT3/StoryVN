@@ -1,3 +1,4 @@
+import { escapeRegex } from '../../../common/utils/regex.util.js';
 import { SearchService } from '../../search/services/search.service.js';
 import {
   BadRequestException,
@@ -32,7 +33,7 @@ export class GenresService {
 
     // Kiểm tra trùng tên thể loại (không phân biệt hoa thường)
     const existingName = await this.genreModel.findOne({
-      name: { $regex: new RegExp(`^${trimmedName}$`, 'i') },
+      name: { $regex: new RegExp(`^${escapeRegex(trimmedName)}$`, 'i') },
     });
     if (existingName) {
       throw new ConflictException(ErrorCode.CATEGORY_NAME_EXISTS);
@@ -58,7 +59,7 @@ export class GenresService {
     const filter: Record<string, any> = {};
 
     if (query.search) {
-      const searchRegex = { $regex: query.search.trim(), $options: 'i' };
+      const searchRegex = { $regex: escapeRegex(query.search.trim()), $options: 'i' };
       filter.$or = [{ name: searchRegex }, { slug: searchRegex }];
     }
 
@@ -120,7 +121,7 @@ export class GenresService {
     if (dto.name) {
       const trimmedName = dto.name.trim();
       const existingName = await this.genreModel.findOne({
-        name: { $regex: new RegExp(`^${trimmedName}$`, 'i') },
+        name: { $regex: new RegExp(`^${escapeRegex(trimmedName)}$`, 'i') },
         _id: { $ne: id },
       });
       if (existingName) {
@@ -204,7 +205,7 @@ export class GenresService {
       const existing = await this.genreModel.findOne({
         $or: [
           { slug: item.slug },
-          { name: { $regex: new RegExp(`^${item.name.trim()}$`, 'i') } },
+          { name: { $regex: new RegExp(`^${escapeRegex(item.name.trim())}$`, 'i') } },
         ],
       });
 

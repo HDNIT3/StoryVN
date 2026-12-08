@@ -42,9 +42,11 @@ export function ChapterFilterBar({
     onSearchChange(debouncedSearch);
   }, [debouncedSearch, onSearchChange]);
 
-  useEffect(() => {
+  const [previousSearch, setPreviousSearch] = useState(search);
+  if (previousSearch !== search) {
+    setPreviousSearch(search);
     setLocalSearch(search);
-  }, [search]);
+  }
 
   return (
     <div className="admin-filter-bar bg-white rounded-2xl border border-gray-200 shadow-admin-card p-2.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">

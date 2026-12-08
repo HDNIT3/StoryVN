@@ -147,6 +147,10 @@ export const ErrorCode = {
     error: 'AUTHOR_ROLE_USE_REQUEST_FLOW',
     message: 'Vai trò Tác giả (AUTHOR) được xét duyệt riêng qua chức năng duyệt yêu cầu tác giả, không thể gán trực tiếp',
   },
+  CANNOT_CHANGE_AUTHOR_ROLE: {
+    error: 'CANNOT_CHANGE_AUTHOR_ROLE',
+    message: 'Không thể đổi vai trò của tài khoản Tác giả sang vai trò khác',
+  },
   MANAGER_PERMISSION_DENIED: {
     error: 'MANAGER_PERMISSION_DENIED',
     message: 'Quản lý chỉ có quyền thao tác trên tài khoản Người dùng và Tác giả',

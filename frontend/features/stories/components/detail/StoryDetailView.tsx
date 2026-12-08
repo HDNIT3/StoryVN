@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -45,7 +45,10 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
       : "about"
   );
 
-  useEffect(() => {
+  const tabKey = JSON.stringify([tabParam, commentIdParam]);
+  const [previousTabKey, setPreviousTabKey] = useState(tabKey);
+  if (previousTabKey !== tabKey) {
+    setPreviousTabKey(tabKey);
     if (tabParam === "comments" || commentIdParam) {
       setActiveTab("comments");
     } else if (tabParam === "ratings") {
@@ -53,7 +56,7 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
     } else if (tabParam === "chapters") {
       setActiveTab("chapters");
     }
-  }, [tabParam, commentIdParam]);
+  }
   const [chapterOrder, setChapterOrder] = useState<"asc" | "desc">("asc");
 
   // Query thông tin chi tiết truyện

@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import type { AdminStoryItem } from "@/features/stories";
 
 export type StoryActionType = "REJECT" | "UNPUBLISH" | "HIDE";
@@ -14,7 +14,12 @@ interface Props {
   isSubmitting?: boolean;
 }
 
-export function StoryActionModal({
+export function StoryActionModal(props: Props) {
+  if (!props.isOpen || !props.actionType || !props.story) return null;
+  return <StoryActionModalForm key={props.story._id + props.actionType} {...props} />;
+}
+
+function StoryActionModalForm({
   isOpen,
   actionType,
   story,
@@ -25,12 +30,6 @@ export function StoryActionModal({
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (isOpen) {
-      setReason("");
-      setError("");
-    }
-  }, [isOpen]);
 
   if (!isOpen || !actionType || !story) return null;
 

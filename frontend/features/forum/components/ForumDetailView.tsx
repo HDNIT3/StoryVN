@@ -35,14 +35,20 @@ export function ForumDetailView({ id }: { id: string }) {
     }
   }, [id]);
 
-  useEffect(() => {
+  const [previousPost, setPreviousPost] = useState<typeof post>(undefined);
+  if (previousPost !== post) {
+    setPreviousPost(post);
     if (post) {
       setLocalLike({
         liked: !!post.likedByMe,
         count: post.likeCount ?? 0,
       });
       setLocalShare(post.shareCount ?? 0);
+    }
+  }
 
+  useEffect(() => {
+    if (post) {
       if (typeof window !== "undefined" && post.slug && id !== post.slug) {
         const cleanUrl = `/dien-dan/${post.slug}${window.location.search}${window.location.hash}`;
         window.history.replaceState(null, "", cleanUrl);

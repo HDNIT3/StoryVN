@@ -62,6 +62,7 @@ function fixture(withActivity = true, profilePenName: string | null = 'Bút danh
                 storyId: oldStoryId,
                 date: '2026-01-01',
                 status: 'PUBLISHED',
+                pendingReview: false,
               },
               count: 3,
             },
@@ -70,6 +71,7 @@ function fixture(withActivity = true, profilePenName: string | null = 'Bút danh
                 storyId: oldStoryId,
                 date: '2026-01-02',
                 status: 'PENDING_REVIEW',
+                pendingReview: true,
               },
               count: 2,
             },
@@ -105,14 +107,24 @@ function fixture(withActivity = true, profilePenName: string | null = 'Bút danh
     find: vi.fn().mockReturnValue(chain([{ _id: genreId, name: 'Phiêu lưu' }])),
   };
   const profiles = { find: vi.fn().mockReturnValue(chain(profilePenName ? [{ userId: authorId, penName: profilePenName }] : [])) };
+  const ratings = { aggregate: vi.fn().mockResolvedValue(withActivity ? [{ _id: 5, count: 3 }] : []) };
   const service: AdminDashboardService = Reflect.construct(
     AdminDashboardService,
-    [{}, users, requests, stories, views, chapters, {}, {}, genres, profiles],
+    [{}, users, requests, stories, views, chapters, {}, ratings, genres, profiles],
   );
-  return { service, stories, chapters, views, requests };
+  return { service, stories, chapters, views, requests, ratings };
 }
 
 describe('content statistics', () => {
+  it('scopes star distribution to the author stories and selected Vietnam dates', async () => {
+    const { service, ratings } = fixture();
+    const data = await service.getContentStatistics(query);
+    expect(data.ratings).toEqual({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 3 });
+    expect(ratings.aggregate.mock.calls[0][0][0]).toEqual({ $match: {
+      storyId: { $in: [oldStoryId, newStoryId] },
+      createdAt: { $gte: new Date('2025-12-31T17:00:00Z'), $lt: new Date('2026-01-02T17:00:00Z') },
+    } });
+  });
   it.each([
     ['Bút danh hiện tại', 'Bút danh đăng ký', 'Bút danh hiện tại'],
     [null, 'Bút danh đăng ký', 'Bút danh đăng ký'],
@@ -189,7 +201,7 @@ describe('content statistics', () => {
       createdAt,
     });
     expect(chapters.find.mock.calls[0][0]).toMatchObject({
-      status: 'PENDING_REVIEW',
+      $or: [{ status: 'PENDING_REVIEW' }, { 'revisions.status': 'PENDING_REVIEW' }],
       createdAt,
     });
     expect(requests.countDocuments).toHaveBeenCalledWith({

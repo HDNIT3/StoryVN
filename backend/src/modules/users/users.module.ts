@@ -23,7 +23,6 @@ import { AuthorsController } from './controllers/authors.controller.js';
 import { UsersController } from './controllers/users.controller.js';
 import { AuthorProfile, AuthorProfileSchema } from './schemas/author-profile.schema.js';
 import { AuthorRequest, AuthorRequestSchema } from './schemas/author-request.schema.js';
-import { ManagerProfile, ManagerProfileSchema } from './schemas/manager-profile.schema.js';
 import { User, UserSchema } from './schemas/user.schema.js';
 import { AdminUsersService } from './services/admin-users.service.js';
 import { AuthorRequestsService } from './services/author-requests.service.js';
@@ -37,7 +36,6 @@ import { UsersService } from './services/users.service.js';
     MongooseModule.forFeature([
       { name: User.name, schema: UserSchema },
       { name: AuthorProfile.name, schema: AuthorProfileSchema },
-      { name: ManagerProfile.name, schema: ManagerProfileSchema },
       { name: AuthorRequest.name, schema: AuthorRequestSchema },
       { name: RefreshToken.name, schema: RefreshTokenSchema },
       { name: Story.name, schema: StorySchema },

@@ -1,3 +1,4 @@
+import { escapeRegex } from '../../../common/utils/regex.util.js';
 import {
   BadRequestException,
   Injectable,
@@ -155,7 +156,7 @@ export class WalletService {
     const filter: Record<string, unknown> = {};
 
     if (query.search?.trim()) {
-      const regex = new RegExp(query.search.trim(), 'i');
+      const regex = new RegExp(escapeRegex(query.search.trim()), 'i');
       const users = await this.userModel
         .find({
           $or: [{ displayName: regex }, { email: regex }],

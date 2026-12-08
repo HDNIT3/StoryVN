@@ -26,6 +26,19 @@ describe('AdminChaptersService - Follower Release Notification Trigger', () => {
   const storyId = new Types.ObjectId('507f1f77bcf86cd799439003');
   const chapterId = new Types.ObjectId('507f1f77bcf86cd799439004');
 
+  function setupReset(revisions: unknown[], status = ChapterStatus.DRAFT) {
+    const chapter = {
+      _id: chapterId, storyId, chapterNumber: 1, title: 'QA_TEST_RESET',
+      status, rejectReason: 'Previous rejection', revisions,
+      save: vi.fn().mockResolvedValue(undefined),
+    };
+    mockChapterModel.findById.mockReturnValue(createChainQuery(chapter));
+    mockStoryModel.findById.mockResolvedValue({ _id: storyId, authorId, title: 'QA_TEST_STORY' });
+    const stats = vi.spyOn(service as unknown as { updateStoryStats: (id: Types.ObjectId) => Promise<unknown> }, 'updateStoryStats').mockResolvedValue({ chapterCount: 0, wordCount: 0 });
+    vi.spyOn(service, 'findById').mockResolvedValue(chapter);
+    return { chapter, stats };
+  }
+
   beforeEach(() => {
     mockChapterModel = {
       findById: vi.fn(),
@@ -55,6 +68,32 @@ describe('AdminChaptersService - Follower Release Notification Trigger', () => {
       mockNotificationsService,
       mockChapterReleaseService,
     );
+  });
+
+  it('does not report success or notify when an approved chapter has no rejected revision to resubmit', async () => {
+    const { chapter, stats } = setupReset([{ status: RevisionStatus.APPROVED }]);
+    await expect(service.resetPendingChapter(String(chapterId), reviewerId)).rejects.toThrow('Không có bản chỉnh sửa bị từ chối');
+    expect(chapter.status).toBe(ChapterStatus.DRAFT);
+    expect(chapter.save).not.toHaveBeenCalled();
+    expect(stats).not.toHaveBeenCalled();
+    expect(mockNotificationsService.create).not.toHaveBeenCalled();
+  });
+
+  it('still returns a rejected revision to review without changing the published chapter', async () => {
+    const rejected = { status: RevisionStatus.REJECTED, rejectReason: 'QA_TEST', updatedAt: new Date() };
+    const { chapter } = setupReset([{ status: RevisionStatus.APPROVED }, rejected], ChapterStatus.PUBLISHED);
+    await service.resetPendingChapter(String(chapterId), reviewerId);
+    expect(rejected.status).toBe(RevisionStatus.PENDING_REVIEW);
+    expect(rejected.rejectReason).toBeNull();
+    expect(chapter.status).toBe(ChapterStatus.PUBLISHED);
+    expect(chapter.save).toHaveBeenCalledOnce();
+  });
+
+  it('still returns a rejected initial chapter to review', async () => {
+    const { chapter } = setupReset([], ChapterStatus.REJECTED);
+    await service.resetPendingChapter(String(chapterId), reviewerId);
+    expect(chapter.status).toBe(ChapterStatus.PENDING_REVIEW);
+    expect(chapter.rejectReason).toBeNull();
   });
 
   it('duyệt bản chỉnh sửa (revision) KHÔNG kích hoạt thông báo chương mới tới người theo dõi', async () => {

@@ -193,9 +193,6 @@ async function runTests() {
   console.log('Yêu cầu OTP đặt lại mật khẩu -> Code:', forgotRes.status, '| Success:', forgotJson.success);
 
   // Đọc mã OTP từ Redis (vì trong môi trường test ta đọc trực tiếp từ Redis để verify)
-  import('ioredis').then(async ({ Redis }) => {
-    // We can also connect via ioredis or test the reset endpoint
-  });
   const Redis = (await import('ioredis')).Redis;
   const redis = new Redis('redis://127.0.0.1:6379');
 

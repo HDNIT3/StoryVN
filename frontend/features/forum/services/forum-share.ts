@@ -12,7 +12,7 @@ export async function triggerForumShare({
   slug?: string;
   title: string;
   isAuthenticated: boolean;
-  shareMutation: { mutate: (id: string, options?: { onSuccess?: (data: any) => void }) => void };
+  shareMutation: { mutate: (id: string, options?: { onSuccess?: (data: { shareCount: number; viewCount: number }) => void }) => void };
   onSuccess?: (shareCount?: number) => void;
 }) {
   if (!isAuthenticated) {
@@ -39,9 +39,9 @@ export async function triggerForumShare({
       });
       toast.success("Chia sẻ bài viết thành công!");
       return;
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Người dùng bấm hủy hộp thoại (AbortError) thì không làm gì thêm
-      if (error?.name === "AbortError") {
+      if (error instanceof Error && error.name === "AbortError") {
         return;
       }
     }

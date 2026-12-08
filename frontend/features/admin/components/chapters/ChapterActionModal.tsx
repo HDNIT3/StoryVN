@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import type { AdminChapterItem } from "@/features/chapters";
 
 export type ChapterActionType = "REJECT" | "UNPUBLISH" | "HIDE";
@@ -14,7 +14,12 @@ interface Props {
   isSubmitting?: boolean;
 }
 
-export function ChapterActionModal({
+export function ChapterActionModal(props: Props) {
+  if (!props.isOpen || !props.actionType || !props.chapter) return null;
+  return <ChapterActionModalForm key={props.chapter._id + props.actionType} {...props} />;
+}
+
+function ChapterActionModalForm({
   isOpen,
   actionType,
   chapter,
@@ -25,18 +30,12 @@ export function ChapterActionModal({
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (isOpen) {
-      setReason("");
-      setError("");
-    }
-  }, [isOpen]);
 
   if (!isOpen || !actionType || !chapter) return null;
 
   const isUpdateReview = Boolean(
     chapter.isPendingRevisionReview ||
-    (chapter.status === "PUBLISHED" && (chapter as any).pendingRevision?.status === "PENDING_REVIEW")
+    (chapter.status === "PUBLISHED" && chapter.pendingRevision?.status === "PENDING_REVIEW")
   );
 
   const chapterDisplay = `Chương ${chapter.chapterNumber}${

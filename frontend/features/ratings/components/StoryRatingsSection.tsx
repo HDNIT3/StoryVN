@@ -66,7 +66,7 @@ export const StoryRatingsSection: React.FC<StoryRatingsSectionProps> = ({
           <span className="text-zinc-500 font-medium">Sắp xếp:</span>
           <select
             value={sort}
-            onChange={(e) => handleSortChange(e.target.value as any)}
+            onChange={(e) => handleSortChange(e.target.value as QueryRatingsParams["sort"])}
             className="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-zinc-700 font-semibold focus:outline-hidden focus:border-emerald-600"
           >
             <option value="NEWEST">Mới nhất</option>

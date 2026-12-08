@@ -40,22 +40,19 @@ export interface AdminUserDetail {
     processedAt?: string | null;
     adminNote?: string | null;
   }) | null;
-  managerProfile: {
-    status?: "ACTIVE" | "INACTIVE" | null;
-    genreIds?: { _id: string; name: string; slug?: string }[];
-    createdAt?: string | null;
-    updatedAt?: string | null;
-  } | null;
 }
 
 export interface AdminUserStats {
   totalUsers: number;
   status?: {
     active: number;
+    ACTIVE?: number;
+    BANNED?: number;
     banned: number;
   };
   roles?: {
     user: number;
+    AUTHOR?: number;
     author: number;
     manager: number;
     admin: number;

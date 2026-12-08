@@ -17,7 +17,7 @@ import {
   CategoryDeleteModal,
   CategoryPagination,
   AdminStatCard,
-  useAdminDashboardOverview,
+  useAdminContentStatistics,
   AdminDonutChart,
 } from "@/features/admin";
 
@@ -55,7 +55,7 @@ export const AdminCategoriesView: React.FC = () => {
     limit: 100,
   });
 
-  const { data: dashboardData } = useAdminDashboardOverview(14);
+  const { data: dashboardData } = useAdminContentStatistics({ days: 14 });
 
   const createMutation = useCreateCategory();
   const updateMutation = useUpdateCategory();
@@ -275,7 +275,7 @@ export const AdminCategoriesView: React.FC = () => {
           <AdminDonutChart
             title="Thị Phần & Tỷ Lệ Tác Phẩm Theo Thể Loại"
             subtitle="Tỷ lệ phân bố số lượng truyện theo từng thể loại chính trong hệ thống"
-            data={(dashboardData?.charts.categories || []).map((c) => ({
+            data={(dashboardData?.categories || []).map((c) => ({
               id: c.id,
               name: c.name,
               value: c.count,
@@ -284,7 +284,7 @@ export const AdminCategoriesView: React.FC = () => {
             size={180}
             thickness={26}
             centerLabel="Tác phẩm"
-            centerValue={dashboardData?.kpi.stories.total ?? 0}
+            centerValue={dashboardData?.counts.stories ?? 0}
           />
         </div>
       )}

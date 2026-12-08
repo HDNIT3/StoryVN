@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useAuth } from "@/lib/context/AuthContext";
 import Image from "next/image";
 import type { AuthorRequestItem, AuthorRequestStatus } from "@/features/author";
 
@@ -65,6 +66,8 @@ export function AuthorRequestTable({
   onViewDetail,
   onOpenReview,
 }: Props) {
+  const { user } = useAuth();
+  const canViewBank = user?.role === "ADMIN";
   if (isLoading) {
     return (
       <div className="bg-white rounded-2xl border border-gray-200 p-8 shadow-admin-card">
@@ -100,7 +103,7 @@ export function AuthorRequestTable({
             <tr className="bg-gray-50/80 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wider">
               <th className="py-3.5 px-5">Người dùng</th>
               <th className="py-3.5 px-5">Bút danh đăng ký</th>
-              <th className="py-3.5 px-5">Thông tin ngân hàng</th>
+              {canViewBank && <th className="py-3.5 px-5">Thông tin ngân hàng</th>}
               <th className="py-3.5 px-5">Ngày gửi</th>
               <th className="py-3.5 px-5">Trạng thái</th>
               <th className="py-3.5 px-5 text-right">Thao tác</th>
@@ -152,7 +155,7 @@ export function AuthorRequestTable({
                   </td>
 
                   {/* Thông tin ngân hàng */}
-                  <td className="py-4 px-5">
+                  {canViewBank && <td className="py-4 px-5">
                     {req.bankName ? (
                       <div className="text-xs space-y-0.5">
                         <p className="font-medium text-gray-800">{req.bankName}</p>
@@ -161,7 +164,7 @@ export function AuthorRequestTable({
                     ) : (
                       <span className="text-xs text-gray-400 italic">Chưa cập nhật</span>
                     )}
-                  </td>
+                  </td>}
 
                   {/* Ngày gửi */}
                   <td className="py-4 px-5 text-sm text-gray-500 whitespace-nowrap">

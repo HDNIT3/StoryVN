@@ -55,7 +55,7 @@ export class PaymentsController {
   @ApiOperation({ summary: 'Lấy danh sách giao dịch cho Admin (phân trang, lọc, tìm kiếm, thống kê)' })
   @ApiBearerAuth()
   @UseGuards(AuthGuard, RolesGuard)
-  @Roles(UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.ADMIN)
   @Get('admin/transactions')
   @HttpCode(HttpStatus.OK)
   async adminGetTransactions(@Query() dto: QueryTransactionsDto) {
@@ -108,13 +108,19 @@ export class PaymentsController {
   }
 
   @ApiOperation({ summary: 'Lấy trạng thái và chi tiết giao dịch theo mã đơn hàng' })
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard)
   @Get('transactions/:orderCode')
   @HttpCode(HttpStatus.OK)
   async getTransactionDetails(
     @Param('orderCode') orderCode: string,
     @Query() query: Record<string, any>,
+    @CurrentUser() user: { _id: unknown; role: UserRole },
   ) {
-    const data = await this.paymentsService.getTransactionByOrderCode(orderCode, query);
+    const data = await this.paymentsService.getTransactionByOrderCode(orderCode, query, {
+      userId: String(user._id),
+      role: user.role,
+    });
     return {
       success: true,
       message: 'Lấy thông tin giao dịch thành công',

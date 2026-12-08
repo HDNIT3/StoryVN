@@ -1,3 +1,4 @@
+import { escapeRegex } from '../../../common/utils/regex.util.js';
 import {
   BadRequestException,
   ConflictException,
@@ -36,7 +37,7 @@ export class CoinPackagesService {
 
     // Kiểm tra tên trùng lặp (không phân biệt hoa thường)
     const existingName = await this.coinPackageModel.findOne({
-      name: { $regex: new RegExp(`^${trimmedName}$`, 'i') },
+      name: { $regex: new RegExp(`^${escapeRegex(trimmedName)}$`, 'i') },
     });
     if (existingName) {
       throw new ConflictException(ErrorCode.COIN_PACKAGE_NAME_EXISTS);
@@ -81,7 +82,7 @@ export class CoinPackagesService {
     const filter: Record<string, any> = {};
 
     if (query.search?.trim()) {
-      filter.name = { $regex: query.search.trim(), $options: 'i' };
+      filter.name = { $regex: escapeRegex(query.search.trim()), $options: 'i' };
     }
 
     if (query.isActive !== undefined) {
@@ -131,6 +132,17 @@ export class CoinPackagesService {
     return pkg;
   }
 
+  async findActiveById(id: string): Promise<CoinPackageDocument> {
+    this.validateObjectId(id);
+    const pkg = await this.coinPackageModel
+      .findOne({ _id: new Types.ObjectId(id), isActive: true })
+      .exec();
+    if (!pkg) {
+      throw new NotFoundException(ErrorCode.COIN_PACKAGE_NOT_FOUND);
+    }
+    return pkg;
+  }
+
   async update(id: string, dto: UpdateCoinPackageDto): Promise<CoinPackageDocument> {
     this.validateObjectId(id);
     const pkg = await this.findById(id);
@@ -139,7 +151,7 @@ export class CoinPackagesService {
       const trimmedName = dto.name.trim();
       const existingName = await this.coinPackageModel.findOne({
         _id: { $ne: id },
-        name: { $regex: new RegExp(`^${trimmedName}$`, 'i') },
+        name: { $regex: new RegExp(`^${escapeRegex(trimmedName)}$`, 'i') },
       });
       if (existingName) {
         throw new ConflictException(ErrorCode.COIN_PACKAGE_NAME_EXISTS);

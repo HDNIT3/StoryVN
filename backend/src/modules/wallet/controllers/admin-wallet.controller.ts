@@ -21,7 +21,7 @@ import { WalletService } from '../services/wallet.service.js';
 @ApiTags('Wallet Admin')
 @ApiBearerAuth()
 @UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN, UserRole.MANAGER)
+@Roles(UserRole.ADMIN)
 @Controller('wallet/admin')
 export class AdminWalletController {
   constructor(private readonly walletService: WalletService) {}

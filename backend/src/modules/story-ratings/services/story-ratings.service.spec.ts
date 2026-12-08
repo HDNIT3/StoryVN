@@ -28,7 +28,7 @@ describe('StoryRatingsService', () => {
       findByIdAndUpdate: vi.fn(),
     };
 
-    service = new StoryRatingsService(mockRatingModel, mockStoryModel);
+    service = new StoryRatingsService(mockRatingModel, mockStoryModel, {} as ConstructorParameters<typeof StoryRatingsService>[2]);
   });
 
   describe('rateStory', () => {

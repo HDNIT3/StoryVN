@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/context/AuthContext";
 import { useLoginHref } from "@/lib/hooks/useLoginHref";
@@ -55,7 +55,12 @@ const TARGET_TYPE_LABELS: Record<ReportTargetType, string> = {
   COMMENT: "bình luận",
 };
 
-export const ReportContentModal: React.FC<ReportContentModalProps> = ({
+export function ReportContentModal(props: ReportContentModalProps) {
+  if (!props.isOpen) return null;
+  return <ReportContentForm key={props.targetType + props.targetId} {...props} />;
+}
+
+const ReportContentForm: React.FC<ReportContentModalProps> = ({
   isOpen,
   onClose,
   targetType,
@@ -70,12 +75,6 @@ export const ReportContentModal: React.FC<ReportContentModalProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<string>(reasons[0]?.id || "other");
   const [details, setDetails] = useState("");
 
-  useEffect(() => {
-    if (isOpen) {
-      setSelectedCategory(reasons[0]?.id || "other");
-      setDetails("");
-    }
-  }, [isOpen, targetType]);
 
   if (!isOpen) return null;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -83,11 +83,13 @@ export function WalletView() {
     tabParam === "tieu" ? "tieu" : "nap"
   );
 
-  useEffect(() => {
+  const [previousTab, setPreviousTab] = useState(tabParam);
+  if (previousTab !== tabParam) {
+    setPreviousTab(tabParam);
     if (tabParam === "tieu" || tabParam === "nap") {
       setActiveTab(tabParam);
     }
-  }, [tabParam]);
+  }
 
   const handleTabChange = (tab: "nap" | "tieu") => {
     setActiveTab(tab);

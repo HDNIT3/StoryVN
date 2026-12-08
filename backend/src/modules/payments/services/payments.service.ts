@@ -1,3 +1,4 @@
+import { escapeRegex } from '../../../common/utils/regex.util.js';
 import {
   BadRequestException,
   Injectable,
@@ -10,7 +11,7 @@ import { Model, Types } from 'mongoose';
 import qs from 'qs';
 import { buildPaginationMeta } from '../../../common/dto/pagination.dto.js';
 import { CoinPackage, CoinPackageDocument } from '../../coin-packages/schemas/coin-package.schema.js';
-import { User, UserDocument } from '../../users/schemas/user.schema.js';
+import { User, UserDocument, UserRole } from '../../users/schemas/user.schema.js';
 import { WalletService } from '../../wallet/services/wallet.service.js';
 import { CreatePaymentDto } from '../dto/create-payment.dto.js';
 import { QueryMyTransactionsDto } from '../dto/query-my-transactions.dto.js';
@@ -268,9 +269,16 @@ export class PaymentsService {
   /**
    * Lấy chi tiết thông tin giao dịch theo mã orderCode (dành cho Frontend hiển thị)
    */
-  async getTransactionByOrderCode(orderCode: string, queryParams?: Record<string, any>) {
+  async getTransactionByOrderCode(
+    orderCode: string,
+    queryParams: Record<string, any> | undefined,
+    actor: { userId: string; role: UserRole },
+  ) {
     const transaction = await this.transactionModel
-      .findOne({ orderCode })
+      .findOne({
+        orderCode,
+        ...(actor.role === UserRole.ADMIN ? {} : { userId: new Types.ObjectId(actor.userId) }),
+      })
       .populate('packageId', 'name')
       .exec();
 
@@ -353,7 +361,7 @@ export class PaymentsService {
     }
 
     if (dto.search?.trim()) {
-      const regex = new RegExp(dto.search.trim(), 'i');
+      const regex = new RegExp(escapeRegex(dto.search.trim()), 'i');
       filter.$or = [{ orderCode: regex }, { transactionNo: regex }];
     }
 
@@ -423,7 +431,7 @@ export class PaymentsService {
 
     if (dto.search && dto.search.trim()) {
       const searchKeyword = dto.search.trim();
-      const regex = new RegExp(searchKeyword, 'i');
+      const regex = new RegExp(escapeRegex(searchKeyword), 'i');
 
       const matchingUsers = await this.userModel
         .find({

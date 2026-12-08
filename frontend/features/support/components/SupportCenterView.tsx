@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
@@ -254,7 +254,7 @@ export function SupportCenterView() {
     useState<SupportTicketItem | null>(null);
   const [lookupCode, setLookupCode] = useState(codeParam);
   const [lookupEmail, setLookupEmail] = useState(emailParam || user?.email || "");
-  const [lookupLoading, setLookupLoading] = useState(false);
+  const [manualLookupLoading, setLookupLoading] = useState(false);
   const [followUpText, setFollowUpText] = useState("");
 
   // ================= TAB 3: TỐ CÁO VI PHẠM (KHÔNG CẦN NHẬP ID) =================
@@ -293,14 +293,19 @@ export function SupportCenterView() {
   const [reportViolationId, setReportViolationId] = useState("copyright");
   const [reportReasonText, setReportReasonText] = useState("");
 
-  useEffect(() => {
-    const t = searchParams.get("tab");
+  const [previousTabParam, setPreviousTabParam] = useState(tabParam);
+  if (previousTabParam !== tabParam) {
+    setPreviousTabParam(tabParam);
+    const t = tabParam;
     if (t === "report") setActiveTab("report");
     else if (t === "inbox") setActiveTab("inbox");
     else if (t === "help") setActiveTab("help");
-  }, [searchParams]);
+  }
 
-  useEffect(() => {
+  const userContactKey = JSON.stringify([user?.email, user?.displayName]);
+  const [previousUserContact, setPreviousUserContact] = useState(userContactKey);
+  if (previousUserContact !== userContactKey) {
+    setPreviousUserContact(userContactKey);
     if (user?.email && !supportEmail) {
       setSupportEmail(user.email);
     }
@@ -310,50 +315,56 @@ export function SupportCenterView() {
     if (user?.email && !lookupEmail) {
       setLookupEmail(user.email);
     }
-  }, [user?.email, user?.displayName]);
+  }
 
   // Reset violation option when changing target type
-  useEffect(() => {
+  const [previousTargetType, setPreviousTargetType] = useState(reportTargetType);
+  if (previousTargetType !== reportTargetType) {
+    setPreviousTargetType(reportTargetType);
     const opts = VIOLATION_OPTIONS_BY_TARGET[reportTargetType];
     if (opts && opts.length > 0) {
       setReportViolationId(opts[0].id);
     }
     setPickedChapterId("");
     setPickedComment(null);
-  }, [reportTargetType]);
+  }
 
   // Auto-select ticket from user's list or auto-lookup when arriving from email link
-  useEffect(() => {
-    if (activeTab !== "inbox") return;
-    const list = myTicketsQuery.data?.items ?? [];
+  const ticketList = myTicketsQuery.data?.items;
+  const [previousTicketSelection, setPreviousTicketSelection] = useState({ activeTab, ticketList, codeParam });
+  if (previousTicketSelection.activeTab !== activeTab || previousTicketSelection.ticketList !== ticketList || previousTicketSelection.codeParam !== codeParam) {
+    setPreviousTicketSelection({ activeTab, ticketList, codeParam });
+    const list = activeTab === "inbox" ? ticketList ?? [] : [];
     if (codeParam && list.length > 0) {
       const matched = list.find(
         (item) => item.ticketCode.toUpperCase() === codeParam.toUpperCase()
       );
       if (matched) {
         setSelectedTicket(matched);
-        return;
       }
     }
     if (!selectedTicket && list.length > 0 && !codeParam) {
       setSelectedTicket(list[0]);
     }
-  }, [activeTab, myTicketsQuery.data?.items, codeParam]);
+  }
 
-  useEffect(() => {
-    if (activeTab === "inbox" && codeParam && (emailParam || user?.email)) {
-      const targetMail = emailParam || user?.email || "";
-      if (!targetMail) return;
-      setLookupLoading(true);
-      supportService
-        .lookupTicket(codeParam, targetMail)
-        .then((res) => {
-          if (res.data) setSelectedTicket(res.data);
-        })
-        .catch(() => undefined)
-        .finally(() => setLookupLoading(false));
-    }
-  }, [activeTab, codeParam, emailParam, user?.email]);
+  const autoLookup = useQuery({
+    queryKey: ["support-ticket-link", activeTab, codeParam, emailParam || user?.email],
+    staleTime: 0,
+    gcTime: 0,
+    queryFn: async () => (await supportService.lookupTicket(codeParam, emailParam || user?.email || "")).data,
+    enabled: activeTab === "inbox" && Boolean(codeParam && (emailParam || user?.email)),
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const [previousAutoLookup, setPreviousAutoLookup] = useState<typeof autoLookup.data>(undefined);
+  if (previousAutoLookup !== autoLookup.data) {
+    setPreviousAutoLookup(autoLookup.data);
+    if (autoLookup.data) setSelectedTicket(autoLookup.data);
+  }
+
+  const lookupLoading = manualLookupLoading || autoLookup.isFetching;
 
   // Queries for interactive report picker
   const needStoryPicker =
@@ -1539,10 +1550,9 @@ export function SupportCenterView() {
                                     </div>
                                   ) : (
                                     (storyPickerQuery.data ?? []).map(
-                                      (st: any) => {
+                                      (st) => {
                                         const authorName =
-                                          st.authorId?.displayName ||
-                                          st.author?.displayName ||
+                                          st.author?.name ||
                                           "";
                                         return (
                                           <button
@@ -1618,7 +1628,7 @@ export function SupportCenterView() {
                                   -- Bấm để chọn chương truyện --
                                 </option>
                                 {(chaptersPickerQuery.data ?? []).map(
-                                  (ch: any) => (
+                                  (ch) => (
                                     <option key={ch._id} value={ch._id}>
                                       Chương {ch.chapterNumber}: {ch.title}
                                     </option>
@@ -1756,7 +1766,7 @@ export function SupportCenterView() {
                               ) : (
                                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                                   {(commentsPickerQuery.data ?? []).map(
-                                    (cm: any) => {
+                                    (cm) => {
                                       const cAuthor =
                                         cm.userId?.displayName ||
                                         "Người dùng";

@@ -43,7 +43,7 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     id: "thong-ke-truyen",
     label: "Truyện & tác giả",
     href: "/quan-ly/thong-ke-truyen",
-    roles: ["ADMIN", "MANAGER"],
+    roles: ["ADMIN"],
     section: "overview",
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -215,7 +215,7 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     id: "giao-dich",
     label: "Quản lý giao dịch",
     href: "/quan-ly/giao-dich",
-    roles: ["ADMIN", "MANAGER"],
+    roles: ["ADMIN"],
     section: "finance",
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -493,13 +493,6 @@ export function AdminSidebar({
           </div>
         </nav>
 
-        {/* Footer */}
-        <div className="p-4 border-t border-gray-200 mt-auto">
-          <div className="flex items-center gap-2.5 px-2 py-1.5 text-[11px] text-slate-500 font-medium">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-emerald-100 shrink-0" />
-            <span className={collapsed ? "lg:hidden" : ""}>Hệ thống trực tuyến</span>
-          </div>
-        </div>
       </aside>
     </>
   );

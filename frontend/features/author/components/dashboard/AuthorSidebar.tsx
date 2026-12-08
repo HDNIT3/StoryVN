@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -69,19 +69,15 @@ const authorMenuItems: SidebarItem[] = [
 export function AuthorSidebar() {
   const pathname = usePathname();
   const { user } = useAuth();
-  const [isCollapsed, setIsCollapsed] = useState(false);
-
-  // Restore collapsed state from localStorage
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("author_sidebar_collapsed");
-      if (saved !== null) {
-        setIsCollapsed(saved === "true");
-      }
-    } catch {
-      // ignore
-    }
-  }, []);
+  const savedCollapsed = useSyncExternalStore(
+    () => () => {},
+    () => {
+      try { return localStorage.getItem("author_sidebar_collapsed") === "true"; } catch { return false; }
+    },
+    () => false,
+  );
+  const [collapsedOverride, setIsCollapsed] = useState<boolean | null>(null);
+  const isCollapsed = collapsedOverride ?? savedCollapsed;
 
   // Chỉ cho phép hiển thị Sidebar nếu user là AUTHOR, ADMIN hoặc MANAGER
   if (
@@ -93,7 +89,7 @@ export function AuthorSidebar() {
 
   const toggleCollapse = () => {
     setIsCollapsed((prev) => {
-      const next = !prev;
+      const next = !(prev ?? savedCollapsed);
       try {
         localStorage.setItem("author_sidebar_collapsed", String(next));
       } catch {

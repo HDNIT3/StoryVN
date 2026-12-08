@@ -15,6 +15,7 @@ import { DateRangeQueryDto } from '../../common/dto/date-range.dto.js';
 import { OPEN_STATUSES, WithdrawalStatus } from '../withdrawals/enums/withdrawal-status.enum.js';
 import { WithdrawalDocument, WithdrawalRequest } from '../withdrawals/schemas/withdrawal-request.schema.js';
 import { ContentStatisticsQueryDto } from './content-statistics-query.dto.js';
+import { RevisionStatus } from '../../common/enums/revision-status.enum.js';
 import { AuthorProfile, AuthorProfileDocument } from '../users/schemas/author-profile.schema.js';
 import { calculateGrowthPercent, dateRangeKeys, dateRangeMatch, previousDateRange, resolveDateRange } from '../../common/utils/date-range.util.js';
 
@@ -60,10 +61,17 @@ export class AdminDashboardService {
     const storyIds = stories.map((story) => story._id);
     const chapterFilter = { storyId: { $in: storyIds }, ...withinRange('createdAt') };
     const requestFilter = { status: AuthorRequestStatus.PENDING, ...(authorId ? { userId: authorId } : {}), ...withinRange('createdAt') };
-    const [chapterGroups, viewGroups, authors, genres, pendingStories, pendingChapters, pendingRequests, requestCount, authorProfiles, authorApplications] = await Promise.all([
+    const [ratingGroups, chapterGroups, viewGroups, authors, genres, pendingStories, pendingChapters, pendingRequests, requestCount, authorProfiles, authorApplications] = await Promise.all([
+      this.ratingModel.aggregate<{ _id: number; count: number }>([
+        { $match: { ...withinRange('createdAt'), ...(authorId ? { storyId: { $in: storyIds } } : {}) } },
+        { $group: { _id: '$rating', count: { $sum: 1 } } },
+      ]),
       this.chapterModel.aggregate([
         { $match: chapterFilter },
-        { $group: { _id: { storyId: '$storyId', status: '$status', date: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: '+07:00' } } }, count: { $sum: 1 } } },
+        { $group: { _id: { storyId: '$storyId', status: '$status', pendingReview: { $or: [
+          { $eq: ['$status', ChapterStatus.PENDING_REVIEW] },
+          { $in: [RevisionStatus.PENDING_REVIEW, { $ifNull: ['$revisions.status', []] }] },
+        ] }, date: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: '+07:00' } } }, count: { $sum: 1 } } },
       ]),
       this.storyDailyViewModel.aggregate([
         { $match: { storyId: { $in: storyIds }, ...(allTime ? {} : { date: { $gte: range.startDate, $lte: range.endDate } }) } },
@@ -75,7 +83,10 @@ export class AdminDashboardService {
       this.genreModel.find().select('_id name').lean(),
       this.storyModel.find({ ...(authorId ? { authorId } : {}), status: StoryStatus.PENDING_REVIEW, ...withinRange('createdAt') })
         .sort({ createdAt: 1 }).limit(5).lean(),
-      this.chapterModel.find({ ...chapterFilter, status: ChapterStatus.PENDING_REVIEW }).sort({ createdAt: 1 }).limit(5).lean(),
+      this.chapterModel.find({ ...chapterFilter, $or: [
+        { status: ChapterStatus.PENDING_REVIEW },
+        { 'revisions.status': RevisionStatus.PENDING_REVIEW },
+      ] }).sort({ createdAt: 1 }).limit(5).lean(),
       this.authorRequestModel.find(requestFilter).sort({ createdAt: 1 }).limit(5).lean(),
       this.authorRequestModel.countDocuments(requestFilter),
       this.authorProfileModel.find().select('userId penName').lean(),
@@ -97,6 +108,7 @@ export class AdminDashboardService {
     const counts = { stories: 0, chapters: 0, authors: 0, views: 0 };
     const storyStatuses: Record<string, number> = {};
     const chapterStatuses: Record<string, number> = {};
+    let pendingChapterCount = 0;
     const categories = new Map<string, number>();
     const rows = new Map(stories.map((story) => {
       const createdAt = story.createdAt;
@@ -121,7 +133,10 @@ export class AdminDashboardService {
       if (!row) continue;
       row.chapters += group.count;
       if (group._id.status === ChapterStatus.PUBLISHED) row.publishedChapters += group.count;
-      if (group._id.status === ChapterStatus.PENDING_REVIEW) row.pendingChapters += group.count;
+      if (group._id.pendingReview) {
+        row.pendingChapters += group.count;
+        pendingChapterCount += group.count;
+      }
       counts.chapters += group.count;
       chapterStatuses[group._id.status] = (chapterStatuses[group._id.status] || 0) + group.count;
       day(group._id.date).chapters += group.count;
@@ -137,8 +152,12 @@ export class AdminDashboardService {
       .sort((a, b) => b.views - a.views || b.chapters - a.chapters || a._id.localeCompare(b._id));
     counts.authors = new Set(activeRows.map((row) => row.authorId).filter(Boolean)).size;
     const categoryTotal = [...categories.values()].reduce((sum, count) => sum + count, 0);
+    const ratings: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    for (const group of ratingGroups) {
+      if (group._id >= 1 && group._id <= 5) ratings[group._id] = group.count;
+    }
     return {
-      counts, storyStatuses, chapterStatuses,
+      counts, storyStatuses, chapterStatuses, ratings,
       authors: authors.map((author) => {
         const penName = penNames.get(author._id.toString()) || null;
         return { _id: author._id.toString(), penName, name: `${author.displayName} - ${penName || 'Chưa có bút danh'}` };
@@ -146,7 +165,7 @@ export class AdminDashboardService {
       timeline: [...timeline.values()].sort((a, b) => a.date.localeCompare(b.date)),
       categories: [...categories].map(([id, count]) => ({ id, name: genreNames.get(id) || 'Khác', count, percentage: categoryTotal ? Math.round(count / categoryTotal * 100) : 0 })),
       stories: activeRows,
-      pending: { stories: storyStatuses[StoryStatus.PENDING_REVIEW] || 0, chapters: chapterStatuses[ChapterStatus.PENDING_REVIEW] || 0, authorRequests: requestCount },
+      pending: { stories: storyStatuses[StoryStatus.PENDING_REVIEW] || 0, chapters: pendingChapterCount, authorRequests: requestCount },
       urgentQueue: {
         stories: pendingStories.map((story) => ({ _id: story._id.toString(), title: story.title, slug: story.slug, authorName: authorNames.get(story.authorId.toString()) || 'Tác giả', createdAt: story.createdAt })),
         chapters: pendingChapters.map((chapter) => ({ _id: chapter._id.toString(), title: chapter.title, chapterNumber: chapter.chapterNumber, storyTitle: storyNames.get(chapter.storyId.toString()) || 'Truyện', createdAt: chapter.createdAt })),
