@@ -18,6 +18,12 @@ import type {
 const PAGE_PATH = "/tai-khoan/lich-su";
 const PAGE_SIZE = 9;
 
+function parsePage(value: string | null): number {
+  if (!value || !/^\d+$/.test(value)) return 1;
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
+
 function ReadingHistoryContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -52,7 +58,14 @@ function ReadingHistoryContent() {
     toDate,
     sortBy,
   ].join("|");
-  const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
+  const [pageState, setPageState] = useState(() => ({
+    key: filterKey,
+    page: parsePage(searchParams.get("page")),
+  }));
+  if (pageState.key !== filterKey) {
+    // Persist the reset so restoring earlier filters cannot restore an old page.
+    setPageState({ key: filterKey, page: 1 });
+  }
   const page = pageState.key === filterKey ? pageState.page : 1;
   const changePage = (nextPage: number) => {
     setPageState({ key: filterKey, page: nextPage });

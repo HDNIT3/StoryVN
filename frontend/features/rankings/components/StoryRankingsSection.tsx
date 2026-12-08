@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { RankingDateFilter, currentRankingDate, type RankingDateMode } from './RankingDateFilter';
 import type { TopViewStoryItem, StoryViewTimeFrame } from '@/features/stories';
 import {
   discoveryService,
@@ -9,8 +10,10 @@ import {
 } from '@/features/stories/services/discovery.service';
 import { StoryRankingResults } from './StoryRankingResults';
 
+type StoryRankingMetric = Exclude<RankingMetric, 'purchases'>;
+
 const METRICS: Record<
-  RankingMetric,
+  StoryRankingMetric,
   { label: string; eyebrow: string; title: string; unit: string }
 > = {
   views: {
@@ -31,21 +34,15 @@ const METRICS: Record<
     title: 'Top truyện được đánh giá cao',
     unit: 'sao',
   },
-  purchases: {
-    label: 'Mua chương',
-    eyebrow: 'Giao dịch',
-    title: 'Top truyện được mua chương',
-    unit: 'lượt mua chương',
-  },
   revenue: {
-    label: 'Doanh thu',
-    eyebrow: 'Xu từ mở khóa',
-    title: 'Top truyện có doanh thu cao',
-    unit: 'Xu',
+    label: 'Mua chương & doanh thu',
+    eyebrow: 'Lượt mua · Xu mở khóa',
+    title: 'Top truyện mua chương & doanh thu',
+    unit: '',
   },
 };
 
-const METRIC_KEYS = Object.keys(METRICS) as RankingMetric[];
+const METRIC_KEYS = Object.keys(METRICS) as StoryRankingMetric[];
 
 function RankingMetricIcon({ metric }: { metric: RankingMetric }) {
   const common = {
@@ -93,10 +90,10 @@ function RankingMetricIcon({ metric }: { metric: RankingMetric }) {
 }
 
 export function StoryRankingsSection() {
-  const [metric, setMetric] = useState<RankingMetric>('views');
+  const [metric, setMetric] = useState<StoryRankingMetric>('views');
   const [timeFrame, setTimeFrame] = useState<StoryViewTimeFrame>('all');
-  const [dateMode, setDateMode] = useState<'recent' | 'day' | 'month' | 'year'>('recent');
-  const [selectedDate, setSelectedDate] = useState('');
+  const [dateMode, setDateMode] = useState<RankingDateMode>('month');
+  const [selectedDate, setSelectedDate] = useState(() => currentRankingDate('month'));
   const [page, setPage] = useState(1);
   const query = useQuery({
     queryKey: ['stories', 'rankings', metric, timeFrame, dateMode, selectedDate, page],
@@ -123,10 +120,8 @@ export function StoryRankingsSection() {
       ? 'Xếp hạng có cân nhắc số lượt đánh giá; hiển thị điểm trung bình thực tế.'
       : metric === 'follows'
         ? 'Số người đang theo dõi truyện tại thời điểm hiện tại.'
-        : metric === 'purchases'
-          ? 'Số lần mua chương bằng Xu thành công trong khoảng thời gian đã chọn.'
-          : metric === 'revenue'
-            ? 'Tổng số Xu thu được từ các lượt mở khóa chương trả phí trong khoảng thời gian đã chọn.'
+        : metric === 'revenue'
+            ? 'Xếp theo tổng Xu từ mua chương thành công; hiển thị kèm số lượt mua trong khoảng thời gian đã chọn.'
           : 'Các truyện được đọc nhiều nhất trong khoảng thời gian đã chọn.';
 
   return (
@@ -138,6 +133,10 @@ export function StoryRankingsSection() {
       valueLabel={config.unit}
       rankOffset={(page - 1) * 10}
       formatValue={(story) => {
+        if (metric === 'revenue') {
+          const count = query.data?.items.find((item) => item._id === story._id)?.metricCount ?? 0;
+          return `${count.toLocaleString('vi-VN')} lượt mua · ${story.viewCount.toLocaleString('vi-VN')} Xu`;
+        }
         if (metric !== 'rating') return story.viewCount.toLocaleString('vi-VN');
         const count =
           query.data?.items.find((item) => item._id === story._id)?.metricCount ??
@@ -158,7 +157,7 @@ export function StoryRankingsSection() {
                 </p>
               </div>
               <span className="hidden rounded-full border border-sky-100 bg-white px-3 py-1 text-xs font-semibold text-sky-700 sm:inline-flex">
-                4 tiêu chí
+                {METRIC_KEYS.length} tiêu chí
               </span>
             </div>
 
@@ -178,7 +177,7 @@ export function StoryRankingsSection() {
                       setMetric(key);
                       setPage(1);
                     }}
-                    className={`group flex min-h-[68px] min-w-[148px] snap-start items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 sm:min-w-0 sm:flex-1 ${
+                    className={`group flex min-h-[68px] ${key === 'revenue' ? 'min-w-[240px]' : 'min-w-[148px]'} snap-start items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 sm:min-w-0 sm:flex-1 ${
                       active
                         ? 'border-sky-500 bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-500/20'
                         : 'border-slate-200 bg-white text-slate-700 hover:border-sky-200 hover:bg-sky-50/70'
@@ -194,7 +193,7 @@ export function StoryRankingsSection() {
                       <RankingMetricIcon metric={key} />
                     </span>
                     <span className="min-w-0">
-                      <span className="block whitespace-nowrap text-sm font-bold">
+                      <span className="block text-sm font-bold">
                         {METRICS[key].label}
                       </span>
                       <span
@@ -211,32 +210,13 @@ export function StoryRankingsSection() {
             </div>
 
             <div className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-              <label className="flex items-center gap-2.5 text-sm font-medium text-slate-600">
-                <span className="whitespace-nowrap">Khoảng thời gian</span>
-                <select
-                  aria-label="Thời gian xếp hạng"
-                  value={timeFrame}
-                  onChange={(event) => {
-                    setTimeFrame(event.target.value as StoryViewTimeFrame);
-                    setDateMode('recent');
-                    setPage(1);
-                  }}
-                  className="min-h-11 min-w-32 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
-                >
-                  <option value="all">Tất cả</option>
-                  <option value="today">Hôm nay</option>
-                  <option value="week">7 ngày</option>
-                  <option value="month">30 ngày</option>
-                  <option value="year">365 ngày</option>
-                </select>
-              </label>
-              <label className="flex items-center gap-2.5 text-sm font-medium text-slate-600">
-                <span className="whitespace-nowrap">Hoặc chọn cụ thể</span>
-                <select aria-label="Kiểu lọc ngày cụ thể" value={dateMode} onChange={(event) => { setDateMode(event.target.value as typeof dateMode); setSelectedDate(''); setPage(1); }} className="min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700">
-                  <option value="recent">Khoảng nhanh</option><option value="day">Ngày</option><option value="month">Tháng</option><option value="year">Năm</option>
-                </select>
-                {dateMode !== 'recent' && <input aria-label={`Chọn ${dateMode}`} type={dateMode === 'day' ? 'date' : dateMode === 'month' ? 'month' : 'number'} min={dateMode === 'year' ? '2000' : undefined} max={dateMode === 'year' ? String(new Date().getFullYear()) : undefined} value={selectedDate} onChange={(event) => { setSelectedDate(event.target.value); setPage(1); }} className="min-h-11 w-36 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700" />}
-              </label>
+              <RankingDateFilter
+                timeFrame={timeFrame}
+                dateMode={dateMode}
+                selectedDate={selectedDate}
+                onPeriodChange={(period) => { setTimeFrame(period); setDateMode('recent'); setPage(1); }}
+                onDateChange={(mode, date) => { setDateMode(mode); setSelectedDate(date); setPage(1); }}
+              />
 
               <div className="flex items-center gap-2 self-start text-sm sm:self-auto">
                 <button

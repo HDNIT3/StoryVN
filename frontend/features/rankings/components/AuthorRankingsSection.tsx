@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { RankingDateFilter, currentRankingDate, type RankingDateMode } from './RankingDateFilter';
 import { discoveryService, type RankingMetric } from '@/features/stories/services/discovery.service';
 import type { StoryViewTimeFrame } from '@/features/stories';
 
@@ -11,23 +12,14 @@ const METRICS: { key: RankingMetric; label: string; hint: string }[] = [
   { key: 'views', label: 'Lượt đọc', hint: 'Độc giả' },
   { key: 'follows', label: 'Theo dõi', hint: 'Cộng đồng' },
   { key: 'rating', label: 'Đánh giá', hint: 'Yêu thích' },
-  { key: 'purchases', label: 'Mua chương', hint: 'Ủng hộ' },
-  { key: 'revenue', label: 'Doanh thu', hint: 'Xu mở khóa' },
-];
-
-const PERIODS: { value: StoryViewTimeFrame; label: string }[] = [
-  { value: 'today', label: 'Hôm nay' },
-  { value: 'week', label: '7 ngày' },
-  { value: 'month', label: '30 ngày' },
-  { value: 'year', label: '365 ngày' },
-  { value: 'all', label: 'Toàn thời gian' },
+  { key: 'revenue', label: 'Mua chương & doanh thu', hint: 'Xếp theo Xu · Kèm lượt mua' },
 ];
 
 export function AuthorRankingsSection() {
   const [metric, setMetric] = useState<RankingMetric>('views');
   const [timeFrame, setTimeFrame] = useState<StoryViewTimeFrame>('month');
-  const [dateMode, setDateMode] = useState<'recent' | 'day' | 'month' | 'year'>('recent');
-  const [selectedDate, setSelectedDate] = useState('');
+  const [dateMode, setDateMode] = useState<RankingDateMode>('month');
+  const [selectedDate, setSelectedDate] = useState(() => currentRankingDate('month'));
   const [page, setPage] = useState(1);
   const query = useQuery({
     queryKey: ['stories', 'rankings', 'authors', metric, timeFrame, dateMode, selectedDate, page],
@@ -43,13 +35,14 @@ export function AuthorRankingsSection() {
   const metricLabel = METRICS.find((item) => item.key === metric)?.label ?? '';
 
   const formatMetric = (value: number, count?: number) => {
+    if (metric === 'revenue') {
+      return `${(count ?? 0).toLocaleString('vi-VN')} lượt mua · ${value.toLocaleString('vi-VN')} Xu`;
+    }
     if (metric === 'rating') {
       return `★ ${value.toFixed(1)}${count ? ` · ${count.toLocaleString('vi-VN')} đánh giá` : ''}`;
     }
     const unit =
-      metric === 'revenue'
-        ? 'Xu'
-        : metric === 'views'
+      metric === 'views'
           ? 'lượt đọc'
           : metric === 'follows'
             ? 'theo dõi mới'
@@ -84,7 +77,7 @@ export function AuthorRankingsSection() {
                   setMetric(key);
                   setPage(1);
                 }}
-                className={`flex min-h-[68px] min-w-[148px] snap-start items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 sm:min-w-0 sm:flex-1 ${
+                className={`flex min-h-[68px] ${key === 'revenue' ? 'min-w-[240px]' : 'min-w-[148px]'} snap-start items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 sm:min-w-0 sm:flex-1 ${
                   active
                     ? 'border-amber-500 bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-500/20'
                     : 'border-slate-200 bg-white text-slate-700 hover:border-amber-200 hover:bg-amber-50/70'
@@ -98,8 +91,8 @@ export function AuthorRankingsSection() {
                 >
                   {key === 'views' ? '◉' : key === 'follows' ? '＋' : key === 'rating' ? '★' : '◆'}
                 </span>
-                <span>
-                  <span className="block whitespace-nowrap text-sm font-bold">{label}</span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold">{label}</span>
                   <span className={`mt-0.5 block whitespace-nowrap text-[11px] ${active ? 'text-amber-100' : 'text-slate-500'}`}>
                     {hint}
                   </span>
@@ -109,33 +102,16 @@ export function AuthorRankingsSection() {
           })}
         </div>
         <div className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <label className="flex items-center gap-2.5 text-sm font-medium text-slate-600">
-            Khoảng thời gian
-            <select
-              aria-label="Khoảng thời gian xếp hạng tác giả"
-              value={timeFrame}
-              onChange={(event) => {
-                setTimeFrame(event.target.value as StoryViewTimeFrame);
-                setDateMode('recent');
-                setPage(1);
-              }}
-              className="min-h-11 min-w-36 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-amber-400 focus:ring-4 focus:ring-amber-100"
-            >
-              {PERIODS.map((period) => (
-                <option key={period.value} value={period.value}>
-                  {period.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex items-center gap-2.5 text-sm font-medium text-slate-600">
-            Chọn cụ thể
-            <select aria-label="Kiểu lọc ngày tác giả" value={dateMode} onChange={(event) => { setDateMode(event.target.value as typeof dateMode); setSelectedDate(''); setPage(1); }} className="min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700">
-              <option value="recent">Khoảng nhanh</option><option value="day">Ngày</option><option value="month">Tháng</option><option value="year">Năm</option>
-            </select>
-            {dateMode !== 'recent' && <input aria-label={`Chọn ${dateMode}`} type={dateMode === 'day' ? 'date' : dateMode === 'month' ? 'month' : 'number'} min={dateMode === 'year' ? '2000' : undefined} max={dateMode === 'year' ? String(new Date().getFullYear()) : undefined} value={selectedDate} onChange={(event) => { setSelectedDate(event.target.value); setPage(1); }} className="min-h-11 w-36 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700" />}
-          </label>
-          <div className="flex items-center gap-2 self-start text-sm sm:self-auto">
+          <RankingDateFilter
+                timeFrame={timeFrame}
+                dateMode={dateMode}
+                selectedDate={selectedDate}
+                author
+                onPeriodChange={(period) => { setTimeFrame(period); setDateMode('recent'); setPage(1); }}
+                onDateChange={(mode, date) => { setDateMode(mode); setSelectedDate(date); setPage(1); }}
+              />
+
+              <div className="flex items-center gap-2 self-start text-sm sm:self-auto">
             <button
               type="button"
               disabled={page === 1 || query.isFetching}

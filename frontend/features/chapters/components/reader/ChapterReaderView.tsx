@@ -127,38 +127,27 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth();
 
   const {
     data: chapterRes,
     isLoading,
     isError,
-    refetch: refetchChapter,
   } = useQuery({
     queryKey: [...chapterKeys.reading(slug, chapterNumber), user?._id ?? "guest"],
     queryFn: () =>
       chapterService.getChapterReadingBySlugAndNumber(slug, chapterNumber),
-    enabled: Boolean(slug && chapterNumber),
+    // Wait for the session so a token-authenticated response cannot enter the guest cache.
+    enabled: Boolean(slug && chapterNumber) && !isAuthLoading,
     initialData:
-      initialChapter && (initialChapter.isFree || !isAuthenticated)
+      // SSR data was fetched without credentials, including chaptersList permissions.
+      initialChapter && !isAuthenticated
         ? {
             success: true,
             data: initialChapter,
           }
         : undefined,
   });
-
-  // Nếu chương trả phí được SSR dưới dạng khách, tự động tải lại kèm token khi user đã đăng nhập
-  useEffect(() => {
-    if (
-      isAuthenticated &&
-      chapterRes?.data &&
-      !chapterRes.data.isFree &&
-      chapterRes.data.isUnlocked === false
-    ) {
-      refetchChapter();
-    }
-  }, [isAuthenticated, user?._id, slug, chapterNumber, refetchChapter]);
 
   const chapter = chapterRes?.data;
   const story = chapter?.story;
@@ -301,7 +290,7 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
 
   const t = READER_THEMES[theme];
 
-  if (isLoading) {
+  if (isLoading || (isAuthLoading && !chapter)) {
     return (
       <div className={`min-h-screen ${t.bg} transition-colors duration-200 py-20 px-4`}>
         <div className="max-w-3xl mx-auto space-y-6 animate-pulse">

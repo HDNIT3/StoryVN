@@ -262,6 +262,17 @@ describe('story discovery with isolated MongoDB', () => {
     );
     expect(result.items.map((item) => item.title)).toEqual(['paid']);
     expect(result.items[0].metricValue).toBe(2);
+    const revenue = await service.rankings(
+      Object.assign(new RankingsQueryDto(), { metric: 'revenue', timeFrame: 'today' }),
+    );
+    expect(revenue.items.map((item) => item.title)).toEqual(['paid']);
+    expect(revenue.items[0].metricValue).toBe(101);
+    expect(revenue.items[0].metricCount).toBe(2);
+    const authorRevenue = await service.authorRankings(
+      Object.assign(new RankingsQueryDto(), { metric: 'revenue', timeFrame: 'today' }),
+    );
+    expect(authorRevenue.items[0].metricValue).toBe(101);
+    expect(authorRevenue.items[0].metricCount).toBe(2);
   });
 
   it('supports period rankings for story follows and ratings', async () => {
