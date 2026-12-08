@@ -178,6 +178,7 @@ export interface AdminDashboardOverviewData {
 }
 
 export interface AdminContentStatistics {
+  ratings: Record<number, number>;
   counts: { stories: number; chapters: number; authors: number; views: number };
   storyStatuses: Record<string, number>;
   chapterStatuses: Record<string, number>;

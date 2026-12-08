@@ -98,9 +98,9 @@ export function AuthorChapterTable({
               chapter.status === "DRAFT" ||
               chapter.status === "REJECTED" ||
               (chapter.status === "PUBLISHED" &&
-                (chapter as any).pendingRevision &&
-                ((chapter as any).pendingRevision.status === "DRAFT" ||
-                  (chapter as any).pendingRevision.status === "REJECTED"));
+                chapter.pendingRevision &&
+                (chapter.pendingRevision.status === "DRAFT" ||
+                  chapter.pendingRevision.status === "REJECTED"));
 
             return (
               <tr
@@ -144,7 +144,7 @@ export function AuthorChapterTable({
                   <StatusBadge
                     status={chapter.status}
                     rejectReason={chapter.rejectReason}
-                    pendingRevision={(chapter as any).pendingRevision}
+                    pendingRevision={chapter.pendingRevision}
                   />
                 </td>
 

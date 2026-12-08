@@ -1,3 +1,4 @@
+import { escapeRegex } from '../../../common/utils/regex.util.js';
 import {
   BadRequestException,
   ConflictException,
@@ -212,7 +213,7 @@ export class AdminChaptersService {
     }
 
     if (query.search?.trim()) {
-      const searchRegex = new RegExp(query.search.trim(), 'i');
+      const searchRegex = new RegExp(escapeRegex(query.search.trim()), 'i');
 
       // Tìm các truyện khớp từ khóa để lọc chương thuộc truyện đó
       const matchedStories = await this.storyModel
@@ -854,11 +855,14 @@ export class AdminChaptersService {
       const rejectedRevision = getLatestRevisionWithStatus(revisions, [
         RevisionStatus.REJECTED,
       ]);
-      if (rejectedRevision) {
-        rejectedRevision.status = RevisionStatus.PENDING_REVIEW;
-        rejectedRevision.rejectReason = null;
-        rejectedRevision.updatedAt = new Date();
+      if (!rejectedRevision) {
+        throw new ConflictException(
+          'Không có bản chỉnh sửa bị từ chối để chuyển về chờ duyệt. Vui lòng tải lại.',
+        );
       }
+      rejectedRevision.status = RevisionStatus.PENDING_REVIEW;
+      rejectedRevision.rejectReason = null;
+      rejectedRevision.updatedAt = new Date();
     } else {
       chapter.status = ChapterStatus.PENDING_REVIEW;
       chapter.rejectReason = null;

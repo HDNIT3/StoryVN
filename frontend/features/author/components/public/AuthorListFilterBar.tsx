@@ -78,7 +78,7 @@ export function AuthorListFilterBar({
           <select
             id="sort-by"
             value={sortBy}
-            onChange={(e) => onSortByChange(e.target.value as any)}
+            onChange={(e) => onSortByChange(e.target.value as AuthorListFilterBarProps["sortBy"])}
             className="w-full px-3 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800/60 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#8b181b]/30 cursor-pointer shadow-none"
           >
             <option value="featured">Nổi bật</option>
@@ -143,7 +143,7 @@ export function AuthorListFilterBar({
           <select
             id="filter-bio"
             value={selectedBio}
-            onChange={(e) => onSelectedBioChange(e.target.value as any)}
+            onChange={(e) => onSelectedBioChange(e.target.value as AuthorListFilterBarProps["selectedBio"])}
             className="w-full px-3 py-2.5 rounded-xl text-sm bg-zinc-50 dark:bg-zinc-800/60 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-[#8b181b]/30 cursor-pointer shadow-none"
           >
             <option value="all">Tất cả tác giả</option>

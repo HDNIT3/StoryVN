@@ -54,7 +54,12 @@ function ChartPanel({
   );
 }
 
-export function AdminContentStatisticsView() {
+export function AdminContentStatisticsView({ title = "Truyện & tác giả", overview, showQueue = true, overviewError }: {
+  title?: string;
+  overview?: React.ReactNode;
+  showQueue?: boolean;
+  overviewError?: { retry: () => void; isFetching: boolean };
+} = {}) {
   const dateRange = useDateRange();
   const [author, setAuthor] = useState({ id: "", name: "Tất cả tác giả" });
   const [statusTab, setStatusTab] = useState<"stories" | "chapters">("stories");
@@ -215,7 +220,7 @@ export function AdminContentStatisticsView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="admin-page-title text-2xl font-semibold text-gray-900">Truyện & tác giả</h1>
+          <h1 className="admin-page-title text-2xl font-semibold text-gray-900">{title}</h1>
           <p className="mt-1 text-sm text-gray-500">
             Theo dõi sáng tác, lượt đọc và tiến độ kiểm duyệt.
           </p>
@@ -241,6 +246,19 @@ export function AdminContentStatisticsView() {
           </Link>
         </div>
       </div>
+      {overview}
+      {(isError || overviewError) && (
+        <div role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
+          {overviewError
+            ? isError ? "Không thể tải công việc chờ xử lý và thống kê." : "Không thể tải công việc chờ xử lý."
+            : "Không thể tải thống kê."}{" "}
+          <button type="button" disabled={isFetching || overviewError?.isFetching}
+            onClick={() => {
+              if (isError) void refetch({ cancelRefetch: false });
+              overviewError?.retry();
+            }} className="font-semibold underline disabled:opacity-50">Thử lại</button>
+        </div>
+      )}
       <div className="space-y-3">
         <DateRangeToolbar
           dateRange={dateRange}
@@ -285,21 +303,7 @@ export function AdminContentStatisticsView() {
           )}
         </div>
       </div>
-      {isError ? (
-        <div
-          role="alert"
-          className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700"
-        >
-          Không thể tải thống kê.{" "}
-          <button
-            type="button"
-            onClick={() => refetch()}
-            className="font-semibold underline"
-          >
-            Thử lại
-          </button>
-        </div>
-      ) : !dateRange.isValid ? (
+      {isError ? null : !dateRange.isValid ? (
         <p role="status" className="text-sm text-gray-500">
           Chọn khoảng thời gian hợp lệ để xem thống kê.
         </p>
@@ -360,14 +364,14 @@ export function AdminContentStatisticsView() {
                 ),
               )}
             </div>
-            <AdminUrgentQueueCard
+            {showQueue && <AdminUrgentQueueCard
               stories={data.urgentQueue.stories}
               chapters={data.urgentQueue.chapters}
               authorRequests={data.urgentQueue.authorRequests}
               totalPendingStories={data.pending.stories}
               totalPendingChapters={data.pending.chapters}
               totalPendingAuthorRequests={data.pending.authorRequests}
-            />
+            />}
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
               <ChartPanel
                 title="Nhịp độ sáng tác"

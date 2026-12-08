@@ -29,7 +29,7 @@ export class AuthorsController {
 
   @Get('me/analytics')
   @ApiBearerAuth('access-token')
-  @Roles(UserRole.AUTHOR, UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.AUTHOR, UserRole.ADMIN)
   @ApiOperation({ summary: 'Thống kê sáng tác và tương tác của các tác phẩm thuộc tác giả' })
   async getMyAnalytics(@CurrentUser() user: UserDocument, @Query() query: DateRangeQueryDto) {
     return { success: true, message: 'Lấy thống kê tác giả thành công', data: await this.analyticsService.getAnalytics(user._id.toString(), query) };
@@ -37,7 +37,7 @@ export class AuthorsController {
 
   @Get('me/stories/:identifier/analytics')
   @ApiBearerAuth('access-token')
-  @Roles(UserRole.AUTHOR, UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.AUTHOR, UserRole.ADMIN)
   @ApiOperation({ summary: 'Thống kê chi tiết một tác phẩm thuộc tác giả hiện tại' })
   async getMyStoryAnalytics(@CurrentUser() user: UserDocument, @Param('identifier') identifier: string, @Query() query: DateRangeQueryDto) {
     return { success: true, message: 'Lấy thống kê tác phẩm thành công', data: await this.analyticsService.getAnalytics(user._id.toString(), query, identifier) };
@@ -49,7 +49,7 @@ export class AuthorsController {
       'Trả về số liệu tác phẩm, chương, lượt đọc, doanh thu xu, biểu đồ 7/30/90 ngày và hoạt động gần đây của tác giả.',
   })
   @ApiBearerAuth('access-token')
-  @Roles(UserRole.AUTHOR, UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.AUTHOR, UserRole.ADMIN)
   @Get('me/overview')
   @HttpCode(HttpStatus.OK)
   @ApiQuery({ name: 'startDate', required: false, example: '2026-01-01' })
@@ -70,7 +70,7 @@ export class AuthorsController {
       'Trả về lịch sử mở khóa chương của độc giả (độc giả nào mở, chương nào, truyện nào, số xu nhận được, thời gian), kèm theo tổng kết và phân tích doanh thu theo từng tác phẩm.',
   })
   @ApiBearerAuth('access-token')
-  @Roles(UserRole.AUTHOR, UserRole.ADMIN, UserRole.MANAGER)
+  @Roles(UserRole.AUTHOR, UserRole.ADMIN)
   @Get('me/revenue-history')
   @HttpCode(HttpStatus.OK)
   async getMyAuthorRevenueHistory(

@@ -87,11 +87,11 @@ export function StoryCardItem({
     : "";
 
   const genreNames = (story.genreIds || [])
-    .map((g: any) => (typeof g === "object" && g !== null ? g.name : g))
+    .map((g) => (typeof g === "object" && g !== null ? g.name : g))
     .filter(Boolean);
 
   const tagNames = (story.tagIds || [])
-    .map((t: any) => (typeof t === "object" && t !== null ? t.name : t))
+    .map((t) => (typeof t === "object" && t !== null ? t.name : t))
     .filter(Boolean);
 
   const displayGenres = genreNames.length > 0 ? genreNames : story.genres || [];

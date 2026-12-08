@@ -1,5 +1,7 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
+
 import {
   useQuery,
   useMutation,
@@ -60,8 +62,8 @@ export function useCreateCoinPackage() {
       toast.success("Tạo gói nạp mới thành công!");
       queryClient.invalidateQueries({ queryKey: coinPackageKeys.all });
     },
-    onError: (err: any) => {
-      toast.error(err?.message || "Không thể tạo gói nạp, vui lòng thử lại!");
+    onError: (err: unknown) => {
+      toast.error(getApiErrorMessage(err, "Không thể tạo gói nạp, vui lòng thử lại!"));
     },
   });
 }
@@ -84,8 +86,8 @@ export function useUpdateCoinPackage() {
       toast.success("Cập nhật gói nạp thành công!");
       queryClient.invalidateQueries({ queryKey: coinPackageKeys.all });
     },
-    onError: (err: any) => {
-      toast.error(err?.message || "Không thể cập nhật gói nạp, vui lòng thử lại!");
+    onError: (err: unknown) => {
+      toast.error(getApiErrorMessage(err, "Không thể cập nhật gói nạp, vui lòng thử lại!"));
     },
   });
 }
@@ -102,8 +104,8 @@ export function useToggleCoinPackageStatus() {
       toast.success(res?.message || "Thay đổi trạng thái gói nạp thành công!");
       queryClient.invalidateQueries({ queryKey: coinPackageKeys.all });
     },
-    onError: (err: any) => {
-      toast.error(err?.message || "Không thể thay đổi trạng thái gói nạp!");
+    onError: (err: unknown) => {
+      toast.error(getApiErrorMessage(err, "Không thể thay đổi trạng thái gói nạp!"));
     },
   });
 }
@@ -120,8 +122,8 @@ export function useDeleteCoinPackage() {
       toast.success("Xóa gói nạp thành công!");
       queryClient.invalidateQueries({ queryKey: coinPackageKeys.all });
     },
-    onError: (err: any) => {
-      toast.error(err?.message || "Không thể xóa gói nạp!");
+    onError: (err: unknown) => {
+      toast.error(getApiErrorMessage(err, "Không thể xóa gói nạp!"));
     },
   });
 }
@@ -138,8 +140,8 @@ export function useSeedCoinPackages() {
       toast.success(res?.message || "Khởi tạo dữ liệu mẫu thành công!");
       queryClient.invalidateQueries({ queryKey: coinPackageKeys.all });
     },
-    onError: (err: any) => {
-      toast.error(err?.message || "Không thể khởi tạo dữ liệu mẫu!");
+    onError: (err: unknown) => {
+      toast.error(getApiErrorMessage(err, "Không thể khởi tạo dữ liệu mẫu!"));
     },
   });
 }

@@ -169,7 +169,7 @@ describe('sửa tác phẩm', () => {
   it('báo xung đột nếu quản trị viên vừa ẩn tác phẩm trong lúc lưu công khai', async () => {
     const { story, update } = setup();
     story.visibility = StoryVisibility.PRIVATE;
-    story.save.mockRejectedValueOnce(new MongooseError.DocumentNotFoundError({}));
+    story.save.mockRejectedValueOnce(new MongooseError.DocumentNotFoundError('QA_TEST concurrent moderation'));
 
     await expect(update({ visibility: StoryVisibility.PUBLIC })).rejects.toBeInstanceOf(ConflictException);
     expect(story.$where).toEqual({ hiddenByModerator: { $ne: true } });

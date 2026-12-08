@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { useAuth } from "@/lib/context/AuthContext";
+import { ManagerOverviewView } from "./ManagerOverviewView";
 import Link from "next/link";
 import { DateRangeToolbar, exportStatisticsData, useDateRange } from "@/components/statistics";
 import { toast } from "@/lib/toast";
@@ -16,6 +18,13 @@ import {
 } from "../charts";
 
 export function AdminDashboardView() {
+  const { user } = useAuth();
+  if (user?.role === "MANAGER") return <ManagerOverviewView />;
+  if (user?.role !== "ADMIN") return null;
+  return <AdminFinancialDashboardView />;
+}
+
+function AdminFinancialDashboardView() {
   const dateRange = useDateRange();
   const [exporting, setExporting] = useState(false);
   const [revenueTab, setRevenueTab] = useState<"revenue" | "transactions" | "coins">("revenue");

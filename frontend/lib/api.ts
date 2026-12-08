@@ -11,11 +11,11 @@ import {
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api";
 
-export interface ApiResponse<T = any> {
+export interface ApiResponse<T = unknown> {
   success?: boolean;
   message?: string;
   data?: T;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface ApiError {
@@ -185,7 +185,7 @@ class ApiClient {
     this.baseUrl = baseUrl.replace(/\/$/, "");
   }
 
-  private async request<T = any>(
+  private async request<T = unknown>(
     endpoint: string,
     options: ApiRequestInit = {},
     retry = true
@@ -299,11 +299,11 @@ class ApiClient {
     return data as T;
   }
 
-  get<T = any>(endpoint: string, options?: ApiRequestInit): Promise<T> {
+  get<T = unknown>(endpoint: string, options?: ApiRequestInit): Promise<T> {
     return this.request<T>(endpoint, { ...options, method: "GET" });
   }
 
-  post<T = any>(endpoint: string, body?: any, options?: ApiRequestInit): Promise<T> {
+  post<T = unknown>(endpoint: string, body?: unknown, options?: ApiRequestInit): Promise<T> {
     return this.request<T>(endpoint, {
       ...options,
       method: "POST",
@@ -311,7 +311,7 @@ class ApiClient {
     });
   }
 
-  put<T = any>(endpoint: string, body?: any, options?: ApiRequestInit): Promise<T> {
+  put<T = unknown>(endpoint: string, body?: unknown, options?: ApiRequestInit): Promise<T> {
     return this.request<T>(endpoint, {
       ...options,
       method: "PUT",
@@ -319,7 +319,7 @@ class ApiClient {
     });
   }
 
-  patch<T = any>(endpoint: string, body?: any, options?: ApiRequestInit): Promise<T> {
+  patch<T = unknown>(endpoint: string, body?: unknown, options?: ApiRequestInit): Promise<T> {
     return this.request<T>(endpoint, {
       ...options,
       method: "PATCH",
@@ -327,7 +327,7 @@ class ApiClient {
     });
   }
 
-  upload<T = any>(endpoint: string, formData: FormData, options?: ApiRequestInit): Promise<T> {
+  upload<T = unknown>(endpoint: string, formData: FormData, options?: ApiRequestInit): Promise<T> {
     return this.request<T>(endpoint, {
       ...options,
       method: "POST",
@@ -335,7 +335,7 @@ class ApiClient {
     });
   }
 
-  delete<T = any>(endpoint: string, options?: ApiRequestInit): Promise<T> {
+  delete<T = unknown>(endpoint: string, options?: ApiRequestInit): Promise<T> {
     return this.request<T>(endpoint, { ...options, method: "DELETE" });
   }
 }

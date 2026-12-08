@@ -222,8 +222,8 @@ export interface StoryChaptersResponse {
   } | null;
 }
 
-export interface AdminChapterItem extends ChapterItem {
-  storyId: any;
+export interface AdminChapterItem extends Omit<ChapterItem, 'storyId'> {
+  storyId: string | { _id: string; title: string; slug?: string; coverUrl?: string; authorId?: string | { _id: string; displayName?: string; email?: string; avatarUrl?: string | null } };
   isPendingRevisionReview?: boolean;
 }
 

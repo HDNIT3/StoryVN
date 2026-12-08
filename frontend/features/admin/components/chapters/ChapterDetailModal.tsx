@@ -41,7 +41,7 @@ export function ChapterDetailModal({
   const author = story && typeof story.authorId === "object" ? story.authorId : null;
   const authorName = author?.displayName || "Chưa xác định";
 
-  const pendingRevision = (currentChapter as any).pendingRevision;
+  const pendingRevision = currentChapter.pendingRevision;
   const isPendingRevisionReview =
     currentChapter.status === "PUBLISHED" &&
     pendingRevision?.status === "PENDING_REVIEW";

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/context/AuthContext";
 import { useLoginHref } from "@/lib/hooks/useLoginHref";
@@ -26,16 +26,18 @@ export const UserRatingBox: React.FC<UserRatingBoxProps> = ({
   const existingRating = myRatingRes?.data;
   const isAuthor = user && authorId && user._id === authorId;
 
-  const [rating, setRating] = useState<number>(5);
-  const [review, setReview] = useState<string>("");
+  const [rating, setRating] = useState<number>(existingRating?.rating ?? 5);
+  const [review, setReview] = useState<string>(existingRating?.review ?? "");
   const [isEditing, setIsEditing] = useState<boolean>(false);
 
-  useEffect(() => {
+  const [previousRating, setPreviousRating] = useState(existingRating);
+  if (previousRating !== existingRating) {
+    setPreviousRating(existingRating);
     if (existingRating) {
       setRating(existingRating.rating);
       setReview(existingRating.review || "");
     }
-  }, [existingRating]);
+  }
 
   const { mutate: rateStory, isPending: isSubmitting } = useRateStory(storyId);
   const { mutate: deleteRating, isPending: isDeleting } = useDeleteMyRating(storyId);

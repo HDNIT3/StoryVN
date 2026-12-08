@@ -57,6 +57,7 @@ export const AdminUsersView: React.FC = () => {
   const {
     data: usersData,
     isLoading,
+    isError: isUsersError,
     refetch: refetchUsers,
   } = useAdminUsers(queryParams);
 
@@ -167,17 +168,17 @@ export const AdminUsersView: React.FC = () => {
   const totalActive =
     stats?.status?.active ??
     stats?.byStatus?.ACTIVE ??
-    (stats as any)?.status?.ACTIVE ??
+    stats?.status?.ACTIVE ??
     0;
   const totalBanned =
     stats?.status?.banned ??
     stats?.byStatus?.BANNED ??
-    (stats as any)?.status?.BANNED ??
+    stats?.status?.BANNED ??
     0;
   const totalAuthors =
     stats?.roles?.author ??
     stats?.byRole?.AUTHOR ??
-    (stats as any)?.roles?.AUTHOR ??
+    stats?.roles?.AUTHOR ??
     0;
 
   const hasFilter = Boolean(search || roleFilter !== "ALL" || statusFilter !== "ALL");
@@ -284,7 +285,14 @@ export const AdminUsersView: React.FC = () => {
       />
 
       {/* Table */}
-      <UserTable
+      {isUsersError ? (
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
+          <p>Không thể tải danh sách người dùng. Vui lòng thử lại.</p>
+          <button type="button" onClick={() => { void refetchUsers(); }} className="mt-2 font-semibold underline">
+            Thử lại
+          </button>
+        </div>
+      ) : <UserTable
         items={items}
         isLoading={isLoading}
         totalItems={totalItems}
@@ -301,10 +309,10 @@ export const AdminUsersView: React.FC = () => {
         onViewUser={(u) => setSelectedUser(u)}
         onBanUser={openBan}
         onUnbanUser={openUnban}
-      />
+      />}
 
       {/* Pagination */}
-      {totalPages > 1 && (
+      {!isUsersError && totalPages > 1 && (
         <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}

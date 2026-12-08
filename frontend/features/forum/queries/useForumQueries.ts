@@ -68,7 +68,7 @@ export function useForumReports(id: string, page: number, range?: DateRange) {
       if (!response.data) throw new Error("Không tải được báo cáo.");
       return response.data;
     },
-    enabled: isAuthenticated && (user?.role === "ADMIN" || user?.role === "MANAGER"),
+    enabled: !!id && isAuthenticated && (user?.role === "ADMIN" || user?.role === "MANAGER"),
   });
 }
 

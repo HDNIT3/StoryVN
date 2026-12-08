@@ -89,7 +89,7 @@ export const AdminChaptersView: React.FC = () => {
     storyId: selectedStoryId || undefined,
     status: statusFilter,
     search: search.trim() || undefined,
-    sortBy: sortBy as any,
+    sortBy: sortBy as NonNullable<import("@/features/chapters").QueryAdminChaptersParams["sortBy"]>,
     sortOrder,
   });
 

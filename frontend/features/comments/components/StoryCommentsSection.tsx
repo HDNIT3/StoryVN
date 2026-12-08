@@ -111,7 +111,7 @@ export const StoryCommentsSection: React.FC<StoryCommentsSectionProps> = ({
           <select
             value={sort}
             onChange={(e) => {
-              setSort(e.target.value as any);
+              setSort(e.target.value as QueryCommentsParams["sort"]);
               setPage(1);
             }}
             className="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-zinc-700 font-semibold focus:outline-hidden focus:border-emerald-600"

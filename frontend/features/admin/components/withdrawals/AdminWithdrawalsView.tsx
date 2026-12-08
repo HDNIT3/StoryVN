@@ -39,7 +39,8 @@ const STATUS_TABS = [
 
 export function AdminWithdrawalsView() {
   const { user } = useAuth();
-  const financialSummary = useAdminFinancialSummary(user?._id);
+  const canViewFinance = user?.role === "ADMIN";
+  const financialSummary = useAdminFinancialSummary(user?._id, canViewFinance);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [status, setStatus] = useState<WithdrawalStatus | "">("");
@@ -98,7 +99,7 @@ export function AdminWithdrawalsView() {
       pending.refetch(),
       processing.refetch(),
       completed.refetch(),
-      financialSummary.refetch(),
+      ...(canViewFinance ? [financialSummary.refetch()] : []),
     ]);
   };
   const open = (request: Withdrawal) =>
@@ -212,7 +213,7 @@ export function AdminWithdrawalsView() {
           </button>
         </div>
       </header>
-      <section aria-labelledby="withdrawals-financial-summary" className="space-y-3">
+      {canViewFinance && <section aria-labelledby="withdrawals-financial-summary" className="space-y-3">
         <div>
           <h2 id="withdrawals-financial-summary" className="text-base font-semibold text-gray-900">
             Đối soát tài chính
@@ -243,7 +244,7 @@ export function AdminWithdrawalsView() {
             </div>
           ))}
         </dl>
-      </section>
+      </section>}
       <section
         aria-label="Thống kê yêu cầu rút tiền"
         className="grid grid-cols-2 gap-3 xl:grid-cols-4"

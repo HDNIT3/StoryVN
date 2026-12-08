@@ -85,7 +85,10 @@ describe('withdrawals: real MongoDB transactions and unique indexes', () => {
     const chapters = db.model(Chapter.name, ChapterSchema);
     const users = db.model(User.name, UserSchema);
     wallets = db.model(Wallet.name, WalletSchema);
-    walletService = new WalletService(wallets, users);
+    walletService = new WalletService(
+      wallets as unknown as ConstructorParameters<typeof WalletService>[0],
+      users as unknown as ConstructorParameters<typeof WalletService>[1],
+    );
     service = new WithdrawalsService(
       requests,
       profiles,

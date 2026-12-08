@@ -59,12 +59,11 @@ export function AdminDonutChart({
   const circumference = 2 * Math.PI * radius;
 
   // Chuẩn bị segments với màu sắc và offset
-  let accumulatedPercent = 0;
   const segments = data.map((item, index) => {
     const pct = item.value / total;
     const strokeDasharray = `${pct * circumference} ${circumference}`;
-    const strokeDashoffset = -accumulatedPercent * circumference;
-    accumulatedPercent += pct;
+    const precedingValue = data.slice(0, index).reduce((sum, segment) => sum + segment.value, 0);
+    const strokeDashoffset = -(precedingValue / total) * circumference;
     const color = item.color || DEFAULT_COLORS[index % DEFAULT_COLORS.length];
     const percentage = item.percentage ?? Math.round(pct * 100);
 

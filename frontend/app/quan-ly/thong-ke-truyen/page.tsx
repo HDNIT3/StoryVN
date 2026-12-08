@@ -1,4 +1,4 @@
-import { AdminContentStatisticsView } from "@/features/admin/components/dashboard/AdminContentStatisticsView";
+import { AdminContentStatisticsPageView } from "@/features/admin/components/dashboard/AdminContentStatisticsPageView";
 
 export const metadata = {
   title: "Truyện & tác giả | StoryVN Admin",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function ContentStatisticsPage() {
-  return <AdminContentStatisticsView />;
+  return <AdminContentStatisticsPageView />;
 }

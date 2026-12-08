@@ -23,7 +23,7 @@ const response = (data: unknown) => ({ success: true, data });
 @ApiTags('Author withdrawals')
 @ApiBearerAuth()
 @UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.AUTHOR, UserRole.ADMIN, UserRole.MANAGER)
+@Roles(UserRole.AUTHOR, UserRole.ADMIN)
 @Controller('authors/me')
 export class AuthorWithdrawalsController {
   constructor(private readonly service: WithdrawalsService) {}

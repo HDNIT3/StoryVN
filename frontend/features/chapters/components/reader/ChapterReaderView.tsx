@@ -2,7 +2,7 @@
 
 import { getApiErrorMessage } from "@/lib/api";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -57,9 +57,22 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const [fontSize, setFontSize] = useState<number>(18);
-  const [lineHeight, setLineHeight] = useState<number>(1.8);
-  const [theme, setTheme] = useState<ReaderThemeMode>("vintage");
+  const storedSettings = useSyncExternalStore(
+    () => () => {},
+    () => {
+      try {
+        return JSON.stringify([localStorage.getItem("reader_theme"), localStorage.getItem("reader_fontSize"), localStorage.getItem("reader_lineHeight")]);
+      } catch { return "[]"; }
+    },
+    () => "[]",
+  );
+  const [savedTheme, savedFontSize, savedLineHeight] = JSON.parse(storedSettings) as (string | null)[];
+  const [fontSizeOverride, setFontSize] = useState<number | null>(null);
+  const [lineHeightOverride, setLineHeight] = useState<number | null>(null);
+  const [themeOverride, setTheme] = useState<ReaderThemeMode | null>(null);
+  const fontSize = fontSizeOverride ?? (savedFontSize && Number(savedFontSize) >= 14 && Number(savedFontSize) <= 28 ? Number(savedFontSize) : 18);
+  const lineHeight = lineHeightOverride ?? (savedLineHeight && [1.6, 1.8, 2.2].includes(Number(savedLineHeight)) ? Number(savedLineHeight) : 1.8);
+  const theme: ReaderThemeMode = themeOverride ?? (savedTheme && ["vintage", "light", "dark"].includes(savedTheme) ? savedTheme as ReaderThemeMode : "vintage");
   const [showSettings, setShowSettings] = useState(false);
   const [showChapterModal, setShowChapterModal] = useState(false);
   const [chapterPage, setChapterPage] = useState(1);
@@ -73,29 +86,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
   const settingsRef = useRef<HTMLDivElement>(null);
   const ttsRef = useRef<HTMLDivElement>(null);
 
-  // Restore personal reader settings from localStorage
-  useEffect(() => {
-    try {
-      const savedTheme = localStorage.getItem("reader_theme") as ReaderThemeMode | null;
-      if (savedTheme && ["vintage", "light", "dark"].includes(savedTheme)) {
-        setTheme(savedTheme);
-      }
-      const savedFontSize = localStorage.getItem("reader_fontSize");
-      if (savedFontSize) {
-        const val = Number(savedFontSize);
-        if (!isNaN(val) && val >= 14 && val <= 28) {
-          setFontSize(val);
-        }
-      }
-      const savedLineHeight = localStorage.getItem("reader_lineHeight");
-      if (savedLineHeight) {
-        const val = Number(savedLineHeight);
-        if (!isNaN(val) && [1.6, 1.8, 2.2].includes(val)) {
-          setLineHeight(val);
-        }
-      }
-    } catch {}
-  }, []);
 
   const handleThemeChange = (newTheme: ReaderThemeMode) => {
     setTheme(newTheme);
@@ -208,7 +198,7 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
       // Cập nhật tức thì nội dung chương vào bộ nhớ đệm để hiển thị ngay không cần tải lại trang
       queryClient.setQueryData(
         [...chapterKeys.reading(slug, chapterNumber), user?._id ?? "guest"],
-        (old: any) => {
+        (old: Awaited<ReturnType<typeof chapterService.getChapterReadingBySlugAndNumber>> | undefined) => {
           if (!old?.data) return old;
           return {
             ...old,
@@ -284,12 +274,23 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [chapter, router, slug, showChapterModal]);
 
+  const commentLink = useSyncExternalStore(
+    () => () => {},
+    () => new URLSearchParams(window.location.search).has("commentId") || window.location.hash.includes("comment-"),
+    () => false,
+  );
+  const commentLinkKey = JSON.stringify([chapterNumber, commentLink]);
+  const [previousCommentLink, setPreviousCommentLink] = useState<string | null>(null);
+  if (previousCommentLink !== commentLinkKey) {
+    setPreviousCommentLink(commentLinkKey);
+    if (commentLink) setShowComments(true);
+  }
+
   // Scroll to top on chapter change (nếu có commentId thì tự động mở khung bình luận)
   useEffect(() => {
     if (typeof window !== "undefined") {
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.has("commentId") || window.location.hash.includes("comment-")) {
-        setShowComments(true);
         return;
       }
     }
@@ -552,7 +553,7 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
               storyId={story._id}
               chapterId={chapter._id}
               chapterNumber={chapter.chapterNumber}
-              storyAuthorId={(story as any)?.authorId || (story as any)?.author?._id}
+              storyAuthorId={story?.authorId}
               storySlug={slug}
               theme={theme}
             />
@@ -578,7 +579,7 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
           storyId={story._id}
           chapterId={chapter._id}
           chapterNumber={chapter.chapterNumber}
-          storyAuthorId={(story as any)?.authorId || (story as any)?.author?._id}
+          storyAuthorId={story?.authorId}
           storySlug={slug}
           theme={theme}
         />

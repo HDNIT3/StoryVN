@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import { IsBoolean, IsNotEmpty, IsOptional, IsString, Length } from 'class-validator';
 
 export class CreateGenreDto {
@@ -6,6 +7,7 @@ export class CreateGenreDto {
     example: 'Tiên Hiệp',
     description: 'Tên thể loại (không được trùng)',
   })
+  @Transform(({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value)
   @IsNotEmpty({ message: 'Tên thể loại không được để trống' })
   @IsString({ message: 'Tên thể loại phải là chuỗi' })
   @Length(2, 50, { message: 'Tên thể loại phải từ 2 đến 50 ký tự' })

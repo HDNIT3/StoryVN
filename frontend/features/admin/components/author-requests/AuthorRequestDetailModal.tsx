@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import React from "react";
+import { useAuth } from "@/lib/context/AuthContext";
 import Image from "next/image";
 import type { AuthorRequestItem } from "@/features/author";
 
@@ -30,6 +31,8 @@ export function AuthorRequestDetailModal({
   onClose,
   onOpenReview,
 }: Props) {
+  const { user } = useAuth();
+  const canViewBank = user?.role === "ADMIN";
   if (!request) return null;
 
   const userInfo = typeof request.userId === "object" && request.userId !== null ? request.userId : null;
@@ -126,7 +129,7 @@ export function AuthorRequestDetailModal({
           </div>
 
           {/* Thông tin ngân hàng nhận thù lao */}
-          <div className="border-t border-gray-100 pt-4">
+          {canViewBank && <div className="border-t border-gray-100 pt-4">
             <h4 className="text-xs font-semibold text-gray-800 uppercase tracking-wider mb-3">
               Thông tin thanh toán / Ngân hàng
             </h4>
@@ -144,7 +147,7 @@ export function AuthorRequestDetailModal({
                 <span className="font-semibold text-gray-800">{request.bankAccountName || "-"}</span>
               </div>
             </div>
-          </div>
+          </div>}
 
           {/* Thông tin xét duyệt (nếu đã xử lý) */}
           {request.status !== "PENDING" && (

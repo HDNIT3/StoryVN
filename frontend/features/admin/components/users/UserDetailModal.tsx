@@ -36,6 +36,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const id = useId();
+  const roleOptions: UserRole[] = ["USER", "MANAGER"];
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -120,8 +121,8 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
     </div>
 
     <footer className="admin-dialog-footer">
-      {currentUserRole === "ADMIN" && user.role !== "ADMIN" && <div className="flex flex-wrap gap-2" role="group" aria-label="Đổi vai trò">
-        {(["USER", "AUTHOR", "MANAGER"] as UserRole[]).filter(role => role !== user.role).map(role =>
+      {currentUserRole === "ADMIN" && user.role !== "ADMIN" && user.role !== "AUTHOR" && <div className="flex flex-wrap gap-2" role="group" aria-label="Đổi vai trò">
+        {roleOptions.filter(role => role !== user.role).map(role =>
           <button type="button" key={role} onClick={() => dismiss(() => onChangeRole(user, role))}
             className={`border border-current/20 transition-colors hover:opacity-80 ${ROLE_COLOR[role]}`}>
             → {ROLE_LABEL[role]}

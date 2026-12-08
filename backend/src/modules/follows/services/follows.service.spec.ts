@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FollowTargetType } from '../schemas/follow.schema.js';
+import { QueryFollowedUpdatesDto } from '../dto/query-follows.dto.js';
 import { FollowsService } from './follows.service.js';
 
 function createChainQuery(result: any) {
@@ -163,10 +164,10 @@ describe('FollowsService - Updates & Read Sync', () => {
       createChainQuery([{ userId: authorId, penName: 'Bút Danh' }]),
     );
 
-    const resultAll = await service.getFollowedStoryUpdates(userId.toString(), {
+    const resultAll = await service.getFollowedStoryUpdates(userId.toString(), Object.assign(new QueryFollowedUpdatesDto(), {
       page: 1,
       limit: 10,
-    });
+    }));
 
     expect(resultAll.summary).toEqual({
       unreadStoriesCount: 1,
@@ -191,7 +192,7 @@ describe('FollowsService - Updates & Read Sync', () => {
     // Lọc onlyUnread = true chỉ còn Truyện A
     const resultUnread = await service.getFollowedStoryUpdates(
       userId.toString(),
-      { page: 1, limit: 10, onlyUnread: true },
+      Object.assign(new QueryFollowedUpdatesDto(), { page: 1, limit: 10, onlyUnread: true }),
     );
     expect(resultUnread.items).toHaveLength(1);
     expect(resultUnread.items[0].story._id).toBe(storyAId.toString());

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useMyStories, StoryItem } from "@/features/stories";
@@ -138,11 +138,10 @@ export function AuthorChaptersListView() {
     setIsReorderOpen(true);
   };
 
-  useEffect(() => {
-    if (isReorderOpen && statusFilter === "ALL" && chapters.length > 0 && reorderList.length !== chapters.length) {
+  if (isReorderOpen && statusFilter === "ALL" && chapters.length > 0 && reorderList.length !== chapters.length) {
       setReorderList([...chapters].sort((a, b) => a.chapterNumber - b.chapterNumber));
     }
-  }, [isReorderOpen, statusFilter, chapters, reorderList.length]);
+
 
   const handleMoveChapter = (index: number, direction: "up" | "down") => {
     const targetIndex = direction === "up" ? index - 1 : index + 1;

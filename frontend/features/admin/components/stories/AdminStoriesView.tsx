@@ -22,7 +22,7 @@ import {
   StoryActionModal,
   type StoryActionType,
   StoryPagination,
-  useAdminDashboardOverview,
+  useAdminContentStatistics,
   AdminBarChart,
   AdminDonutChart,
 } from "@/features/admin";
@@ -60,7 +60,7 @@ export const AdminStoriesView: React.FC = () => {
   // Query thống kê đếm số lượng Tab badge
   const countsQuery = useAdminStoryCounts(dateRange.range);
   const { data: counts, refetch: refetchCounts } = countsQuery;
-  const dashboardQuery = useAdminDashboardOverview(dateRange.range);
+  const dashboardQuery = useAdminContentStatistics(dateRange.range);
   const { data: dashboardData } = dashboardQuery;
 
   // Xác định query filter theo tab
@@ -113,7 +113,7 @@ export const AdminStoriesView: React.FC = () => {
       await exportStatisticsData({ filename: "admin-stories", range: dateRange.range, notes: ["Cohort: story createdAt in selected dates; status is current. Counts/categories cover all stories in the date cohort, independent of list filters. View/chapter columns are current cumulative snapshots.", `Filters: ${JSON.stringify(filters)}`], sheets: [
         { name: "Summary", columns: ["Metric", "Value"], rows: [["Matching records", items.length], ...Object.entries(counts).map(([key, value]) => [key, value])] },
         { name: "Stories", columns: ["ID", "Title", "Status", "Visibility", "Created at", "Current views", "Current chapters"], rows: items.map(s => [s._id, s.title, s.status, s.visibility, s.createdAt, s.stats?.viewCount ?? 0, s.stats?.chapterCount ?? 0]) },
-        { name: "Categories", columns: ["Category", "Count", "Percentage"], rows: (dashboardData?.charts.categories ?? []).map(c => [c.name, c.count, c.percentage]) },
+        { name: "Categories", columns: ["Category", "Count", "Percentage"], rows: (dashboardData?.categories ?? []).map(c => [c.name, c.count, c.percentage]) },
       ] }, format);
     } catch (error) { toast.error(error instanceof Error ? error.message : "Không thể xuất Excel"); }
     finally { exportLock.current = false; setExporting(false); }
@@ -243,7 +243,7 @@ export const AdminStoriesView: React.FC = () => {
             <AdminDonutChart
               title="Phân Bổ Thể Loại Tác Phẩm"
               subtitle="Cơ cấu truyện theo các danh mục thể loại"
-              data={(dashboardData?.charts.categories || []).map((c) => ({
+              data={(dashboardData?.categories || []).map((c) => ({
                 id: c.id,
                 name: c.name,
                 value: c.count,

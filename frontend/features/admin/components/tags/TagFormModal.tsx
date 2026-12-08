@@ -1,6 +1,8 @@
 ﻿"use client";
 
-import React, { useEffect, useState } from "react";
+import { getApiErrorMessage } from "@/lib/api";
+
+import React, { useState } from "react";
 import { Button } from "@/components/ui";
 import { toSlug } from "@/lib/utils/slug";
 import type { TagItem } from "@/features/tags";
@@ -13,35 +15,26 @@ interface Props {
   onSubmit: (data: { name: string; slug?: string; isActive: boolean }) => Promise<void>;
 }
 
-export function TagFormModal({
+export function TagFormModal(props: Props) {
+  if (!props.open) return null;
+  return <TagFormModalForm key={props.tag?._id ?? "new"} {...props} />;
+}
+
+function TagFormModalForm({
   open,
   tag,
   isLoading,
   onClose,
   onSubmit,
 }: Props) {
-  const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
-  const [isManualSlug, setIsManualSlug] = useState(false);
-  const [isActive, setIsActive] = useState(true);
+  const [name, setName] = useState(tag?.name ?? "");
+  const [slug, setSlug] = useState(tag?.slug ?? "");
+  const [isManualSlug, setIsManualSlug] = useState(Boolean(tag));
+  const [isActive, setIsActive] = useState(tag?.isActive ?? true);
   const [error, setError] = useState<string | null>(null);
 
   const isEdit = Boolean(tag);
 
-  useEffect(() => {
-    if (tag) {
-      setName(tag.name);
-      setSlug(tag.slug);
-      setIsActive(tag.isActive);
-      setIsManualSlug(true);
-    } else {
-      setName("");
-      setSlug("");
-      setIsActive(true);
-      setIsManualSlug(false);
-    }
-    setError(null);
-  }, [tag, open]);
 
   if (!open) return null;
 
@@ -79,8 +72,8 @@ export function TagFormModal({
         isActive,
       });
       onClose();
-    } catch (err: any) {
-      setError(err?.message || "Đã có lỗi xảy ra");
+    } catch (err: unknown) {
+      setError(getApiErrorMessage(err, "Đã có lỗi xảy ra"));
     }
   };
 

@@ -12,8 +12,9 @@ export const adminDashboardService = {
   getFinancialSummary() {
     return api.get<AdminDashboardApiResponse<AdminFinancialSummary>>("/admin/dashboard/financial-summary");
   },
-  getContentStatistics(range: { startDate?: string; endDate?: string; authorId?: string } = {}) {
+  getContentStatistics(range: { startDate?: string; endDate?: string; authorId?: string; days?: number } = {}) {
     const query = dateRangeParams(range);
+    if (range.days !== undefined) query.set("days", String(range.days));
     if (range.authorId) query.set("authorId", range.authorId);
     return api.get<AdminDashboardApiResponse<AdminContentStatistics>>(`/admin/dashboard/content${query.size ? `?${query}` : ""}`);
   },

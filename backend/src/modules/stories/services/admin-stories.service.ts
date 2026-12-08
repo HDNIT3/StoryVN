@@ -1,3 +1,4 @@
+import { escapeRegex } from '../../../common/utils/regex.util.js';
 import { SearchService } from '../../search/services/search.service.js';
 import {
   BadRequestException,
@@ -192,7 +193,7 @@ export class AdminStoriesService {
     }
 
     if (query.search?.trim()) {
-      const searchRegex = new RegExp(query.search.trim(), 'i');
+      const searchRegex = new RegExp(escapeRegex(query.search.trim()), 'i');
 
       const matchedUsers = await this.userModel
         .find({
