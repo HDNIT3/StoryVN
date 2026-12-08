@@ -132,6 +132,17 @@ export class CoinPackagesService {
     return pkg;
   }
 
+  async findActiveById(id: string): Promise<CoinPackageDocument> {
+    this.validateObjectId(id);
+    const pkg = await this.coinPackageModel
+      .findOne({ _id: new Types.ObjectId(id), isActive: true })
+      .exec();
+    if (!pkg) {
+      throw new NotFoundException(ErrorCode.COIN_PACKAGE_NOT_FOUND);
+    }
+    return pkg;
+  }
+
   async update(id: string, dto: UpdateCoinPackageDto): Promise<CoinPackageDocument> {
     this.validateObjectId(id);
     const pkg = await this.findById(id);

@@ -87,7 +87,7 @@ export class AuthorRequestsController {
 
   @ApiOperation({ summary: 'Lấy thông tin hồ sơ tác giả của bản thân (role AUTHOR)' })
   @UseGuards(RolesGuard)
-  @Roles(UserRole.AUTHOR, UserRole.MANAGER, UserRole.ADMIN)
+  @Roles(UserRole.AUTHOR, UserRole.ADMIN)
   @Get('author-profile')
   @HttpCode(HttpStatus.OK)
   async getAuthorProfile(@CurrentUser() user: User & { _id: any }) {
@@ -103,7 +103,7 @@ export class AuthorRequestsController {
 
   @ApiOperation({ summary: 'Chỉnh sửa hồ sơ tác giả (role AUTHOR)' })
   @UseGuards(RolesGuard)
-  @Roles(UserRole.AUTHOR, UserRole.MANAGER, UserRole.ADMIN)
+  @Roles(UserRole.AUTHOR, UserRole.ADMIN)
   @Put('author-profile')
   @HttpCode(HttpStatus.OK)
   async updateAuthorProfile(

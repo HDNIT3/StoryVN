@@ -53,11 +53,10 @@ export function AuthorLayoutView({ children }: AuthorLayoutViewProps) {
   // Nếu chưa đăng nhập, đợi router.replace chuyển hướng
   if (!isAuthenticated || !user) return null;
 
-  // Cho phép AUTHOR, ADMIN, MANAGER truy cập khu vực quản lý tác giả
+  // AUTHOR và ADMIN giữ quyền cũ; MANAGER dùng khu vực quản lý riêng.
   if (
     user.role !== "AUTHOR" &&
-    user.role !== "ADMIN" &&
-    user.role !== "MANAGER"
+    user.role !== "ADMIN"
   ) {
     notFound();
   }

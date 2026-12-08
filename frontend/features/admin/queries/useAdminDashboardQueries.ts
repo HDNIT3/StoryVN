@@ -12,7 +12,7 @@ export function useAdminFinancialSummary(userId?: string, enabled = true) {
   });
 }
 
-export function useAdminContentStatistics(filters: { startDate?: string; endDate?: string; authorId?: string }, enabled = true) {
+export function useAdminContentStatistics(filters: { startDate?: string; endDate?: string; authorId?: string; days?: number }, enabled = true) {
   return useQuery({
     queryKey: ["admin", "content-statistics", filters],
     queryFn: async () => (await adminDashboardService.getContentStatistics(filters)).data,

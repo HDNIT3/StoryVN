@@ -17,22 +17,20 @@ function setup(role = UserRole.AUTHOR, profile: unknown = null, request: unknown
   const user = query({ _id: id, role, email: 'test@example.com' });
   const author = query(profile);
   const application = query(request);
-  const manager = query(null);
   const models = [
     { findById: vi.fn().mockReturnValue(user) },
     { findOne: vi.fn().mockReturnValue(author) },
-    { findOne: vi.fn().mockReturnValue(manager) },
     { findOne: vi.fn().mockReturnValue(application) }, {},
   ];
   const service: AdminUsersService = Reflect.construct(AdminUsersService, models);
-  return { service, user, author, application, manager, models };
+  return { service, user, author, application, models };
 }
 
 describe('admin user detail privacy', () => {
   it('also excludes credentials from the user list used to open the modal', async () => {
     const chain = query([]);
     const users = { find: vi.fn().mockReturnValue(chain), countDocuments: vi.fn().mockResolvedValue(0) };
-    const service: AdminUsersService = Reflect.construct(AdminUsersService, [users, {}, {}, {}, {}]);
+    const service: AdminUsersService = Reflect.construct(AdminUsersService, [users, {}, {}, {}]);
     const { QueryUsersDto } = await import('../dto/query-users.dto.js');
     await service.findAll(Object.assign(new QueryUsersDto(), { page: 1, limit: 12 }));
     expect(chain.select).toHaveBeenCalledWith(userFields);
@@ -71,16 +69,16 @@ describe('admin user detail privacy', () => {
     const result = await service.findById(id);
     expect(result.authorProfile).toEqual({ bankAccountNumber: null, bankAccountName: null });
     expect(result.authorRequest).toBeNull();
-    expect(result.managerProfile).toBeNull();
+    expect(result).not.toHaveProperty('managerProfile');
   });
 
-  it('preserves the existing role-specific lookup behavior', async () => {
-    const { service, models, manager } = setup(UserRole.MANAGER);
+  it('reads Manager account details without a separate profile', async () => {
+    const { service, models } = setup(UserRole.MANAGER);
     const result = await service.findById(id);
     expect(models[1].findOne).not.toHaveBeenCalled();
-    expect(models[3].findOne).not.toHaveBeenCalled();
-    expect(manager.select).toHaveBeenCalledWith('_id userId genreIds status createdAt updatedAt');
-    expect(manager.populate).toHaveBeenCalledWith('genreIds', 'name slug');
+    expect(models[2].findOne).not.toHaveBeenCalled();
+    expect(result.user.role).toBe(UserRole.MANAGER);
+    expect(result).not.toHaveProperty('managerProfile');
     expect(result.authorProfile).toBeNull();
   });
 
@@ -98,13 +96,12 @@ describe('admin role changes preserve the separate author approval flow', () => 
   function roleFixture(role: UserRole) {
     const target = { _id: id, role, versionToken: 2, save: vi.fn().mockResolvedValue(undefined) };
     const users = { findById: vi.fn().mockResolvedValue(target) };
-    const manager = { findOneAndUpdate: vi.fn().mockResolvedValue(null) };
     const refresh = { updateMany: vi.fn().mockResolvedValue({ modifiedCount: 1 }) };
     const authors = { findOneAndUpdate: vi.fn() };
     const requests = { findOneAndUpdate: vi.fn() };
-    const service: AdminUsersService = Reflect.construct(AdminUsersService, [users, authors, manager, requests, refresh]);
+    const service: AdminUsersService = Reflect.construct(AdminUsersService, [users, authors, requests, refresh]);
     const admin = { _id: '507f1f77bcf86cd799439099', role: UserRole.ADMIN } as Parameters<AdminUsersService['updateRole']>[2];
-    return { service, target, users, authors, requests, manager, refresh, admin };
+    return { service, target, users, authors, requests, refresh, admin };
   }
 
   it.each([UserRole.USER, UserRole.MANAGER, UserRole.ADMIN])('rejects AUTHOR to %s before changing the account, profiles or sessions', async role => {
@@ -115,7 +112,6 @@ describe('admin role changes preserve the separate author approval flow', () => 
     expect(f.target.role).toBe(UserRole.AUTHOR);
     expect(f.target.versionToken).toBe(2);
     expect(f.target.save).not.toHaveBeenCalled();
-    expect(f.manager.findOneAndUpdate).not.toHaveBeenCalled();
     expect(f.authors.findOneAndUpdate).not.toHaveBeenCalled();
     expect(f.requests.findOneAndUpdate).not.toHaveBeenCalled();
     expect(f.refresh.updateMany).not.toHaveBeenCalled();
@@ -139,11 +135,6 @@ describe('admin role changes preserve the separate author approval flow', () => 
     expect(result.role).toBe(to);
     expect(f.target.versionToken).toBe(3);
     expect(f.target.save).toHaveBeenCalledOnce();
-    expect(f.manager.findOneAndUpdate).toHaveBeenCalledWith(
-      { userId: id },
-      expect.objectContaining({ status: to === UserRole.MANAGER ? 'ACTIVE' : 'INACTIVE' }),
-      ...(to === UserRole.MANAGER ? [expect.any(Object)] : []),
-    );
     expect(f.refresh.updateMany).toHaveBeenCalledOnce();
   });
 });

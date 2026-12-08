@@ -28,11 +28,6 @@ import {
   AuthorRequestDocument,
 } from '../schemas/author-request.schema.js';
 import {
-  ManagerProfile,
-  ManagerProfileDocument,
-  ManagerProfileStatus,
-} from '../schemas/manager-profile.schema.js';
-import {
   User,
   UserDocument,
   UserRole,
@@ -45,8 +40,6 @@ export class AdminUsersService {
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     @InjectModel(AuthorProfile.name)
     private authorProfileModel: Model<AuthorProfileDocument>,
-    @InjectModel(ManagerProfile.name)
-    private managerProfileModel: Model<ManagerProfileDocument>,
     @InjectModel(AuthorRequest.name)
     private authorRequestModel: Model<AuthorRequestDocument>,
     @InjectModel(RefreshToken.name)
@@ -149,7 +142,6 @@ export class AdminUsersService {
 
     let authorProfile: any = null;
     let authorRequest: any = null;
-    let managerProfile: any = null;
 
     if (user.role === UserRole.AUTHOR) {
       authorProfile = await this.authorProfileModel
@@ -161,19 +153,12 @@ export class AdminUsersService {
         .sort({ createdAt: -1 })
         .select('_id userId penName biography website socialLinks.facebook socialLinks.tiktok bankName bankAccountNumber bankAccountName reason status processedBy processedAt adminNote createdAt updatedAt')
         .lean();
-    } else if (user.role === UserRole.MANAGER) {
-      managerProfile = await this.managerProfileModel
-        .findOne({ userId: user._id })
-        .select('_id userId genreIds status createdAt updatedAt')
-        .populate('genreIds', 'name slug')
-        .lean();
     }
 
     return {
       user,
       authorProfile: maskBankDetails(authorProfile),
       authorRequest: maskBankDetails(authorRequest),
-      managerProfile,
     };
   }
 
@@ -257,21 +242,6 @@ export class AdminUsersService {
       throw new BadRequestException(ErrorCode.CANNOT_CHANGE_AUTHOR_ROLE);
     }
     targetUser.role = dto.role;
-
-    if (dto.role === UserRole.MANAGER) {
-      await this.managerProfileModel.findOneAndUpdate(
-        { userId: targetUser._id },
-        {
-          status: ManagerProfileStatus.ACTIVE,
-        },
-        { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
-      );
-    } else if (previousRole === UserRole.MANAGER) {
-      await this.managerProfileModel.findOneAndUpdate(
-        { userId: targetUser._id },
-        { status: ManagerProfileStatus.INACTIVE },
-      );
-    }
 
     targetUser.versionToken = (targetUser.versionToken || 0) + 1;
     await Promise.all([

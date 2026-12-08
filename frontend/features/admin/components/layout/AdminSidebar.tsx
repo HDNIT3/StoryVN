@@ -43,7 +43,7 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     id: "thong-ke-truyen",
     label: "Truyện & tác giả",
     href: "/quan-ly/thong-ke-truyen",
-    roles: ["ADMIN", "MANAGER"],
+    roles: ["ADMIN"],
     section: "overview",
     icon: (
       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

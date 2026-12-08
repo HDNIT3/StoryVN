@@ -7,7 +7,7 @@ import {
   useUpdateRatingStatus,
   useDeleteRatingPermanent,
 } from "../../queries/useAdminRatingQueries";
-import { useAdminDashboardOverview } from "../../queries/useAdminDashboardQueries";
+import { useAdminContentStatistics } from "../../queries/useAdminDashboardQueries";
 import type {
   AdminRatingItem,
   AdminRatingStatus,
@@ -57,7 +57,7 @@ export function AdminRatingsView() {
     refetch: refetchCounts,
   } = useAdminRatingCounts();
 
-  const { data: dashboardData } = useAdminDashboardOverview(14);
+  const { data: dashboardData } = useAdminContentStatistics({ days: 14 });
 
   const updateStatusMutation = useUpdateRatingStatus();
   const deleteMutation = useDeleteRatingPermanent();
@@ -149,11 +149,11 @@ export function AdminRatingsView() {
               title="Phân Bổ Thang Điểm Đánh Giá (1 - 5 Sao)"
               subtitle="Số lượng lượt đánh giá từ độc giả theo số sao"
               data={[
-                { label: "5 Sao ★", value: dashboardData?.charts.ratings?.[5] ?? 0, color: "#10b981" },
-                { label: "4 Sao ★", value: dashboardData?.charts.ratings?.[4] ?? 0, color: "#06b6d4" },
-                { label: "3 Sao ★", value: dashboardData?.charts.ratings?.[3] ?? 0, color: "#f59e0b" },
-                { label: "2 Sao ★", value: dashboardData?.charts.ratings?.[2] ?? 0, color: "#fb923c" },
-                { label: "1 Sao ★", value: dashboardData?.charts.ratings?.[1] ?? 0, color: "#f43f5e" },
+                { label: "5 Sao ★", value: dashboardData?.ratings?.[5] ?? 0, color: "#10b981" },
+                { label: "4 Sao ★", value: dashboardData?.ratings?.[4] ?? 0, color: "#06b6d4" },
+                { label: "3 Sao ★", value: dashboardData?.ratings?.[3] ?? 0, color: "#f59e0b" },
+                { label: "2 Sao ★", value: dashboardData?.ratings?.[2] ?? 0, color: "#fb923c" },
+                { label: "1 Sao ★", value: dashboardData?.ratings?.[1] ?? 0, color: "#f43f5e" },
               ]}
               height={200}
               primaryLegend="Số lượt đánh giá"

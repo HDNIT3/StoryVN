@@ -52,7 +52,6 @@ const requestStatus: Record<string, string> = { PENDING: "Chờ duyệt", APPROV
 export function UserDetailFields({ tab, user, detail }: { tab: UserDetailTab; user: AdminUserItem; detail?: AdminUserDetail }) {
   const profile = detail?.authorProfile;
   const request = detail?.authorRequest;
-  const manager = detail?.managerProfile;
   if (tab === "account") return <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
     <Field label="Tên hiển thị">{detailText(user.displayName)}</Field>
     <Field label="Địa chỉ email">{detailText(user.email)}</Field>
@@ -62,10 +61,6 @@ export function UserDetailFields({ tab, user, detail }: { tab: UserDetailTab; us
     <Field label="Ảnh đại diện">{url(user.avatarUrl)}</Field>
     <Field label="Ngày tạo">{date(user.createdAt)}</Field>
     <Field label="Cập nhật lần cuối">{date(user.updatedAt)}</Field>
-    {manager && <>
-      <Field label="Trạng thái hồ sơ quản lý">{manager.status === "ACTIVE" ? "Hoạt động" : manager.status === "INACTIVE" ? "Ngừng hoạt động" : "Chưa xác định"}</Field>
-      <Field label="Thể loại phụ trách">{manager.genreIds?.map(genre => detailText(genre?.name)).join(", ") || EMPTY}</Field>
-    </>}
   </dl>;
 
   const info = tab === "author" ? profile : request;

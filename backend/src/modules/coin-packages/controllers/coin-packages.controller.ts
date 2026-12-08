@@ -64,6 +64,17 @@ export class CoinPackagesController {
     };
   }
 
+  @ApiOperation({ summary: 'Xem chi tiết gói nạp cho Admin, bao gồm gói đã tắt' })
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @Get('admin/:id')
+  @HttpCode(HttpStatus.OK)
+  async findAdminById(@Param('id') id: string) {
+    const data = await this.coinPackagesService.findById(id);
+    return { success: true, message: 'Lấy chi tiết gói nạp thành công', data };
+  }
+
   @ApiOperation({ summary: 'Tạo mới gói nạp Xu' })
   @ApiBearerAuth()
   @UseGuards(AuthGuard, RolesGuard)
@@ -137,11 +148,11 @@ export class CoinPackagesController {
     };
   }
 
-  @ApiOperation({ summary: 'Xem chi tiết gói nạp theo ID' })
+  @ApiOperation({ summary: 'Xem chi tiết gói nạp đang hoạt động (công khai)' })
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   async findById(@Param('id') id: string) {
-    const data = await this.coinPackagesService.findById(id);
+    const data = await this.coinPackagesService.findActiveById(id);
     return {
       success: true,
       message: 'Lấy chi tiết gói nạp thành công',

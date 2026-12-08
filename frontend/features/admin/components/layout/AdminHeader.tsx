@@ -3,7 +3,6 @@
 import React, { useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 import { NotificationBell } from "@/components/layout/header/NotificationBell";
 import { useAuth } from "@/lib/context/AuthContext";
 
@@ -11,36 +10,8 @@ interface AdminHeaderProps {
   onMobileOpen: () => void;
 }
 
-const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
-  "/quan-ly/thong-ke-truyen": { title: "Truyện & tác giả", subtitle: "Theo dõi tác phẩm, chương truyện và hoạt động sáng tác" },
-  "/quan-ly": { title: "Tổng quan Quản trị", subtitle: "Thống kê thời gian thực, biểu đồ doanh thu và vận hành hệ thống StoryVN" },
-  "/quan-ly/duyet-tac-gia": { title: "Duyệt hồ sơ tác giả", subtitle: "Xét duyệt yêu cầu trở thành tác giả" },
-  "/quan-ly/truyen": { title: "Quản lý tác phẩm truyện", subtitle: "Kiểm duyệt, quản lý hiển thị và nội dung truyện" },
-  "/quan-ly/chuong": { title: "Kiểm duyệt chương", subtitle: "Phê duyệt các chương mới gửi từ tác giả" },
-  "/quan-ly/nguoi-dung": { title: "Quản lý người dùng", subtitle: "Danh sách tài khoản, phân quyền và khóa/mở khóa" },
-  "/quan-ly/the-loai": { title: "Quản lý thể loại", subtitle: "Danh mục thể loại truyện trên nền tảng" },
-  "/quan-ly/the-tag": { title: "Quản lý thẻ tag", subtitle: "Danh sách từ khóa & tag phân loại" },
-  "/quan-ly/binh-luan": { title: "Kiểm duyệt bình luận", subtitle: "Xử lý báo cáo và lọc bình luận vi phạm" },
-  "/quan-ly/danh-gia": { title: "Quản lý đánh giá", subtitle: "Theo dõi phản hồi và đánh giá truyện của độc giả" },
-  "/quan-ly/dien-dan": { title: "Quản lý diễn đàn", subtitle: "Kiểm duyệt bài viết thảo luận và cộng đồng" },
-  "/quan-ly/bao-cao": { title: "Báo cáo vi phạm", subtitle: "Xử lý các báo cáo vi phạm nội dung từ độc giả" },
-  "/quan-ly/ho-tro": { title: "Tiếp nhận hỗ trợ", subtitle: "Giải đáp thắc mắc và gửi phản hồi qua Email cho người dùng" },
-  "/quan-ly/goi-nap": { title: "Quản lý gói nạp xu", subtitle: "Cấu hình mệnh giá, ưu đãi và tỷ giá xu" },
-  "/quan-ly/giao-dich": { title: "Lịch sử giao dịch", subtitle: "Nhật ký nạp tiền, mua chương và đổi thưởng" },
-  "/quan-ly/media": { title: "Thư viện phương tiện", subtitle: "Quản lý file ảnh bìa, avatar đã tải lên" },
-};
-
 export function AdminHeader({ onMobileOpen }: AdminHeaderProps) {
   const { user } = useAuth();
-  const pathname = usePathname();
-
-  const currentRouteInfo = useMemo(() => {
-    return ROUTE_TITLES[pathname] || {
-      title: user?.role === "ADMIN" ? "Bảng Quản trị Hệ thống" : "Bảng Quản lý Nội dung",
-      subtitle: "Hệ thống quản lý StoryVN CRM",
-    };
-  }, [pathname, user?.role]);
-
   const todayStr = useMemo(() => {
     return new Date().toLocaleDateString("vi-VN", {
       weekday: "long",
@@ -54,7 +25,7 @@ export function AdminHeader({ onMobileOpen }: AdminHeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 admin-crm-header min-h-20 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3 border-b border-gray-200">
-      {/* Mobile hamburger + Page Breadcrumbs */}
+      {/* Mobile navigation */}
       <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
         <button
           onClick={onMobileOpen}
@@ -83,17 +54,6 @@ export function AdminHeader({ onMobileOpen }: AdminHeaderProps) {
           </div>
         </Link>
 
-        {/* Breadcrumb & Section Name */}
-        <div className="flex flex-col min-w-0">
-          <div className="flex items-center gap-2 text-sm font-medium text-gray-500 truncate">
-            <span className="hidden sm:inline">Quản trị</span>
-            <span className="hidden sm:inline text-slate-300">/</span>
-            <span className="text-slate-700 font-semibold truncate">{currentRouteInfo.title}</span>
-          </div>
-          <p className="mt-1 text-xs text-gray-500 hidden md:block truncate">
-            {currentRouteInfo.subtitle}
-          </p>
-        </div>
       </div>
 
       {/* Right actions */}

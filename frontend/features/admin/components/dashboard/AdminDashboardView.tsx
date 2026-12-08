@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useAuth } from "@/lib/context/AuthContext";
-import { AdminContentStatisticsView } from "./AdminContentStatisticsView";
+import { ManagerOverviewView } from "./ManagerOverviewView";
 import Link from "next/link";
 import { DateRangeToolbar, exportStatisticsData, useDateRange } from "@/components/statistics";
 import { toast } from "@/lib/toast";
@@ -19,7 +19,7 @@ import {
 
 export function AdminDashboardView() {
   const { user } = useAuth();
-  if (user?.role === "MANAGER") return <AdminContentStatisticsView />;
+  if (user?.role === "MANAGER") return <ManagerOverviewView />;
   if (user?.role !== "ADMIN") return null;
   return <AdminFinancialDashboardView />;
 }
