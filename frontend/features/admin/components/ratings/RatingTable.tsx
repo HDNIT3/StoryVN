@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -22,6 +24,7 @@ export function RatingTable({
   onDeletePermanent,
   isUpdating,
 }: RatingTableProps) {
+  const confirmAction = useConfirmDialog();
   if (isLoading) {
     return (
       <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4">
@@ -216,8 +219,13 @@ export function RatingTable({
                       <button
                         type="button"
                         disabled={isUpdating}
-                        onClick={() => {
-                          if (confirm("Bạn có chắc chắn muốn xóa vĩnh viễn đánh giá này? Hệ thống sẽ tính lại điểm trung bình.")) {
+                        onClick={async () => {
+                          if (await confirmAction({
+                            title: "Xóa vĩnh viễn đánh giá?",
+                            description: "Đánh giá sẽ bị xóa vĩnh viễn. Điểm trung bình của truyện sẽ được tính lại.",
+                            confirmLabel: "Xóa vĩnh viễn",
+                            variant: "danger",
+                          })) {
                             onDeletePermanent(item._id);
                           }
                         }}

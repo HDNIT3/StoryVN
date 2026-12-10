@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+
 import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import { useAuth } from "@/lib/context/AuthContext";
@@ -47,6 +49,7 @@ export const CommentRepliesList: React.FC<CommentRepliesListProps> = ({
   onReplyTo,
   targetCommentId,
 }) => {
+  const confirmAction = useConfirmDialog();
   const { user } = useAuth();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState<string>("");
@@ -114,8 +117,13 @@ export const CommentRepliesList: React.FC<CommentRepliesListProps> = ({
     );
   };
 
-  const handleDelete = (commentId: string) => {
-    if (confirm("Bạn có chắc chắn muốn xóa phản hồi này?")) {
+  const handleDelete = async (commentId: string) => {
+    if (await confirmAction({
+      title: "Xóa phản hồi?",
+      description: "Phản hồi này sẽ bị xóa khỏi cuộc thảo luận.",
+      confirmLabel: "Xóa phản hồi",
+      variant: "danger",
+    })) {
       deleteComment(commentId);
     }
   };

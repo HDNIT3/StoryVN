@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
@@ -12,6 +14,7 @@ import { ForumContent } from "./ForumContent";
 type FilterTab = "ALL" | ForumPostStatus;
 
 export function MyForumPostsView() {
+  const confirmAction = useConfirmDialog();
   const dateRange = useDateRange();
   const [tab, setTab] = useState<FilterTab>("ALL");
   const [search, setSearch] = useState("");
@@ -41,7 +44,12 @@ export function MyForumPostsView() {
   });
 
   const handleDelete = async (postId: string) => {
-    if (!window.confirm("Bạn có chắc chắn muốn xóa bài viết này? Hành động này không thể hoàn tác.")) {
+    if (!await confirmAction({
+      title: "Xóa bài viết?",
+      description: "Bài viết này sẽ bị xóa. Hành động này không thể hoàn tác.",
+      confirmLabel: "Xóa bài viết",
+      variant: "danger",
+    })) {
       return;
     }
     setDeleting(postId);

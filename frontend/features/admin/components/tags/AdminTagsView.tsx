@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+
 import React, { useState } from "react";
 import { Button } from "@/components/ui";
 import {
@@ -22,6 +24,7 @@ import {
 } from "@/features/admin";
 
 export const AdminTagsView: React.FC = () => {
+  const confirmAction = useConfirmDialog();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">(
@@ -128,9 +131,12 @@ export const AdminTagsView: React.FC = () => {
 
   // Xử lý nạp dữ liệu tag mẫu
   const handleSeed = async () => {
-    const confirmed = window.confirm(
-      "Bạn có chắc muốn nạp danh sách thẻ tag mặc định vào cơ sở dữ liệu?"
-    );
+    const confirmed = await confirmAction({
+      title: "Thêm thẻ tag mẫu?",
+      description: "Thêm danh sách thẻ tag mặc định vào hệ thống.",
+      confirmLabel: "Thêm thẻ tag mẫu",
+      variant: "default",
+    });
     if (!confirmed) return;
     await seedMutation.mutateAsync();
   };

@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+
 import React, { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/context/AuthContext";
@@ -16,6 +18,7 @@ export const UserRatingBox: React.FC<UserRatingBoxProps> = ({
   storyId,
   authorId,
 }) => {
+  const confirmAction = useConfirmDialog();
   const { user, isAuthenticated } = useAuth();
   const loginHref = useLoginHref("ratings");
   const { data: myRatingRes, isLoading: isLoadingMyRating } = useMyRating(
@@ -94,8 +97,13 @@ export const UserRatingBox: React.FC<UserRatingBoxProps> = ({
     );
   };
 
-  const handleDelete = () => {
-    if (confirm("Bạn có chắc chắn muốn xóa đánh giá của mình không?")) {
+  const handleDelete = async () => {
+    if (await confirmAction({
+      title: "Xóa đánh giá của bạn?",
+      description: "Số sao và nhận xét của bạn sẽ được gỡ khỏi truyện.",
+      confirmLabel: "Xóa đánh giá",
+      variant: "danger",
+    })) {
       deleteRating(undefined, {
         onSuccess: () => {
           setRating(5);

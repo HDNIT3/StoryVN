@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -55,6 +57,7 @@ export const CommentItemCard: React.FC<CommentItemCardProps> = ({
   targetCommentId,
   targetParentId,
 }) => {
+  const confirmAction = useConfirmDialog();
   const { user } = useAuth();
   const isParentOfTarget = Boolean(targetParentId && comment._id === targetParentId);
   const [showReplies, setShowReplies] = useState(isParentOfTarget);
@@ -134,8 +137,13 @@ export const CommentItemCard: React.FC<CommentItemCardProps> = ({
     );
   };
 
-  const handleDelete = () => {
-    if (confirm("Bạn có chắc chắn muốn xóa bình luận này?")) {
+  const handleDelete = async () => {
+    if (await confirmAction({
+      title: "Xóa bình luận?",
+      description: "Bình luận này sẽ bị xóa. Bạn không thể khôi phục nội dung sau khi xóa.",
+      confirmLabel: "Xóa bình luận",
+      variant: "danger",
+    })) {
       deleteComment(comment._id);
     }
   };
