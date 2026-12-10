@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "@/lib/context/AuthContext";
 import { ToastContainer } from "@/components/ui/Toast";
 import { CookieBanner } from "@/components/ui/CookieBanner";
+import { ConfirmDialogProvider } from "@/components/ui/ConfirmDialog";
 import { toast } from "@/lib/toast";
 
 import { useRealtimeNotifications } from "@/features/notifications";
@@ -43,9 +44,11 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
       <AuthProvider>
         <AuthLogoutListener />
         <RealtimeNotificationListener />
-        {children}
-        <CookieBanner />
-        <ToastContainer />
+        <ConfirmDialogProvider>
+          {children}
+          <CookieBanner />
+          <ToastContainer />
+        </ConfirmDialogProvider>
       </AuthProvider>
       {process.env.NODE_ENV === "development" && (
         <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-right" />

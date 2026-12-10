@@ -105,7 +105,19 @@ export const commentService = {
    * Lấy thông tin chi tiết một bình luận
    */
   async getCommentById(commentId: string): Promise<ApiResponse<CommentItem>> {
-    return api.get<ApiResponse<CommentItem>>(`/comments/${commentId}`);
+    const response = await api.get<ApiResponse<Omit<CommentItem, "storyId" | "forumPostId"> & {
+      storyId?: string | { _id: string } | null;
+      forumPostId?: string | { _id: string } | null;
+    }>>(`/comments/${commentId}`);
+    if (!response.data) return { ...response, data: undefined };
+    return {
+      ...response,
+      data: {
+        ...response.data,
+        storyId: typeof response.data.storyId === "object" ? response.data.storyId?._id : response.data.storyId,
+        forumPostId: typeof response.data.forumPostId === "object" ? response.data.forumPostId?._id : response.data.forumPostId,
+      },
+    };
   },
 
   /**

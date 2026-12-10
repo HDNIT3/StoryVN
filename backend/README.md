@@ -122,3 +122,17 @@ Nest is an MIT-licensed open source project. It can grow thanks to the sponsors 
 ## License
 
 Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## Sửa lỗi đăng ký `username_1 / username: null`
+
+Schema hiện tại dùng `displayName`, không còn dùng `username`. Database cũ có thể vẫn giữ unique index `username_1`, khiến tài khoản thứ hai không có username bị lỗi E11000.
+
+Chạy từ thư mục `backend` với `MONGODB_URI` của đúng môi trường cần sửa (biến môi trường được ưu tiên hơn `.env`):
+
+```bash
+npm run migrate:user-indexes
+npm run migrate:user-indexes -- --apply
+```
+
+Lệnh đầu chỉ xem trước. Lệnh có `--apply` chỉ gỡ unique index một trường `{ username: 1 }`; không xóa tài khoản, giá trị username cũ, chỉ mục email hoặc chỉ mục ghép. Có thể chạy lại mà không tạo thay đổi thừa. Cần quyền xem/gỡ index trên collection `users`.
+
+Chạy trên database của backend triển khai để sửa web production; chỉ deploy frontend hoặc đổi nhãn form không giải quyết lỗi này. Nếu còn cần chuyển URL tác giả cũ sang slug, dùng migration `migrate:author-slugs` riêng sau khi xem trước phạm vi của migration đó.

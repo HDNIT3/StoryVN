@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -22,6 +24,7 @@ export function RatingDetailModal({
   onDeletePermanent,
   isUpdating,
 }: RatingDetailModalProps) {
+  const confirmAction = useConfirmDialog();
   if (!isOpen || !rating) return null;
 
   const user = rating.userId;
@@ -172,8 +175,13 @@ export function RatingDetailModal({
           <button
             type="button"
             disabled={isUpdating}
-            onClick={() => {
-              if (confirm("Bạn có chắc chắn muốn xóa vĩnh viễn đánh giá này? Hệ thống sẽ tính toán lại điểm trung bình cho truyện.")) {
+            onClick={async () => {
+              if (await confirmAction({
+                title: "Xóa vĩnh viễn đánh giá?",
+                description: "Đánh giá sẽ bị xóa vĩnh viễn. Điểm trung bình của truyện sẽ được tính lại.",
+                confirmLabel: "Xóa vĩnh viễn",
+                variant: "danger",
+              })) {
                 onDeletePermanent(rating._id);
                 onClose();
               }

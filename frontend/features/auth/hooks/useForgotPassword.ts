@@ -84,16 +84,28 @@ export function useForgotPassword() {
 
   // Step 2: Verify OTP
   const handleVerifyOtp = useCallback(
-    (e: React.FormEvent) => {
+    async (e: React.FormEvent) => {
       e.preventDefault();
       setError("");
       if (otp.trim().length !== 6) {
         setError("Mã OTP phải gồm 6 chữ số");
         return;
       }
-      setStep("newpass");
+      setIsLoading(true);
+      try {
+        const res = await authService.verifyPasswordOtp({
+          email: email.trim().toLowerCase(),
+          otp: otp.trim(),
+        });
+        if (!res.success) throw new Error(res.message);
+        setStep("newpass");
+      } catch (err: unknown) {
+        setError(getErrorMessage(err, "Xác thực OTP thất bại"));
+      } finally {
+        setIsLoading(false);
+      }
     },
-    [otp]
+    [email, otp]
   );
 
   // Step 3: Reset password

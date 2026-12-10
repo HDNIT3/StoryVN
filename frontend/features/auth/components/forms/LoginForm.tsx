@@ -9,8 +9,6 @@ export interface LoginFormProps {
   setEmail: (val: string) => void;
   password: string;
   setPassword: (val: string) => void;
-  rememberMe: boolean;
-  setRememberMe: (val: boolean) => void;
   isLoading: boolean;
   onSubmit: (e: React.FormEvent) => void;
 }
@@ -20,8 +18,6 @@ export function LoginForm({
   setEmail,
   password,
   setPassword,
-  rememberMe,
-  setRememberMe,
   isLoading,
   onSubmit,
 }: LoginFormProps) {
@@ -105,18 +101,8 @@ export function LoginForm({
         }
       />
 
-      {/* Remember me + Quên mật khẩu */}
-      <div className="flex items-center justify-between text-xs pt-1">
-        <label className="flex items-center gap-2 cursor-pointer select-none text-zinc-600 hover:text-zinc-900 transition-colors">
-          <input
-            type="checkbox"
-            checked={rememberMe}
-            onChange={(e) => setRememberMe(e.target.checked)}
-            className="w-4 h-4 rounded border-zinc-300 text-sky-600 focus:ring-sky-500 cursor-pointer shrink-0"
-          />
-          <span className="leading-none">Ghi nhớ đăng nhập</span>
-        </label>
-
+      {/* Quên mật khẩu */}
+      <div className="flex items-center justify-end text-xs pt-1">
         <Link
           href="/quen-mat-khau"
           className="text-xs font-semibold text-sky-600 hover:text-sky-700 hover:underline cursor-pointer leading-none"

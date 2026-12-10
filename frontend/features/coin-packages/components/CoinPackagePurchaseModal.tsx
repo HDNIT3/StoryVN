@@ -49,11 +49,14 @@ export function CoinPackagePurchaseModal({
       }}
     >
       <div
-        className="bg-white rounded-lg shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-150 flex flex-col my-auto"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="coin-purchase-title"
+        className="bg-white rounded-lg shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden animate-in zoom-in-95 duration-150 flex flex-col my-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ─── Modal Header ────────────────────────────────────────── */}
-        <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
+        <div className="shrink-0 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-md bg-amber-100/80 border border-amber-200/80 flex items-center justify-center p-1.5 shrink-0">
               <Image
@@ -64,7 +67,7 @@ export function CoinPackagePurchaseModal({
                 className="w-full h-full object-contain"
               />
             </div>
-            <h3 className="text-base font-bold text-slate-900">Xác nhận nạp Xu</h3>
+            <h3 id="coin-purchase-title" className="text-base font-bold text-slate-900">Xác nhận nạp Xu</h3>
           </div>
           <button
             type="button"
@@ -80,7 +83,7 @@ export function CoinPackagePurchaseModal({
         </div>
 
         {/* ─── Modal Body: 1 page, 2 cột (Trái: Thông tin gói, Phải: Danh sách thanh toán) ── */}
-        <div className="p-5">
+        <div className="min-h-0 overflow-y-auto overscroll-contain p-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
             {/* CỘT BÊN TRÁI: THÔNG TIN GÓI NẠP (Đã bỏ toàn bộ mô tả và text thừa) */}
             <div>
@@ -235,7 +238,7 @@ export function CoinPackagePurchaseModal({
         </div>
 
         {/* ─── Modal Footer: Hủy hoặc Đồng ý ───────────────────────── */}
-        <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="shrink-0 px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-600 w-full sm:w-auto justify-between sm:justify-start">
             <span>Tổng thanh toán:</span>
             <span className="text-lg font-black text-indigo-700">

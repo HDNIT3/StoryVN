@@ -1655,7 +1655,7 @@ export class ChaptersService {
       this.chapterModel
         .findOne({
           ...navFilter,
-          chapterNumber: { $lt: chapterNumber },
+          chapterNumber: { ...navFilter.chapterNumber, $lt: chapterNumber },
         })
         .sort({ chapterNumber: -1 })
         .select('chapterNumber title')
@@ -1663,7 +1663,7 @@ export class ChaptersService {
       this.chapterModel
         .findOne({
           ...navFilter,
-          chapterNumber: { $gt: chapterNumber },
+          chapterNumber: { ...navFilter.chapterNumber, $gt: chapterNumber },
         })
         .sort({ chapterNumber: 1 })
         .select('chapterNumber title')
@@ -1711,6 +1711,7 @@ export class ChaptersService {
         title: story.title,
         slug: story.slug,
         coverUrl: story.coverUrl,
+        authorId: (story.authorId as any)?._id?.toString(),
         author:
           (story.authorId as any)?.displayName ||
           'Tác giả',

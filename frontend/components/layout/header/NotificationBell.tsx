@@ -65,7 +65,7 @@ export function NotificationBell({
   }, []);
 
   const { data: unreadCount = 0 } = useUnreadNotificationsCount();
-  const { data: listData, isLoading } = useMyNotifications(
+  const { data: listData, isLoading, isError, isFetching, refetch } = useMyNotifications(
     { page: 1, limit: 20 },
     isOpen,
   );
@@ -226,6 +226,9 @@ export function NotificationBell({
             unreadCount={unreadCount}
             notifications={notifications}
             isLoading={isLoading}
+            isError={isError}
+            isRetrying={isFetching}
+            onRetry={() => void refetch()}
             onMarkAllRead={() => markAllMutation.mutate()}
             isMarkingAllRead={markAllMutation.isPending}
             onDeleteRead={() => deleteReadMutation.mutate()}

@@ -21,6 +21,7 @@ import { RegisterDto } from '../dto/register.dto.js';
 import { ResendOtpDto } from '../dto/resend-otp.dto.js';
 import { ResetPasswordDto } from '../dto/reset-password.dto.js';
 import { VerifyRegisterDto } from '../dto/verify-register.dto.js';
+import { VerifyPasswordOtpDto } from '../dto/verify-password-otp.dto.js';
 import { AuthService } from '../services/auth.service.js';
 
 @ApiTags('Auth')
@@ -94,6 +95,14 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
     return this.authService.forgotPassword(dto);
+  }
+
+  @ApiOperation({ summary: 'Xác thực mã OTP khôi phục mật khẩu' })
+  @RateLimit(5, 60)
+  @Post('verify-password-otp')
+  @HttpCode(HttpStatus.OK)
+  async verifyPasswordOtp(@Body() dto: VerifyPasswordOtpDto) {
+    return this.authService.verifyPasswordOtp(dto);
   }
 
   @ApiOperation({ summary: 'Đặt lại mật khẩu với mã OTP' })

@@ -27,6 +27,15 @@ import {
 
 @Injectable()
 export class PaymentsService {
+  private assertPaymentMatches(transaction: TransactionDocument, query: Record<string, any>) {
+    if (query.vnp_TxnRef !== transaction.orderCode) {
+      throw new BadRequestException('Mã giao dịch VNPay không khớp đơn hàng');
+    }
+    if (Number(query.vnp_Amount) !== transaction.amount * 100) {
+      throw new BadRequestException('Số tiền VNPay không khớp đơn hàng');
+    }
+  }
+
   constructor(
     @InjectModel(Transaction.name)
     private readonly transactionModel: Model<TransactionDocument>,
@@ -197,6 +206,7 @@ export class PaymentsService {
       : null;
 
     if (transaction && isValidSignature) {
+      this.assertPaymentMatches(transaction, query);
       const responseCode = query['vnp_ResponseCode'];
       if (transaction.status === TransactionStatus.PENDING) {
         if (responseCode === '00') {
@@ -291,6 +301,7 @@ export class PaymentsService {
       const hashSecret = this.configService.get<string>('VNPAY_HASH_SECRET') || '';
       const isValid = verifyVnpaySignature(queryParams, hashSecret);
       if (isValid) {
+        this.assertPaymentMatches(transaction, queryParams);
         const responseCode = queryParams.vnp_ResponseCode;
         if (responseCode === '00') {
           await this.confirmPaymentSuccess(transaction, queryParams);

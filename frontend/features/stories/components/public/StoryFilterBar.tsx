@@ -8,6 +8,7 @@ import type {
   StorySortOption,
   StoryViewTimeFrame,
 } from "@/features/stories";
+import { SearchableStoryFilter } from "./SearchableStoryFilter";
 import { GridIcon, BookmarkIcon, SortIcon, SearchIcon, ChevronDownIcon } from "./StoryIcons";
 
 export const SORT_OPTIONS: { label: string; value: StorySortOption }[] = [
@@ -48,11 +49,10 @@ interface StoryFilterBarProps {
   selectedTag: string;
   tags: TagItem[];
   isLoadingTags: boolean;
-  currentGenreName: string;
   currentProgressName: string;
   currentSortName: string;
-  openDropdown: "genre" | "progress" | "sort" | null;
-  setOpenDropdown: (val: "genre" | "progress" | "sort" | null) => void;
+  openDropdown: "genre" | "tag" | "progress" | "sort" | null;
+  setOpenDropdown: (val: "genre" | "tag" | "progress" | "sort" | null) => void;
   onApplyFilter: (overrideParams?: {
     search?: string;
     genre?: string;
@@ -79,7 +79,6 @@ export const StoryFilterBar: React.FC<StoryFilterBarProps> = ({
   selectedTag,
   tags,
   isLoadingTags,
-  currentGenreName,
   currentProgressName,
   currentSortName,
   openDropdown,
@@ -117,83 +116,29 @@ export const StoryFilterBar: React.FC<StoryFilterBarProps> = ({
 
         {/* Filters */}
         <div className="flex flex-col lg:flex-row lg:flex-wrap items-stretch lg:items-center gap-2.5 sm:gap-3">
-          {/* Dropdown Thể loại */}
-          <div className="relative shrink-0">
-            <button
-              type="button"
-              onClick={() =>
-                setOpenDropdown(openDropdown === "genre" ? null : "genre")
-              }
-              className={`w-full lg:w-auto min-w-[140px] flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl border text-sm font-medium transition-colors bg-white ${selectedGenre
-                  ? "border-emerald-600 text-emerald-800 bg-emerald-50/40"
-                  : "border-zinc-200 text-zinc-700 hover:border-zinc-300"
-                }`}
-            >
-              <span className="flex items-center gap-2 truncate">
-                <GridIcon className="w-4 h-4 text-zinc-400 shrink-0" />
-                <span className="truncate">{currentGenreName}</span>
-              </span>
-              <ChevronDownIcon className="w-4 h-4 text-zinc-400 shrink-0" />
-            </button>
-
-            {openDropdown === "genre" && (
-              <div className="absolute top-full left-0 mt-1.5 w-full sm:w-60 max-w-[calc(100vw-2.5rem)] max-h-72 overflow-y-auto bg-white rounded-xl shadow-lg border border-zinc-200 py-1.5 z-50">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedGenre("");
-                    onApplyFilter({ genre: "" });
-                  }}
-                  className={`w-full text-left px-3.5 py-2 text-sm transition-colors flex items-center justify-between ${!selectedGenre
-                      ? "bg-emerald-50 text-emerald-800 font-semibold"
-                      : "text-zinc-700 hover:bg-zinc-50"
-                    }`}
-                >
-                  Tất cả thể loại
-                </button>
-                {genresData?.map((genre) => {
-                  const isSelected =
-                    selectedGenre === genre.slug || selectedGenre === genre._id;
-                  return (
-                    <button
-                      key={genre._id}
-                      type="button"
-                      onClick={() => {
-                        const val = genre.slug || genre._id;
-                        setSelectedGenre(val);
-                        onApplyFilter({ genre: val });
-                      }}
-                      className={`w-full text-left px-3.5 py-2 text-sm transition-colors flex items-center justify-between ${isSelected
-                          ? "bg-emerald-50 text-emerald-800 font-semibold"
-                          : "text-zinc-700 hover:bg-zinc-50"
-                        }`}
-                    >
-                      <span>{genre.name}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <select
-            aria-label="Lọc theo tag"
+          <SearchableStoryFilter
+            label="Thể loại"
+            allLabel="Tất cả thể loại"
+            value={genresData.find((genre) => genre._id === selectedGenre)?.slug || selectedGenre}
+            options={genresData.map((genre) => ({ value: genre.slug || genre._id, label: genre.name }))}
+            icon={<GridIcon className="h-4 w-4 shrink-0 text-zinc-400" />}
+            open={openDropdown === "genre"}
+            onOpenChange={(open) => setOpenDropdown(open ? "genre" : null)}
+            onChange={(genre) => { setSelectedGenre(genre); onApplyFilter({ genre }); }}
+          />
+          <SearchableStoryFilter
+            label="Tag"
+            allLabel="Tất cả tag"
             value={selectedTag}
-            onChange={(event) => onApplyFilter({ tag: event.target.value })}
-            className={`w-full lg:w-44 shrink-0 truncate rounded-xl border px-3.5 py-2.5 text-sm font-medium focus-visible:outline-emerald-600 ${
-              selectedTag
-                ? "border-emerald-600 bg-emerald-50/40 text-emerald-800"
-                : "border-zinc-200 bg-white text-zinc-700"
-            }`}
-          >
-            <option value="">{isLoadingTags && !selectedTag ? "Đang tải tag…" : "Tất cả tag"}</option>
-            {selectedTag && !tags.some((tag) => tag.slug === selectedTag) && (
-              <option value={selectedTag}>{selectedTag}</option>
-            )}
-            {tags.map((tag) => (
-              <option key={tag._id} value={tag.slug}>{tag.name}</option>
-            ))}
-          </select>
+            options={[
+              ...(selectedTag && !tags.some((tag) => tag.slug === selectedTag) ? [{ value: selectedTag, label: selectedTag }] : []),
+              ...tags.map((tag) => ({ value: tag.slug, label: tag.name })),
+            ]}
+            loading={isLoadingTags}
+            open={openDropdown === "tag"}
+            onOpenChange={(open) => setOpenDropdown(open ? "tag" : null)}
+            onChange={(tag) => onApplyFilter({ tag })}
+          />
 
           {/* Dropdown Trạng thái */}
           <div className="relative shrink-0">

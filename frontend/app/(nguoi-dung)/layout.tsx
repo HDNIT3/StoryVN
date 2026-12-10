@@ -21,7 +21,7 @@ export default function NguoiDungLayout({
   useEffect(() => {
     if (!isLoading && !isAuthenticated && !isPublicGuestAllowed) {
       router.replace(
-        `/dang-nhap?returnUrl=${encodeURIComponent(window.location.pathname)}`
+        `/dang-nhap?returnUrl=${encodeURIComponent(window.location.pathname + window.location.search + window.location.hash)}`
       );
     }
   }, [isLoading, isAuthenticated, isPublicGuestAllowed, router]);

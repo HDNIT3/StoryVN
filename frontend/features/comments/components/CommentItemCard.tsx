@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -55,6 +57,7 @@ export const CommentItemCard: React.FC<CommentItemCardProps> = ({
   targetCommentId,
   targetParentId,
 }) => {
+  const confirmAction = useConfirmDialog();
   const { user } = useAuth();
   const isParentOfTarget = Boolean(targetParentId && comment._id === targetParentId);
   const [showReplies, setShowReplies] = useState(isParentOfTarget);
@@ -95,7 +98,7 @@ export const CommentItemCard: React.FC<CommentItemCardProps> = ({
   const isHidden = comment.status === "HIDDEN";
   const isDeleted = comment.status === "DELETED";
 
-  const { mutate: createReply, isPending: isSubmittingReply } =
+  const { mutateAsync: createReply, isPending: isSubmittingReply } =
     useCreateComment(storyId);
   const { mutate: updateComment, isPending: isUpdating } = useUpdateComment();
   const { mutate: deleteComment, isPending: isDeleting } = useDeleteComment();
@@ -103,7 +106,7 @@ export const CommentItemCard: React.FC<CommentItemCardProps> = ({
     useToggleCommentVisibility();
 
   const handleReplySubmit = async (text: string) => {
-    createReply(
+    await createReply(
       {
         storyId: storyId || comment.storyId || null,
         forumPostId: forumPostId || comment.forumPostId || null,
@@ -134,8 +137,13 @@ export const CommentItemCard: React.FC<CommentItemCardProps> = ({
     );
   };
 
-  const handleDelete = () => {
-    if (confirm("Bạn có chắc chắn muốn xóa bình luận này?")) {
+  const handleDelete = async () => {
+    if (await confirmAction({
+      title: "Xóa bình luận?",
+      description: "Bình luận này sẽ bị xóa. Bạn không thể khôi phục nội dung sau khi xóa.",
+      confirmLabel: "Xóa bình luận",
+      variant: "danger",
+    })) {
       deleteComment(comment._id);
     }
   };
