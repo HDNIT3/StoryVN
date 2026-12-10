@@ -8,6 +8,7 @@ import React, {
   useCallback,
   useRef,
 } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { UserProfile } from "@/features/user";
 import { userService } from "@/features/user";
 import { authService } from "@/features/auth";
@@ -42,7 +43,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (accessToken: string, refreshToken: string) => Promise<void>;
-  logout: () => Promise<void>;
+  logout: (options?: { localOnly?: boolean }) => Promise<void>;
   refreshUser: () => Promise<void>;
 }
 
@@ -54,19 +55,41 @@ export function useAuth(): AuthContextType {
   return ctx;
 }
 
+type AuthSessionSnapshot = { accessToken: string | null; refreshToken: string | null };
+
+function readSession(): AuthSessionSnapshot {
+  return { accessToken: getStoredAccessToken(), refreshToken: getStoredRefreshToken() };
+}
+
+function stillOwnsSession(snapshot: AuthSessionSnapshot): boolean {
+  const current = readSession();
+  const principal = (session: AuthSessionSnapshot) =>
+    decodeJwtPayloadClient(session.accessToken ?? "")?.sub ??
+    decodeJwtPayloadClient(session.refreshToken ?? "")?.sub;
+  const previousPrincipal = principal(snapshot);
+  const currentPrincipal = principal(current);
+  if (previousPrincipal && currentPrincipal) return previousPrincipal === currentPrincipal;
+  return snapshot.accessToken === current.accessToken && snapshot.refreshToken === current.refreshToken;
+}
+
 // ─── Provider ────────────────────────────────────────────────────
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const initializedRef = useRef(false);
+  const authGenerationRef = useRef(0);
 
   // Fetch current profile từ API (tự refresh thầm lặng nếu accessToken sắp/đã hết hạn nhưng còn refreshToken)
   const fetchProfile = useCallback(
-    async (options?: {
+    async (generation: number, options?: {
       silentAuthFailure?: boolean;
-    }): Promise<UserProfile | null> => {
-      let token = getStoredAccessToken();
-      const refreshToken = getStoredRefreshToken();
+    }): Promise<UserProfile | null | undefined> => {
+      const session = readSession();
+      const isCurrent = () => authGenerationRef.current === generation && stillOwnsSession(session);
+      if (!isCurrent()) return undefined;
+      let token = session.accessToken;
+      const refreshToken = session.refreshToken;
 
       if (!token && !refreshToken) {
         clearTokens();
@@ -75,6 +98,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if ((!token || isJwtExpired(token, 10)) && refreshToken) {
         const refreshResult = await ensureTokenRefreshed(token);
+        if (!isCurrent()) return undefined;
         if (refreshResult.status === "refreshed") {
           token = refreshResult.token;
         } else if (refreshResult.status === "unauthorized") {
@@ -96,13 +120,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       try {
         const res = await userService.getProfile({
-          skipAuthLogout: options?.silentAuthFailure,
+          // Handle auth failure only after checking this request still owns the session.
+          skipAuthLogout: true,
         });
+        if (!isCurrent()) return undefined;
         const profile = res.data?.user ?? null;
         const latestToken = getStoredAccessToken();
+        if (profile && decodeJwtPayloadClient(latestToken ?? "")?.sub !== profile._id) {
+          return undefined;
+        }
         syncSessionCookies(latestToken, profile?.role ?? null);
         return profile;
       } catch (err: unknown) {
+        if (!isCurrent()) return undefined;
         const statusCode =
           typeof err === "object" && err !== null && "statusCode" in err
             ? Number((err as { statusCode?: unknown }).statusCode)
@@ -110,6 +140,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Chỉ xóa phiên khi thực sự bị từ chối xác thực (401/403), không xóa khi lỗi mạng/5xx
         if (statusCode === 401 || statusCode === 403) {
           clearTokens();
+          if (!options?.silentAuthFailure) {
+            window.dispatchEvent(new CustomEvent("auth:logout"));
+          }
         }
         return null;
       }
@@ -122,23 +155,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (initializedRef.current) return;
     initializedRef.current = true;
 
-    fetchProfile({ silentAuthFailure: true })
+    const generation = authGenerationRef.current;
+    fetchProfile(generation, { silentAuthFailure: true })
       .then((profile) => {
-        setUser(profile);
+        if (profile !== undefined && authGenerationRef.current === generation) setUser(profile);
       })
       .finally(() => {
-        setIsLoading(false);
+        if (authGenerationRef.current === generation) setIsLoading(false);
       });
   }, [fetchProfile]);
 
   // Lắng nghe event auth:logout (khi 401 không refresh được)
   useEffect(() => {
     const handler = () => {
+      authGenerationRef.current += 1;
+      clearTokens();
+      setIsLoading(false);
+      queryClient.clear();
       setUser(null);
     };
     window.addEventListener("auth:logout", handler);
     return () => window.removeEventListener("auth:logout", handler);
-  }, []);
+  }, [queryClient]);
 
   // Đồng bộ đăng nhập / đăng xuất giữa các tab
   useEffect(() => {
@@ -147,6 +185,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const currentToken = getStoredAccessToken();
       if (!currentToken) {
+        authGenerationRef.current += 1;
+        setIsLoading(false);
+        queryClient.clear();
         setUser(null);
         return;
       }
@@ -154,18 +195,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       syncSessionCookies(currentToken);
       const tokenUserId = decodeJwtPayloadClient(currentToken)?.sub;
       if (!user || tokenUserId !== user._id) {
+        const generation = ++authGenerationRef.current;
+        queryClient.clear();
         // localStorage is shared by tabs. Switching accounts must also replace
         // the in-memory profile used by account-scoped recommendation queries.
         setUser(null);
-        fetchProfile({ silentAuthFailure: true }).then((profile) => {
-          if (getStoredAccessToken() === currentToken) setUser(profile);
+        fetchProfile(generation, { silentAuthFailure: true }).then((profile) => {
+          if (profile === undefined || authGenerationRef.current !== generation) return;
+          setUser(profile);
+          setIsLoading(false);
         });
       }
     };
 
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
-  }, [user, fetchProfile]);
+  }, [user, fetchProfile, queryClient]);
 
   // Khi người dùng quay lại tab sau một thời gian, chủ động làm mới token/cookie nếu sắp hoặc đã hết hạn
   useEffect(() => {
@@ -176,8 +221,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const token = getStoredAccessToken();
       const refreshToken = getStoredRefreshToken();
       if ((!token || isJwtExpired(token, 60)) && refreshToken) {
+        const generation = authGenerationRef.current;
+        const session = readSession();
         ensureTokenRefreshed(token).then((result) => {
+          if (authGenerationRef.current !== generation || !stillOwnsSession(session)) return;
           if (result.status === "unauthorized") {
+            authGenerationRef.current += 1;
+            clearTokens();
+            queryClient.clear();
+            setIsLoading(false);
             setUser(null);
           }
         });
@@ -188,35 +240,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [user]);
+  }, [user, queryClient]);
 
   const login = useCallback(
     async (accessToken: string, refreshToken: string) => {
+      const generation = ++authGenerationRef.current;
+      queryClient.clear();
       setUser(null);
+      setIsLoading(true);
       saveTokens(accessToken, refreshToken);
-      const profile = await fetchProfile();
-      setUser(profile);
-      syncSessionCookies(getStoredAccessToken(), profile?.role ?? null);
+      try {
+        const profile = await fetchProfile(generation);
+        if (profile === undefined || authGenerationRef.current !== generation) return;
+        setUser(profile);
+      } finally {
+        if (authGenerationRef.current === generation) setIsLoading(false);
+      }
     },
-    [fetchProfile]
+    [fetchProfile, queryClient]
   );
 
-  const logout = useCallback(async () => {
+  const logout = useCallback(async (options?: { localOnly?: boolean }) => {
+    authGenerationRef.current += 1;
     const refreshToken = getStoredRefreshToken();
+    // Start the request with the old credentials, then clear locally immediately.
+    // Its eventual response must never clear a newer login.
+    const request = options?.localOnly
+      ? Promise.resolve()
+      : authService.logout({ refreshToken: refreshToken ?? undefined });
+    clearTokens();
+    queryClient.clear();
+    setUser(null);
+    setIsLoading(false);
     try {
-      await authService.logout({ refreshToken: refreshToken ?? undefined });
+      await request;
     } catch {
-      // ignore
-    } finally {
-      clearTokens();
-      setUser(null);
+      // Local logout is complete even if the server is unavailable.
     }
-  }, []);
+  }, [queryClient]);
 
   const refreshUser = useCallback(async () => {
-    const profile = await fetchProfile();
-    setUser(profile);
-    syncSessionCookies(getStoredAccessToken(), profile?.role ?? null);
+    const generation = authGenerationRef.current;
+    const profile = await fetchProfile(generation);
+    if (profile !== undefined && authGenerationRef.current === generation) setUser(profile);
   }, [fetchProfile]);
 
   return (

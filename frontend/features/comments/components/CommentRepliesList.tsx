@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import { useAuth } from "@/lib/context/AuthContext";
 import {
   useCommentReplies,
+  useCommentDetail,
   useDeleteComment,
   useToggleCommentVisibility,
   useUpdateComment,
@@ -55,7 +56,14 @@ export const CommentRepliesList: React.FC<CommentRepliesListProps> = ({
     limit: 50,
   });
 
-  const replies = repliesRes?.data?.items || [];
+  const { data: targetRes } = useCommentDetail(targetCommentId);
+  const targetReply = targetRes?.data;
+  const replies = useMemo(() => {
+    const pageReplies = repliesRes?.data?.items || [];
+    return targetReply?.parentId === parentId && !pageReplies.some((reply) => reply._id === targetReply._id)
+      ? [...pageReplies, targetReply]
+      : pageReplies;
+  }, [repliesRes?.data?.items, targetReply, parentId]);
 
   useEffect(() => {
     if (targetCommentId && replies.length > 0) {

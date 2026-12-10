@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useCreateComment, useStoryComments } from "@/features/comments";
 import { CommentInputBox } from "@/features/comments";
 import { CommentItemCard } from "@/features/comments";
+import { useNotificationComment } from "@/features/comments/queries/useNotificationComment";
 import { type ReaderThemeMode } from "./ReaderThemes";
 
 interface ReaderCommentDrawerProps {
@@ -30,7 +31,6 @@ export const ReaderCommentDrawer: React.FC<ReaderCommentDrawerProps> = ({
 }) => {
   const searchParams = useSearchParams();
   const targetCommentId = searchParams.get("commentId");
-  const targetParentId = searchParams.get("parentId");
 
   const [page, setPage] = useState<number>(1);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -53,16 +53,18 @@ export const ReaderCommentDrawer: React.FC<ReaderCommentDrawerProps> = ({
     sort: "NEWEST",
   });
 
-  const { mutate: createComment, isPending: isSubmitting } =
+  const { mutateAsync: createComment, isPending: isSubmitting } =
     useCreateComment(storyId);
 
   const commentsData = commentsRes?.data;
-  const items = commentsData?.items || [];
+  const { items, targetParentId, isTargetLoading, isTargetUnavailable } = useNotificationComment(
+    targetCommentId, commentsData?.items || [], { storyId, chapterId },
+  );
   const pagination = commentsData?.pagination;
   const totalComments = pagination?.totalItems ?? 0;
 
-  const handlePostComment = (content: string) => {
-    createComment({
+  const handlePostComment = async (content: string) => {
+    await createComment({
       storyId,
       chapterId,
       parentId: null,
@@ -193,6 +195,8 @@ export const ReaderCommentDrawer: React.FC<ReaderCommentDrawerProps> = ({
 
       {/* Danh sách bình luận cuộn dọc */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3.5 select-text custom-scrollbar">
+        {isTargetLoading && <p role="status" className={`text-sm ${themeClasses.subText}`}>Đang tải bình luận từ thông báo...</p>}
+        {isTargetUnavailable && <p role="status" className={`text-sm ${themeClasses.subText}`}>Bình luận từ thông báo không còn khả dụng.</p>}
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (

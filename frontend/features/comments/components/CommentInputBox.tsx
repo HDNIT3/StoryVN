@@ -53,8 +53,12 @@ export const CommentInputBox: React.FC<CommentInputBoxProps> = ({
     const trimmed = content.trim();
     if (!trimmed || isSubmitting) return;
 
-    await onSubmit(trimmed);
-    setContent("");
+    try {
+      await onSubmit(trimmed);
+      setContent((current) => current.trim() === trimmed ? "" : current);
+    } catch {
+      // The mutation displays the error; keep the draft available for retry.
+    }
   };
 
   return (

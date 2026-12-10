@@ -1,4 +1,4 @@
 export const walletKeys = {
   all: ["wallet"] as const,
-  me: () => [...walletKeys.all, "me"] as const,
+  me: (userId: string | null) => [...walletKeys.all, "me", userId] as const,
 };

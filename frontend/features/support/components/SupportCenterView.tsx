@@ -1022,6 +1022,13 @@ export function SupportCenterView() {
                       <div className="py-8 text-center text-xs text-slate-400">
                         Đang tải danh sách phiếu hỗ trợ...
                       </div>
+                    ) : myTicketsQuery.isError ? (
+                      <div role="alert" className="rounded-2xl border border-red-200 p-6 text-center space-y-2">
+                        <p className="text-xs font-semibold text-red-600">Không thể tải danh sách phiếu hỗ trợ.</p>
+                        <button type="button" onClick={() => void myTicketsQuery.refetch()} disabled={myTicketsQuery.isFetching} className="text-xs font-bold text-sky-600 hover:underline cursor-pointer disabled:opacity-50">
+                          Thử lại
+                        </button>
+                      </div>
                     ) : myTickets.length === 0 ? (
                       <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-center space-y-2">
                         <p className="text-xs font-semibold text-slate-600">

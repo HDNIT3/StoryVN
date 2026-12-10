@@ -242,9 +242,6 @@ export function useUnlockChapter() {
       return chapterService.unlockChapter(chapterId);
     },
     onSuccess: (res) => {
-      if (res.data?.wallet) {
-        queryClient.setQueryData(walletKeys.me(), res.data.wallet);
-      }
       queryClient.invalidateQueries({ queryKey: walletKeys.all });
       queryClient.invalidateQueries({ queryKey: ['stories', 'recommendations'] });
       queryClient.invalidateQueries({ queryKey: ['stories', 'rankings'] });

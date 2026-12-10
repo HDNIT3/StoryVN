@@ -10,6 +10,9 @@ interface NotificationDropdownProps {
   unreadCount: number;
   notifications: Notification[];
   isLoading: boolean;
+  isError: boolean;
+  isRetrying: boolean;
+  onRetry: () => void;
   onMarkAllRead: () => void;
   isMarkingAllRead: boolean;
   onDeleteRead: () => void;
@@ -25,6 +28,9 @@ export function NotificationDropdown({
   unreadCount,
   notifications,
   isLoading,
+  isError,
+  isRetrying,
+  onRetry,
   onMarkAllRead,
   isMarkingAllRead,
   onDeleteRead,
@@ -130,6 +136,11 @@ export function NotificationDropdown({
                 </div>
               </div>
             ))}
+          </div>
+        ) : isError ? (
+          <div role="alert" className="py-10 px-6 text-center space-y-3">
+            <p className="text-sm font-semibold text-red-600">Không thể tải thông báo.</p>
+            <button type="button" onClick={onRetry} disabled={isRetrying} className="text-xs font-semibold text-sky-600 hover:underline cursor-pointer disabled:opacity-50">Thử lại</button>
           </div>
         ) : notifications.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 px-6 text-center">

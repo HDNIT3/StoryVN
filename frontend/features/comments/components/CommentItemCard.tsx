@@ -95,7 +95,7 @@ export const CommentItemCard: React.FC<CommentItemCardProps> = ({
   const isHidden = comment.status === "HIDDEN";
   const isDeleted = comment.status === "DELETED";
 
-  const { mutate: createReply, isPending: isSubmittingReply } =
+  const { mutateAsync: createReply, isPending: isSubmittingReply } =
     useCreateComment(storyId);
   const { mutate: updateComment, isPending: isUpdating } = useUpdateComment();
   const { mutate: deleteComment, isPending: isDeleting } = useDeleteComment();
@@ -103,7 +103,7 @@ export const CommentItemCard: React.FC<CommentItemCardProps> = ({
     useToggleCommentVisibility();
 
   const handleReplySubmit = async (text: string) => {
-    createReply(
+    await createReply(
       {
         storyId: storyId || comment.storyId || null,
         forumPostId: forumPostId || comment.forumPostId || null,

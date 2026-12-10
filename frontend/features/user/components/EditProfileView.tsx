@@ -264,7 +264,7 @@ function PasswordSection() {
     <SectionCard
       id="doi-mat-khau"
       title="Đổi mật khẩu"
-      description="Mật khẩu mới cần tối thiểu 6 ký tự. Các phiên đăng nhập khác sẽ bị thu hồi."
+      description="Mật khẩu mới cần tối thiểu 6 ký tự. Tất cả phiên đăng nhập sẽ bị thu hồi; bạn cần đăng nhập lại sau khi đổi mật khẩu."
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (

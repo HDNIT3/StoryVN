@@ -4,12 +4,15 @@ import {
   ExceptionFilter,
   HttpException,
   HttpStatus,
+  Logger,
 } from '@nestjs/common';
 import { Response } from 'express';
 import { ErrorCode } from '../enums/error-code.enum.js';
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(HttpExceptionFilter.name);
+
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
@@ -32,8 +35,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
           : resObj.message || exception.message;
         error = resObj.error || exception.name;
       }
-    } else if (exception instanceof Error) {
-      message = exception.message;
+    } else {
+      this.logger.error(
+        'Unhandled request error',
+        exception instanceof Error ? exception.stack : String(exception),
+      );
     }
 
     response.status(statusCode).json({

@@ -192,10 +192,11 @@ export class CommentsController {
   }
 
   @ApiOperation({ summary: 'Lấy chi tiết một bình luận theo ID' })
+  @UseGuards(AuthGuard)
   @Public()
   @Get('comments/:id')
-  async getCommentById(@Param('id') commentId: string) {
-    const data = await this.commentsService.getCommentById(commentId);
+  async getCommentById(@Param('id') commentId: string, @CurrentUser() user?: User & { _id: any }) {
+    const data = await this.commentsService.getCommentById(commentId, user);
     return {
       success: true,
       data,

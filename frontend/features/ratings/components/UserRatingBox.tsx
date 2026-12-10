@@ -198,7 +198,11 @@ export const UserRatingBox: React.FC<UserRatingBoxProps> = ({
         {existingRating && (
           <button
             type="button"
-            onClick={() => setIsEditing(false)}
+            onClick={() => {
+              setRating(existingRating?.rating ?? 5);
+              setReview(existingRating?.review ?? "");
+              setIsEditing(false);
+            }}
             className="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 bg-zinc-100 hover:bg-zinc-200 transition-colors cursor-pointer"
           >
             Hủy

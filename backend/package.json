@@ -22,6 +22,7 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "seed:mock": "npx tsx scripts/seed-mock-authors-and-stories.ts",
     "migrate:revisions": "npx tsx scripts/migrate-embedded-revisions.ts",
+    "migrate:user-indexes": "npm run build && node --env-file-if-exists=.env dist/migrations/user-indexes.js",
     "migrate:author-slugs": "npm run build && node --env-file-if-exists=.env dist/migrations/author-slugs.js",
     "backfill:author-slugs": "npm run build && node --env-file-if-exists=.env dist/migrations/backfill-author-slugs.js"
   },

@@ -460,6 +460,39 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     expect(mockChapterModel.updateOne).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [ChapterStatus.DRAFT, null],
+    [ChapterStatus.HIDDEN, null],
+    [ChapterStatus.PUBLISHED, new Date('2999-01-01')],
+  ])('giữ giới hạn nav trước chương bị chặn (%s, %s)', async (status, scheduledAt) => {
+    mockStoryModel.findOne.mockReturnValue(createChainQuery({
+      _id: storyId, status: 'PUBLISHED', visibility: 'PUBLIC',
+      title: 'Truyện test', slug: 'truyen-test',
+      authorId: { _id: authorId, displayName: 'Tác giả' },
+    }));
+    mockChapterModel.findOne
+      .mockReturnValueOnce(createChainQuery({
+        _id: chapter1Id, storyId, chapterNumber: 1, status: ChapterStatus.PUBLISHED,
+        isFree: true, content: 'Chương 1', viewCount: 0,
+      }))
+      .mockReturnValueOnce(createChainQuery(null))
+      .mockReturnValueOnce(createChainQuery({ chapterNumber: 2, status, scheduledAt }))
+      .mockReturnValueOnce(createChainQuery(null))
+      .mockReturnValueOnce(createChainQuery(null));
+    mockChapterModel.find.mockReturnValue(createChainQuery([]));
+
+    const data = await service.getChapterByStorySlugAndNumber('truyen-test', 1);
+
+    expect(mockChapterModel.findOne.mock.calls[4][0]).toMatchObject({
+      chapterNumber: { $gt: 1, $lt: 2 },
+    });
+    expect(mockChapterModel.find.mock.calls[0][0]).toMatchObject({
+      chapterNumber: { $lt: 2 },
+    });
+    expect(data.nextChapter).toBeNull();
+    expect(data.story.authorId).toBe(authorId.toString());
+  });
+
   it('lấy danh sách ID các chương đã mua cho user (getPurchasedChapterIds)', async () => {
     mockChapterUnlockModel.find.mockReturnValue(
       createChainQuery([

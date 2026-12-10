@@ -74,6 +74,10 @@ export const authService = {
   /**
    * Đặt lại mật khẩu mới kèm mã xác thực OTP
    */
+  verifyPasswordOtp(payload: Pick<ResetPasswordPayload, "email" | "otp">) {
+    return api.post<AuthApiResponse<Record<string, never>>>("/auth/verify-password-otp", payload);
+  },
+
   resetPassword(payload: ResetPasswordPayload) {
     return api.post<AuthApiResponse<Record<string, never>>>("/auth/reset-password", payload);
   },

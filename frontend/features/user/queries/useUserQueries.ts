@@ -15,6 +15,8 @@ import {
 import { userKeys } from "./user.keys";
 import { authKeys } from "@/features/auth/queries/auth.keys";
 import { toast } from "@/lib/toast";
+import { useAuth } from "@/lib/context/AuthContext";
+import { useRouter } from "next/navigation";
 
 export function useUserProfile(enabled = true) {
   return useQuery({
@@ -104,14 +106,19 @@ export function useUpdateAuthorProfile() {
 }
 
 export function useChangePassword() {
+  const { logout } = useAuth();
+  const router = useRouter();
   return useMutation({
     mutationFn: async (payload: ChangePasswordPayload) => {
       const res = await userService.changePassword(payload);
       if (!res.success) throw new Error(res.message);
       return res;
     },
-    onSuccess: () => {
-      toast.success("Đổi mật khẩu thành công!");
+    onSuccess: async () => {
+      await logout({ localOnly: true });
+      toast.success("Đổi mật khẩu thành công. Vui lòng đăng nhập lại.");
+      router.replace("/dang-nhap");
+      router.refresh();
     },
     onError: (err: unknown) => {
       const msg = err instanceof Error ? err.message : "Đổi mật khẩu thất bại";
