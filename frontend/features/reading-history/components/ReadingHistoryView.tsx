@@ -18,6 +18,20 @@ import type {
 const PAGE_PATH = "/tai-khoan/lich-su";
 const PAGE_SIZE = 9;
 
+function parsePage(value: string | null): number {
+  if (!value || !/^\d+$/.test(value)) return 1;
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
+
+function parseDate(value: string | null): string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "";
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value
+    ? value
+    : "";
+}
+
 function ReadingHistoryContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -38,9 +52,9 @@ function ReadingHistoryContent() {
     () => searchParams.get("minChapterNumber") || ""
   );
   const [fromDate, setFromDate] = useState(
-    () => searchParams.get("from") || ""
+    () => parseDate(searchParams.get("from"))
   );
-  const [toDate, setToDate] = useState(() => searchParams.get("to") || "");
+  const [toDate, setToDate] = useState(() => parseDate(searchParams.get("to")));
 
   // Tự động quay về trang 1 khi đổi bộ lọc
   const filterKey = [
@@ -52,7 +66,14 @@ function ReadingHistoryContent() {
     toDate,
     sortBy,
   ].join("|");
-  const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
+  const [pageState, setPageState] = useState(() => ({
+    key: filterKey,
+    page: parsePage(searchParams.get("page")),
+  }));
+  if (pageState.key !== filterKey) {
+    // Persist the reset so restoring earlier filters cannot restore an old page.
+    setPageState({ key: filterKey, page: 1 });
+  }
   const page = pageState.key === filterKey ? pageState.page : 1;
   const changePage = (nextPage: number) => {
     setPageState({ key: filterKey, page: nextPage });

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCreateComment, useStoryComments } from "../queries/useCommentQueries";
+import { useNotificationComment } from "../queries/useNotificationComment";
 import { CommentInputBox } from "./CommentInputBox";
 import { CommentItemCard } from "./CommentItemCard";
 
@@ -25,7 +26,6 @@ export const ChapterCommentSection: React.FC<ChapterCommentSectionProps> = ({
 }) => {
   const searchParams = useSearchParams();
   const targetCommentId = searchParams.get("commentId");
-  const targetParentId = searchParams.get("parentId");
   const sectionRef = useRef<HTMLElement>(null);
 
   const [page, setPage] = useState<number>(1);
@@ -45,15 +45,17 @@ export const ChapterCommentSection: React.FC<ChapterCommentSectionProps> = ({
     sort: "NEWEST",
   });
 
-  const { mutate: createComment, isPending: isSubmitting } =
+  const { mutateAsync: createComment, isPending: isSubmitting } =
     useCreateComment(storyId);
 
   const commentsData = commentsRes?.data;
-  const items = commentsData?.items || [];
+  const { items, targetParentId, isTargetLoading, isTargetUnavailable } = useNotificationComment(
+    targetCommentId, commentsData?.items || [], { storyId, chapterId },
+  );
   const pagination = commentsData?.pagination;
 
-  const handlePostComment = (content: string) => {
-    createComment({
+  const handlePostComment = async (content: string) => {
+    await createComment({
       storyId,
       chapterId,
       parentId: null,
@@ -94,6 +96,8 @@ export const ChapterCommentSection: React.FC<ChapterCommentSectionProps> = ({
       </div>
 
       {/* Danh sách bình luận */}
+      {isTargetLoading && <p role="status" className="text-sm text-zinc-500">Đang tải bình luận từ thông báo...</p>}
+      {isTargetUnavailable && <p role="status" className="text-sm text-zinc-500">Bình luận từ thông báo không còn khả dụng.</p>}
       {isLoading ? (
         <div className="space-y-3">
           {[1, 2].map((i) => (

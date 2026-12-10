@@ -53,8 +53,12 @@ export const CommentInputBox: React.FC<CommentInputBoxProps> = ({
     const trimmed = content.trim();
     if (!trimmed || isSubmitting) return;
 
-    await onSubmit(trimmed);
-    setContent("");
+    try {
+      await onSubmit(trimmed);
+      setContent((current) => current.trim() === trimmed ? "" : current);
+    } catch {
+      // The mutation displays the error; keep the draft available for retry.
+    }
   };
 
   return (
@@ -77,7 +81,7 @@ export const CommentInputBox: React.FC<CommentInputBoxProps> = ({
       </div>
 
       {/* Input container */}
-      <div className="flex-1 min-w-0 bg-white rounded-2xl border border-zinc-200 p-2.5 sm:p-3 focus-within:border-emerald-600 focus-within:ring-1 focus-within:ring-emerald-600 transition-all shadow-2xs">
+      <div className="flex-1 min-w-0 bg-white rounded-2xl border border-zinc-200 p-2.5 sm:p-3 focus-within:border-emerald-500 transition-colors shadow-2xs">
         {replyToName && (
           <div className="text-[11px] font-semibold text-emerald-700 mb-1.5 flex items-center justify-between">
             <div className="flex items-center gap-1">
@@ -105,7 +109,7 @@ export const CommentInputBox: React.FC<CommentInputBoxProps> = ({
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder={placeholder}
-          className="w-full text-xs sm:text-sm text-zinc-800 placeholder-zinc-400 focus:outline-hidden resize-none"
+          className="w-full text-xs sm:text-sm text-zinc-800 placeholder-zinc-400 focus:outline-none resize-none"
         />
 
         <div className="flex items-center justify-between pt-2 border-t border-zinc-100 mt-1">

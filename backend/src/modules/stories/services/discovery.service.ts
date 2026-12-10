@@ -287,6 +287,7 @@ export class DiscoveryService {
           $group: {
             _id: '$chapter.storyId',
             metricValue: { $sum: metric === 'revenue' ? '$coinPrice' : 1 },
+            metricCount: { $sum: 1 },
           },
         },
         ...joinPublicStory(),
@@ -563,6 +564,7 @@ export class DiscoveryService {
           $group: {
             _id: '$story.authorId',
             metricValue: { $sum: metric === 'revenue' ? '$coinPrice' : 1 },
+            metricCount: { $sum: 1 },
           },
         },
       ];

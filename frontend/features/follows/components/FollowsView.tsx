@@ -33,6 +33,12 @@ function normalizeSortOption(raw: string | null): FollowStorySortOption {
   return "followedAt";
 }
 
+function parsePage(raw: string | null): number {
+  if (!raw || !/^\d+$/.test(raw)) return 1;
+  const page = Number(raw);
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
+
 function FollowsContent() {
   const router = useRouter();
   const pathname = usePathname();
@@ -75,7 +81,13 @@ function FollowsContent() {
 
   // Pagination state: tự động về trang 1 khi đổi bộ lọc hoặc tab
   const filterKey = `${activeTab}|${debouncedSearch.trim()}|${sortBy}|${onlyUnread}`;
-  const [pageState, setPageState] = useState({ key: filterKey, page: 1 });
+  const [pageState, setPageState] = useState(() => ({
+    key: filterKey,
+    page: parsePage(searchParams.get("page")),
+  }));
+  if (pageState.key !== filterKey) {
+    setPageState({ key: filterKey, page: 1 });
+  }
   const page = pageState.key === filterKey ? pageState.page : 1;
 
   const changePage = (nextPage: number) => {

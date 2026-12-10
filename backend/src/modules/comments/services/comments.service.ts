@@ -22,7 +22,7 @@ import {
 } from '../../forum/schemas/forum-post.schema.js';
 import { NotificationsService } from '../../notifications/notifications.service.js';
 import { NotificationType } from '../../notifications/schemas/notification.schema.js';
-import { Story, StoryDocument, StoryStatus } from '../../stories/schemas/story.schema.js';
+import { Story, StoryDocument, StoryStatus, StoryVisibility } from '../../stories/schemas/story.schema.js';
 import { User, UserDocument, UserRole } from '../../users/schemas/user.schema.js';
 import { AdminCommentStatusFilter, AdminQueryCommentsDto } from '../dto/admin-query-comments.dto.js';
 import { CreateCommentDto } from '../dto/create-comment.dto.js';
@@ -38,6 +38,29 @@ import {
 @Injectable()
 export class CommentsService {
   private readonly logger = new Logger(CommentsService.name);
+
+  private canModerate(ownerId: unknown, currentUser?: { _id: any; role?: UserRole }): boolean {
+    return Boolean(currentUser && (
+      currentUser.role === UserRole.ADMIN || currentUser.role === UserRole.MANAGER ||
+      String(ownerId) === String(currentUser._id)
+    ));
+  }
+
+  private assertStoryReadable(story: Story | null, currentUser?: { _id: any; role?: UserRole }) {
+    if (!story || (!this.canModerate(story.authorId, currentUser) && (
+      story.status !== StoryStatus.PUBLISHED || story.visibility !== StoryVisibility.PUBLIC || story.hiddenByModerator
+    ))) {
+      throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
+    }
+  }
+
+  private assertForumPostReadable(post: ForumPost | null, currentUser?: { _id: any; role?: UserRole }) {
+    if (!post || post.status === ForumPostStatus.DELETED || (
+      post.status !== ForumPostStatus.VISIBLE && !this.canModerate(post.userId, currentUser)
+    )) {
+      throw new NotFoundException('Không tìm thấy bài viết');
+    }
+  }
 
   constructor(
     @InjectModel(Comment.name)
@@ -240,12 +263,9 @@ export class CommentsService {
       throw new NotFoundException('Không tìm thấy tác phẩm');
     }
 
-    const currentUserIdStr = currentUser?._id ? currentUser._id.toString() : null;
-    const canModerate =
-      currentUser &&
-      (currentUser.role === UserRole.ADMIN ||
-        currentUser.role === UserRole.MANAGER ||
-        story.authorId.toString() === currentUserIdStr);
+    this.assertStoryReadable(story, currentUser);
+
+    const canModerate = this.canModerate(story.authorId, currentUser);
 
     const filter: any = {
       storyId: new Types.ObjectId(storyId),
@@ -330,17 +350,10 @@ export class CommentsService {
     const forumPost = this.forumPostModel
       ? await this.forumPostModel.findById(forumPostId).lean()
       : null;
-    if (this.forumPostModel && !forumPost) {
-      throw new NotFoundException('Không tìm thấy bài viết');
-    }
+    this.assertForumPostReadable(forumPost, currentUser);
 
-    const currentUserIdStr = currentUser?._id ? currentUser._id.toString() : null;
     const postOwnerIdStr = forumPost?.userId?.toString();
-    const canModerate =
-      currentUser &&
-      (currentUser.role === UserRole.ADMIN ||
-        currentUser.role === UserRole.MANAGER ||
-        (postOwnerIdStr && postOwnerIdStr === currentUserIdStr));
+    const canModerate = this.canModerate(postOwnerIdStr, currentUser);
 
     const filter: any = {
       forumPostId: new Types.ObjectId(forumPostId),
@@ -421,16 +434,18 @@ export class CommentsService {
         ? await this.forumPostModel.findById(parentComment.forumPostId).lean()
         : null;
 
-    const currentUserIdStr = currentUser?._id ? currentUser._id.toString() : null;
+    if (parentComment.storyId) this.assertStoryReadable(story, currentUser);
+    else this.assertForumPostReadable(forumPost, currentUser);
+
     const targetOwnerIdStr = story
       ? story.authorId?.toString()
       : forumPost?.userId?.toString();
 
-    const canModerate =
-      currentUser &&
-      (currentUser.role === UserRole.ADMIN ||
-        currentUser.role === UserRole.MANAGER ||
-        Boolean(targetOwnerIdStr && targetOwnerIdStr === currentUserIdStr));
+    const canModerate = this.canModerate(targetOwnerIdStr, currentUser);
+
+    if (parentComment.status === CommentStatus.HIDDEN && !canModerate) {
+      throw new NotFoundException(ErrorCode.COMMENT_NOT_FOUND);
+    }
 
     const filter: any = {
       parentId: new Types.ObjectId(parentId),
@@ -704,7 +719,7 @@ export class CommentsService {
   /**
    * Lấy chi tiết một bình luận theo ID (phục vụ điều hướng thông báo và xem chi tiết)
    */
-  async getCommentById(commentId: string): Promise<any> {
+  async getCommentById(commentId: string, currentUser?: { _id: any; role?: UserRole }): Promise<any> {
     if (!Types.ObjectId.isValid(commentId)) {
       throw new BadRequestException('ID bình luận không hợp lệ');
     }
@@ -713,8 +728,8 @@ export class CommentsService {
       .findById(commentId)
       .populate('userId', 'displayName avatarUrl role')
       .populate('replyToUserId', 'displayName avatarUrl role')
-      .populate('storyId', 'title slug coverUrl authorId')
-      .populate('forumPostId', 'title slug userId')
+      .populate('storyId', 'title slug coverUrl authorId status visibility hiddenByModerator')
+      .populate('forumPostId', 'title slug userId status')
       .populate('chapterId', 'chapterNumber title')
       .lean();
 
@@ -722,7 +737,18 @@ export class CommentsService {
       throw new NotFoundException('Không tìm thấy bình luận');
     }
 
-    return comment;
+    const story = comment.storyId as unknown as Story | null;
+    const post = comment.forumPostId as unknown as ForumPost | null;
+    if (story) this.assertStoryReadable(story, currentUser);
+    else this.assertForumPostReadable(post, currentUser);
+    const canModerate = this.canModerate(story?.authorId ?? post?.userId, currentUser);
+    if (comment.status === CommentStatus.HIDDEN && !canModerate) {
+      throw new NotFoundException(ErrorCode.COMMENT_NOT_FOUND);
+    }
+    return {
+      ...comment,
+      content: comment.status === CommentStatus.DELETED ? 'Bình luận này đã bị xóa' : comment.content,
+    };
   }
 
   /**

@@ -349,10 +349,12 @@ body {
   background: #94a3b8;
 }
 
-/* Focus Visible Accessibility */
-*:focus-visible {
-  outline: 2px solid #52775b;
-  outline-offset: 2px;
+/* Base focus indicator; component styles can replace it without a second outline. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid #52775b;
+    outline-offset: 2px;
+  }
 }
 
 /* The search form provides the focus indicator around the whole field. */

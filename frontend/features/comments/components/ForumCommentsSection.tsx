@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCreateComment, useForumPostComments } from "../queries/useCommentQueries";
+import { useNotificationComment } from "../queries/useNotificationComment";
 import { CommentInputBox } from "./CommentInputBox";
 import { CommentItemCard } from "./CommentItemCard";
 import type { QueryCommentsParams } from "../types";
@@ -18,7 +19,6 @@ export const ForumCommentsSection: React.FC<ForumCommentsSectionProps> = ({
 }) => {
   const searchParams = useSearchParams();
   const targetCommentId = searchParams.get("commentId");
-  const targetParentId = searchParams.get("parentId");
   const containerRef = useRef<HTMLElement>(null);
 
   const [page, setPage] = useState<number>(1);
@@ -41,15 +41,17 @@ export const ForumCommentsSection: React.FC<ForumCommentsSectionProps> = ({
     }
   );
 
-  const { mutate: createComment, isPending: isSubmitting } =
+  const { mutateAsync: createComment, isPending: isSubmitting } =
     useCreateComment();
 
   const commentsData = commentsRes?.data;
-  const items = commentsData?.items || [];
+  const { items, targetParentId, isTargetLoading, isTargetUnavailable } = useNotificationComment(
+    targetCommentId, commentsData?.items || [], { forumPostId },
+  );
   const pagination = commentsData?.pagination;
 
-  const handlePostComment = (content: string) => {
-    createComment({
+  const handlePostComment = async (content: string) => {
+    await createComment({
       forumPostId,
       parentId: null,
       content,
@@ -116,6 +118,8 @@ export const ForumCommentsSection: React.FC<ForumCommentsSectionProps> = ({
       </div>
 
       {/* Comments list */}
+      {isTargetLoading && <p role="status" className="text-sm text-slate-500">Đang tải bình luận từ thông báo...</p>}
+      {isTargetUnavailable && <p role="status" className="text-sm text-slate-500">Bình luận từ thông báo không còn khả dụng.</p>}
       {isLoading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (

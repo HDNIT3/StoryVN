@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -22,6 +24,7 @@ export function CommentDetailModal({
   onDeletePermanent,
   isUpdating,
 }: CommentDetailModalProps) {
+  const confirmAction = useConfirmDialog();
   if (!isOpen || !comment) return null;
 
   const commenter = comment.userId;
@@ -219,8 +222,13 @@ export function CommentDetailModal({
           <button
             type="button"
             disabled={isUpdating}
-            onClick={() => {
-              if (confirm("Bạn có chắc chắn muốn xóa vĩnh viễn bình luận này khỏi hệ thống? Thao tác này không thể hoàn tác.")) {
+            onClick={async () => {
+              if (await confirmAction({
+                title: "Xóa vĩnh viễn bình luận?",
+                description: "Bình luận sẽ bị xóa vĩnh viễn khỏi hệ thống. Thao tác này không thể hoàn tác.",
+                confirmLabel: "Xóa vĩnh viễn",
+                variant: "danger",
+              })) {
                 onDeletePermanent(comment._id);
                 onClose();
               }

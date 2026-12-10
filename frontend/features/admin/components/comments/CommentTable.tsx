@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -22,6 +24,7 @@ export function CommentTable({
   onDeletePermanent,
   isUpdating,
 }: CommentTableProps) {
+  const confirmAction = useConfirmDialog();
   if (isLoading) {
     return (
       <div className="bg-white rounded-2xl border border-gray-200 p-6 space-y-4">
@@ -249,8 +252,13 @@ export function CommentTable({
                       <button
                         type="button"
                         disabled={isUpdating}
-                        onClick={() => {
-                          if (confirm("Bạn có chắc chắn muốn xóa vĩnh viễn bình luận này khỏi hệ thống?")) {
+                        onClick={async () => {
+                          if (await confirmAction({
+                            title: "Xóa vĩnh viễn bình luận?",
+                            description: "Bình luận sẽ bị xóa vĩnh viễn khỏi hệ thống. Thao tác này không thể hoàn tác.",
+                            confirmLabel: "Xóa vĩnh viễn",
+                            variant: "danger",
+                          })) {
                             onDeletePermanent(comment._id);
                           }
                         }}

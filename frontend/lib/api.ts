@@ -1,6 +1,7 @@
 import { toast } from "./toast";
 import {
   clearTokens,
+  decodeJwtPayloadClient,
   getStoredAccessToken,
   getStoredRefreshToken,
   isJwtExpired,
@@ -38,6 +39,7 @@ export function getApiErrorMessage(error: unknown, fallback: string): string {
 }
 
 export interface ApiRequestInit extends RequestInit {
+  /** Let the caller verify session ownership before clearing tokens or logging out. */
   skipAuthLogout?: boolean;
 }
 
@@ -55,6 +57,7 @@ const AUTH_CREDENTIAL_PATHS = [
   "/auth/refresh",
   "/auth/logout",
   "/auth/forgot-password",
+  "/auth/verify-password-otp",
   "/auth/reset-password",
 ];
 
@@ -112,6 +115,18 @@ async function doRefreshToken(
       return { status: "unauthorized" };
     }
 
+    const replacementSession = (): RefreshTokenResult | null => {
+      const currentAccess = getStoredAccessToken();
+      const currentRefresh = getStoredRefreshToken();
+      if (currentAccess === latestAccessToken && currentRefresh === refreshToken) return null;
+      if (currentAccess && !isJwtExpired(currentAccess, 5)) {
+        return { status: "refreshed", token: currentAccess };
+      }
+      // A new login (or logout) owns storage now. An old refresh must not
+      // overwrite it or report an auth failure against the replacement session.
+      return { status: "transient_error" };
+    };
+
     try {
       const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: "POST",
@@ -119,20 +134,11 @@ async function doRefreshToken(
         body: JSON.stringify({ refreshToken }),
       });
 
-      if (res.status === 400 || res.status === 401 || res.status === 403) {
-        const currentRefreshToken = getStoredRefreshToken();
-        const currentAccessToken = getStoredAccessToken();
-        if (
-          currentRefreshToken &&
-          currentRefreshToken !== refreshToken &&
-          currentAccessToken &&
-          !isJwtExpired(currentAccessToken, 5)
-        ) {
-          syncSessionCookies(currentAccessToken);
-          return { status: "refreshed", token: currentAccessToken };
-        }
+      const replacement = replacementSession();
+      if (replacement) return replacement;
 
-        clearTokens();
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        // Callers clear only after checking that they still own this session.
         return { status: "unauthorized" };
       }
 
@@ -141,6 +147,8 @@ async function doRefreshToken(
       }
 
       const data = await res.json();
+      const replacementAfterBody = replacementSession();
+      if (replacementAfterBody) return replacementAfterBody;
       if (data?.data?.accessToken) {
         const nextAccessToken = String(data.data.accessToken);
         const nextRefreshToken =
@@ -161,7 +169,7 @@ async function doRefreshToken(
 
       return { status: "transient_error" };
     } catch {
-      return { status: "transient_error" };
+      return replacementSession() ?? { status: "transient_error" };
     }
   });
 }
@@ -200,6 +208,15 @@ class ApiClient {
       typeof FormData !== "undefined" && fetchOptions.body instanceof FormData;
 
     const requestToken = getStoredAccessToken();
+    const requestRefreshToken = getStoredRefreshToken();
+    const ownsSession = () => getStoredAccessToken() === requestToken &&
+      getStoredRefreshToken() === requestRefreshToken;
+    const canRetryCurrentSession = () => {
+      const currentToken = getStoredAccessToken();
+      const requestUser = decodeJwtPayloadClient(requestToken ?? requestRefreshToken ?? "")?.sub;
+      return !!(currentToken && requestUser &&
+        decodeJwtPayloadClient(currentToken)?.sub === requestUser && !isJwtExpired(currentToken, 5));
+    };
     const headers: Record<string, string> = {
       ...(isFormData ? {} : { "Content-Type": "application/json" }),
       ...(requestToken ? { Authorization: `Bearer ${requestToken}` } : {}),
@@ -235,16 +252,15 @@ class ApiClient {
     ) {
       const hasAnyToken = Boolean(requestToken || getStoredRefreshToken());
       if (hasAnyToken) {
-        const currentToken = getStoredAccessToken();
-        if (
-          currentToken &&
-          currentToken !== requestToken &&
-          !isJwtExpired(currentToken, 5)
-        ) {
-          return this.request<T>(endpoint, options, false);
+        if (!ownsSession()) {
+          if (canRetryCurrentSession()) return this.request<T>(endpoint, options, false);
+          throw { message: "Phiên đăng nhập đã thay đổi, vui lòng thử lại", statusCode: 401 } satisfies ApiError;
         }
-
         const refreshResult = await ensureTokenRefreshed(requestToken);
+        if (!ownsSession()) {
+          if (canRetryCurrentSession()) return this.request<T>(endpoint, options, false);
+          throw { message: "Phiên đăng nhập đã thay đổi, vui lòng thử lại", statusCode: 401 } satisfies ApiError;
+        }
         if (refreshResult.status === "refreshed") {
           return this.request<T>(endpoint, options, false);
         }
@@ -257,9 +273,11 @@ class ApiClient {
         }
 
         // refresh thất bại thực sự → xóa phiên & logout mềm
-        clearTokens();
-        if (!skipAuthLogout && typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("auth:logout"));
+        if (!skipAuthLogout) {
+          clearTokens();
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("auth:logout"));
+          }
         }
         const error: ApiError = {
           message: "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",

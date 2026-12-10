@@ -34,7 +34,6 @@ export function useLogin(options?: UseLoginOptions) {
 
   const [email, setEmail] = useState(options?.initialEmail || "");
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [backendError, setBackendError] = useState("");
 
@@ -88,8 +87,6 @@ export function useLogin(options?: UseLoginOptions) {
     setEmail,
     password,
     setPassword,
-    rememberMe,
-    setRememberMe,
     isLoading,
     backendError,
     setBackendError,

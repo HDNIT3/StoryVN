@@ -53,7 +53,10 @@ export class AuthGuard implements CanActivate {
             const payload = await this.jwtService.verifyAsync(token, { secret });
             if (payload?.sub && (!payload.tokenType || payload.tokenType === 'access')) {
               const user = await this.usersService.findById(payload.sub);
-              if (user && user.status !== UserStatus.BANNED) {
+              if (
+                user && user.status !== UserStatus.BANNED &&
+                (payload.versionToken ?? 0) === (user.versionToken || 0)
+              ) {
                 (request as any).user = user;
                 (request as any).token = token;
               }
@@ -107,8 +110,7 @@ export class AuthGuard implements CanActivate {
 
     // 5. Kiểm tra versionToken để hỗ trợ logout toàn thiết bị
     if (
-      typeof payload.versionToken !== 'undefined' &&
-      payload.versionToken !== (user.versionToken || 0)
+      (payload.versionToken ?? 0) !== (user.versionToken || 0)
     ) {
       throw new UnauthorizedException(ErrorCode.TOKEN_EXPIRED);
     }

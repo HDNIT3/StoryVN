@@ -251,7 +251,7 @@ export function AuthorStoriesTab({
 
                     <span className="inline-flex items-center gap-1 text-amber-600" title="Điểm đánh giá">
                       <span>⭐</span>
-                      <span className="font-medium">{story.stats?.ratingAverage > 0 ? story.stats.ratingAverage.toFixed(1) : "5.0"}</span>
+                      <span className="font-medium">{story.stats?.ratingAverage > 0 ? story.stats.ratingAverage.toFixed(1) : "Chưa có đánh giá"}</span>
                     </span>
                   </div>
 

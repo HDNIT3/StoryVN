@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useCreateComment, useStoryComments } from "@/features/comments";
 import { CommentInputBox } from "@/features/comments";
 import { CommentItemCard } from "@/features/comments";
+import { useNotificationComment } from "@/features/comments/queries/useNotificationComment";
 import { type ReaderThemeMode } from "./ReaderThemes";
 
 interface ReaderCommentDrawerProps {
@@ -30,7 +31,6 @@ export const ReaderCommentDrawer: React.FC<ReaderCommentDrawerProps> = ({
 }) => {
   const searchParams = useSearchParams();
   const targetCommentId = searchParams.get("commentId");
-  const targetParentId = searchParams.get("parentId");
 
   const [page, setPage] = useState<number>(1);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -53,16 +53,18 @@ export const ReaderCommentDrawer: React.FC<ReaderCommentDrawerProps> = ({
     sort: "NEWEST",
   });
 
-  const { mutate: createComment, isPending: isSubmitting } =
+  const { mutateAsync: createComment, isPending: isSubmitting } =
     useCreateComment(storyId);
 
   const commentsData = commentsRes?.data;
-  const items = commentsData?.items || [];
+  const { items, targetParentId, isTargetLoading, isTargetUnavailable } = useNotificationComment(
+    targetCommentId, commentsData?.items || [], { storyId, chapterId },
+  );
   const pagination = commentsData?.pagination;
   const totalComments = pagination?.totalItems ?? 0;
 
-  const handlePostComment = (content: string) => {
-    createComment({
+  const handlePostComment = async (content: string) => {
+    await createComment({
       storyId,
       chapterId,
       parentId: null,
@@ -115,7 +117,8 @@ export const ReaderCommentDrawer: React.FC<ReaderCommentDrawerProps> = ({
       ref={containerRef}
       aria-label="Khung bình luận chương"
       aria-hidden={!isOpen}
-      className={`fixed top-0 right-0 bottom-0 z-[55] w-full sm:w-[380px] md:w-[420px] lg:w-[420px] xl:w-[460px] h-full flex flex-col shadow-[-8px_0_30px_rgba(0,0,0,0.12)] transition-transform duration-300 ease-out select-none ${
+      inert={!isOpen}
+      className={`fixed top-[var(--story-header-height)] right-0 bottom-0 z-40 w-full sm:w-[380px] md:w-[420px] lg:w-[420px] xl:w-[460px] min-h-0 flex flex-col shadow-[-8px_0_30px_rgba(0,0,0,0.12)] transition-transform duration-300 ease-out select-none ${
         isOpen ? "translate-x-0 pointer-events-auto" : "translate-x-full pointer-events-none"
       } ${themeClasses.panelBg}`}
     >
@@ -192,7 +195,9 @@ export const ReaderCommentDrawer: React.FC<ReaderCommentDrawerProps> = ({
       </div>
 
       {/* Danh sách bình luận cuộn dọc */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3.5 select-text custom-scrollbar">
+      <div className="min-h-0 flex-1 overflow-y-auto p-4 space-y-3.5 select-text custom-scrollbar">
+        {isTargetLoading && <p role="status" className={`text-sm ${themeClasses.subText}`}>Đang tải bình luận từ thông báo...</p>}
+        {isTargetUnavailable && <p role="status" className={`text-sm ${themeClasses.subText}`}>Bình luận từ thông báo không còn khả dụng.</p>}
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (

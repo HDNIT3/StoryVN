@@ -25,8 +25,6 @@ function LoginContent() {
     setEmail,
     password,
     setPassword,
-    rememberMe,
-    setRememberMe,
     isLoading,
     backendError,
     handleSubmit,
@@ -94,8 +92,6 @@ function LoginContent() {
             setEmail={setEmail}
             password={password}
             setPassword={setPassword}
-            rememberMe={rememberMe}
-            setRememberMe={setRememberMe}
             isLoading={isLoading}
             onSubmit={handleSubmit}
           />

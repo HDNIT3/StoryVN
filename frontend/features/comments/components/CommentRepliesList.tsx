@@ -1,10 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+
+import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import { useAuth } from "@/lib/context/AuthContext";
 import {
   useCommentReplies,
+  useCommentDetail,
   useDeleteComment,
   useToggleCommentVisibility,
   useUpdateComment,
@@ -46,6 +49,7 @@ export const CommentRepliesList: React.FC<CommentRepliesListProps> = ({
   onReplyTo,
   targetCommentId,
 }) => {
+  const confirmAction = useConfirmDialog();
   const { user } = useAuth();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState<string>("");
@@ -55,7 +59,14 @@ export const CommentRepliesList: React.FC<CommentRepliesListProps> = ({
     limit: 50,
   });
 
-  const replies = repliesRes?.data?.items || [];
+  const { data: targetRes } = useCommentDetail(targetCommentId);
+  const targetReply = targetRes?.data;
+  const replies = useMemo(() => {
+    const pageReplies = repliesRes?.data?.items || [];
+    return targetReply?.parentId === parentId && !pageReplies.some((reply) => reply._id === targetReply._id)
+      ? [...pageReplies, targetReply]
+      : pageReplies;
+  }, [repliesRes?.data?.items, targetReply, parentId]);
 
   useEffect(() => {
     if (targetCommentId && replies.length > 0) {
@@ -106,8 +117,13 @@ export const CommentRepliesList: React.FC<CommentRepliesListProps> = ({
     );
   };
 
-  const handleDelete = (commentId: string) => {
-    if (confirm("Bạn có chắc chắn muốn xóa phản hồi này?")) {
+  const handleDelete = async (commentId: string) => {
+    if (await confirmAction({
+      title: "Xóa phản hồi?",
+      description: "Phản hồi này sẽ bị xóa khỏi cuộc thảo luận.",
+      confirmLabel: "Xóa phản hồi",
+      variant: "danger",
+    })) {
       deleteComment(commentId);
     }
   };

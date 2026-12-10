@@ -34,6 +34,7 @@ import { RefreshTokenDto } from '../dto/refresh-token.dto.js';
 import { RegisterDto } from '../dto/register.dto.js';
 import { ResendOtpDto } from '../dto/resend-otp.dto.js';
 import { ResetPasswordDto } from '../dto/reset-password.dto.js';
+import { VerifyPasswordOtpDto } from '../dto/verify-password-otp.dto.js';
 import { VerifyRegisterDto } from '../dto/verify-register.dto.js';
 import {
   RefreshToken,
@@ -155,8 +156,8 @@ export class AuthService {
         },
       };
     } catch (err: any) {
-      if (err.code === 11000) {
-        throw new ConflictException(ErrorCode.DUPLICATE_KEY_ERROR);
+      if (err.code === 11000 && (err.keyPattern?.email || Object.hasOwn(err.keyValue ?? {}, 'email'))) {
+        throw new ConflictException(ErrorCode.EMAIL_ALREADY_EXISTS);
       }
       throw err;
     }
@@ -514,7 +515,7 @@ export class AuthService {
     };
   }
 
-  async resetPassword(dto: ResetPasswordDto) {
+  private async validatePasswordOtp(dto: VerifyPasswordOtpDto) {
     const redisKey = `forgot-password:otp:${dto.email.toLowerCase()}`;
     const attemptsKey = `forgot-password:otp:attempts:${dto.email.toLowerCase()}`;
     const cached: any = await this.redisService.get(redisKey);
@@ -538,6 +539,18 @@ export class AuthService {
       await this.redisService.set(attemptsKey, attempts, 300);
       throw new BadRequestException(ErrorCode.INVALID_OTP);
     }
+  }
+
+  async verifyPasswordOtp(dto: VerifyPasswordOtpDto) {
+    await this.validatePasswordOtp(dto);
+    return { success: true, message: 'Mã OTP hợp lệ', data: {} };
+  }
+
+  async resetPassword(dto: ResetPasswordDto) {
+    // Recheck on submission: verification does not consume or extend the OTP.
+    await this.validatePasswordOtp(dto);
+    const redisKey = `forgot-password:otp:${dto.email.toLowerCase()}`;
+    const attemptsKey = `forgot-password:otp:attempts:${dto.email.toLowerCase()}`;
 
     const user = await this.usersService.findByEmail(dto.email);
     if (!user) {

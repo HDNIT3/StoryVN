@@ -64,7 +64,7 @@ export const PublicStoriesListView: React.FC = () => {
   }
 
   // Popover state
-  const [openDropdown, setOpenDropdown] = useState<"genre" | "progress" | "sort" | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<"genre" | "tag" | "progress" | "sort" | null>(null);
 
   // Lấy danh sách thể loại từ API
   const { data: genresData = [] } = useAllCategories();
@@ -177,14 +177,6 @@ export const PublicStoriesListView: React.FC = () => {
   };
 
   // Lấy tên nhãn của bộ lọc hiện tại
-  const currentGenreName = useMemo(() => {
-    if (!selectedGenre) return "Thể loại";
-    const found = genresData?.find(
-      (g) => g.slug === selectedGenre || g._id === selectedGenre
-    );
-    return found ? found.name : "Thể loại";
-  }, [selectedGenre, genresData]);
-
   const currentProgressName = useMemo(() => {
     if (!selectedProgress) return "Trạng thái";
     const found = PROGRESS_OPTIONS.find((p) => p.value === selectedProgress);
@@ -233,7 +225,6 @@ export const PublicStoriesListView: React.FC = () => {
           selectedTag={selectedTag}
           tags={tagsData?.items ?? []}
           isLoadingTags={isLoadingTags}
-          currentGenreName={currentGenreName}
           currentProgressName={currentProgressName}
           currentSortName={currentSortName}
           openDropdown={openDropdown}

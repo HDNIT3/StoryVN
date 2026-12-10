@@ -41,7 +41,7 @@ export function UserCoinPackagesView() {
   const handleConfirmPurchase = async (pkg: CoinPackageItem) => {
     if (!isAuthenticated) {
       toast.warning("Vui lòng đăng nhập tài khoản để thực hiện nạp Xu!");
-      router.push("/dang-nhap?redirect=/nap-xu");
+      router.push(`/dang-nhap?returnUrl=${encodeURIComponent("/nap-xu")}`);
       return;
     }
 

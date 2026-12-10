@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+
 import React, { useState } from "react";
 import { Button } from "@/components/ui";
 import {
@@ -23,6 +25,7 @@ import { CoinPackageFormModal } from "./CoinPackageFormModal";
 import { CoinPackageDeleteModal } from "./CoinPackageDeleteModal";
 
 export function AdminCoinPackagesView() {
+  const confirmAction = useConfirmDialog();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
@@ -141,7 +144,12 @@ export function AdminCoinPackagesView() {
   };
 
   const handleSeed = async () => {
-    if (confirm("Khởi tạo danh sách các gói nạp mẫu mặc định?")) {
+    if (await confirmAction({
+      title: "Thêm gói nạp mẫu?",
+      description: "Thêm danh sách gói nạp mẫu mặc định vào hệ thống.",
+      confirmLabel: "Thêm gói nạp mẫu",
+      variant: "default",
+    })) {
       await seedMutation.mutateAsync();
     }
   };
