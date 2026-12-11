@@ -19,6 +19,17 @@ export interface ImageUploaderProps {
   disabled?: boolean;
 }
 
+function imageAspectClasses(aspectRatio: ImageUploaderProps['aspectRatio']) {
+  const containerAspectClass =
+    aspectRatio === "square"
+      ? "w-24 h-24 sm:w-28 sm:h-28"
+      : aspectRatio === "cover"
+      ? "w-full aspect-[3/1]"
+      : "w-full min-h-[120px]";
+
+  return containerAspectClass;
+}
+
 export function ImageUploader({
   value,
   onChange,
@@ -131,51 +142,10 @@ export function ImageUploader({
     }
   };
 
-  const containerAspectClass =
-    aspectRatio === "square"
-      ? "w-24 h-24 sm:w-28 sm:h-28"
-      : aspectRatio === "cover"
-      ? "w-full aspect-[3/1]"
-      : "w-full min-h-[120px]";
+  const containerAspectClass = imageAspectClasses(aspectRatio);
 
-  return (
-    <div className={`space-y-2 ${className}`}>
-      {/* Label and Mode Switcher */}
-      <div className="flex items-center justify-between">
-        {label && (
-          <label className="block text-xs font-semibold text-zinc-600">
-            {label}
-          </label>
-        )}
-        <div className="flex items-center gap-2 text-xs">
-          <button
-            type="button"
-            onClick={() => setMode("file")}
-            className={`cursor-pointer px-2 py-0.5 rounded-md transition ${
-              mode === "file"
-                ? "bg-sky-100 text-sky-700 font-bold"
-                : "text-zinc-400 hover:text-zinc-600"
-            }`}
-          >
-            📁 Tải từ máy
-          </button>
-          <span className="text-zinc-300">|</span>
-          <button
-            type="button"
-            onClick={() => setMode("url")}
-            className={`cursor-pointer px-2 py-0.5 rounded-md transition ${
-              mode === "url"
-                ? "bg-sky-100 text-sky-700 font-bold"
-                : "text-zinc-400 hover:text-zinc-600"
-            }`}
-          >
-            🔗 Dán link
-          </button>
-        </div>
-      </div>
-
-      {mode === "file" ? (
-        <div>
+  const renderFileUpload = () => (
+<div>
           {/* Hidden file input */}
           <input
             ref={fileInputRef}
@@ -301,6 +271,46 @@ export function ImageUploader({
             </div>
           </div>
         </div>
+  );
+
+  return (
+    <div className={`space-y-2 ${className}`}>
+      {/* Label and Mode Switcher */}
+      <div className="flex items-center justify-between">
+        {label && (
+          <label className="block text-xs font-semibold text-zinc-600">
+            {label}
+          </label>
+        )}
+        <div className="flex items-center gap-2 text-xs">
+          <button
+            type="button"
+            onClick={() => setMode("file")}
+            className={`cursor-pointer px-2 py-0.5 rounded-md transition ${
+              mode === "file"
+                ? "bg-sky-100 text-sky-700 font-bold"
+                : "text-zinc-400 hover:text-zinc-600"
+            }`}
+          >
+            📁 Tải từ máy
+          </button>
+          <span className="text-zinc-300">|</span>
+          <button
+            type="button"
+            onClick={() => setMode("url")}
+            className={`cursor-pointer px-2 py-0.5 rounded-md transition ${
+              mode === "url"
+                ? "bg-sky-100 text-sky-700 font-bold"
+                : "text-zinc-400 hover:text-zinc-600"
+            }`}
+          >
+            🔗 Dán link
+          </button>
+        </div>
+      </div>
+
+      {mode === "file" ? (
+        renderFileUpload()
       ) : (
         /* Direct URL Mode */
         <div className="space-y-3">

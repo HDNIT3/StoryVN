@@ -1,0 +1,5038 @@
+{
+  "{\"role\":\"AUTHOR\",\"owned\":true,\"query\":{}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": [
+              "000000000000000000000001"
+            ]
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":true,\"query\":{\"storyId\":\"000000000000000000000001\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": "000000000000000000000001"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":true,\"query\":{\"storyId\":\"000000000000000000000009\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":true,\"query\":{\"storyId\":\" qa-story \"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "story",
+        {
+          "slug": "qa-story"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": "000000000000000000000001"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":true,\"query\":{\"storyId\":\"missing\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "story",
+        {
+          "slug": "missing"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":true,\"query\":{\"chapterId\":\"000000000000000000000002\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": [
+              "000000000000000000000001"
+            ]
+          },
+          "_id": "000000000000000000000002"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":true,\"query\":{\"chapterId\":\"2\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapter",
+        {
+          "storyId": {
+            "$in": [
+              "000000000000000000000001"
+            ]
+          },
+          "chapterNumber": 2
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": [
+              "000000000000000000000001"
+            ]
+          },
+          "_id": "000000000000000000000002"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":true,\"query\":{\"chapterId\":\"0\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapter",
+        {
+          "storyId": {
+            "$in": [
+              "000000000000000000000001"
+            ]
+          },
+          "chapterNumber": 0
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":true,\"query\":{\"chapterId\":\"not-a-number\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": [
+              "000000000000000000000001"
+            ]
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":true,\"query\":{\"search\":\"  MATCH  \"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": [
+              "000000000000000000000001"
+            ]
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":true,\"query\":{\"search\":\"absent\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": [
+              "000000000000000000000001"
+            ]
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":true,\"query\":{\"status\":\"REJECTED\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": [
+              "000000000000000000000001"
+            ]
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":true,\"query\":{\"page\":2,\"limit\":1}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 2,
+      "limit": 1,
+      "totalPages": 2
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": [
+              "000000000000000000000001"
+            ]
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":true,\"query\":{\"page\":-1,\"limit\":999}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 100,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": [
+              "000000000000000000000001"
+            ]
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":false,\"query\":{}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": []
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":false,\"query\":{\"storyId\":\"000000000000000000000001\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":false,\"query\":{\"storyId\":\"000000000000000000000009\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":false,\"query\":{\"storyId\":\" qa-story \"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "story",
+        {
+          "slug": "qa-story"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":false,\"query\":{\"storyId\":\"missing\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "story",
+        {
+          "slug": "missing"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":false,\"query\":{\"chapterId\":\"000000000000000000000002\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": []
+          },
+          "_id": "000000000000000000000002"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":false,\"query\":{\"chapterId\":\"2\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapter",
+        {
+          "storyId": {
+            "$in": []
+          },
+          "chapterNumber": 2
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": []
+          },
+          "_id": "000000000000000000000002"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":false,\"query\":{\"chapterId\":\"0\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapter",
+        {
+          "storyId": {
+            "$in": []
+          },
+          "chapterNumber": 0
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":false,\"query\":{\"chapterId\":\"not-a-number\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": []
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":false,\"query\":{\"search\":\"  MATCH  \"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": []
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":false,\"query\":{\"search\":\"absent\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": []
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":false,\"query\":{\"status\":\"REJECTED\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": []
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":false,\"query\":{\"page\":2,\"limit\":1}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 2,
+      "limit": 1,
+      "totalPages": 2
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": []
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"AUTHOR\",\"owned\":false,\"query\":{\"page\":-1,\"limit\":999}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 100,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "owned",
+        {
+          "authorId": "000000000000000000000003"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": {
+            "$in": []
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":true,\"query\":{}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":true,\"query\":{\"storyId\":\"000000000000000000000001\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": "000000000000000000000001"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":true,\"query\":{\"storyId\":\"000000000000000000000009\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": "000000000000000000000009"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":true,\"query\":{\"storyId\":\" qa-story \"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "story",
+        {
+          "slug": "qa-story"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": "000000000000000000000001"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":true,\"query\":{\"storyId\":\"missing\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "story",
+        {
+          "slug": "missing"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":true,\"query\":{\"chapterId\":\"000000000000000000000002\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "_id": "000000000000000000000002"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":true,\"query\":{\"chapterId\":\"2\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapter",
+        {
+          "chapterNumber": 2
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "_id": "000000000000000000000002"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":true,\"query\":{\"chapterId\":\"0\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapter",
+        {
+          "chapterNumber": 0
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":true,\"query\":{\"chapterId\":\"not-a-number\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":true,\"query\":{\"search\":\"  MATCH  \"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":true,\"query\":{\"search\":\"absent\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":true,\"query\":{\"status\":\"REJECTED\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":true,\"query\":{\"page\":2,\"limit\":1}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 2,
+      "limit": 1,
+      "totalPages": 2
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":true,\"query\":{\"page\":-1,\"limit\":999}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 100,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":false,\"query\":{}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":false,\"query\":{\"storyId\":\"000000000000000000000001\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": "000000000000000000000001"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":false,\"query\":{\"storyId\":\"000000000000000000000009\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": "000000000000000000000009"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":false,\"query\":{\"storyId\":\" qa-story \"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "story",
+        {
+          "slug": "qa-story"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": "000000000000000000000001"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":false,\"query\":{\"storyId\":\"missing\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "story",
+        {
+          "slug": "missing"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":false,\"query\":{\"chapterId\":\"000000000000000000000002\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "_id": "000000000000000000000002"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":false,\"query\":{\"chapterId\":\"2\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapter",
+        {
+          "chapterNumber": 2
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "_id": "000000000000000000000002"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":false,\"query\":{\"chapterId\":\"0\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapter",
+        {
+          "chapterNumber": 0
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":false,\"query\":{\"chapterId\":\"not-a-number\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":false,\"query\":{\"search\":\"  MATCH  \"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":false,\"query\":{\"search\":\"absent\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":false,\"query\":{\"status\":\"REJECTED\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":false,\"query\":{\"page\":2,\"limit\":1}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 2,
+      "limit": 1,
+      "totalPages": 2
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"ADMIN\",\"owned\":false,\"query\":{\"page\":-1,\"limit\":999}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 100,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":true,\"query\":{}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":true,\"query\":{\"storyId\":\"000000000000000000000001\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": "000000000000000000000001"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":true,\"query\":{\"storyId\":\"000000000000000000000009\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": "000000000000000000000009"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":true,\"query\":{\"storyId\":\" qa-story \"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "story",
+        {
+          "slug": "qa-story"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": "000000000000000000000001"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":true,\"query\":{\"storyId\":\"missing\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "story",
+        {
+          "slug": "missing"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":true,\"query\":{\"chapterId\":\"000000000000000000000002\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "_id": "000000000000000000000002"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":true,\"query\":{\"chapterId\":\"2\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapter",
+        {
+          "chapterNumber": 2
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "_id": "000000000000000000000002"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":true,\"query\":{\"chapterId\":\"0\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapter",
+        {
+          "chapterNumber": 0
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":true,\"query\":{\"chapterId\":\"not-a-number\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":true,\"query\":{\"search\":\"  MATCH  \"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":true,\"query\":{\"search\":\"absent\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":true,\"query\":{\"status\":\"REJECTED\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":true,\"query\":{\"page\":2,\"limit\":1}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 2,
+      "limit": 1,
+      "totalPages": 2
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":true,\"query\":{\"page\":-1,\"limit\":999}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 100,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":false,\"query\":{}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":false,\"query\":{\"storyId\":\"000000000000000000000001\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": "000000000000000000000001"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":false,\"query\":{\"storyId\":\"000000000000000000000009\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": "000000000000000000000009"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":false,\"query\":{\"storyId\":\" qa-story \"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "story",
+        {
+          "slug": "qa-story"
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "storyId": "000000000000000000000001"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":false,\"query\":{\"storyId\":\"missing\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "story",
+        {
+          "slug": "missing"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":false,\"query\":{\"chapterId\":\"000000000000000000000002\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "_id": "000000000000000000000002"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":false,\"query\":{\"chapterId\":\"2\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapter",
+        {
+          "chapterNumber": 2
+        }
+      ],
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          },
+          "_id": "000000000000000000000002"
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":false,\"query\":{\"chapterId\":\"0\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapter",
+        {
+          "chapterNumber": 0
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":false,\"query\":{\"chapterId\":\"not-a-number\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":false,\"query\":{\"search\":\"  MATCH  \"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":false,\"query\":{\"search\":\"absent\"}}": {
+    "result": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":false,\"query\":{\"status\":\"REJECTED\"}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "limit": 20,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":false,\"query\":{\"page\":2,\"limit\":1}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 2,
+      "limit": 1,
+      "totalPages": 2
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  },
+  "{\"role\":\"MANAGER\",\"owned\":false,\"query\":{\"page\":-1,\"limit\":999}}": {
+    "result": {
+      "items": [
+        {
+          "_id": "000000000000000000000005",
+          "isActive": true,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match newer",
+          "content": "<p>three four</p>",
+          "isFree": false,
+          "coinPrice": 10,
+          "wordCount": 2,
+          "status": "REJECTED",
+          "rejectReason": "QA reason",
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-02T00:00:00Z"
+        },
+        {
+          "_id": "000000000000000000000004",
+          "isActive": false,
+          "chapterId": {
+            "_id": "000000000000000000000002",
+            "chapterNumber": 2,
+            "title": "Chapter QA",
+            "status": "PUBLISHED"
+          },
+          "storyId": {
+            "_id": "000000000000000000000001",
+            "title": "Story QA",
+            "slug": "qa-story",
+            "coverUrl": null,
+            "authorId": "000000000000000000000003"
+          },
+          "authorId": "000000000000000000000003",
+          "title": "Match old",
+          "content": "<p>one two</p>",
+          "isFree": true,
+          "wordCount": 2,
+          "status": "APPROVED",
+          "rejectReason": null,
+          "reviewerId": null,
+          "reviewedAt": null,
+          "createdAt": "2026-12-01T00:00:00Z"
+        }
+      ],
+      "total": 2,
+      "page": 1,
+      "limit": 100,
+      "totalPages": 1
+    },
+    "calls": [
+      [
+        "chapters",
+        {
+          "revisions.0": {
+            "$exists": true
+          }
+        }
+      ]
+    ]
+  }
+}

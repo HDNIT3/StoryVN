@@ -25,6 +25,19 @@ function Icon({ children }: { children: string }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="mx-auto h-5 w-5"><path d={paths[children]} /></svg>;
 }
 
+async function ensureForumImageUploaded(image: LocalImage): Promise<void> {
+          if (!image.uploaded) {
+            try {
+              const result = await uploadService.uploadImage(image.file, "forum");
+              if (!result.success || !safeForumUrl(result.data.url)) throw new Error("Địa chỉ ảnh trả về không hợp lệ.");
+              image.uploaded = resolveForumUrl(result.data.url);
+            } catch (cause) {
+              const message = cause && typeof cause === "object" && "message" in cause ? String(cause.message) : "Không thể tải ảnh.";
+              throw new Error(`Không thể tải ảnh: ${message} Hệ thống giới hạn 3 ảnh/phút; nếu hết lượt, chờ ít nhất 1 phút rồi lưu lại. Nội dung và các ảnh đã tải thành công được giữ nguyên.`);
+            }
+          }
+}
+
 export function ForumEditor({ initialHtml, disabled, editorRef }: {
   initialHtml: string; disabled: boolean; editorRef: Ref<ForumEditorHandle>;
 }) {
@@ -67,16 +80,7 @@ export function ForumEditor({ initialHtml, disabled, editorRef }: {
         if (container.innerHTML.length > 20000) throw new Error("Nội dung định dạng vượt quá 20.000 ký tự. Vui lòng rút gọn bài viết.");
         for (const blob of active) {
           const image = images.current.get(blob)!;
-          if (!image.uploaded) {
-            try {
-              const result = await uploadService.uploadImage(image.file, "forum");
-              if (!result.success || !safeForumUrl(result.data.url)) throw new Error("Địa chỉ ảnh trả về không hợp lệ.");
-              image.uploaded = resolveForumUrl(result.data.url);
-            } catch (cause) {
-              const message = cause && typeof cause === "object" && "message" in cause ? String(cause.message) : "Không thể tải ảnh.";
-              throw new Error(`Không thể tải ảnh: ${message} Hệ thống giới hạn 3 ảnh/phút; nếu hết lượt, chờ ít nhất 1 phút rồi lưu lại. Nội dung và các ảnh đã tải thành công được giữ nguyên.`);
-            }
-          }
+          await ensureForumImageUploaded(image);
           nodes.filter(node => node.getAttribute("src") === blob).forEach(node => node.setAttribute("src", image.uploaded!));
         }
         const html = sanitizeForumHtml(container.innerHTML);

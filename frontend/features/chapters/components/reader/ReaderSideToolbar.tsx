@@ -24,6 +24,14 @@ interface ReaderSideToolbarProps {
   showComments: boolean;
 }
 
+function readerToolbarButtonClasses(styles: { btn: string; btnActive: string }, showTts: boolean, ttsActive: boolean, showComments: boolean, showSettings: boolean) {
+  return {
+    tts: showTts || ttsActive ? styles.btnActive : styles.btn,
+    comments: showComments ? styles.btnActive : styles.btn,
+    settings: showSettings ? styles.btnActive : styles.btn,
+  };
+}
+
 export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
   chapterNumber,
   theme,
@@ -82,6 +90,8 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
     },
   }[theme];
 
+  const buttonClasses = readerToolbarButtonClasses(themeClasses, showTts, ttsActive, showComments, showSettings);
+
   return (
     <>
       {/* ─── DESKTOP TOOLBAR (Cố định bên trái nội dung đọc) ────────────── */}
@@ -133,7 +143,7 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
             type="button"
             onClick={onToggleTts}
             className={`relative flex flex-col items-center justify-center w-11 h-12 rounded-xl transition-all cursor-pointer ${
-              showTts || ttsActive ? themeClasses.btnActive : themeClasses.btn
+              buttonClasses.tts
             }`}
             aria-label="Phát thanh - Nghe truyện"
           >
@@ -183,7 +193,7 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
             type="button"
             onClick={onToggleComments}
             className={`relative flex flex-col items-center justify-center w-11 h-12 rounded-xl transition-all cursor-pointer ${
-              showComments ? themeClasses.btnActive : themeClasses.btn
+              buttonClasses.comments
             }`}
             aria-label={
               showComments ? "Đóng khung bình luận" : "Xem bình luận chương"
@@ -234,7 +244,7 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
             type="button"
             onClick={onToggleSettings}
             className={`flex flex-col items-center justify-center w-11 h-12 rounded-xl transition-all cursor-pointer ${
-              showSettings ? themeClasses.btnActive : themeClasses.btn
+              buttonClasses.settings
             }`}
             aria-label="Cài đặt giao diện đọc"
           >
@@ -385,7 +395,7 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
                 onToggleTts();
               }}
               className={`relative flex flex-col items-center justify-center w-12 h-11 rounded-xl transition-all mt-1 cursor-pointer active:scale-95 ${
-                showTts || ttsActive ? themeClasses.btnActive : themeClasses.btn
+                buttonClasses.tts
               }`}
               title="Phát thanh"
             >
@@ -419,7 +429,7 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
                 onToggleComments();
               }}
               className={`relative flex flex-col items-center justify-center w-12 h-11 rounded-xl transition-all mt-1 cursor-pointer active:scale-95 ${
-                showComments ? themeClasses.btnActive : themeClasses.btn
+                buttonClasses.comments
               }`}
               title={showComments ? "Đóng bình luận" : "Bình luận"}
             >
@@ -454,7 +464,7 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
                 onToggleSettings();
               }}
               className={`flex flex-col items-center justify-center w-12 h-11 rounded-xl transition-all mt-1 cursor-pointer active:scale-95 ${
-                showSettings ? themeClasses.btnActive : themeClasses.btn
+                buttonClasses.settings
               }`}
               title="Cài đặt"
             >

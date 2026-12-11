@@ -7,15 +7,8 @@ interface ConfirmActionModalProps {
   onConfirm: () => void;
 }
 
-export const ConfirmActionModal: React.FC<ConfirmActionModalProps> = ({
-  modal,
-  onClose,
-  onConfirm,
-}) => {
-  if (!modal.open) return null;
-
+function confirmationCopy(modal: ConfirmModalState) {
   const isBan = modal.action === "ban";
-
   const title = isBan
     ? "Xác nhận cấm tài khoản"
     : modal.action === "unban"
@@ -33,6 +26,20 @@ export const ConfirmActionModal: React.FC<ConfirmActionModalProps> = ({
     : modal.action === "unban"
     ? "bg-emerald-500 hover:bg-emerald-600 text-white"
     : "bg-admin-brand-500 hover:bg-admin-brand-600 text-white";
+
+  return { title, desc, confirmColor };
+}
+
+export const ConfirmActionModal: React.FC<ConfirmActionModalProps> = ({
+  modal,
+  onClose,
+  onConfirm,
+}) => {
+  if (!modal.open) return null;
+
+  const isBan = modal.action === "ban";
+
+  const { title, desc, confirmColor } = confirmationCopy(modal);
 
   return (
     <div

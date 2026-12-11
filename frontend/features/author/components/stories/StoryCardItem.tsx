@@ -10,6 +10,21 @@ interface StoryCardItemProps {
   isSubmittingReview?: boolean;
 }
 
+function storyCardTaxonomies(story: StoryItem) {
+  const genreNames = (story.genreIds || [])
+    .map((g) => (typeof g === "object" && g !== null ? g.name : g))
+    .filter(Boolean);
+
+  const tagNames = (story.tagIds || [])
+    .map((t) => (typeof t === "object" && t !== null ? t.name : t))
+    .filter(Boolean);
+
+  const displayGenres = genreNames.length > 0 ? genreNames : story.genres || [];
+  const displayTags = tagNames.length > 0 ? tagNames : story.tags || [];
+
+  return { displayGenres, displayTags };
+}
+
 export function StoryCardItem({
   story,
   onEdit,
@@ -86,16 +101,7 @@ export function StoryCardItem({
       })
     : "";
 
-  const genreNames = (story.genreIds || [])
-    .map((g) => (typeof g === "object" && g !== null ? g.name : g))
-    .filter(Boolean);
-
-  const tagNames = (story.tagIds || [])
-    .map((t) => (typeof t === "object" && t !== null ? t.name : t))
-    .filter(Boolean);
-
-  const displayGenres = genreNames.length > 0 ? genreNames : story.genres || [];
-  const displayTags = tagNames.length > 0 ? tagNames : story.tags || [];
+  const { displayGenres, displayTags } = storyCardTaxonomies(story);
 
   return (
     <div className="bg-white rounded-lg border border-zinc-200 shadow-2xs hover:border-zinc-300 transition-colors p-4 sm:p-5 flex flex-col md:flex-row gap-4 sm:gap-5">

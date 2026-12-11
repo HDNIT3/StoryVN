@@ -1,0 +1,394 @@
+{
+  "COMMENT/0/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/0/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/1/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/1/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/2/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/2/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/3/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F&parentId=qa-parent#comment-comment /?"
+    }
+  ],
+  "COMMENT/3/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/4/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F&parentId=parent+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/4/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/5/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/resolved-story/chuong/4?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/5/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/6/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/6/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/7/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    }
+  ],
+  "COMMENT/7/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/8/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/8/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "COMMENT/9/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story?commentId=comment+%2F%3F&tab=comments#comment-comment /?"
+    }
+  ],
+  "COMMENT/9/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/0/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/0/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/1/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/1/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/2/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/2/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/3/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F&parentId=qa-parent#comment-comment /?"
+    }
+  ],
+  "REPLY/3/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/4/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F&parentId=parent+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/4/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/5/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/resolved-story/chuong/4?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/5/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/6/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/6/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/7/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    }
+  ],
+  "REPLY/7/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/8/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/8/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ],
+  "REPLY/9/false": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story?commentId=comment+%2F%3F&tab=comments#comment-comment /?"
+    }
+  ],
+  "REPLY/9/true": [
+    {
+      "type": "get-comment",
+      "id": "comment /?"
+    },
+    {
+      "type": "push",
+      "path": "/truyen/original-story/chuong/3?commentId=comment+%2F%3F#comment-comment /?"
+    }
+  ]
+}

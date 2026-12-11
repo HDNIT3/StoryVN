@@ -61,6 +61,124 @@ const emptyMetrics = (): Metrics => ({
   coins: 0,
 });
 
+type RecordMetric = (
+  date: string | undefined,
+  key: keyof Metrics,
+  count: number,
+  storyId: string,
+) => void;
+type RatingBucket = { stars: number; count: number };
+
+function analyticsIdentifierFilter(identifier?: string) {
+  if (!identifier) return {};
+  return Types.ObjectId.isValid(identifier)
+    ? { _id: new Types.ObjectId(identifier) }
+    : { slug: identifier };
+}
+
+function recordStoryDates(
+  ownedStories: Array<{
+    _id: Types.ObjectId;
+    status: string;
+    createdAt?: Date;
+  }>,
+  storyStatuses: Record<string, number>,
+  record: RecordMetric,
+) {
+  for (const story of ownedStories) {
+    storyStatuses[story.status] = (storyStatuses[story.status] || 0) + 1;
+    record(
+      story.createdAt ? toVnDateKey(story.createdAt) : undefined,
+      'stories',
+      1,
+      story._id.toString(),
+    );
+  }
+}
+
+function recordChapterDates(
+  ownedChapters: Array<{
+    storyId: Types.ObjectId;
+    status: string;
+    wordCount?: number;
+    createdAt?: Date;
+  }>,
+  chapterStatuses: Record<string, number>,
+  storyRows: ReadonlyMap<string, { totalChapters: number; totalWords: number }>,
+  record: RecordMetric,
+) {
+  for (const chapter of ownedChapters) {
+    chapterStatuses[chapter.status] =
+      (chapterStatuses[chapter.status] || 0) + 1;
+    const row = storyRows.get(chapter.storyId.toString());
+    if (row) {
+      row.totalChapters++;
+      row.totalWords += chapter.wordCount || 0;
+    }
+    record(
+      chapter.createdAt ? toVnDateKey(chapter.createdAt) : undefined,
+      'chapters',
+      1,
+      chapter.storyId.toString(),
+    );
+  }
+}
+
+function recordRatingGroups(
+  ratingGroups: Array<{
+    _id: { rating: unknown; date: string; storyId: Types.ObjectId };
+    count: number;
+  }>,
+  snapshotDistribution: RatingBucket[],
+  distribution: RatingBucket[],
+  selected: (date: string) => boolean,
+  storyRows: ReadonlyMap<string, { ratingCount: number; ratingScore: number }>,
+  record: RecordMetric,
+) {
+  for (const group of ratingGroups) {
+    const stars = Number(group._id.rating);
+    if (!Number.isInteger(stars) || stars < 1 || stars > 5) continue;
+    record(
+      group._id.date,
+      'ratings',
+      group.count,
+      group._id.storyId.toString(),
+    );
+    snapshotDistribution[stars - 1].count += group.count;
+    if (selected(group._id.date)) distribution[stars - 1].count += group.count;
+    const row = storyRows.get(group._id.storyId.toString());
+    if (row) {
+      row.ratingCount += group.count;
+      row.ratingScore += stars * group.count;
+    }
+  }
+}
+
+function recordUnlockGroups(
+  unlockGroups: Array<{
+    _id: { chapterId: Types.ObjectId; date: string };
+    count: number;
+    coins: number;
+  }>,
+  chapterRows: ReadonlyMap<
+    string,
+    { storyId: string; unlocks: number; coins: number }
+  >,
+  selected: (date: string) => boolean,
+  record: RecordMetric,
+) {
+  for (const group of unlockGroups) {
+    const chapter = chapterRows.get(group._id.chapterId.toString());
+    if (!chapter) continue;
+    record(group._id.date, 'unlocks', group.count, chapter.storyId);
+    record(group._id.date, 'coins', group.coins, chapter.storyId);
+    if (selected(group._id.date)) {
+      chapter.unlocks += group.count;
+      chapter.coins += group.coins;
+    }
+  }
+}
+
 @Injectable()
 export class AuthorAnalyticsService {
   constructor(
@@ -88,11 +206,7 @@ export class AuthorAnalyticsService {
     const ownedStories = await this.stories
       .find({
         authorId: new Types.ObjectId(userId),
-        ...(identifier
-          ? Types.ObjectId.isValid(identifier)
-            ? { _id: new Types.ObjectId(identifier) }
-            : { slug: identifier }
-          : {}),
+        ...analyticsIdentifierFilter(identifier),
       })
       .select('_id title slug status progressState stats createdAt')
       .lean()
@@ -282,30 +396,8 @@ export class AuthorAnalyticsService {
       )
         previousPeriod[key] += count;
     };
-    for (const story of ownedStories) {
-      storyStatuses[story.status] = (storyStatuses[story.status] || 0) + 1;
-      record(
-        story.createdAt ? toVnDateKey(story.createdAt) : undefined,
-        'stories',
-        1,
-        story._id.toString(),
-      );
-    }
-    for (const chapter of ownedChapters) {
-      chapterStatuses[chapter.status] =
-        (chapterStatuses[chapter.status] || 0) + 1;
-      const row = storyRows.get(chapter.storyId.toString());
-      if (row) {
-        row.totalChapters++;
-        row.totalWords += chapter.wordCount || 0;
-      }
-      record(
-        chapter.createdAt ? toVnDateKey(chapter.createdAt) : undefined,
-        'chapters',
-        1,
-        chapter.storyId.toString(),
-      );
-    }
+    recordStoryDates(ownedStories, storyStatuses, record);
+    recordChapterDates(ownedChapters, chapterStatuses, storyRows, record);
     for (const group of viewGroups)
       record(
         group._id.date,
@@ -313,24 +405,14 @@ export class AuthorAnalyticsService {
         group.count,
         group._id.storyId.toString(),
       );
-    for (const group of ratingGroups) {
-      const stars = Number(group._id.rating);
-      if (!Number.isInteger(stars) || stars < 1 || stars > 5) continue;
-      record(
-        group._id.date,
-        'ratings',
-        group.count,
-        group._id.storyId.toString(),
-      );
-      snapshotDistribution[stars - 1].count += group.count;
-      if (selected(group._id.date))
-        distribution[stars - 1].count += group.count;
-      const row = storyRows.get(group._id.storyId.toString());
-      if (row) {
-        row.ratingCount += group.count;
-        row.ratingScore += stars * group.count;
-      }
-    }
+    recordRatingGroups(
+      ratingGroups,
+      snapshotDistribution,
+      distribution,
+      selected,
+      storyRows,
+      record,
+    );
     for (const group of commentGroups)
       record(
         group._id.date,
@@ -348,16 +430,7 @@ export class AuthorAnalyticsService {
       const row = storyRows.get(group._id.storyId.toString());
       if (row) row.followers += group.count;
     }
-    for (const group of unlockGroups) {
-      const chapter = chapterRows.get(group._id.chapterId.toString());
-      if (!chapter) continue;
-      record(group._id.date, 'unlocks', group.count, chapter.storyId);
-      record(group._id.date, 'coins', group.coins, chapter.storyId);
-      if (selected(group._id.date)) {
-        chapter.unlocks += group.count;
-        chapter.coins += group.coins;
-      }
-    }
+    recordUnlockGroups(unlockGroups, chapterRows, selected, record);
     const chartRange = range.allTime
       ? recordedDateRange([...timeline.keys()])
       : range;
@@ -398,7 +471,10 @@ export class AuthorAnalyticsService {
               key,
               previousPeriod[key as keyof Metrics] === 0 && value > 0
                 ? null
-                : calculateGrowthPercent(value, previousPeriod[key as keyof Metrics]),
+                : calculateGrowthPercent(
+                    value,
+                    previousPeriod[key as keyof Metrics],
+                  ),
             ]),
           ),
       snapshot: {

@@ -30,6 +30,14 @@ interface StoryStepFormProps {
   initialStory?: StoryItem | null;
 }
 
+async function uploadedStoryCover(file: File) {
+    const uploadRes = await uploadService.uploadImage(file, "covers");
+    const fallbackUrl = "url" in uploadRes && typeof uploadRes.url === "string" ? uploadRes.url : "";
+    const url = uploadRes.data?.url || fallbackUrl;
+    if (!url) throw new Error("Không nhận được đường dẫn ảnh bìa");
+    return url;
+}
+
 function resolveSelection(selection: string[], options: { _id: string; name: string }[]) {
   return selection.map((value) =>
     options.find(({ _id, name }) =>
@@ -44,7 +52,64 @@ function sameSelection(current: string[], saved: string[]) {
   return currentIds.size === savedIds.size && [...currentIds].every((id) => savedIds.has(id));
 }
 
-export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormProps) {
+function savedStoryTaxonomies(initialStory: StoryItem | null | undefined, apiCategories: { _id: string; name: string }[], apiTags: { _id: string; name: string }[]) {
+  const savedGenres = initialStory?.genreIds?.map((genre) =>
+    typeof genre === "string" ? apiCategories.find((item) => item._id === genre)?.name ?? genre : genre.name
+  ) ?? initialStory?.genres ?? [];
+  const savedTags = initialStory?.tagIds?.map((tag) =>
+    typeof tag === "string" ? apiTags.find((item) => item._id === tag)?.name ?? tag : tag.name
+  ) ?? initialStory?.tags ?? [];
+  return { savedGenres, savedTags };
+}
+
+function storyOperationalChanges(initialStory: StoryItem | null | undefined, progressState: StoryProgressState, savedProgress: StoryProgressState, visibility: StoryVisibility, savedVisibility: StoryVisibility, slug: string, resolvedGenreIds: string[], savedGenres: string[], apiCategories: { _id: string; name: string }[], resolvedTagIds: string[], savedTags: string[], apiTags: { _id: string; name: string }[]) {
+  const settings: UpdateStoryPayload = {};
+  if (progressState !== savedProgress) settings.progressState = progressState;
+  if (!initialStory?.hiddenByModerator && visibility !== savedVisibility) settings.visibility = visibility;
+  if (slug.trim() !== (initialStory?.slug ?? "") && slug.trim()) settings.slug = slug.trim();
+  if (!sameSelection(resolvedGenreIds, resolveSelection(savedGenres, apiCategories))) {
+    settings.genreIds = resolvedGenreIds;
+  }
+  if (!sameSelection(resolvedTagIds, resolveSelection(savedTags, apiTags))) {
+    settings.tagIds = resolvedTagIds;
+  }
+  return settings;
+}
+
+function validStoryTaxonomySelection(isEdit: boolean, genreSelection: string[] | null, tagSelection: string[] | null, categoriesQuery: { isPending: boolean; isError: boolean }, tagsQuery: { isPending: boolean; isError: boolean }, resolvedGenreIds: string[], resolvedTagIds: string[], apiCategories: { _id: string }[], apiTags: { _id: string }[]): boolean {
+    const checkGenres = !isEdit || genreSelection !== null;
+    const checkTags = !isEdit || tagSelection !== null;
+    if ((checkGenres && (categoriesQuery.isPending || categoriesQuery.isError)) ||
+        (checkTags && (tagsQuery.isPending || tagsQuery.isError))) {
+      toast.error("Chưa tải được thể loại hoặc thẻ. Vui lòng thử tải lại trước khi lưu.");
+      return false;
+    }
+    if ((checkGenres && resolvedGenreIds.some((id) => !apiCategories.some((item) => item._id === id))) ||
+        (checkTags && resolvedTagIds.some((id) => !apiTags.some((item) => item._id === id)))) {
+      toast.error("Có thể loại hoặc thẻ không còn trong danh sách. Vui lòng chọn lại.");
+      return false;
+    }
+
+    return true;
+}
+
+function newStoryPayload(title: string, description: string, finalCoverUrl: string, authorNote: string, ageRating: StoryAgeRating, slug: string, settings: UpdateStoryPayload, visibility: StoryVisibility, progressState: StoryProgressState): CreateStoryPayload {
+        const payload: CreateStoryPayload = {
+          title: title.trim(),
+          description: description.trim(),
+          coverImage: finalCoverUrl || undefined,
+          authorNote: authorNote.trim() || undefined,
+          ageRating,
+          slug: slug.trim() || undefined,
+          genreIds: settings.genreIds?.length ? settings.genreIds : undefined,
+          tagIds: settings.tagIds?.length ? settings.tagIds : undefined,
+          visibility,
+          progressState,
+        };
+ return payload;
+}
+
+function useStoryStepFormState({ isEdit = false, initialStory }: StoryStepFormProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const coverInputId = useId();
@@ -108,12 +173,7 @@ export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormPro
   const tagsData = tagsQuery.data;
   const apiTags = tagsData?.items || [];
 
-  const savedGenres = initialStory?.genreIds?.map((genre) =>
-    typeof genre === "string" ? apiCategories.find((item) => item._id === genre)?.name ?? genre : genre.name
-  ) ?? initialStory?.genres ?? [];
-  const savedTags = initialStory?.tagIds?.map((tag) =>
-    typeof tag === "string" ? apiTags.find((item) => item._id === tag)?.name ?? tag : tag.name
-  ) ?? initialStory?.tags ?? [];
+  const { savedGenres, savedTags } = savedStoryTaxonomies(initialStory, apiCategories, apiTags);
   const selectedGenres = genreSelection ?? savedGenres;
   const selectedTags = tagSelection ?? savedTags;
   const resolvedGenreIds = resolveSelection(selectedGenres, apiCategories);
@@ -123,16 +183,7 @@ export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormPro
   const savedVisibility = initialStory?.visibility ?? "PUBLIC";
   const progressState = progressChoice ?? savedProgress;
   const visibility = initialStory?.hiddenByModerator ? "PRIVATE" : visibilityChoice ?? savedVisibility;
-  const settings: UpdateStoryPayload = {};
-  if (progressState !== savedProgress) settings.progressState = progressState;
-  if (!initialStory?.hiddenByModerator && visibility !== savedVisibility) settings.visibility = visibility;
-  if (slug.trim() !== (initialStory?.slug ?? "") && slug.trim()) settings.slug = slug.trim();
-  if (!sameSelection(resolvedGenreIds, resolveSelection(savedGenres, apiCategories))) {
-    settings.genreIds = resolvedGenreIds;
-  }
-  if (!sameSelection(resolvedTagIds, resolveSelection(savedTags, apiTags))) {
-    settings.tagIds = resolvedTagIds;
-  }
+  const settings = storyOperationalChanges(initialStory, progressState, savedProgress, visibility, savedVisibility, slug, resolvedGenreIds, savedGenres, apiCategories, resolvedTagIds, savedTags, apiTags);
   const settingsChanged = Object.keys(settings).length > 0;
   const contentChanges: UpdateStoryPayload = {};
   if (title.trim() !== (initialSource?.title ?? "").trim()) contentChanges.title = title.trim();
@@ -224,24 +275,31 @@ export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormPro
     }
   };
 
+  const persistStorySubmission = async (finalCoverUrl: string, action?: "DRAFT" | "SUBMIT") => {
+      if (isEdit) {
+        const identifier = storyId || initialStory?.slug;
+        if (!identifier || (!settingsChanged && !contentChanged)) return false;
+        const payload = { ...settings, ...contentChanges };
+        if (coverChanged) payload.coverImage = finalCoverUrl;
+        await updateStoryMutation.mutateAsync({
+          id: identifier,
+          payload,
+          action: contentChanged ? "SUBMIT" : undefined,
+        });
+      } else {
+        const payload = newStoryPayload(title, description, finalCoverUrl, authorNote, ageRating, slug, settings, visibility, progressState);
+        await createStoryMutation.mutateAsync({ payload, action });
+      }
+    return true;
+  };
+
   const handleSubmit = async (action?: "DRAFT" | "SUBMIT") => {
     if ((!isEdit || contentChanged) && title.trim().length < 2) {
       toast.error("Tên tác phẩm phải từ 2 ký tự trở lên");
       return;
     }
 
-    const checkGenres = !isEdit || genreSelection !== null;
-    const checkTags = !isEdit || tagSelection !== null;
-    if ((checkGenres && (categoriesQuery.isPending || categoriesQuery.isError)) ||
-        (checkTags && (tagsQuery.isPending || tagsQuery.isError))) {
-      toast.error("Chưa tải được thể loại hoặc thẻ. Vui lòng thử tải lại trước khi lưu.");
-      return;
-    }
-    if ((checkGenres && resolvedGenreIds.some((id) => !apiCategories.some((item) => item._id === id))) ||
-        (checkTags && resolvedTagIds.some((id) => !apiTags.some((item) => item._id === id)))) {
-      toast.error("Có thể loại hoặc thẻ không còn trong danh sách. Vui lòng chọn lại.");
-      return;
-    }
+    if (!validStoryTaxonomySelection(isEdit, genreSelection, tagSelection, categoriesQuery, tagsQuery, resolvedGenreIds, resolvedTagIds, apiCategories, apiTags)) return;
 
     setIsSubmitting(true);
     let finalCoverUrl = "";
@@ -249,10 +307,7 @@ export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormPro
     if (selectedFile && (!isEdit || contentChanged)) {
       try {
         setIsUploadingImage(true);
-        const uploadRes = await uploadService.uploadImage(selectedFile, "covers");
-        const fallbackUrl = "url" in uploadRes && typeof uploadRes.url === "string" ? uploadRes.url : "";
-        finalCoverUrl = uploadRes.data?.url || fallbackUrl;
-        if (!finalCoverUrl) throw new Error("Không nhận được đường dẫn ảnh bìa");
+        finalCoverUrl = await uploadedStoryCover(selectedFile);
       } catch (err) {
         setIsSubmitting(false);
         toast.error(err instanceof Error ? err.message : "Tải ảnh bìa thất bại, vui lòng thử lại");
@@ -265,31 +320,7 @@ export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormPro
     }
 
     try {
-      if (isEdit) {
-        const identifier = storyId || initialStory?.slug;
-        if (!identifier || (!settingsChanged && !contentChanged)) return;
-        const payload = { ...settings, ...contentChanges };
-        if (coverChanged) payload.coverImage = finalCoverUrl;
-        await updateStoryMutation.mutateAsync({
-          id: identifier,
-          payload,
-          action: contentChanged ? "SUBMIT" : undefined,
-        });
-      } else {
-        const payload: CreateStoryPayload = {
-          title: title.trim(),
-          description: description.trim(),
-          coverImage: finalCoverUrl || undefined,
-          authorNote: authorNote.trim() || undefined,
-          ageRating,
-          slug: slug.trim() || undefined,
-          genreIds: settings.genreIds?.length ? settings.genreIds : undefined,
-          tagIds: settings.tagIds?.length ? settings.tagIds : undefined,
-          visibility,
-          progressState,
-        };
-        await createStoryMutation.mutateAsync({ payload, action });
-      }
+      if (!await persistStorySubmission(finalCoverUrl, action)) return;
       router.push("/tac-gia/tac-pham");
     } catch {
       // toast notification is handled by mutation onError
@@ -350,34 +381,13 @@ export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormPro
     toast.success("Đã hủy bản sửa đổi!");
   };
 
-  return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">
-            {isEdit ? "Chỉnh sửa tác phẩm" : "Khởi tạo tác phẩm mới"}
-          </h1>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            {isEdit
-              ? `Tác phẩm: ${title || "..."}`
-              : "Điền thông tin và đăng ký xuất bản tác phẩm"}
-          </p>
-        </div>
 
-        <Link
-          href="/tac-gia/tac-pham"
-          className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs text-zinc-600 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200 px-3 py-1.5 rounded-md transition font-medium"
-        >
-          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
-          <span>Quay lại</span>
-        </Link>
-      </div>
+ return { isEdit, initialStory, fileInputRef, coverInputId, createStoryMutation, updateStoryMutation, storyId, title, slug, setSlug, description, setDescription, ageRating, setAgeRating, setVisibilityChoice, authorNote, setAuthorNote, setProgressChoice, setGenreSelection, genreModalOpen, setGenreModalOpen, setTagSelection, tagModalOpen, setTagModalOpen, coverSourceType, setCoverSourceType, selectedFile, previewUrl, imageUrlInput, imageLoadError, setImageLoadError, cropperOpen, setCropperOpen, rawImageSrcToCrop, setRawImageSrcToCrop, isSubmitting, isUploadingImage, categoriesQuery, tagsQuery, apiCategories, apiTags, selectedGenres, selectedTags, progressState, visibility, settingsChanged, contentChanged, handleTitleChange, handleFileChange, handleCropComplete, handleUrlInputChange, handleRemoveCover, handleSubmit, pendingRevision, isOfficialPublished, historyHref, pendingRevisionLabel, pendingRevisionChipClass, handleWithdrawRevision, handleDiscardRevision };
+}
 
-      {/* Bản sửa đang mở của tác phẩm đã xuất bản */}
-      {isEdit && pendingRevision && (
+function storyFormRevisionNotice(view: ReturnType<typeof useStoryStepFormState>) {
+const { isEdit, pendingRevision, isOfficialPublished, pendingRevisionChipClass, pendingRevisionLabel, historyHref, handleWithdrawRevision, updateStoryMutation, handleDiscardRevision } = view;
+return (isEdit && pendingRevision && (
         <div className="mb-6 rounded-lg border border-zinc-200 bg-white p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-start gap-3">
@@ -447,7 +457,40 @@ export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormPro
             </div>
           </div>
         </div>
-      )}
+      ));
+}
+
+export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormProps) {
+ const view = useStoryStepFormState({ isEdit, initialStory });
+ const { fileInputRef, coverInputId, createStoryMutation, updateStoryMutation, storyId, title, slug, setSlug, description, setDescription, ageRating, setAgeRating, setVisibilityChoice, authorNote, setAuthorNote, setProgressChoice, setGenreSelection, genreModalOpen, setGenreModalOpen, setTagSelection, tagModalOpen, setTagModalOpen, coverSourceType, setCoverSourceType, selectedFile, previewUrl, imageUrlInput, imageLoadError, setImageLoadError, cropperOpen, setCropperOpen, rawImageSrcToCrop, setRawImageSrcToCrop, isSubmitting, isUploadingImage, categoriesQuery, tagsQuery, apiCategories, apiTags, selectedGenres, selectedTags, progressState, visibility, settingsChanged, contentChanged, handleTitleChange, handleFileChange, handleCropComplete, handleUrlInputChange, handleRemoveCover, handleSubmit } = view;
+ return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">
+            {isEdit ? "Chỉnh sửa tác phẩm" : "Khởi tạo tác phẩm mới"}
+          </h1>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            {isEdit
+              ? `Tác phẩm: ${title || "..."}`
+              : "Điền thông tin và đăng ký xuất bản tác phẩm"}
+          </p>
+        </div>
+
+        <Link
+          href="/tac-gia/tac-pham"
+          className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs text-zinc-600 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200 px-3 py-1.5 rounded-md transition font-medium"
+        >
+          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span>Quay lại</span>
+        </Link>
+      </div>
+
+      {/* Bản sửa đang mở của tác phẩm đã xuất bản */}
+      {storyFormRevisionNotice(view)}
 
       {/* Main 2-Column Form Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">

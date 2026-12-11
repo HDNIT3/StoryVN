@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useDebounce } from "@/lib/hooks/useDebounce";
 import { useWithdrawals } from "./queries";
-import { coins, dateTime, money, statusLabels } from "./types";
+import { coins, dateTime, money, statusLabels, type Withdrawal } from "./types";
 import { WithdrawalDetail } from "./WithdrawalDetail";
 import {
   RevenueEmpty,
@@ -16,6 +16,103 @@ import {
   revenueField,
   revenueHead,
 } from "./RevenueUi";
+
+function withdrawalListRow(request: Withdrawal, admin: boolean, setSelected: (id: string) => void) {
+return ((
+                <tr key={request._id} className="hover:bg-zinc-50/70">
+                  <td className={revenueCell}>
+                    {admin && typeof request.authorId !== "string" && (
+                      <p className="mb-1.5 text-xs font-semibold text-zinc-800">
+                        {request.authorId?.displayName ||
+                          "Tài khoản đã xóa"}
+                      </p>
+                    )}
+                    <button
+                      title={request._id}
+                      onClick={() => setSelected(request._id)}
+                      className="font-mono text-xs font-semibold tracking-wide text-zinc-600 hover:text-sky-700"
+                    >
+                      #{request._id.slice(-8).toUpperCase()}
+                    </button>
+                  </td>
+                  <td
+                    className={`${revenueCell} whitespace-nowrap text-[11px] text-zinc-500`}
+                  >
+                    {dateTime(request.createdAt)}
+                  </td>
+                  <td
+                    className={`${revenueCell} whitespace-nowrap text-right text-xs text-zinc-600 tabular-nums`}
+                  >
+                    {coins(request.coinAmount)}
+                  </td>
+                  <td
+                    className={`${revenueCell} whitespace-nowrap text-right text-sm font-bold text-zinc-900 tabular-nums`}
+                  >
+                    {money(request.amount)}
+                  </td>
+                  <td className={revenueCell}>
+                    <WithdrawalBadge status={request.status} />
+                  </td>
+                  <td className={`${revenueCell} text-right`}>
+                    <button
+                      aria-label={`Xem yêu cầu ${request._id.slice(-8)}`}
+                      className="rounded-lg p-2 text-zinc-400 transition hover:bg-sky-50 hover:text-sky-700"
+                      onClick={() => setSelected(request._id)}
+                    >
+                      <RevenueIcon name="chevron" />
+                    </button>
+                  </td>
+                </tr>
+              ));
+}
+
+function withdrawalListBody(query: ReturnType<typeof useWithdrawals>, admin: boolean, status: string, startDate: string, endDate: string, setSelected: (id: string) => void) {
+return (query.isPending ? (
+        <RevenueLoading />
+      ) : query.isError ? (
+        <RevenueEmpty
+          error
+          title="Không tải được yêu cầu"
+          description="Vui lòng thử lại để xem trạng thái và kết quả xử lý."
+          action={
+            <button className={revenueButton} onClick={() => query.refetch()}>
+              Thử lại
+            </button>
+          }
+        />
+      ) : !query.data?.items.length ? (
+        <RevenueEmpty
+          title="Chưa có yêu cầu phù hợp"
+          description={
+            status || startDate || endDate
+              ? "Thay đổi bộ lọc để xem các yêu cầu khác."
+              : "Các yêu cầu rút nhuận bút sẽ được lưu và theo dõi tại đây."
+          }
+        />
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[700px] text-left">
+            <thead className="border-b border-zinc-200 bg-zinc-50">
+              <tr>
+                <th className={revenueHead}>
+                  {admin ? "Tác giả / Mã yêu cầu" : "Mã yêu cầu"}
+                </th>
+                <th className={revenueHead}>Ngày gửi</th>
+                <th className={`${revenueHead} text-right`}>Xu quyết toán</th>
+                <th className={`${revenueHead} text-right`}>Thực nhận</th>
+                <th className={revenueHead}>Trạng thái</th>
+                <th className={revenueHead}>
+                  <span className="sr-only">Chi tiết yêu cầu</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-200">
+              {query.data.items.map(request => withdrawalListRow(request, admin, setSelected))}
+            </tbody>
+          </table>
+        </div>
+      ));
+}
 
 export function WithdrawalList({ admin = false }: { admin?: boolean }) {
   const [page, setPage] = useState(1);
@@ -141,96 +238,7 @@ export function WithdrawalList({ admin = false }: { admin?: boolean }) {
           </button>
         )}
       </div>
-      {query.isPending ? (
-        <RevenueLoading />
-      ) : query.isError ? (
-        <RevenueEmpty
-          error
-          title="Không tải được yêu cầu"
-          description="Vui lòng thử lại để xem trạng thái và kết quả xử lý."
-          action={
-            <button className={revenueButton} onClick={() => query.refetch()}>
-              Thử lại
-            </button>
-          }
-        />
-      ) : !query.data?.items.length ? (
-        <RevenueEmpty
-          title="Chưa có yêu cầu phù hợp"
-          description={
-            status || startDate || endDate
-              ? "Thay đổi bộ lọc để xem các yêu cầu khác."
-              : "Các yêu cầu rút nhuận bút sẽ được lưu và theo dõi tại đây."
-          }
-        />
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[700px] text-left">
-            <thead className="border-b border-zinc-200 bg-zinc-50">
-              <tr>
-                <th className={revenueHead}>
-                  {admin ? "Tác giả / Mã yêu cầu" : "Mã yêu cầu"}
-                </th>
-                <th className={revenueHead}>Ngày gửi</th>
-                <th className={`${revenueHead} text-right`}>Xu quyết toán</th>
-                <th className={`${revenueHead} text-right`}>Thực nhận</th>
-                <th className={revenueHead}>Trạng thái</th>
-                <th className={revenueHead}>
-                  <span className="sr-only">Chi tiết yêu cầu</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-200">
-              {query.data.items.map((request) => (
-                <tr key={request._id} className="hover:bg-zinc-50/70">
-                  <td className={revenueCell}>
-                    {admin && typeof request.authorId !== "string" && (
-                      <p className="mb-1.5 text-xs font-semibold text-zinc-800">
-                        {request.authorId?.displayName ||
-                          "Tài khoản đã xóa"}
-                      </p>
-                    )}
-                    <button
-                      title={request._id}
-                      onClick={() => setSelected(request._id)}
-                      className="font-mono text-xs font-semibold tracking-wide text-zinc-600 hover:text-sky-700"
-                    >
-                      #{request._id.slice(-8).toUpperCase()}
-                    </button>
-                  </td>
-                  <td
-                    className={`${revenueCell} whitespace-nowrap text-[11px] text-zinc-500`}
-                  >
-                    {dateTime(request.createdAt)}
-                  </td>
-                  <td
-                    className={`${revenueCell} whitespace-nowrap text-right text-xs text-zinc-600 tabular-nums`}
-                  >
-                    {coins(request.coinAmount)}
-                  </td>
-                  <td
-                    className={`${revenueCell} whitespace-nowrap text-right text-sm font-bold text-zinc-900 tabular-nums`}
-                  >
-                    {money(request.amount)}
-                  </td>
-                  <td className={revenueCell}>
-                    <WithdrawalBadge status={request.status} />
-                  </td>
-                  <td className={`${revenueCell} text-right`}>
-                    <button
-                      aria-label={`Xem yêu cầu ${request._id.slice(-8)}`}
-                      className="rounded-lg p-2 text-zinc-400 transition hover:bg-sky-50 hover:text-sky-700"
-                      onClick={() => setSelected(request._id)}
-                    >
-                      <RevenueIcon name="chevron" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {withdrawalListBody(query, admin, status, startDate, endDate, setSelected)}
       {!query.isPending && !query.isError && (
         <RevenuePagination
           page={query.data?.pagination.page ?? page}

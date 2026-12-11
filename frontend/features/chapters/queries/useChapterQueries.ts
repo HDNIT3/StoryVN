@@ -132,7 +132,11 @@ export function useUpdateChapter() {
     },
     onError: (err: unknown) => {
       const msg = getApiErrorMessage(err, "Cập nhật chương thất bại!");
-      toast.error(msg);
+      if (typeof err === "object" && err !== null && "statusCode" in err && err.statusCode === 409) {
+        toast.warning(msg, { duration: 8000 });
+      } else {
+        toast.error(msg);
+      }
     },
   });
 }
@@ -296,5 +300,18 @@ export function useChapterUnlockStatus(chapterId: string, enabled = true) {
     },
     enabled: Boolean(chapterId) && enabled,
     staleTime: 30 * 1000,
+  });
+}
+
+export function useBulkWithdrawChapters() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (chapterIds: string[]) => chapterService.bulkWithdrawChapters(chapterIds),
+    onSuccess: (res) => {
+      toast.success(res.message || "Đã rút yêu cầu duyệt");
+      queryClient.invalidateQueries({ queryKey: chapterKeys.all });
+      queryClient.invalidateQueries({ queryKey: storyKeys.all });
+    },
+    onError: (err: unknown) => toast.error(getApiErrorMessage(err, "Không thể rút yêu cầu duyệt")),
   });
 }

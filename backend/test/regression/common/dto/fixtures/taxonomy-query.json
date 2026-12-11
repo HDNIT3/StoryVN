@@ -1,0 +1,926 @@
+{
+  "QueryGenreDto": {
+    "metadata": {
+      "search": {
+        "type": "String",
+        "example": "tiên hiệp",
+        "description": "Từ khóa tìm kiếm theo tên hoặc slug thể loại",
+        "required": false
+      },
+      "isActive": {
+        "type": "Boolean",
+        "example": true,
+        "description": "Lọc theo trạng thái hoạt động (true/false)",
+        "required": false
+      },
+      "all": {
+        "type": "Boolean",
+        "example": false,
+        "description": "Nếu true sẽ trả về toàn bộ danh sách không phân trang",
+        "required": false
+      },
+      "sortBy": {
+        "type": "String",
+        "example": "createdAt",
+        "description": "Trường sắp xếp (createdAt, name, slug)",
+        "default": "createdAt",
+        "required": false
+      },
+      "sortOrder": {
+        "type": "String",
+        "example": "desc",
+        "description": "Thứ tự sắp xếp (asc hoặc desc)",
+        "default": "desc",
+        "required": false
+      },
+      "page": {
+        "type": "Number",
+        "default": 1,
+        "description": "Số trang (bắt đầu từ 1)",
+        "required": false
+      },
+      "limit": {
+        "type": "Number",
+        "default": 10,
+        "description": "Số bản ghi trên mỗi trang",
+        "required": false
+      }
+    },
+    "cases": [
+      {
+        "input": {},
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": true
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "isActive": true,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": true
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": true,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": false
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "isActive": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": false
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": "true"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "isActive": true,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": "true"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": true,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": "false"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "isActive": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": "false"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": "TRUE"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": "TRUE"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": ""
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": ""
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": "1"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": "1"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": 1
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": 1
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": 0
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": 0
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": null
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": null
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "search": " QA ",
+          "page": "2",
+          "limit": "25",
+          "sortBy": "name",
+          "sortOrder": "asc"
+        },
+        "value": {
+          "page": 2,
+          "limit": 25,
+          "search": " QA ",
+          "sortBy": "name",
+          "sortOrder": "asc"
+        },
+        "skip": 25,
+        "errors": []
+      },
+      {
+        "input": {
+          "search": 123,
+          "page": 0,
+          "limit": -1,
+          "sortBy": "wrong",
+          "sortOrder": "ASC"
+        },
+        "value": {
+          "page": 0,
+          "limit": -1,
+          "search": 123,
+          "sortBy": "wrong",
+          "sortOrder": "ASC"
+        },
+        "skip": 0,
+        "errors": [
+          {
+            "property": "limit",
+            "constraints": {
+              "min": "Limit tối thiểu là 1"
+            },
+            "value": -1
+          },
+          {
+            "property": "page",
+            "constraints": {
+              "min": "Page tối thiểu là 1"
+            },
+            "value": 0
+          },
+          {
+            "property": "search",
+            "constraints": {
+              "isString": "Từ khóa tìm kiếm phải là chuỗi"
+            },
+            "value": 123
+          },
+          {
+            "property": "sortBy",
+            "constraints": {
+              "isIn": "Trường sắp xếp không hợp lệ"
+            },
+            "value": "wrong"
+          },
+          {
+            "property": "sortOrder",
+            "constraints": {
+              "isIn": "Thứ tự sắp xếp phải là asc hoặc desc"
+            },
+            "value": "ASC"
+          }
+        ]
+      },
+      {
+        "input": {
+          "search": null,
+          "sortBy": null,
+          "sortOrder": null
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "search": null,
+          "sortBy": null,
+          "sortOrder": null
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "sortBy": "createdAt"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "sortBy": "updatedAt"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "updatedAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "sortBy": "slug"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "slug",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      }
+    ]
+  },
+  "QueryTagDto": {
+    "metadata": {
+      "search": {
+        "type": "String",
+        "example": "xuyên không",
+        "description": "Từ khóa tìm kiếm theo tên hoặc slug tag",
+        "required": false
+      },
+      "isActive": {
+        "type": "Boolean",
+        "example": true,
+        "description": "Lọc theo trạng thái hoạt động (true/false)",
+        "required": false
+      },
+      "all": {
+        "type": "Boolean",
+        "example": false,
+        "description": "Nếu true sẽ trả về toàn bộ danh sách không phân trang",
+        "required": false
+      },
+      "sortBy": {
+        "type": "String",
+        "example": "createdAt",
+        "description": "Trường sắp xếp (createdAt, name, slug)",
+        "default": "createdAt",
+        "required": false
+      },
+      "sortOrder": {
+        "type": "String",
+        "example": "desc",
+        "description": "Thứ tự sắp xếp (asc hoặc desc)",
+        "default": "desc",
+        "required": false
+      },
+      "page": {
+        "type": "Number",
+        "default": 1,
+        "description": "Số trang (bắt đầu từ 1)",
+        "required": false
+      },
+      "limit": {
+        "type": "Number",
+        "default": 10,
+        "description": "Số bản ghi trên mỗi trang",
+        "required": false
+      }
+    },
+    "cases": [
+      {
+        "input": {},
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": true
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "isActive": true,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": true
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": true,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": false
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "isActive": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": false
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": "true"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "isActive": true,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": "true"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": true,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": "false"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "isActive": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": "false"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": "TRUE"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": "TRUE"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": ""
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": ""
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": "1"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": "1"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": 1
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": 1
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": 0
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": 0
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "isActive": null
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "all": null
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "all": false,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "search": " QA ",
+          "page": "2",
+          "limit": "25",
+          "sortBy": "name",
+          "sortOrder": "asc"
+        },
+        "value": {
+          "page": 2,
+          "limit": 25,
+          "search": " QA ",
+          "sortBy": "name",
+          "sortOrder": "asc"
+        },
+        "skip": 25,
+        "errors": []
+      },
+      {
+        "input": {
+          "search": 123,
+          "page": 0,
+          "limit": -1,
+          "sortBy": "wrong",
+          "sortOrder": "ASC"
+        },
+        "value": {
+          "page": 0,
+          "limit": -1,
+          "search": 123,
+          "sortBy": "wrong",
+          "sortOrder": "ASC"
+        },
+        "skip": 0,
+        "errors": [
+          {
+            "property": "limit",
+            "constraints": {
+              "min": "Limit tối thiểu là 1"
+            },
+            "value": -1
+          },
+          {
+            "property": "page",
+            "constraints": {
+              "min": "Page tối thiểu là 1"
+            },
+            "value": 0
+          },
+          {
+            "property": "search",
+            "constraints": {
+              "isString": "Từ khóa tìm kiếm phải là chuỗi"
+            },
+            "value": 123
+          },
+          {
+            "property": "sortBy",
+            "constraints": {
+              "isIn": "Trường sắp xếp không hợp lệ"
+            },
+            "value": "wrong"
+          },
+          {
+            "property": "sortOrder",
+            "constraints": {
+              "isIn": "Thứ tự sắp xếp phải là asc hoặc desc"
+            },
+            "value": "ASC"
+          }
+        ]
+      },
+      {
+        "input": {
+          "search": null,
+          "sortBy": null,
+          "sortOrder": null
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "search": null,
+          "sortBy": null,
+          "sortOrder": null
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "sortBy": "createdAt"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "createdAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "sortBy": "updatedAt"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "updatedAt",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      },
+      {
+        "input": {
+          "sortBy": "slug"
+        },
+        "value": {
+          "page": 1,
+          "limit": 10,
+          "sortBy": "slug",
+          "sortOrder": "desc"
+        },
+        "skip": 0,
+        "errors": []
+      }
+    ]
+  }
+}

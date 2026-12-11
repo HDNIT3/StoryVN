@@ -63,6 +63,31 @@ function AuthorAvatarModal({ src, name }: { src?: string | null; name: string })
   );
 }
 
+function storyRevisionContent(story: AdminStoryItem) {
+  const pendingRevision = story.pendingRevision ?? null;
+  const isPendingRevisionReview = Boolean(
+    story.isPendingReview &&
+      pendingRevision &&
+      pendingRevision.status === "PENDING_REVIEW"
+  );
+
+  // Khi duyệt bản sửa: hiển thị nội dung của bản sửa thay vì bản đang phát hành
+  const displayTitle = isPendingRevisionReview
+    ? pendingRevision?.title || story.title
+    : story.title;
+  const displayCoverUrl = isPendingRevisionReview
+    ? pendingRevision?.coverUrl ?? story.coverUrl
+    : story.coverUrl;
+  const displayDescription = isPendingRevisionReview
+    ? pendingRevision?.description ?? story.description
+    : story.description;
+  const displayAuthorNote = isPendingRevisionReview
+    ? pendingRevision?.authorNote ?? story.authorNote
+    : story.authorNote;
+
+  return { isPendingRevisionReview, displayTitle, displayCoverUrl, displayDescription, displayAuthorNote };
+}
+
 export function StoryDetailModal({
   story,
   isOpen,
@@ -85,26 +110,7 @@ export function StoryDetailModal({
   const isPublished = story.status === "PUBLISHED";
   const isPrivate = story.visibility === "PRIVATE";
 
-  const pendingRevision = story.pendingRevision ?? null;
-  const isPendingRevisionReview = Boolean(
-    story.isPendingReview &&
-      pendingRevision &&
-      pendingRevision.status === "PENDING_REVIEW"
-  );
-
-  // Khi duyệt bản sửa: hiển thị nội dung của bản sửa thay vì bản đang phát hành
-  const displayTitle = isPendingRevisionReview
-    ? pendingRevision?.title || story.title
-    : story.title;
-  const displayCoverUrl = isPendingRevisionReview
-    ? pendingRevision?.coverUrl ?? story.coverUrl
-    : story.coverUrl;
-  const displayDescription = isPendingRevisionReview
-    ? pendingRevision?.description ?? story.description
-    : story.description;
-  const displayAuthorNote = isPendingRevisionReview
-    ? pendingRevision?.authorNote ?? story.authorNote
-    : story.authorNote;
+  const { isPendingRevisionReview, displayTitle, displayCoverUrl, displayDescription, displayAuthorNote } = storyRevisionContent(story);
 
   return (
     <div className="admin-dialog-overlay fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-5 bg-gray-950/50 animate-in fade-in duration-150">

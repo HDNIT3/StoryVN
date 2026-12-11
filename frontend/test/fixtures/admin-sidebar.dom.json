@@ -1,0 +1,238 @@
+{
+  "ADMIN/false/false": {
+    "sha256": "a8fe2bbad4720b521cc2ef6dac4deb49926df17df17cb63819e4e5a575f9c6e2",
+    "hrefs": [
+      "/quan-ly",
+      "/quan-ly/thong-ke-truyen",
+      "/quan-ly/dien-dan",
+      "/quan-ly/duyet-tac-gia",
+      "/quan-ly/truyen",
+      "/quan-ly/chuong",
+      "/quan-ly/binh-luan",
+      "/quan-ly/danh-gia",
+      "/quan-ly/bao-cao",
+      "/quan-ly/ho-tro",
+      "/quan-ly/the-loai",
+      "/quan-ly/the-tag",
+      "/quan-ly/media",
+      "/quan-ly/rut-tien",
+      "/quan-ly/nguoi-dung",
+      "/quan-ly/goi-nap",
+      "/quan-ly/giao-dich",
+      "/ho-so"
+    ]
+  },
+  "ADMIN/false/true": {
+    "sha256": "2382856e7d95a54311974bb2d5025a653316441459185fdf0e2ac9cfaa31771e",
+    "hrefs": [
+      "/quan-ly",
+      "/quan-ly/thong-ke-truyen",
+      "/quan-ly/dien-dan",
+      "/quan-ly/duyet-tac-gia",
+      "/quan-ly/truyen",
+      "/quan-ly/chuong",
+      "/quan-ly/binh-luan",
+      "/quan-ly/danh-gia",
+      "/quan-ly/bao-cao",
+      "/quan-ly/ho-tro",
+      "/quan-ly/the-loai",
+      "/quan-ly/the-tag",
+      "/quan-ly/media",
+      "/quan-ly/rut-tien",
+      "/quan-ly/nguoi-dung",
+      "/quan-ly/goi-nap",
+      "/quan-ly/giao-dich",
+      "/ho-so"
+    ]
+  },
+  "ADMIN/true/false": {
+    "sha256": "b4a742d6f7bf25e84b274320f388685951538050a21db07d6921e8af2e6f5c65",
+    "hrefs": [
+      "/quan-ly",
+      "/quan-ly/thong-ke-truyen",
+      "/quan-ly/dien-dan",
+      "/quan-ly/duyet-tac-gia",
+      "/quan-ly/truyen",
+      "/quan-ly/chuong",
+      "/quan-ly/binh-luan",
+      "/quan-ly/danh-gia",
+      "/quan-ly/bao-cao",
+      "/quan-ly/ho-tro",
+      "/quan-ly/the-loai",
+      "/quan-ly/the-tag",
+      "/quan-ly/media",
+      "/quan-ly/rut-tien",
+      "/quan-ly/nguoi-dung",
+      "/quan-ly/goi-nap",
+      "/quan-ly/giao-dich",
+      "/ho-so"
+    ]
+  },
+  "ADMIN/true/true": {
+    "sha256": "cfdd47cca473d1205185942718aa229f90c833aef1f29bddd2f1ed5a6fee8b4b",
+    "hrefs": [
+      "/quan-ly",
+      "/quan-ly/thong-ke-truyen",
+      "/quan-ly/dien-dan",
+      "/quan-ly/duyet-tac-gia",
+      "/quan-ly/truyen",
+      "/quan-ly/chuong",
+      "/quan-ly/binh-luan",
+      "/quan-ly/danh-gia",
+      "/quan-ly/bao-cao",
+      "/quan-ly/ho-tro",
+      "/quan-ly/the-loai",
+      "/quan-ly/the-tag",
+      "/quan-ly/media",
+      "/quan-ly/rut-tien",
+      "/quan-ly/nguoi-dung",
+      "/quan-ly/goi-nap",
+      "/quan-ly/giao-dich",
+      "/ho-so"
+    ]
+  },
+  "MANAGER/false/false": {
+    "sha256": "fc84f4cde465bdc03a6d83f4c1d29babd5c5887106d8c7227098246120ffef7f",
+    "hrefs": [
+      "/quan-ly",
+      "/quan-ly/dien-dan",
+      "/quan-ly/duyet-tac-gia",
+      "/quan-ly/truyen",
+      "/quan-ly/chuong",
+      "/quan-ly/binh-luan",
+      "/quan-ly/danh-gia",
+      "/quan-ly/bao-cao",
+      "/quan-ly/ho-tro",
+      "/quan-ly/the-loai",
+      "/quan-ly/the-tag",
+      "/quan-ly/rut-tien",
+      "/ho-so"
+    ]
+  },
+  "MANAGER/false/true": {
+    "sha256": "6097152885567b3a527e176833b953dd58dbe5f4a93f1bd682279565c04aa7e5",
+    "hrefs": [
+      "/quan-ly",
+      "/quan-ly/dien-dan",
+      "/quan-ly/duyet-tac-gia",
+      "/quan-ly/truyen",
+      "/quan-ly/chuong",
+      "/quan-ly/binh-luan",
+      "/quan-ly/danh-gia",
+      "/quan-ly/bao-cao",
+      "/quan-ly/ho-tro",
+      "/quan-ly/the-loai",
+      "/quan-ly/the-tag",
+      "/quan-ly/rut-tien",
+      "/ho-so"
+    ]
+  },
+  "MANAGER/true/false": {
+    "sha256": "ab0973a5ce6e638283a8af195ac37b94b119ad7e06d46ba5b004ba4ddbe224a3",
+    "hrefs": [
+      "/quan-ly",
+      "/quan-ly/dien-dan",
+      "/quan-ly/duyet-tac-gia",
+      "/quan-ly/truyen",
+      "/quan-ly/chuong",
+      "/quan-ly/binh-luan",
+      "/quan-ly/danh-gia",
+      "/quan-ly/bao-cao",
+      "/quan-ly/ho-tro",
+      "/quan-ly/the-loai",
+      "/quan-ly/the-tag",
+      "/quan-ly/rut-tien",
+      "/ho-so"
+    ]
+  },
+  "MANAGER/true/true": {
+    "sha256": "27367b1270b733741cbef74ce98738def86ab9227a8a0eebe95633c51fccbb03",
+    "hrefs": [
+      "/quan-ly",
+      "/quan-ly/dien-dan",
+      "/quan-ly/duyet-tac-gia",
+      "/quan-ly/truyen",
+      "/quan-ly/chuong",
+      "/quan-ly/binh-luan",
+      "/quan-ly/danh-gia",
+      "/quan-ly/bao-cao",
+      "/quan-ly/ho-tro",
+      "/quan-ly/the-loai",
+      "/quan-ly/the-tag",
+      "/quan-ly/rut-tien",
+      "/ho-so"
+    ]
+  },
+  "USER/false/false": {
+    "sha256": "ad19594217f0e009f650e97b4094a27466847c1b80e991e8b8a60adea8611707",
+    "hrefs": [
+      "/ho-so"
+    ]
+  },
+  "USER/false/true": {
+    "sha256": "1fddbddbc53fb5506031e598dd053c3ad0a0593aea04ea3a0a259fc8ce2b8a16",
+    "hrefs": [
+      "/ho-so"
+    ]
+  },
+  "USER/true/false": {
+    "sha256": "1e729867530d3348997dcc9acfda05cb6ff511a96516e9d58b3b7d92d701d4d3",
+    "hrefs": [
+      "/ho-so"
+    ]
+  },
+  "USER/true/true": {
+    "sha256": "bae75fc0d644d5d63e29ccab5f0e2c4cbe7307ba8eb66abcb33b579616ffcd26",
+    "hrefs": [
+      "/ho-so"
+    ]
+  },
+  "AUTHOR/false/false": {
+    "sha256": "ad19594217f0e009f650e97b4094a27466847c1b80e991e8b8a60adea8611707",
+    "hrefs": [
+      "/ho-so"
+    ]
+  },
+  "AUTHOR/false/true": {
+    "sha256": "1fddbddbc53fb5506031e598dd053c3ad0a0593aea04ea3a0a259fc8ce2b8a16",
+    "hrefs": [
+      "/ho-so"
+    ]
+  },
+  "AUTHOR/true/false": {
+    "sha256": "1e729867530d3348997dcc9acfda05cb6ff511a96516e9d58b3b7d92d701d4d3",
+    "hrefs": [
+      "/ho-so"
+    ]
+  },
+  "AUTHOR/true/true": {
+    "sha256": "bae75fc0d644d5d63e29ccab5f0e2c4cbe7307ba8eb66abcb33b579616ffcd26",
+    "hrefs": [
+      "/ho-so"
+    ]
+  },
+  "null/false/false": {
+    "sha256": "ad19594217f0e009f650e97b4094a27466847c1b80e991e8b8a60adea8611707",
+    "hrefs": [
+      "/ho-so"
+    ]
+  },
+  "null/false/true": {
+    "sha256": "1fddbddbc53fb5506031e598dd053c3ad0a0593aea04ea3a0a259fc8ce2b8a16",
+    "hrefs": [
+      "/ho-so"
+    ]
+  },
+  "null/true/false": {
+    "sha256": "1e729867530d3348997dcc9acfda05cb6ff511a96516e9d58b3b7d92d701d4d3",
+    "hrefs": [
+      "/ho-so"
+    ]
+  },
+  "null/true/true": {
+    "sha256": "bae75fc0d644d5d63e29ccab5f0e2c4cbe7307ba8eb66abcb33b579616ffcd26",
+    "hrefs": [
+      "/ho-so"
+    ]
+  }
+}

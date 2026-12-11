@@ -13,7 +13,7 @@ export enum ChapterStatus {
 
 /**
  * Ảnh chụp các field nội dung được kiểm duyệt.
- * Không chứa chapterNumber/scheduledAt (không sửa sau khi publish), status, wordCount.
+ * Không chứa chapterNumber (không sửa sau khi publish), status, wordCount.
  */
 @Schema({ _id: false })
 export class ChapterRevisionSnapshot {
@@ -161,19 +161,6 @@ export class Chapter {
   viewCount: number;
 
   /**
-   * Thời điểm chương hiển thị cho độc giả.
-   * - Khi admin duyệt mà tác giả không đặt lịch: scheduledAt = now (hiện ngay).
-   * - Khi admin duyệt mà tác giả có đặt lịch: scheduledAt = ngày tác giả chọn.
-   * - Reader filter: status = PUBLISHED AND scheduledAt <= now.
-   */
-  @Prop({
-    type: Date,
-    default: null,
-    index: true,
-  })
-  scheduledAt?: Date | null;
-
-  /**
    * Thời điểm thực tế chương được phát hành công khai cho độc giả.
    */
   @Prop({
@@ -231,5 +218,5 @@ ChapterSchema.index({ storyId: 1, chapterNumber: 1 }, { unique: true });
 // Index phục vụ lọc trạng thái và sắp xếp theo truyện
 ChapterSchema.index({ storyId: 1, status: 1, chapterNumber: 1 });
 ChapterSchema.index({ storyId: 1, createdAt: -1 });
-ChapterSchema.index({ status: 1, notifyFollowersPending: 1, scheduledAt: 1 });
+ChapterSchema.index({ status: 1, notifyFollowersPending: 1 });
 ChapterSchema.index({ 'revisions.status': 1 });

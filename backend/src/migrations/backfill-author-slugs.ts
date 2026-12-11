@@ -1,4 +1,5 @@
 import mongoose, { Types } from 'mongoose';
+import type { Collection } from 'mongoose';
 import { authorSlugBase } from '../modules/users/author-slug.js';
 
 interface AuthorProfile {
@@ -10,6 +11,34 @@ interface AuthorProfile {
 const missingSlug = {
   $or: [{ slug: null }, { slug: /^\s*$/ }],
 };
+
+async function writeSlug(profiles: Collection<AuthorProfile>, profile: AuthorProfile, slug: string): Promise<'assigned' | 'skipped' | 'collision'> {
+  try {
+    const result = await profiles.updateOne({ _id: profile._id, ...missingSlug }, { $set: { slug } });
+    return result.modifiedCount === 0 ? 'skipped' : 'assigned';
+  } catch (error) {
+    const duplicate = error as { code?: number; keyPattern?: { slug?: number } };
+    if (duplicate.code !== 11000 || !duplicate.keyPattern?.slug) throw error;
+    return 'collision';
+  }
+}
+
+async function assignCandidate(profiles: Collection<AuthorProfile>, profile: AuthorProfile, occupied: Set<string>, apply: boolean): Promise<boolean> {
+  const base = authorSlugBase(profile.penName ?? '');
+  for (let suffix = 1; ; suffix++) {
+    const slug = suffix === 1 ? base : `${base}-${suffix}`;
+    if (occupied.has(slug)) continue;
+    const result = apply ? await writeSlug(profiles, profile, slug) : 'assigned';
+    if (result === 'skipped') return false;
+    if (result === 'collision') {
+      occupied.add(slug);
+      continue;
+    }
+    occupied.add(slug);
+    console.log(`${String(profile._id)} → ${slug}`);
+    return true;
+  }
+}
 
 async function backfillAuthorSlugs(uri: string, apply: boolean) {
   const connection = await mongoose.createConnection(uri, { autoIndex: false }).asPromise();
@@ -28,34 +57,8 @@ async function backfillAuthorSlugs(uri: string, apply: boolean) {
     let assigned = 0;
     let skipped = 0;
     for await (const profile of candidates) {
-      const base = authorSlugBase(profile.penName ?? '');
-      for (let suffix = 1; ; suffix++) {
-        const slug = suffix === 1 ? base : `${base}-${suffix}`;
-        if (occupied.has(slug)) continue;
-
-        if (apply) {
-          try {
-            const result = await profiles.updateOne(
-              { _id: profile._id, ...missingSlug },
-              { $set: { slug } },
-            );
-            if (result.modifiedCount === 0) {
-              skipped++;
-              break;
-            }
-          } catch (error) {
-            const duplicate = error as { code?: number; keyPattern?: { slug?: number } };
-            if (duplicate.code !== 11000 || !duplicate.keyPattern?.slug) throw error;
-            occupied.add(slug);
-            continue;
-          }
-        }
-
-        occupied.add(slug);
-        assigned++;
-        console.log(`${profile._id} → ${slug}`);
-        break;
-      }
+      if (await assignCandidate(profiles, profile, occupied, apply)) assigned++;
+      else skipped++;
     }
 
     console.log(`${apply ? 'Đã cập nhật' : 'Dự kiến cập nhật'} slug cho ${assigned} hồ sơ.`);

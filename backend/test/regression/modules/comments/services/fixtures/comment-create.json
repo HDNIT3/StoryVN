@@ -1,0 +1,1060 @@
+{
+  "story": {
+    "result": {
+      "_id": "000000000000000000000009",
+      "content": "QA content",
+      "userId": {
+        "_id": "000000000000000000000004",
+        "displayName": "QA user"
+      },
+      "isStoryAuthor": true
+    },
+    "events": [
+      {
+        "name": "create",
+        "data": {
+          "userId": "000000000000000000000004",
+          "storyId": "000000000000000000000001",
+          "forumPostId": null,
+          "chapterId": null,
+          "parentId": null,
+          "replyToUserId": null,
+          "content": "QA content",
+          "status": "VISIBLE",
+          "replyCount": 0
+        }
+      },
+      {
+        "name": "story-count",
+        "args": [
+          "000000000000000000000001",
+          {
+            "$inc": {
+              "stats.commentCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "story-notification",
+        "args": [
+          "000000000000000000000004",
+          {
+            "_id": "000000000000000000000001",
+            "authorId": "000000000000000000000004",
+            "status": "PUBLISHED",
+            "title": "QA",
+            "visibility": "PUBLIC"
+          },
+          {
+            "_id": "000000000000000000000009",
+            "userId": "000000000000000000000004",
+            "storyId": "000000000000000000000001",
+            "forumPostId": null,
+            "chapterId": null,
+            "parentId": null,
+            "replyToUserId": null,
+            "content": "QA content",
+            "status": "VISIBLE",
+            "replyCount": 0
+          },
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "forum": {
+    "result": {
+      "_id": "000000000000000000000009",
+      "content": "QA content",
+      "userId": {
+        "_id": "000000000000000000000004",
+        "displayName": "QA user"
+      },
+      "isStoryAuthor": true
+    },
+    "events": [
+      {
+        "name": "create",
+        "data": {
+          "userId": "000000000000000000000004",
+          "storyId": null,
+          "forumPostId": "000000000000000000000002",
+          "chapterId": null,
+          "parentId": null,
+          "replyToUserId": null,
+          "content": "QA content",
+          "status": "VISIBLE",
+          "replyCount": 0
+        }
+      },
+      {
+        "name": "forum-count",
+        "args": [
+          "000000000000000000000002",
+          {
+            "$inc": {
+              "commentCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "forum-notification",
+        "args": [
+          "000000000000000000000004",
+          {
+            "_id": "000000000000000000000002",
+            "userId": "000000000000000000000004",
+            "status": "VISIBLE",
+            "title": "QA forum"
+          },
+          {
+            "_id": "000000000000000000000009",
+            "userId": "000000000000000000000004",
+            "storyId": null,
+            "forumPostId": "000000000000000000000002",
+            "chapterId": null,
+            "parentId": null,
+            "replyToUserId": null,
+            "content": "QA content",
+            "status": "VISIBLE",
+            "replyCount": 0
+          },
+          null
+        ]
+      }
+    ]
+  },
+  "both-targets-use-story": {
+    "result": {
+      "_id": "000000000000000000000009",
+      "content": "QA content",
+      "userId": {
+        "_id": "000000000000000000000004",
+        "displayName": "QA user"
+      },
+      "isStoryAuthor": true
+    },
+    "events": [
+      {
+        "name": "create",
+        "data": {
+          "userId": "000000000000000000000004",
+          "storyId": "000000000000000000000001",
+          "forumPostId": null,
+          "chapterId": null,
+          "parentId": null,
+          "replyToUserId": null,
+          "content": "QA content",
+          "status": "VISIBLE",
+          "replyCount": 0
+        }
+      },
+      {
+        "name": "story-count",
+        "args": [
+          "000000000000000000000001",
+          {
+            "$inc": {
+              "stats.commentCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "story-notification",
+        "args": [
+          "000000000000000000000004",
+          {
+            "_id": "000000000000000000000001",
+            "authorId": "000000000000000000000004",
+            "status": "PUBLISHED",
+            "title": "QA",
+            "visibility": "PUBLIC"
+          },
+          {
+            "_id": "000000000000000000000009",
+            "userId": "000000000000000000000004",
+            "storyId": "000000000000000000000001",
+            "forumPostId": null,
+            "chapterId": null,
+            "parentId": null,
+            "replyToUserId": null,
+            "content": "QA content",
+            "status": "VISIBLE",
+            "replyCount": 0
+          },
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "no-target": {
+    "status": 400,
+    "response": {
+      "message": "Phải cung cấp ID tác phẩm hoặc ID bài viết",
+      "error": "Bad Request",
+      "statusCode": 400
+    },
+    "events": []
+  },
+  "invalid-story": {
+    "status": 400,
+    "response": {
+      "message": "ID tác phẩm không hợp lệ",
+      "error": "Bad Request",
+      "statusCode": 400
+    },
+    "events": []
+  },
+  "missing-story": {
+    "status": 404,
+    "response": {
+      "message": "Không tìm thấy tác phẩm",
+      "error": "Not Found",
+      "statusCode": 404
+    },
+    "events": []
+  },
+  "draft-story": {
+    "status": 400,
+    "response": {
+      "error": "STORY_NOT_PUBLISHED",
+      "message": "Chỉ có thể thao tác trên tác phẩm đã phát hành"
+    },
+    "events": []
+  },
+  "private-story-current-behavior": {
+    "result": {
+      "_id": "000000000000000000000009",
+      "content": "QA content",
+      "userId": {
+        "_id": "000000000000000000000004",
+        "displayName": "QA user"
+      },
+      "isStoryAuthor": true
+    },
+    "events": [
+      {
+        "name": "create",
+        "data": {
+          "userId": "000000000000000000000004",
+          "storyId": "000000000000000000000001",
+          "forumPostId": null,
+          "chapterId": null,
+          "parentId": null,
+          "replyToUserId": null,
+          "content": "QA content",
+          "status": "VISIBLE",
+          "replyCount": 0
+        }
+      },
+      {
+        "name": "story-count",
+        "args": [
+          "000000000000000000000001",
+          {
+            "$inc": {
+              "stats.commentCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "story-notification",
+        "args": [
+          "000000000000000000000004",
+          {
+            "_id": "000000000000000000000001",
+            "authorId": "000000000000000000000004",
+            "status": "PUBLISHED",
+            "title": "QA",
+            "visibility": "PRIVATE",
+            "hiddenByModerator": true
+          },
+          {
+            "_id": "000000000000000000000009",
+            "userId": "000000000000000000000004",
+            "storyId": "000000000000000000000001",
+            "forumPostId": null,
+            "chapterId": null,
+            "parentId": null,
+            "replyToUserId": null,
+            "content": "QA content",
+            "status": "VISIBLE",
+            "replyCount": 0
+          },
+          null,
+          null
+        ]
+      }
+    ]
+  },
+  "invalid-forum": {
+    "status": 400,
+    "response": {
+      "message": "ID bài viết không hợp lệ",
+      "error": "Bad Request",
+      "statusCode": 400
+    },
+    "events": []
+  },
+  "missing-forum": {
+    "status": 404,
+    "response": {
+      "message": "Không tìm thấy bài viết hoặc bài viết chưa được duyệt",
+      "error": "Not Found",
+      "statusCode": 404
+    },
+    "events": []
+  },
+  "hidden-forum": {
+    "status": 404,
+    "response": {
+      "message": "Không tìm thấy bài viết hoặc bài viết chưa được duyệt",
+      "error": "Not Found",
+      "statusCode": 404
+    },
+    "events": []
+  },
+  "optional-forum-model-absent": {
+    "result": {
+      "_id": "000000000000000000000009",
+      "content": "QA content",
+      "userId": {
+        "_id": "000000000000000000000004",
+        "displayName": "QA user"
+      },
+      "isStoryAuthor": false
+    },
+    "events": [
+      {
+        "name": "create",
+        "data": {
+          "userId": "000000000000000000000004",
+          "storyId": null,
+          "forumPostId": "000000000000000000000002",
+          "chapterId": null,
+          "parentId": null,
+          "replyToUserId": null,
+          "content": "QA content",
+          "status": "VISIBLE",
+          "replyCount": 0
+        }
+      }
+    ]
+  },
+  "chapter": {
+    "result": {
+      "_id": "000000000000000000000009",
+      "content": "QA content",
+      "userId": {
+        "_id": "000000000000000000000004",
+        "displayName": "QA user"
+      },
+      "isStoryAuthor": true
+    },
+    "events": [
+      {
+        "name": "create",
+        "data": {
+          "userId": "000000000000000000000004",
+          "storyId": "000000000000000000000001",
+          "forumPostId": null,
+          "chapterId": "000000000000000000000003",
+          "parentId": null,
+          "replyToUserId": null,
+          "content": "QA content",
+          "status": "VISIBLE",
+          "replyCount": 0
+        }
+      },
+      {
+        "name": "story-count",
+        "args": [
+          "000000000000000000000001",
+          {
+            "$inc": {
+              "stats.commentCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "story-notification",
+        "args": [
+          "000000000000000000000004",
+          {
+            "_id": "000000000000000000000001",
+            "authorId": "000000000000000000000004",
+            "status": "PUBLISHED",
+            "title": "QA",
+            "visibility": "PUBLIC"
+          },
+          {
+            "_id": "000000000000000000000009",
+            "userId": "000000000000000000000004",
+            "storyId": "000000000000000000000001",
+            "forumPostId": null,
+            "chapterId": "000000000000000000000003",
+            "parentId": null,
+            "replyToUserId": null,
+            "content": "QA content",
+            "status": "VISIBLE",
+            "replyCount": 0
+          },
+          null,
+          "000000000000000000000003"
+        ]
+      }
+    ]
+  },
+  "chapter-on-forum": {
+    "status": 400,
+    "response": {
+      "message": "Bình luận chương phải thuộc một tác phẩm",
+      "error": "Bad Request",
+      "statusCode": 400
+    },
+    "events": []
+  },
+  "invalid-chapter": {
+    "status": 400,
+    "response": {
+      "message": "ID chương không hợp lệ",
+      "error": "Bad Request",
+      "statusCode": 400
+    },
+    "events": []
+  },
+  "missing-chapter": {
+    "status": 404,
+    "response": {
+      "message": "Không tìm thấy chương trong tác phẩm này",
+      "error": "Not Found",
+      "statusCode": 404
+    },
+    "events": []
+  },
+  "foreign-chapter": {
+    "status": 404,
+    "response": {
+      "message": "Không tìm thấy chương trong tác phẩm này",
+      "error": "Not Found",
+      "statusCode": 404
+    },
+    "events": []
+  },
+  "draft-chapter": {
+    "status": 400,
+    "response": {
+      "error": "CHAPTER_NOT_PUBLISHED",
+      "message": "Chỉ có thể bình luận trên chương đã phát hành"
+    },
+    "events": []
+  },
+  "future-chapter": {
+    "status": 400,
+    "response": {
+      "error": "CHAPTER_NOT_PUBLISHED",
+      "message": "Chỉ có thể bình luận trên chương đã phát hành"
+    },
+    "events": []
+  },
+  "released-now": {
+    "result": {
+      "_id": "000000000000000000000009",
+      "content": "QA content",
+      "userId": {
+        "_id": "000000000000000000000004",
+        "displayName": "QA user"
+      },
+      "isStoryAuthor": true
+    },
+    "events": [
+      {
+        "name": "create",
+        "data": {
+          "userId": "000000000000000000000004",
+          "storyId": "000000000000000000000001",
+          "forumPostId": null,
+          "chapterId": "000000000000000000000003",
+          "parentId": null,
+          "replyToUserId": null,
+          "content": "QA content",
+          "status": "VISIBLE",
+          "replyCount": 0
+        }
+      },
+      {
+        "name": "story-count",
+        "args": [
+          "000000000000000000000001",
+          {
+            "$inc": {
+              "stats.commentCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "story-notification",
+        "args": [
+          "000000000000000000000004",
+          {
+            "_id": "000000000000000000000001",
+            "authorId": "000000000000000000000004",
+            "status": "PUBLISHED",
+            "title": "QA",
+            "visibility": "PUBLIC"
+          },
+          {
+            "_id": "000000000000000000000009",
+            "userId": "000000000000000000000004",
+            "storyId": "000000000000000000000001",
+            "forumPostId": null,
+            "chapterId": "000000000000000000000003",
+            "parentId": null,
+            "replyToUserId": null,
+            "content": "QA content",
+            "status": "VISIBLE",
+            "replyCount": 0
+          },
+          null,
+          "000000000000000000000003"
+        ]
+      }
+    ]
+  },
+  "reply": {
+    "result": {
+      "_id": "000000000000000000000009",
+      "content": "QA content",
+      "userId": {
+        "_id": "000000000000000000000004",
+        "displayName": "QA user"
+      },
+      "isStoryAuthor": true
+    },
+    "events": [
+      {
+        "name": "create",
+        "data": {
+          "userId": "000000000000000000000004",
+          "storyId": "000000000000000000000001",
+          "forumPostId": null,
+          "chapterId": null,
+          "parentId": "000000000000000000000005",
+          "replyToUserId": null,
+          "content": "QA content",
+          "status": "VISIBLE",
+          "replyCount": 0
+        }
+      },
+      {
+        "name": "story-count",
+        "args": [
+          "000000000000000000000001",
+          {
+            "$inc": {
+              "stats.commentCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "reply-count",
+        "args": [
+          "000000000000000000000005",
+          {
+            "$inc": {
+              "replyCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "story-notification",
+        "args": [
+          "000000000000000000000004",
+          {
+            "_id": "000000000000000000000001",
+            "authorId": "000000000000000000000004",
+            "status": "PUBLISHED",
+            "title": "QA",
+            "visibility": "PUBLIC"
+          },
+          {
+            "_id": "000000000000000000000009",
+            "userId": "000000000000000000000004",
+            "storyId": "000000000000000000000001",
+            "forumPostId": null,
+            "chapterId": null,
+            "parentId": "000000000000000000000005",
+            "replyToUserId": null,
+            "content": "QA content",
+            "status": "VISIBLE",
+            "replyCount": 0
+          },
+          {
+            "_id": "000000000000000000000005",
+            "storyId": "000000000000000000000001",
+            "forumPostId": "000000000000000000000002",
+            "status": "VISIBLE",
+            "userId": "000000000000000000000006",
+            "parentId": null
+          },
+          null
+        ]
+      }
+    ]
+  },
+  "forum-reply": {
+    "result": {
+      "_id": "000000000000000000000009",
+      "content": "QA content",
+      "userId": {
+        "_id": "000000000000000000000004",
+        "displayName": "QA user"
+      },
+      "isStoryAuthor": true
+    },
+    "events": [
+      {
+        "name": "create",
+        "data": {
+          "userId": "000000000000000000000004",
+          "storyId": null,
+          "forumPostId": "000000000000000000000002",
+          "chapterId": null,
+          "parentId": "000000000000000000000005",
+          "replyToUserId": null,
+          "content": "QA content",
+          "status": "VISIBLE",
+          "replyCount": 0
+        }
+      },
+      {
+        "name": "forum-count",
+        "args": [
+          "000000000000000000000002",
+          {
+            "$inc": {
+              "commentCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "reply-count",
+        "args": [
+          "000000000000000000000005",
+          {
+            "$inc": {
+              "replyCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "forum-notification",
+        "args": [
+          "000000000000000000000004",
+          {
+            "_id": "000000000000000000000002",
+            "userId": "000000000000000000000004",
+            "status": "VISIBLE",
+            "title": "QA forum"
+          },
+          {
+            "_id": "000000000000000000000009",
+            "userId": "000000000000000000000004",
+            "storyId": null,
+            "forumPostId": "000000000000000000000002",
+            "chapterId": null,
+            "parentId": "000000000000000000000005",
+            "replyToUserId": null,
+            "content": "QA content",
+            "status": "VISIBLE",
+            "replyCount": 0
+          },
+          {
+            "_id": "000000000000000000000005",
+            "storyId": "000000000000000000000001",
+            "forumPostId": "000000000000000000000002",
+            "status": "VISIBLE",
+            "userId": "000000000000000000000006",
+            "parentId": null
+          }
+        ]
+      }
+    ]
+  },
+  "hidden-parent-current-behavior": {
+    "result": {
+      "_id": "000000000000000000000009",
+      "content": "QA content",
+      "userId": {
+        "_id": "000000000000000000000004",
+        "displayName": "QA user"
+      },
+      "isStoryAuthor": true
+    },
+    "events": [
+      {
+        "name": "create",
+        "data": {
+          "userId": "000000000000000000000004",
+          "storyId": "000000000000000000000001",
+          "forumPostId": null,
+          "chapterId": null,
+          "parentId": "000000000000000000000005",
+          "replyToUserId": null,
+          "content": "QA content",
+          "status": "VISIBLE",
+          "replyCount": 0
+        }
+      },
+      {
+        "name": "story-count",
+        "args": [
+          "000000000000000000000001",
+          {
+            "$inc": {
+              "stats.commentCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "reply-count",
+        "args": [
+          "000000000000000000000005",
+          {
+            "$inc": {
+              "replyCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "story-notification",
+        "args": [
+          "000000000000000000000004",
+          {
+            "_id": "000000000000000000000001",
+            "authorId": "000000000000000000000004",
+            "status": "PUBLISHED",
+            "title": "QA",
+            "visibility": "PUBLIC"
+          },
+          {
+            "_id": "000000000000000000000009",
+            "userId": "000000000000000000000004",
+            "storyId": "000000000000000000000001",
+            "forumPostId": null,
+            "chapterId": null,
+            "parentId": "000000000000000000000005",
+            "replyToUserId": null,
+            "content": "QA content",
+            "status": "VISIBLE",
+            "replyCount": 0
+          },
+          {
+            "_id": "000000000000000000000005",
+            "storyId": "000000000000000000000001",
+            "forumPostId": "000000000000000000000002",
+            "status": "HIDDEN",
+            "userId": "000000000000000000000006",
+            "parentId": null
+          },
+          null
+        ]
+      }
+    ]
+  },
+  "invalid-parent": {
+    "status": 400,
+    "response": {
+      "message": "ID bình luận cha không hợp lệ",
+      "error": "Bad Request",
+      "statusCode": 400
+    },
+    "events": []
+  },
+  "missing-parent": {
+    "status": 404,
+    "response": {
+      "error": "PARENT_COMMENT_NOT_FOUND",
+      "message": "Không tìm thấy bình luận cha để phản hồi"
+    },
+    "events": []
+  },
+  "deleted-parent": {
+    "status": 404,
+    "response": {
+      "error": "PARENT_COMMENT_NOT_FOUND",
+      "message": "Không tìm thấy bình luận cha để phản hồi"
+    },
+    "events": []
+  },
+  "foreign-story-parent": {
+    "status": 400,
+    "response": {
+      "error": "INVALID_COMMENT_PARENT",
+      "message": "Bình luận cha không thuộc tác phẩm hoặc chương này"
+    },
+    "events": []
+  },
+  "foreign-post-parent": {
+    "status": 400,
+    "response": {
+      "error": "INVALID_COMMENT_PARENT",
+      "message": "Bình luận cha không thuộc tác phẩm hoặc chương này"
+    },
+    "events": []
+  },
+  "child-reply": {
+    "result": {
+      "_id": "000000000000000000000009",
+      "content": "QA content",
+      "userId": {
+        "_id": "000000000000000000000004",
+        "displayName": "QA user"
+      },
+      "isStoryAuthor": true
+    },
+    "events": [
+      {
+        "name": "create",
+        "data": {
+          "userId": "000000000000000000000004",
+          "storyId": "000000000000000000000001",
+          "forumPostId": null,
+          "chapterId": null,
+          "parentId": "000000000000000000000007",
+          "replyToUserId": "000000000000000000000006",
+          "content": "QA content",
+          "status": "VISIBLE",
+          "replyCount": 0
+        }
+      },
+      {
+        "name": "story-count",
+        "args": [
+          "000000000000000000000001",
+          {
+            "$inc": {
+              "stats.commentCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "reply-count",
+        "args": [
+          "000000000000000000000007",
+          {
+            "$inc": {
+              "replyCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "story-notification",
+        "args": [
+          "000000000000000000000004",
+          {
+            "_id": "000000000000000000000001",
+            "authorId": "000000000000000000000004",
+            "status": "PUBLISHED",
+            "title": "QA",
+            "visibility": "PUBLIC"
+          },
+          {
+            "_id": "000000000000000000000009",
+            "userId": "000000000000000000000004",
+            "storyId": "000000000000000000000001",
+            "forumPostId": null,
+            "chapterId": null,
+            "parentId": "000000000000000000000007",
+            "replyToUserId": "000000000000000000000006",
+            "content": "QA content",
+            "status": "VISIBLE",
+            "replyCount": 0
+          },
+          {
+            "_id": "000000000000000000000005",
+            "storyId": "000000000000000000000001",
+            "forumPostId": "000000000000000000000002",
+            "status": "VISIBLE",
+            "userId": "000000000000000000000006",
+            "parentId": "000000000000000000000007"
+          },
+          null
+        ]
+      }
+    ]
+  },
+  "child-reply-explicit-user": {
+    "result": {
+      "_id": "000000000000000000000009",
+      "content": "QA content",
+      "userId": {
+        "_id": "000000000000000000000004",
+        "displayName": "QA user"
+      },
+      "isStoryAuthor": true
+    },
+    "events": [
+      {
+        "name": "create",
+        "data": {
+          "userId": "000000000000000000000004",
+          "storyId": "000000000000000000000001",
+          "forumPostId": null,
+          "chapterId": null,
+          "parentId": "000000000000000000000007",
+          "replyToUserId": "000000000000000000000008",
+          "content": "QA content",
+          "status": "VISIBLE",
+          "replyCount": 0
+        }
+      },
+      {
+        "name": "story-count",
+        "args": [
+          "000000000000000000000001",
+          {
+            "$inc": {
+              "stats.commentCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "reply-count",
+        "args": [
+          "000000000000000000000007",
+          {
+            "$inc": {
+              "replyCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "story-notification",
+        "args": [
+          "000000000000000000000004",
+          {
+            "_id": "000000000000000000000001",
+            "authorId": "000000000000000000000004",
+            "status": "PUBLISHED",
+            "title": "QA",
+            "visibility": "PUBLIC"
+          },
+          {
+            "_id": "000000000000000000000009",
+            "userId": "000000000000000000000004",
+            "storyId": "000000000000000000000001",
+            "forumPostId": null,
+            "chapterId": null,
+            "parentId": "000000000000000000000007",
+            "replyToUserId": "000000000000000000000008",
+            "content": "QA content",
+            "status": "VISIBLE",
+            "replyCount": 0
+          },
+          {
+            "_id": "000000000000000000000005",
+            "storyId": "000000000000000000000001",
+            "forumPostId": "000000000000000000000002",
+            "status": "VISIBLE",
+            "userId": "000000000000000000000006",
+            "parentId": "000000000000000000000007"
+          },
+          null
+        ]
+      }
+    ]
+  },
+  "invalid-reply-user": {
+    "status": 400,
+    "response": {
+      "message": "ID người dùng được trả lời không hợp lệ",
+      "error": "Bad Request",
+      "statusCode": 400
+    },
+    "events": []
+  },
+  "explicit-user-without-parent": {
+    "result": {
+      "_id": "000000000000000000000009",
+      "content": "QA content",
+      "userId": {
+        "_id": "000000000000000000000004",
+        "displayName": "QA user"
+      },
+      "isStoryAuthor": true
+    },
+    "events": [
+      {
+        "name": "create",
+        "data": {
+          "userId": "000000000000000000000004",
+          "storyId": "000000000000000000000001",
+          "forumPostId": null,
+          "chapterId": null,
+          "parentId": null,
+          "replyToUserId": "000000000000000000000008",
+          "content": "QA content",
+          "status": "VISIBLE",
+          "replyCount": 0
+        }
+      },
+      {
+        "name": "story-count",
+        "args": [
+          "000000000000000000000001",
+          {
+            "$inc": {
+              "stats.commentCount": 1
+            }
+          }
+        ]
+      },
+      {
+        "name": "story-notification",
+        "args": [
+          "000000000000000000000004",
+          {
+            "_id": "000000000000000000000001",
+            "authorId": "000000000000000000000004",
+            "status": "PUBLISHED",
+            "title": "QA",
+            "visibility": "PUBLIC"
+          },
+          {
+            "_id": "000000000000000000000009",
+            "userId": "000000000000000000000004",
+            "storyId": "000000000000000000000001",
+            "forumPostId": null,
+            "chapterId": null,
+            "parentId": null,
+            "replyToUserId": "000000000000000000000008",
+            "content": "QA content",
+            "status": "VISIBLE",
+            "replyCount": 0
+          },
+          null,
+          null
+        ]
+      }
+    ]
+  }
+}

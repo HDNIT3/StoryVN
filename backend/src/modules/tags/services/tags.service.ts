@@ -1,3 +1,4 @@
+import { updateTaxonomyIdentity } from '../../../common/utils/taxonomy-update.util.js';
 import { escapeRegex } from '../../../common/utils/regex.util.js';
 import { SearchService } from '../../search/services/search.service.js';
 import {
@@ -117,40 +118,9 @@ export class TagsService {
     const embeddingChanged = (dto.name !== undefined && dto.name.trim() !== tag.name)
       || (dto.isActive !== undefined && dto.isActive !== tag.isActive);
 
-    if (dto.name) {
-      const trimmedName = dto.name.trim();
-      const existingName = await this.tagModel.findOne({
-        name: { $regex: new RegExp(`^${escapeRegex(trimmedName)}$`, 'i') },
-        _id: { $ne: id },
-      });
-      if (existingName) {
-        throw new ConflictException(ErrorCode.TAG_NAME_EXISTS);
-      }
-      tag.name = trimmedName;
-
-      if (!dto.slug) {
-        const autoSlug = toSlug(trimmedName);
-        const existingSlug = await this.tagModel.findOne({
-          slug: autoSlug,
-          _id: { $ne: id },
-        });
-        if (!existingSlug) {
-          tag.slug = autoSlug;
-        }
-      }
-    }
-
-    if (dto.slug) {
-      const slug = toSlug(dto.slug);
-      const existingSlug = await this.tagModel.findOne({
-        slug,
-        _id: { $ne: id },
-      });
-      if (existingSlug) {
-        throw new ConflictException(ErrorCode.TAG_SLUG_EXISTS);
-      }
-      tag.slug = slug;
-    }
+    await updateTaxonomyIdentity(tag, dto, id, filter => this.tagModel.findOne(filter), {
+      name: ErrorCode.TAG_NAME_EXISTS, slug: ErrorCode.TAG_SLUG_EXISTS,
+    });
 
     if (dto.isActive !== undefined) {
       tag.isActive = dto.isActive;

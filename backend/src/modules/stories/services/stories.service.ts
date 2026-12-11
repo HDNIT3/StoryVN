@@ -1,3 +1,8 @@
+import { storyListStats } from './story-list-stats.js';
+import {
+  computeStoryPeriodViews,
+  type PeriodViews,
+} from './story-period-views.js';
 import { SearchService } from '../../search/services/search.service.js';
 import {
   BadRequestException,
@@ -10,8 +15,16 @@ import {
 import { InjectModel } from '@nestjs/mongoose';
 import { Error as MongooseError, Model, Types } from 'mongoose';
 import { DateRangeQueryDto } from '../../../common/dto/date-range.dto.js';
-import { dateRangeKeys, dateRangeMatch, recordedDateRange, resolveDateRange } from '../../../common/utils/date-range.util.js';
-import { buildPaginationMeta, PaginatedResult } from '../../../common/dto/pagination.dto.js';
+import {
+  dateRangeKeys,
+  dateRangeMatch,
+  recordedDateRange,
+  resolveDateRange,
+} from '../../../common/utils/date-range.util.js';
+import {
+  buildPaginationMeta,
+  PaginatedResult,
+} from '../../../common/dto/pagination.dto.js';
 import { ErrorCode } from '../../../common/enums/error-code.enum.js';
 import { RevisionStatus } from '../../../common/enums/revision-status.enum.js';
 import { countWords } from '../../../common/utils/text.util.js';
@@ -26,7 +39,10 @@ import {
   isSlugAvailable,
   toSlug,
 } from '../../../common/utils/slug.util.js';
-import { AuthorProfile, AuthorProfileDocument } from '../../users/schemas/author-profile.schema.js';
+import {
+  AuthorProfile,
+  AuthorProfileDocument,
+} from '../../users/schemas/author-profile.schema.js';
 import { Genre, GenreDocument } from '../../genres/schemas/genre.schema.js';
 import { Tag, TagDocument } from '../../tags/schemas/tag.schema.js';
 import { ChapterReleaseService } from '../../chapters/services/chapter-release.service.js';
@@ -42,7 +58,6 @@ import { QueryRecentStoriesDto } from '../dto/query-recent-stories.dto.js';
 import { UpdateStoryDto } from '../dto/update-story.dto.js';
 import {
   formatDateKeyLabel,
-  getStandardPeriodStartKeys,
   getTimeFrameStartDateKey,
 } from '../../../common/utils/date-key.util.js';
 import {
@@ -81,77 +96,15 @@ export class StoriesService {
     @InjectModel(StoryDailyView.name)
     private readonly storyDailyViewModel?: Model<StoryDailyViewDocument>,
     @Optional() private readonly searchEmbedding?: SearchService,
-  ) { }
+  ) {}
 
   /**
    * Tính lượt đọc theo Hôm nay / 7 ngày / 30 ngày / 365 ngày cho danh sách storyIds từ bảng story_daily_views
    */
   async computePeriodViewsMap(
     storyIds: Types.ObjectId[],
-  ): Promise<
-    Map<
-      string,
-      {
-        viewsToday: number;
-        viewsWeek: number;
-        viewsMonth: number;
-        viewsYear: number;
-      }
-    >
-  > {
-    const result = new Map<
-      string,
-      {
-        viewsToday: number;
-        viewsWeek: number;
-        viewsMonth: number;
-        viewsYear: number;
-      }
-    >();
-
-    if (!this.storyDailyViewModel || storyIds.length === 0) {
-      return result;
-    }
-
-    const { todayKey, weekStartKey, monthStartKey, yearStartKey } =
-      getStandardPeriodStartKeys();
-
-    const docs = await this.storyDailyViewModel
-      .find({
-        storyId: { $in: storyIds },
-        date: { $gte: yearStartKey },
-      })
-      .select('storyId date views')
-      .lean()
-      .exec();
-
-    for (const doc of docs) {
-      const sId = doc.storyId?.toString();
-      if (!sId) continue;
-      const v = Number(doc.views) || 0;
-      if (v <= 0) continue;
-
-      let entry = result.get(sId);
-      if (!entry) {
-        entry = { viewsToday: 0, viewsWeek: 0, viewsMonth: 0, viewsYear: 0 };
-        result.set(sId, entry);
-      }
-
-      if (doc.date === todayKey) {
-        entry.viewsToday += v;
-      }
-      if (doc.date >= weekStartKey) {
-        entry.viewsWeek += v;
-      }
-      if (doc.date >= monthStartKey) {
-        entry.viewsMonth += v;
-      }
-      if (doc.date >= yearStartKey) {
-        entry.viewsYear += v;
-      }
-    }
-
-    return result;
+  ): Promise<Map<string, PeriodViews>> {
+    return computeStoryPeriodViews(this.storyDailyViewModel, storyIds);
   }
 
   async createStory(
@@ -243,7 +196,8 @@ export class StoriesService {
       authorId: new Types.ObjectId(authorId),
       ...(query.visibility ? { visibility: query.visibility } : {}),
       ...(query.startDate !== undefined || query.endDate !== undefined
-        ? dateRangeMatch('createdAt', resolveDateRange(query)) : {}),
+        ? dateRangeMatch('createdAt', resolveDateRange(query))
+        : {}),
     };
 
     if (query.status) {
@@ -273,7 +227,12 @@ export class StoriesService {
       }
     }
 
-    const periodSortFields = ['viewsToday', 'viewsWeek', 'viewsMonth', 'viewsYear'];
+    const periodSortFields = [
+      'viewsToday',
+      'viewsWeek',
+      'viewsMonth',
+      'viewsYear',
+    ];
     const isPeriodSort = periodSortFields.includes(query.sortBy || '');
     const sortOrder = query.sortOrder === 'asc' ? 1 : -1;
 
@@ -294,31 +253,23 @@ export class StoriesService {
       const enriched = allMatchingStories.map((item: any) => {
         const activeRevision = getActiveRevision(item.revisions);
         delete item.revisions;
-        const pViews = periodMap.get(item._id.toString()) || {
-          viewsToday: 0,
-          viewsWeek: 0,
-          viewsMonth: 0,
-          viewsYear: 0,
-        };
         return {
           ...item,
-          stats: {
-            ...(item.stats || {}),
-            viewCount: item.stats?.viewCount ?? 0,
-            viewsToday: pViews.viewsToday,
-            viewsWeek: pViews.viewsWeek,
-            viewsMonth: pViews.viewsMonth,
-            viewsYear: pViews.viewsYear,
-          },
+          stats: storyListStats(item.stats, periodMap.get(item._id.toString())),
           pendingRevision: toRevisionView(activeRevision),
         };
       });
 
-      const sortKey = query.sortBy as 'viewsToday' | 'viewsWeek' | 'viewsMonth' | 'viewsYear';
+      const sortKey = query.sortBy as
+        'viewsToday' | 'viewsWeek' | 'viewsMonth' | 'viewsYear';
       enriched.sort((a, b) => {
-        const diff = ((a.stats?.[sortKey] || 0) - (b.stats?.[sortKey] || 0)) * sortOrder;
+        const diff =
+          ((a.stats?.[sortKey] || 0) - (b.stats?.[sortKey] || 0)) * sortOrder;
         if (diff !== 0) return diff;
-        return ((b.stats?.viewCount || 0) - (a.stats?.viewCount || 0)) || a._id.toString().localeCompare(b._id.toString());
+        return (
+          (b.stats?.viewCount || 0) - (a.stats?.viewCount || 0) ||
+          a._id.toString().localeCompare(b._id.toString())
+        );
       });
 
       const items = enriched.slice(query.skip, query.skip + query.limit);
@@ -361,22 +312,9 @@ export class StoriesService {
     const items = rawItems.map((item: any) => {
       const activeRevision = getActiveRevision(item.revisions);
       delete item.revisions;
-      const pViews = periodMap.get(item._id.toString()) || {
-        viewsToday: 0,
-        viewsWeek: 0,
-        viewsMonth: 0,
-        viewsYear: 0,
-      };
       return {
         ...item,
-        stats: {
-          ...(item.stats || {}),
-          viewCount: item.stats?.viewCount ?? 0,
-          viewsToday: pViews.viewsToday,
-          viewsWeek: pViews.viewsWeek,
-          viewsMonth: pViews.viewsMonth,
-          viewsYear: pViews.viewsYear,
-        },
+        stats: storyListStats(item.stats, periodMap.get(item._id.toString())),
         pendingRevision: toRevisionView(activeRevision),
       };
     });
@@ -396,7 +334,11 @@ export class StoriesService {
     days?: number,
     query: DateRangeQueryDto = {},
   ): Promise<any> {
-    const range = resolveDateRange({ startDate: query.startDate, endDate: query.endDate, days });
+    const range = resolveDateRange({
+      startDate: query.startDate,
+      endDate: query.endDate,
+      days,
+    });
     const story = await this.findOwnedStory(authorId, identifier, false);
 
     const [periodMap, dailyDocs] = await Promise.all([
@@ -405,7 +347,9 @@ export class StoriesService {
         ? this.storyDailyViewModel
             .find({
               storyId: story._id,
-              ...(range.allTime ? {} : { date: { $gte: range.startDate, $lte: range.endDate } }),
+              ...(range.allTime
+                ? {}
+                : { date: { $gte: range.startDate, $lte: range.endDate } }),
             })
             .select('date views')
             .lean()
@@ -415,10 +359,15 @@ export class StoriesService {
 
     const viewsByDate = new Map<string, number>();
     for (const doc of dailyDocs) {
-      viewsByDate.set(doc.date, (viewsByDate.get(doc.date) || 0) + (Number(doc.views) || 0));
+      viewsByDate.set(
+        doc.date,
+        (viewsByDate.get(doc.date) || 0) + (Number(doc.views) || 0),
+      );
     }
 
-    const chartRange = range.allTime ? recordedDateRange(dailyDocs.map((doc) => doc.date)) : range;
+    const chartRange = range.allTime
+      ? recordedDateRange(dailyDocs.map((doc) => doc.date))
+      : range;
     const series: { date: string; label: string; views: number }[] = [];
     for (const dKey of dateRangeKeys(chartRange)) {
       series.push({
@@ -497,10 +446,7 @@ export class StoriesService {
     const normalizedTitle = title.trim();
     if (!normalizedTitle) return;
 
-    const escapedTitle = normalizedTitle.replace(
-      /[.*+?^${}()|[\]\\]/g,
-      '\\$&',
-    );
+    const escapedTitle = normalizedTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const filter: Record<string, any> = {
       authorId: new Types.ObjectId(authorId),
       title: { $regex: new RegExp(`^${escapedTitle}$`, 'i') },
@@ -570,12 +516,12 @@ export class StoriesService {
       description:
         dto.description !== undefined
           ? (dto.description || '').trim()
-          : (base.description || ''),
+          : base.description || '',
       coverUrl: nextCover || null,
       authorNote:
         dto.authorNote !== undefined
           ? (dto.authorNote || '').trim()
-          : (base.authorNote || ''),
+          : base.authorNote || '',
       genreIds: base.genreIds || [],
       tagIds: base.tagIds || [],
       ageRating: dto.ageRating !== undefined ? dto.ageRating : base.ageRating,
@@ -623,7 +569,9 @@ export class StoriesService {
   }
 
   private cloneSnapshot(snapshot: any): Record<string, any> {
-    const plain = snapshot?.toObject ? snapshot.toObject() : { ...(snapshot || {}) };
+    const plain = snapshot?.toObject
+      ? snapshot.toObject()
+      : { ...(snapshot || {}) };
     delete plain._id;
     return plain;
   }
@@ -670,47 +618,10 @@ export class StoriesService {
     }
   }
 
-  async updateMyStory(
-    authorId: Types.ObjectId,
-    identifier: string,
+  private async applyStoryOperationalFields(
+    story: StoryDocument,
     dto: UpdateStoryDto,
-    actionOverride?: StoryAction,
-  ): Promise<any> {
-    const story = await this.findOwnedStory(authorId, identifier, true);
-    const wasPublishedPublic =
-      story.status === StoryStatus.PUBLISHED &&
-      story.visibility === StoryVisibility.PUBLIC;
-    const taxonomyChanged =
-      (dto.genreIds !== undefined && !this.sameObjectIdSet(dto.genreIds, story.genreIds)) ||
-      (dto.tagIds !== undefined && !this.sameObjectIdSet(dto.tagIds, story.tagIds));
-    const action = actionOverride || dto.action;
-    const makingPublic = dto.visibility === StoryVisibility.PUBLIC;
-
-    if (makingPublic && story.hiddenByModerator) {
-      throw new ForbiddenException('Tác phẩm đang bị ban quản trị ẩn.');
-    }
-    if (makingPublic) {
-      // Check again when saving in case moderation hides the story concurrently.
-      story.$where = { ...story.$where, hiddenByModerator: { $ne: true } };
-    }
-    const saveStory = async () => {
-      try {
-        await story.save();
-      } catch (error) {
-        if (makingPublic && error instanceof MongooseError.DocumentNotFoundError) {
-          throw new ConflictException('Tác phẩm vừa thay đổi trạng thái. Vui lòng tải lại trang.');
-        }
-        throw error;
-      }
-      if (taxonomyChanged && wasPublishedPublic && story.visibility === StoryVisibility.PUBLIC) {
-        this.searchEmbedding?.storyChanged(String(story._id));
-      }
-    };
-
-    if (dto.title !== undefined && dto.title.trim() !== story.title) {
-      await this.assertStoryTitleAvailable(authorId, dto.title, story._id);
-    }
-
+  ): Promise<void> {
     // Field vận hành: áp dụng ngay, không thuộc nội dung kiểm duyệt
     if (dto.progressState !== undefined) {
       story.progressState = dto.progressState;
@@ -736,97 +647,95 @@ export class StoriesService {
       }
       story.slug = customSlug;
     }
+  }
 
-    const hasOfficial =
-      story.status === StoryStatus.PUBLISHED ||
-      hasRevisionWithStatus(story.revisions, RevisionStatus.APPROVED);
+  private async updateUnpublishedStory(
+    story: StoryDocument,
+    dto: UpdateStoryDto,
+    action: StoryAction | undefined,
+    authorId: Types.ObjectId,
+    saveStory: () => Promise<void>,
+  ): Promise<any> {
+    this.applyStoryContentDirectly(story, dto);
 
-    // Chưa từng xuất bản: chỉnh sửa trực tiếp như luồng nháp ban đầu
-    if (!hasOfficial) {
-      this.applyStoryContentDirectly(story, dto);
-
-      if (action === StoryAction.SUBMIT) {
-        story.status = StoryStatus.PENDING_REVIEW;
-        story.rejectReason = null;
-      } else if (action === StoryAction.DRAFT) {
-        story.status = StoryStatus.DRAFT;
-      }
-
-      await saveStory();
-
-      if (action === StoryAction.SUBMIT) {
-        await this.notifyStorySubmitted(story._id, story.title, authorId);
-      }
-
-      return this.buildStoryResponse(story._id);
+    if (action === StoryAction.SUBMIT) {
+      story.status = StoryStatus.PENDING_REVIEW;
+      story.rejectReason = null;
+    } else if (action === StoryAction.DRAFT) {
+      story.status = StoryStatus.DRAFT;
     }
 
-    const revisions = story.revisions as any[];
-    const activeRevision = getActiveRevision(revisions);
+    await saveStory();
 
-    // Bỏ bản đang chỉnh sửa
-    if (action === StoryAction.DISCARD) {
+    if (action === StoryAction.SUBMIT) {
+      await this.notifyStorySubmitted(story._id, story.title, authorId);
+    }
+
+    return this.buildStoryResponse(story._id);
+  }
+
+  private withdrawStoryRevision(
+    activeRevision: any,
+    revisions: any[],
+    base: Record<string, any>,
+    dto: UpdateStoryDto,
+    contentChanged: boolean,
+    now: Date,
+  ): void {
+    if (
+      activeRevision &&
+      activeRevision.status === RevisionStatus.PENDING_REVIEW
+    ) {
+      activeRevision.status = RevisionStatus.DRAFT;
+      activeRevision.updatedAt = now;
+    }
+    if (contentChanged) {
       if (activeRevision) {
-        const index = revisions.findIndex(
-          (r) => r._id?.toString() === activeRevision!._id?.toString(),
-        );
-        if (index >= 0) revisions.splice(index, 1);
-      }
-      trimRevisions(revisions);
-      await saveStory();
-      await this.releaseChaptersIfStoryBecamePublic(story, wasPublishedPublic);
-      return this.buildStoryResponse(story._id);
-    }
-
-    const base = activeRevision
-      ? this.cloneSnapshot(activeRevision.snapshot)
-      : this.buildStorySnapshotFromDoc(story);
-    base.genreIds = story.genreIds;
-    base.tagIds = story.tagIds;
-    const contentChanged = this.hasStoryContentChanged(base, dto);
-    const now = new Date();
-    let submittedForReview = false;
-
-    // Rút bản đang chờ duyệt (có thể kèm chỉnh sửa)
-    if (action === StoryAction.WITHDRAW) {
-      if (activeRevision && activeRevision.status === RevisionStatus.PENDING_REVIEW) {
+        activeRevision.snapshot = this.mergeStorySnapshot(base, dto) as any;
         activeRevision.status = RevisionStatus.DRAFT;
+        activeRevision.rejectReason = null;
         activeRevision.updatedAt = now;
+      } else {
+        revisions.push({
+          snapshot: this.mergeStorySnapshot(base, dto),
+          status: RevisionStatus.DRAFT,
+          createdAt: now,
+          updatedAt: now,
+        } as any);
       }
-      if (contentChanged) {
-        if (activeRevision) {
-          activeRevision.snapshot = this.mergeStorySnapshot(base, dto) as any;
-          activeRevision.status = RevisionStatus.DRAFT;
-          activeRevision.rejectReason = null;
-          activeRevision.updatedAt = now;
-        } else {
-          revisions.push({
-            snapshot: this.mergeStorySnapshot(base, dto),
-            status: RevisionStatus.DRAFT,
-            createdAt: now,
-            updatedAt: now,
-          } as any);
-        }
-      }
-      trimRevisions(revisions);
-      await saveStory();
-      await this.releaseChaptersIfStoryBecamePublic(story, wasPublishedPublic);
-      return this.buildStoryResponse(story._id);
     }
+  }
 
-    // Cập nhật nội dung đang chờ duyệt khi tác giả gửi lại trong cùng yêu cầu.
-    if (activeRevision?.status === RevisionStatus.PENDING_REVIEW &&
-        !(contentChanged && action === StoryAction.SUBMIT)) {
+  private hasPendingStoryReview(
+    activeRevision: any,
+    contentChanged: boolean,
+    action: StoryAction | undefined,
+  ): boolean {
+    if (
+      activeRevision?.status === RevisionStatus.PENDING_REVIEW &&
+      !(contentChanged && action === StoryAction.SUBMIT)
+    ) {
       if (contentChanged || action === StoryAction.SUBMIT) {
         throw new ConflictException(
           'Tác phẩm đang có bản chỉnh sửa chờ duyệt. Vui lòng rút bản đó (WITHDRAW) trước khi chỉnh sửa hoặc gửi duyệt lại.',
         );
       }
-      await saveStory();
-      await this.releaseChaptersIfStoryBecamePublic(story, wasPublishedPublic);
-      return this.buildStoryResponse(story._id);
+      return true;
     }
 
+    return false;
+  }
+
+  private stageStoryRevision(
+    activeRevision: any,
+    revisions: any[],
+    base: Record<string, any>,
+    dto: UpdateStoryDto,
+    contentChanged: boolean,
+    action: StoryAction | undefined,
+    now: Date,
+  ): boolean {
+    let submittedForReview = false;
     if (contentChanged) {
       if (activeRevision) {
         activeRevision.snapshot = this.mergeStorySnapshot(base, dto) as any;
@@ -862,6 +771,138 @@ export class StoriesService {
       activeRevision.updatedAt = now;
       submittedForReview = true;
     }
+
+    return submittedForReview;
+  }
+
+  private discardStoryRevision(revisions: any[], activeRevision: any): void {
+    if (activeRevision) {
+      const index = revisions.findIndex(
+        (r) => r._id?.toString() === activeRevision!._id?.toString(),
+      );
+      if (index >= 0) revisions.splice(index, 1);
+    }
+    trimRevisions(revisions);
+  }
+
+  async updateMyStory(
+    authorId: Types.ObjectId,
+    identifier: string,
+    dto: UpdateStoryDto,
+    actionOverride?: StoryAction,
+  ): Promise<any> {
+    const story = await this.findOwnedStory(authorId, identifier, true);
+    const wasPublishedPublic =
+      story.status === StoryStatus.PUBLISHED &&
+      story.visibility === StoryVisibility.PUBLIC;
+    const taxonomyChanged =
+      (dto.genreIds !== undefined &&
+        !this.sameObjectIdSet(dto.genreIds, story.genreIds)) ||
+      (dto.tagIds !== undefined &&
+        !this.sameObjectIdSet(dto.tagIds, story.tagIds));
+    const action = actionOverride || dto.action;
+    const makingPublic = dto.visibility === StoryVisibility.PUBLIC;
+
+    if (makingPublic && story.hiddenByModerator) {
+      throw new ForbiddenException('Tác phẩm đang bị ban quản trị ẩn.');
+    }
+    if (makingPublic) {
+      // Check again when saving in case moderation hides the story concurrently.
+      story.$where = { ...story.$where, hiddenByModerator: { $ne: true } };
+    }
+    const saveStory = async () => {
+      try {
+        await story.save();
+      } catch (error) {
+        if (
+          makingPublic &&
+          error instanceof MongooseError.DocumentNotFoundError
+        ) {
+          throw new ConflictException(
+            'Tác phẩm vừa thay đổi trạng thái. Vui lòng tải lại trang.',
+          );
+        }
+        throw error;
+      }
+      if (
+        taxonomyChanged &&
+        wasPublishedPublic &&
+        story.visibility === StoryVisibility.PUBLIC
+      ) {
+        this.searchEmbedding?.storyChanged(String(story._id));
+      }
+    };
+
+    if (dto.title !== undefined && dto.title.trim() !== story.title) {
+      await this.assertStoryTitleAvailable(authorId, dto.title, story._id);
+    }
+
+    await this.applyStoryOperationalFields(story, dto);
+
+    const hasOfficial =
+      story.status === StoryStatus.PUBLISHED ||
+      hasRevisionWithStatus(story.revisions, RevisionStatus.APPROVED);
+
+    // Chưa từng xuất bản: chỉnh sửa trực tiếp như luồng nháp ban đầu
+    if (!hasOfficial) {
+      return this.updateUnpublishedStory(
+        story,
+        dto,
+        action,
+        authorId,
+        saveStory,
+      );
+    }
+
+    const revisions = story.revisions as any[];
+    const activeRevision = getActiveRevision(revisions);
+
+    // Bỏ bản đang chỉnh sửa
+    if (action === StoryAction.DISCARD) {
+      this.discardStoryRevision(revisions, activeRevision);
+      await saveStory();
+      await this.releaseChaptersIfStoryBecamePublic(story, wasPublishedPublic);
+      return this.buildStoryResponse(story._id);
+    }
+
+    const base = activeRevision
+      ? this.cloneSnapshot(activeRevision.snapshot)
+      : this.buildStorySnapshotFromDoc(story);
+    base.genreIds = story.genreIds;
+    base.tagIds = story.tagIds;
+    const contentChanged = this.hasStoryContentChanged(base, dto);
+    const now = new Date();
+    // Rút bản đang chờ duyệt (có thể kèm chỉnh sửa)
+    if (action === StoryAction.WITHDRAW) {
+      this.withdrawStoryRevision(
+        activeRevision,
+        revisions,
+        base,
+        dto,
+        contentChanged,
+        now,
+      );
+      trimRevisions(revisions);
+      await saveStory();
+      await this.releaseChaptersIfStoryBecamePublic(story, wasPublishedPublic);
+      return this.buildStoryResponse(story._id);
+    }
+
+    if (this.hasPendingStoryReview(activeRevision, contentChanged, action)) {
+      await saveStory();
+      await this.releaseChaptersIfStoryBecamePublic(story, wasPublishedPublic);
+      return this.buildStoryResponse(story._id);
+    }
+
+    const submittedForReview = this.stageStoryRevision(
+      activeRevision,
+      revisions,
+      base,
+      dto,
+      contentChanged,
+      action,
+      now,
+    );
 
     trimRevisions(revisions);
     await saveStory();
@@ -916,13 +957,9 @@ export class StoriesService {
     const story = await this.findOwnedStory(authorId, identifier, true);
     const revisions = (story.revisions || []) as any[];
 
-    const target = revisions.find(
-      (r) => r._id?.toString() === revisionId,
-    );
+    const target = revisions.find((r) => r._id?.toString() === revisionId);
     if (!target) {
-      throw new NotFoundException(
-        'Không tìm thấy bản chỉnh sửa cần khôi phục',
-      );
+      throw new NotFoundException('Không tìm thấy bản chỉnh sửa cần khôi phục');
     }
 
     if (getActiveRevision(revisions)) {
@@ -949,7 +986,10 @@ export class StoriesService {
     return this.buildStoryResponse(story._id);
   }
 
-  async getMyCounts(authorId: Types.ObjectId, query: DateRangeQueryDto = {}): Promise<{
+  async getMyCounts(
+    authorId: Types.ObjectId,
+    query: DateRangeQueryDto = {},
+  ): Promise<{
     all: number;
     pending: number;
     published: number;
@@ -963,53 +1003,74 @@ export class StoriesService {
     viewsMonth: number;
     viewsYear: number;
   }> {
-    const range = query.startDate !== undefined || query.endDate !== undefined
-      ? resolveDateRange(query) : undefined;
+    const range =
+      query.startDate !== undefined || query.endDate !== undefined
+        ? resolveDateRange(query)
+        : undefined;
     const authorFilter = {
       authorId: new Types.ObjectId(authorId),
       ...(range ? dateRangeMatch('createdAt', range) : {}),
     };
 
-    const [all, pending, published, rejected, draft, stories] = await Promise.all([
-      this.storyModel.countDocuments(authorFilter),
-      // Truyện đang chờ duyệt: gồm truyện mới gửi duyệt và truyện đã xuất bản
-      // có bản chỉnh sửa đang chờ duyệt (khớp filter của danh sách).
-      this.storyModel.countDocuments({
-        ...authorFilter,
-        $or: [
-          { status: StoryStatus.PENDING_REVIEW },
-          { 'revisions.status': RevisionStatus.PENDING_REVIEW },
-        ],
-      }),
-      this.storyModel.countDocuments({
-        ...authorFilter,
-        status: StoryStatus.PUBLISHED,
-      }),
-      this.storyModel.countDocuments({
-        ...authorFilter,
-        $or: [
-          { status: StoryStatus.REJECTED },
-          { 'revisions.status': RevisionStatus.REJECTED },
-        ],
-      }),
-      this.storyModel.countDocuments({
-        ...authorFilter,
-        status: StoryStatus.DRAFT,
-      }),
-      this.storyModel.find(authorFilter).select('_id stats.viewCount stats.chapterCount').lean().exec(),
-    ]);
+    const [all, pending, published, rejected, draft, stories] =
+      await Promise.all([
+        this.storyModel.countDocuments(authorFilter),
+        // Truyện đang chờ duyệt: gồm truyện mới gửi duyệt và truyện đã xuất bản
+        // có bản chỉnh sửa đang chờ duyệt (khớp filter của danh sách).
+        this.storyModel.countDocuments({
+          ...authorFilter,
+          $or: [
+            { status: StoryStatus.PENDING_REVIEW },
+            { 'revisions.status': RevisionStatus.PENDING_REVIEW },
+          ],
+        }),
+        this.storyModel.countDocuments({
+          ...authorFilter,
+          status: StoryStatus.PUBLISHED,
+        }),
+        this.storyModel.countDocuments({
+          ...authorFilter,
+          $or: [
+            { status: StoryStatus.REJECTED },
+            { 'revisions.status': RevisionStatus.REJECTED },
+          ],
+        }),
+        this.storyModel.countDocuments({
+          ...authorFilter,
+          status: StoryStatus.DRAFT,
+        }),
+        this.storyModel
+          .find(authorFilter)
+          .select('_id stats.viewCount stats.chapterCount')
+          .lean()
+          .exec(),
+      ]);
 
     const ids = stories.map((story) => story._id);
     const [periodMap, selectedViews] = await Promise.all([
       this.computePeriodViewsMap(ids),
       range && this.storyDailyViewModel && ids.length
-        ? this.storyDailyViewModel.aggregate<{ views: number }>([
-            { $match: { storyId: { $in: ids }, date: { $gte: range.startDate, $lte: range.endDate } } },
-            { $group: { _id: null, views: { $sum: '$views' } } },
-          ]).exec()
+        ? this.storyDailyViewModel
+            .aggregate<{ views: number }>([
+              {
+                $match: {
+                  storyId: { $in: ids },
+                  date: { $gte: range.startDate, $lte: range.endDate },
+                },
+              },
+              { $group: { _id: null, views: { $sum: '$views' } } },
+            ])
+            .exec()
         : Promise.resolve([]),
     ]);
-    const totals = { totalViews: 0, totalChapters: 0, viewsToday: 0, viewsWeek: 0, viewsMonth: 0, viewsYear: 0 };
+    const totals = {
+      totalViews: 0,
+      totalChapters: 0,
+      viewsToday: 0,
+      viewsWeek: 0,
+      viewsMonth: 0,
+      viewsYear: 0,
+    };
     for (const story of stories) {
       totals.totalViews += story.stats?.viewCount ?? 0;
       totals.totalChapters += story.stats?.chapterCount ?? 0;
@@ -1019,7 +1080,15 @@ export class StoriesService {
       totals.viewsMonth += period?.viewsMonth ?? 0;
       totals.viewsYear += period?.viewsYear ?? 0;
     }
-    return { all, pending, published, rejected, draft, ...totals, selectedPeriodViews: range ? selectedViews[0]?.views ?? 0 : null };
+    return {
+      all,
+      pending,
+      published,
+      rejected,
+      draft,
+      ...totals,
+      selectedPeriodViews: range ? (selectedViews[0]?.views ?? 0) : null,
+    };
   }
 
   /**
@@ -1028,7 +1097,9 @@ export class StoriesService {
    * Lọc: status = PUBLISHED, visibility = PUBLIC
    * Sắp xếp: updatedAt giảm dần (mới nhất lên đầu)
    */
-  async getLatestUpdated(query: QueryRecentStoriesDto): Promise<PaginatedResult<any>> {
+  async getLatestUpdated(
+    query: QueryRecentStoriesDto,
+  ): Promise<PaginatedResult<any>> {
     const filter: Record<string, any> = {
       status: StoryStatus.PUBLISHED,
       visibility: StoryVisibility.PUBLIC,
@@ -1061,7 +1132,10 @@ export class StoriesService {
     const authorUserIds = Array.from(
       new Set(
         stories
-          .map((s) => (s.authorId as any)?._id?.toString() || s.authorId?.toString())
+          .map(
+            (s) =>
+              (s.authorId as any)?._id?.toString() || s.authorId?.toString(),
+          )
           .filter(Boolean),
       ),
     );
@@ -1103,12 +1177,13 @@ export class StoriesService {
 
     const items = stories.map((story) => {
       const authorUser = story.authorId as any;
-      const authorUserIdStr = authorUser?._id?.toString() || authorUser?.toString();
-      const authorProfile = authorUserIdStr ? profileMap.get(authorUserIdStr) : null;
+      const authorUserIdStr =
+        authorUser?._id?.toString() || authorUser?.toString();
+      const authorProfile = authorUserIdStr
+        ? profileMap.get(authorUserIdStr)
+        : null;
       const authorName =
-        authorProfile?.penName ||
-        authorUser?.displayName ||
-        'Tác giả ẩn danh';
+        authorProfile?.penName || authorUser?.displayName || 'Tác giả ẩn danh';
 
       const rawGenres = Array.isArray(story.genreIds) ? story.genreIds : [];
       const genres = rawGenres.map((g: any) => ({
@@ -1116,8 +1191,11 @@ export class StoriesService {
         name: g.name,
         slug: g.slug,
       }));
-      const genreNames = rawGenres.map((g: any) => g.name || '').filter(Boolean);
-      const primaryGenre = genreNames.length > 0 ? genreNames[0] : 'Chưa phân loại';
+      const genreNames = rawGenres
+        .map((g: any) => g.name || '')
+        .filter(Boolean);
+      const primaryGenre =
+        genreNames.length > 0 ? genreNames[0] : 'Chưa phân loại';
 
       const latestChap = latestChapterMap.get(story._id.toString());
       const latestChapterText = latestChap
@@ -1246,7 +1324,10 @@ export class StoriesService {
     const authorUserIds = Array.from(
       new Set(
         stories
-          .map((s) => (s.authorId as any)?._id?.toString() || s.authorId?.toString())
+          .map(
+            (s) =>
+              (s.authorId as any)?._id?.toString() || s.authorId?.toString(),
+          )
           .filter(Boolean),
       ),
     );
@@ -1266,12 +1347,13 @@ export class StoriesService {
 
     return stories.map((story) => {
       const authorUser = story.authorId as any;
-      const authorUserIdStr = authorUser?._id?.toString() || authorUser?.toString();
-      const authorProfile = authorUserIdStr ? profileMap.get(authorUserIdStr) : null;
+      const authorUserIdStr =
+        authorUser?._id?.toString() || authorUser?.toString();
+      const authorProfile = authorUserIdStr
+        ? profileMap.get(authorUserIdStr)
+        : null;
       const authorName =
-        authorProfile?.penName ||
-        authorUser?.displayName ||
-        'Tác giả ẩn danh';
+        authorProfile?.penName || authorUser?.displayName || 'Tác giả ẩn danh';
 
       const totalViewCount = story.stats?.viewCount ?? 0;
       const periodViews = periodViewsByStory.get(story._id.toString()) ?? 0;
@@ -1282,7 +1364,8 @@ export class StoriesService {
         slug: story.slug,
         coverUrl: story.coverUrl || null,
         author: authorName,
-        viewCount: startDateKey && periodViews > 0 ? periodViews : totalViewCount,
+        viewCount:
+          startDateKey && periodViews > 0 ? periodViews : totalViewCount,
         totalViewCount,
         periodViews,
         timeFrame: timeFrame || 'all',
@@ -1306,7 +1389,9 @@ export class StoriesService {
         status: StoryStatus.PUBLISHED,
         visibility: StoryVisibility.PUBLIC,
       })
-      .select('title slug coverUrl stats.wordCount stats.chapterCount stats.viewCount authorId updatedAt')
+      .select(
+        'title slug coverUrl stats.wordCount stats.chapterCount stats.viewCount authorId updatedAt',
+      )
       .sort({ 'stats.wordCount': -1, 'stats.chapterCount': -1, updatedAt: -1 })
       .limit(candidateLimit)
       .populate('authorId', 'displayName')
@@ -1316,7 +1401,10 @@ export class StoriesService {
     const authorUserIds = Array.from(
       new Set(
         stories
-          .map((s) => (s.authorId as any)?._id?.toString() || s.authorId?.toString())
+          .map(
+            (s) =>
+              (s.authorId as any)?._id?.toString() || s.authorId?.toString(),
+          )
           .filter(Boolean),
       ),
     );
@@ -1352,8 +1440,11 @@ export class StoriesService {
         }
 
         const authorUser = story.authorId as any;
-        const authorUserIdStr = authorUser?._id?.toString() || authorUser?.toString();
-        const authorProfile = authorUserIdStr ? profileMap.get(authorUserIdStr) : null;
+        const authorUserIdStr =
+          authorUser?._id?.toString() || authorUser?.toString();
+        const authorProfile = authorUserIdStr
+          ? profileMap.get(authorUserIdStr)
+          : null;
         const authorName =
           authorProfile?.penName ||
           authorUser?.displayName ||
@@ -1372,26 +1463,111 @@ export class StoriesService {
       }),
     );
 
-    return items
-      .sort((a, b) => b.wordCount - a.wordCount)
-      .slice(0, take);
+    return items.sort((a, b) => b.wordCount - a.wordCount).slice(0, take);
   }
 
   /**
    * Lấy danh sách truyện có bộ lọc: thể loại, tiến độ, sắp xếp, tìm kiếm và phân trang
    * Lọc: status = PUBLISHED, visibility = PUBLIC
    */
-  async filterStories(query: FilterStoriesDto): Promise<PaginatedResult<any>> {
-    const filter: any = {
-      status: StoryStatus.PUBLISHED,
-      visibility: StoryVisibility.PUBLIC,
-    };
+  private storyFilterPeriodStart(query: FilterStoriesDto): string | null {
+    // 4. Xác định xem người dùng có sắp xếp theo lượt đọc theo chu kỳ (hôm nay / tuần / tháng / năm) hay không
+    let activeTimeFrame: string = query.timeFrame || StoryViewTimeFrame.ALL;
+    if (query.sortBy === StorySortOption.VIEWS_TODAY) activeTimeFrame = 'today';
+    else if (query.sortBy === StorySortOption.VIEWS_WEEK)
+      activeTimeFrame = 'week';
+    else if (query.sortBy === StorySortOption.VIEWS_MONTH)
+      activeTimeFrame = 'month';
+    else if (query.sortBy === StorySortOption.VIEWS_YEAR)
+      activeTimeFrame = 'year';
 
-    // 1. Lọc theo trạng thái tiến độ sáng tác (ONGOING, COMPLETED, ON_HOLD)
-    if (query.progressState) {
-      filter.progressState = query.progressState;
+    const isViewsSort =
+      query.sortBy === StorySortOption.MOST_VIEWED ||
+      query.sortBy === StorySortOption.VIEWS_TODAY ||
+      query.sortBy === StorySortOption.VIEWS_WEEK ||
+      query.sortBy === StorySortOption.VIEWS_MONTH ||
+      query.sortBy === StorySortOption.VIEWS_YEAR;
+
+    return isViewsSort && activeTimeFrame !== 'all'
+      ? getTimeFrameStartDateKey(activeTimeFrame)
+      : null;
+  }
+
+  private async storiesSortedByPeriodViews(
+    filter: any,
+    query: FilterStoriesDto,
+    periodStartDateKey: string,
+  ) {
+    let stories: any[] = [];
+    let totalItems = 0;
+    const [candidates, dailyAgg] = await Promise.all([
+      this.storyModel
+        .find(filter)
+        .select('_id stats.viewCount updatedAt')
+        .lean()
+        .exec(),
+      this.storyDailyViewModel!.aggregate([
+        { $match: { date: { $gte: periodStartDateKey } } },
+        {
+          $group: {
+            _id: '$storyId',
+            periodViews: { $sum: '$views' },
+          },
+        },
+      ]).exec(),
+    ]);
+
+    totalItems = candidates.length;
+    const pMap = new Map<string, number>();
+    for (const row of dailyAgg) {
+      if (row._id) {
+        pMap.set(row._id.toString(), Number(row.periodViews) || 0);
+      }
     }
 
+    candidates.sort((a: any, b: any) => {
+      const pA = pMap.get(a._id.toString()) || 0;
+      const pB = pMap.get(b._id.toString()) || 0;
+      if (pB !== pA) return pB - pA;
+      const vDiff = (b.stats?.viewCount || 0) - (a.stats?.viewCount || 0);
+      if (vDiff !== 0) return vDiff;
+      return (
+        new Date(b.updatedAt || 0).getTime() -
+        new Date(a.updatedAt || 0).getTime()
+      );
+    });
+
+    const pageIds = candidates
+      .slice(query.skip, query.skip + query.limit)
+      .map((c: any) => c._id);
+
+    if (pageIds.length > 0) {
+      const fetched = await this.storyModel
+        .find({ _id: { $in: pageIds } })
+        .populate('genreIds', 'name slug')
+        .populate({
+          path: 'tagIds',
+          select: 'name slug',
+          match: { isActive: true },
+        })
+        .populate('authorId', 'displayName avatarUrl')
+        .lean()
+        .exec();
+
+      const fetchedById = new Map(
+        fetched.map((s: any) => [s._id.toString(), s]),
+      );
+      stories = pageIds
+        .map((id: Types.ObjectId) => fetchedById.get(id.toString()))
+        .filter(Boolean);
+    }
+    return { stories, totalItems };
+  }
+
+  private async applyStoryTaxonomyFilter(
+    filter: any,
+    query: FilterStoriesDto,
+  ): Promise<boolean> {
     // 2. Lọc theo Thể loại (hỗ trợ cả slug và ObjectId)
     if (query.genre?.trim()) {
       const genreVal = query.genre.trim();
@@ -1407,27 +1583,43 @@ export class StoriesService {
         if (matchedGenre) {
           filter.genreIds = matchedGenre._id;
         } else {
-          return {
-            items: [],
-            pagination: buildPaginationMeta(0, query.page, query.limit),
-          };
+          return false;
         }
       }
     }
 
     const tagSlug = query.tag?.trim();
     if (tagSlug) {
-      const tag = await this.tagModel.findOne({ slug: tagSlug, isActive: true })
+      const tag = await this.tagModel
+        .findOne({ slug: tagSlug, isActive: true })
         .select('_id')
         .lean()
         .exec();
       if (!tag) {
-        return {
-          items: [],
-          pagination: buildPaginationMeta(0, query.page, query.limit),
-        };
+        return false;
       }
       filter.tagIds = tag._id;
+    }
+
+    return true;
+  }
+
+  async filterStories(query: FilterStoriesDto): Promise<PaginatedResult<any>> {
+    const filter: any = {
+      status: StoryStatus.PUBLISHED,
+      visibility: StoryVisibility.PUBLIC,
+    };
+
+    // 1. Lọc theo trạng thái tiến độ sáng tác (ONGOING, COMPLETED, ON_HOLD)
+    if (query.progressState) {
+      filter.progressState = query.progressState;
+    }
+
+    if (!(await this.applyStoryTaxonomyFilter(filter, query))) {
+      return {
+        items: [],
+        pagination: buildPaginationMeta(0, query.page, query.limit),
+      };
     }
 
     // 3. Tìm kiếm theo tên truyện hoặc tác giả
@@ -1445,90 +1637,23 @@ export class StoriesService {
       filter.$or = [
         { title: regex },
         { slug: regex },
-        ...(authorUserIds.length > 0 ? [{ authorId: { $in: authorUserIds } }] : []),
+        ...(authorUserIds.length > 0
+          ? [{ authorId: { $in: authorUserIds } }]
+          : []),
       ];
     }
 
-    // 4. Xác định xem người dùng có sắp xếp theo lượt đọc theo chu kỳ (hôm nay / tuần / tháng / năm) hay không
-    let activeTimeFrame: string = query.timeFrame || StoryViewTimeFrame.ALL;
-    if (query.sortBy === StorySortOption.VIEWS_TODAY) activeTimeFrame = 'today';
-    else if (query.sortBy === StorySortOption.VIEWS_WEEK) activeTimeFrame = 'week';
-    else if (query.sortBy === StorySortOption.VIEWS_MONTH) activeTimeFrame = 'month';
-    else if (query.sortBy === StorySortOption.VIEWS_YEAR) activeTimeFrame = 'year';
-
-    const isViewsSort =
-      query.sortBy === StorySortOption.MOST_VIEWED ||
-      query.sortBy === StorySortOption.VIEWS_TODAY ||
-      query.sortBy === StorySortOption.VIEWS_WEEK ||
-      query.sortBy === StorySortOption.VIEWS_MONTH ||
-      query.sortBy === StorySortOption.VIEWS_YEAR;
-
-    const periodStartDateKey =
-      isViewsSort && activeTimeFrame !== 'all'
-        ? getTimeFrameStartDateKey(activeTimeFrame)
-        : null;
+    const periodStartDateKey = this.storyFilterPeriodStart(query);
 
     let stories: any[] = [];
     let totalItems = 0;
 
     if (periodStartDateKey && this.storyDailyViewModel) {
-      const [candidates, dailyAgg] = await Promise.all([
-        this.storyModel
-          .find(filter)
-          .select('_id stats.viewCount updatedAt')
-          .lean()
-          .exec(),
-        this.storyDailyViewModel
-          .aggregate([
-            { $match: { date: { $gte: periodStartDateKey } } },
-            {
-              $group: {
-                _id: '$storyId',
-                periodViews: { $sum: '$views' },
-              },
-            },
-          ])
-          .exec(),
-      ]);
-
-      totalItems = candidates.length;
-      const pMap = new Map<string, number>();
-      for (const row of dailyAgg) {
-        if (row._id) {
-          pMap.set(row._id.toString(), Number(row.periodViews) || 0);
-        }
-      }
-
-      candidates.sort((a: any, b: any) => {
-        const pA = pMap.get(a._id.toString()) || 0;
-        const pB = pMap.get(b._id.toString()) || 0;
-        if (pB !== pA) return pB - pA;
-        const vDiff = (b.stats?.viewCount || 0) - (a.stats?.viewCount || 0);
-        if (vDiff !== 0) return vDiff;
-        return (
-          new Date(b.updatedAt || 0).getTime() -
-          new Date(a.updatedAt || 0).getTime()
-        );
-      });
-
-      const pageIds = candidates
-        .slice(query.skip, query.skip + query.limit)
-        .map((c: any) => c._id);
-
-      if (pageIds.length > 0) {
-        const fetched = await this.storyModel
-          .find({ _id: { $in: pageIds } })
-          .populate('genreIds', 'name slug')
-          .populate({ path: 'tagIds', select: 'name slug', match: { isActive: true } })
-          .populate('authorId', 'displayName avatarUrl')
-          .lean()
-          .exec();
-
-        const fetchedById = new Map(fetched.map((s: any) => [s._id.toString(), s]));
-        stories = pageIds
-          .map((id: Types.ObjectId) => fetchedById.get(id.toString()))
-          .filter(Boolean);
-      }
+      ({ stories, totalItems } = await this.storiesSortedByPeriodViews(
+        filter,
+        query,
+        periodStartDateKey,
+      ));
     } else {
       const sort: any = {};
       switch (query.sortBy) {
@@ -1565,7 +1690,11 @@ export class StoriesService {
           .skip(query.skip)
           .limit(query.limit)
           .populate('genreIds', 'name slug')
-          .populate({ path: 'tagIds', select: 'name slug', match: { isActive: true } })
+          .populate({
+            path: 'tagIds',
+            select: 'name slug',
+            match: { isActive: true },
+          })
           .populate('authorId', 'displayName avatarUrl')
           .lean()
           .exec(),
@@ -1577,7 +1706,10 @@ export class StoriesService {
     const authorUserIds = Array.from(
       new Set(
         stories
-          .map((s) => (s.authorId as any)?._id?.toString() || s.authorId?.toString())
+          .map(
+            (s) =>
+              (s.authorId as any)?._id?.toString() || s.authorId?.toString(),
+          )
           .filter(Boolean),
       ),
     );
@@ -1586,7 +1718,9 @@ export class StoriesService {
       authorUserIds.length > 0
         ? this.authorProfileModel
             .find({
-              userId: { $in: authorUserIds.map((id) => new Types.ObjectId(id)) },
+              userId: {
+                $in: authorUserIds.map((id) => new Types.ObjectId(id)),
+              },
             })
             .select('userId penName slug')
             .lean()
@@ -1617,8 +1751,11 @@ export class StoriesService {
         }
 
         const authorUser = story.authorId as any;
-        const authorUserIdStr = authorUser?._id?.toString() || authorUser?.toString();
-        const authorProfile = authorUserIdStr ? profileMap.get(authorUserIdStr) : null;
+        const authorUserIdStr =
+          authorUser?._id?.toString() || authorUser?.toString();
+        const authorProfile = authorUserIdStr
+          ? profileMap.get(authorUserIdStr)
+          : null;
         const authorName =
           authorProfile?.penName ||
           authorUser?.displayName ||
@@ -1630,7 +1767,9 @@ export class StoriesService {
           name: g.name,
           slug: g.slug,
         }));
-        const tags = ((story.tagIds ?? []) as Pick<Tag, '_id' | 'name' | 'slug'>[])
+        const tags = (
+          (story.tagIds ?? []) as Pick<Tag, '_id' | 'name' | 'slug'>[]
+        )
           .slice(0, 2)
           .map(({ _id, name, slug }) => ({ _id, name, slug }));
 
@@ -1680,20 +1819,19 @@ export class StoriesService {
 
   /**
    * Tính toán thống kê chương đã phát hành thực tế tới độc giả theo chuỗi liên tục:
-   * - chapterCount: số chương PUBLISHED có scheduledAt <= now, không bị ngắt quãng.
+   * - chapterCount: số chương PUBLISHED đã được duyệt, không bị ngắt quãng.
    * - wordCount: tổng số từ của các chương đó.
    * Đồng thời điền wordCount cho các chương cũ chưa từng được tính.
    */
   async getLiveStats(
     storyId: Types.ObjectId,
   ): Promise<{ chapterCount: number; wordCount: number }> {
-    const now = new Date();
     const firstUnreleased = await this.chapterModel
       .findOne({
         storyId,
         $or: [
           { status: { $ne: ChapterStatus.PUBLISHED } },
-          { scheduledAt: { $gt: now } },
+
         ],
       })
       .sort({ chapterNumber: 1 })
@@ -1702,10 +1840,7 @@ export class StoriesService {
     const countFilter: any = {
       storyId,
       status: ChapterStatus.PUBLISHED,
-      $or: [
-        { scheduledAt: null },
-        { scheduledAt: { $lte: now } },
-      ],
+
     };
 
     if (firstUnreleased) {
@@ -1743,9 +1878,11 @@ export class StoriesService {
 
   /**
    * Tính toán số lượng chương đã phát hành thực tế tới độc giả theo chuỗi liên tục
-   * (Chỉ tính các chương PUBLISHED có scheduledAt <= now và không bị ngắt quãng bởi chương chưa phát hành)
+   * (Chỉ tính các chương PUBLISHED đã được duyệt và không bị ngắt quãng bởi chương chưa phát hành)
    */
-  async getLiveContinuousChapterCount(storyId: Types.ObjectId): Promise<number> {
+  async getLiveContinuousChapterCount(
+    storyId: Types.ObjectId,
+  ): Promise<number> {
     const { chapterCount } = await this.getLiveStats(storyId);
     return chapterCount;
   }
@@ -1772,7 +1909,11 @@ export class StoriesService {
     const story = await this.storyModel
       .findOne(filter)
       .populate('genreIds', 'name slug')
-      .populate({ path: 'tagIds', select: 'name slug', match: { isActive: true } })
+      .populate({
+        path: 'tagIds',
+        select: 'name slug',
+        match: { isActive: true },
+      })
       .populate('authorId', 'displayName avatarUrl email')
       .lean()
       .exec();
@@ -1792,9 +1933,7 @@ export class StoriesService {
     }
 
     const authorName =
-      authorProfile?.penName ||
-      authorUser?.displayName ||
-      'Tác giả ẩn danh';
+      authorProfile?.penName || authorUser?.displayName || 'Tác giả ẩn danh';
 
     const rawGenres = (story.genreIds as any[]) || [];
     const genres = rawGenres.map((g: any) => ({
@@ -1821,7 +1960,9 @@ export class StoriesService {
           visibility: StoryVisibility.PUBLIC,
           genreIds: { $in: genreObjectIds },
         })
-        .select('title slug coverUrl stats authorId genreIds updatedAt progressState')
+        .select(
+          'title slug coverUrl stats authorId genreIds updatedAt progressState',
+        )
         .sort({ 'stats.viewCount': -1, updatedAt: -1 })
         .limit(8)
         .populate('genreIds', 'name slug')
@@ -1832,7 +1973,10 @@ export class StoriesService {
       const sameGenreAuthorUserIds = Array.from(
         new Set(
           sameGenreList
-            .map((s) => (s.authorId as any)?._id?.toString() || s.authorId?.toString())
+            .map(
+              (s) =>
+                (s.authorId as any)?._id?.toString() || s.authorId?.toString(),
+            )
             .filter(Boolean),
         ),
       );
@@ -1841,12 +1985,16 @@ export class StoriesService {
       if (sameGenreAuthorUserIds.length > 0) {
         const sameGenreProfiles = await this.authorProfileModel
           .find({
-            userId: { $in: sameGenreAuthorUserIds.map((id) => new Types.ObjectId(id)) },
+            userId: {
+              $in: sameGenreAuthorUserIds.map((id) => new Types.ObjectId(id)),
+            },
           })
           .select('userId penName slug')
           .lean()
           .exec();
-        sameGenreProfileMap = new Map(sameGenreProfiles.map((p) => [p.userId.toString(), p]));
+        sameGenreProfileMap = new Map(
+          sameGenreProfiles.map((p) => [p.userId.toString(), p]),
+        );
       }
 
       sameGenreStories = sameGenreList.map((item) => {
@@ -1950,7 +2098,11 @@ export class StoriesService {
         : { slug: cleanSlug }),
     };
 
-    const targetStory = await this.storyModel.findOne(filter).select('_id genreIds').lean().exec();
+    const targetStory = await this.storyModel
+      .findOne(filter)
+      .select('_id genreIds')
+      .lean()
+      .exec();
     if (!targetStory || !targetStory.genreIds?.length) return [];
 
     const take = Math.min(Math.max(Number(limit) || 6, 1), 20);
@@ -1962,7 +2114,9 @@ export class StoriesService {
         visibility: StoryVisibility.PUBLIC,
         genreIds: { $in: targetStory.genreIds },
       })
-      .select('title slug coverUrl stats authorId genreIds updatedAt progressState')
+      .select(
+        'title slug coverUrl stats authorId genreIds updatedAt progressState',
+      )
       .sort({ 'stats.viewCount': -1, updatedAt: -1 })
       .limit(take)
       .populate('genreIds', 'name slug')
@@ -1973,7 +2127,10 @@ export class StoriesService {
     const authorUserIds = Array.from(
       new Set(
         sameGenreList
-          .map((s) => (s.authorId as any)?._id?.toString() || s.authorId?.toString())
+          .map(
+            (s) =>
+              (s.authorId as any)?._id?.toString() || s.authorId?.toString(),
+          )
           .filter(Boolean),
       ),
     );
@@ -2023,5 +2180,3 @@ export class StoriesService {
     });
   }
 }
-
-

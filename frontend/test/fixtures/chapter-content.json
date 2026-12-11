@@ -1,0 +1,2951 @@
+[
+  {
+    "decoded": "",
+    "escaped": "",
+    "normalized": "",
+    "looksHtml": false,
+    "text": "",
+    "blocks": [],
+    "extracted": []
+  },
+  {
+    "content": null,
+    "decoded": "",
+    "escaped": "",
+    "normalized": "",
+    "looksHtml": false,
+    "text": "",
+    "blocks": [],
+    "extracted": []
+  },
+  {
+    "content": "",
+    "decoded": "",
+    "escaped": "",
+    "normalized": "",
+    "looksHtml": false,
+    "text": "",
+    "blocks": [],
+    "extracted": []
+  },
+  {
+    "content": " ",
+    "decoded": " ",
+    "escaped": " ",
+    "normalized": "",
+    "looksHtml": false,
+    "text": "",
+    "blocks": [],
+    "extracted": []
+  },
+  {
+    "content": "\r\n",
+    "decoded": "\r\n",
+    "escaped": "\r\n",
+    "normalized": "",
+    "looksHtml": false,
+    "text": "",
+    "blocks": [],
+    "extracted": []
+  },
+  {
+    "content": "Tiếng Việt",
+    "decoded": "Tiếng Việt",
+    "escaped": "Tiếng Việt",
+    "normalized": "Tiếng Việt",
+    "looksHtml": false,
+    "text": "Tiếng Việt",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Tiếng Việt",
+        "text": "Tiếng Việt"
+      }
+    ],
+    "extracted": [
+      "Tiếng Việt"
+    ]
+  },
+  {
+    "content": "Tiếng Việt",
+    "decoded": "Tiếng Việt",
+    "escaped": "Tiếng Việt",
+    "normalized": "Tiếng Việt",
+    "looksHtml": false,
+    "text": "Tiếng Việt",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Tiếng Việt",
+        "text": "Tiếng Việt"
+      }
+    ],
+    "extracted": [
+      "Tiếng Việt"
+    ]
+  },
+  {
+    "content": "A​B‌C‍D﻿E­F",
+    "decoded": "A​B‌C‍D﻿E­F",
+    "escaped": "A​B‌C‍D﻿E­F",
+    "normalized": "ABCDEF",
+    "looksHtml": false,
+    "text": "ABCDEF",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "ABCDEF",
+        "text": "ABCDEF"
+      }
+    ],
+    "extracted": [
+      "ABCDEF"
+    ]
+  },
+  {
+    "content": "A\t B\n\n\n C",
+    "decoded": "A\t B\n\n\n C",
+    "escaped": "A\t B\n\n\n C",
+    "normalized": "A B\n\nC",
+    "looksHtml": false,
+    "text": "A B\n\nC",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A B",
+        "text": "A B"
+      },
+      {
+        "index": 1,
+        "html": "C",
+        "text": "C"
+      }
+    ],
+    "extracted": [
+      "A B",
+      "C"
+    ]
+  },
+  {
+    "content": "&amp;nbsp; &nbsp; &lt;p&gt; &quot; &#39;",
+    "decoded": "&nbsp;   <p> \" '",
+    "escaped": "&amp;amp;nbsp; &amp;nbsp; &amp;lt;p&amp;gt; &amp;quot; &amp;#39;",
+    "normalized": "&amp;nbsp; &nbsp; &lt;p&gt; &quot; &#39;",
+    "looksHtml": false,
+    "text": "&nbsp; <p> \" '",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "&amp;amp;nbsp; &amp;nbsp; &amp;lt;p&amp;gt; &amp;quot; &amp;#39;",
+        "text": "&amp;nbsp; &nbsp; &lt;p&gt; &quot; &#39;"
+      }
+    ],
+    "extracted": [
+      "&amp;nbsp; &nbsp; &lt;p&gt; &quot; &#39;"
+    ]
+  },
+  {
+    "content": "&#272; &#x110; &#x1F600; &unknown;",
+    "decoded": "Đ Đ  &unknown;",
+    "escaped": "&amp;#272; &amp;#x110; &amp;#x1F600; &amp;unknown;",
+    "normalized": "&#272; &#x110; &#x1F600; &unknown;",
+    "looksHtml": false,
+    "text": "Đ Đ  &unknown;",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "&amp;#272; &amp;#x110; &amp;#x1F600; &amp;unknown;",
+        "text": "&#272; &#x110; &#x1F600; &unknown;"
+      }
+    ],
+    "extracted": [
+      "&#272; &#x110; &#x1F600; &unknown;"
+    ]
+  },
+  {
+    "content": "<p></p>",
+    "decoded": "<p></p>",
+    "escaped": "&lt;p&gt;&lt;/p&gt;",
+    "normalized": "<p></p>",
+    "looksHtml": true,
+    "text": "",
+    "blocks": [],
+    "extracted": []
+  },
+  {
+    "content": "<p> </p>",
+    "decoded": "<p> </p>",
+    "escaped": "&lt;p&gt; &lt;/p&gt;",
+    "normalized": "<p> </p>",
+    "looksHtml": true,
+    "text": "",
+    "blocks": [],
+    "extracted": []
+  },
+  {
+    "content": "A<br><br>B",
+    "decoded": "A<br><br>B",
+    "escaped": "A&lt;br&gt;&lt;br&gt;B",
+    "normalized": "A<br><br>B",
+    "looksHtml": true,
+    "text": "A\n\nB",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A",
+        "text": "A"
+      },
+      {
+        "index": 1,
+        "html": "B",
+        "text": "B"
+      }
+    ],
+    "extracted": [
+      "A",
+      "B"
+    ]
+  },
+  {
+    "content": "A<br> &nbsp; <br>B",
+    "decoded": "A<br>   <br>B",
+    "escaped": "A&lt;br&gt; &amp;nbsp; &lt;br&gt;B",
+    "normalized": "A<br> &nbsp; <br>B",
+    "looksHtml": true,
+    "text": "A\n\nB",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A<br> &nbsp; <br>B",
+        "text": "A B"
+      }
+    ],
+    "extracted": [
+      "A B"
+    ]
+  },
+  {
+    "content": "<p>Đoạn <strong>mạnh</strong> <em>nghiêng</em></p>",
+    "decoded": "<p>Đoạn <strong>mạnh</strong> <em>nghiêng</em></p>",
+    "escaped": "&lt;p&gt;Đoạn &lt;strong&gt;mạnh&lt;/strong&gt; &lt;em&gt;nghiêng&lt;/em&gt;&lt;/p&gt;",
+    "normalized": "<p>Đoạn <strong>mạnh</strong> <em>nghiêng</em></p>",
+    "looksHtml": true,
+    "text": "Đoạn mạnh nghiêng",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Đoạn <strong>mạnh</strong> <em>nghiêng</em>",
+        "text": "Đoạn mạnh nghiêng"
+      }
+    ],
+    "extracted": [
+      "Đoạn mạnh nghiêng"
+    ]
+  },
+  {
+    "content": "<script>alert(1)</script><p>Nội dung</p>",
+    "decoded": "<script>alert(1)</script><p>Nội dung</p>",
+    "escaped": "&lt;script&gt;alert(1)&lt;/script&gt;&lt;p&gt;Nội dung&lt;/p&gt;",
+    "normalized": "<script>alert(1)</script><p>Nội dung</p>",
+    "looksHtml": true,
+    "text": "alert(1)\nNội dung",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung",
+        "text": "alert(1) Nội dung"
+      }
+    ],
+    "extracted": [
+      "alert(1) Nội dung"
+    ]
+  },
+  {
+    "content": "<iframe>fallback</iframe><p>text</p>",
+    "decoded": "<iframe>fallback</iframe><p>text</p>",
+    "escaped": "&lt;iframe&gt;fallback&lt;/iframe&gt;&lt;p&gt;text&lt;/p&gt;",
+    "normalized": "<iframe>fallback</iframe><p>text</p>",
+    "looksHtml": true,
+    "text": "fallback\ntext",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "fallback text"
+      }
+    ],
+    "extracted": [
+      "fallback text"
+    ]
+  },
+  {
+    "content": "<span onclick=\"qa()\">Text</span>",
+    "decoded": "<span onclick=\"qa()\">Text</span>",
+    "escaped": "&lt;span onclick=&quot;qa()&quot;&gt;Text&lt;/span&gt;",
+    "normalized": "<span onclick=\"qa()\">Text</span>",
+    "looksHtml": true,
+    "text": "Text",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<span onclick=\"qa()\">Text</span>",
+        "text": "Text"
+      }
+    ],
+    "extracted": [
+      "Text"
+    ]
+  },
+  {
+    "content": "<p>A<!--__SPLIT__-->B</p>",
+    "decoded": "<p>A<!--__SPLIT__-->B</p>",
+    "escaped": "&lt;p&gt;A&lt;!--__SPLIT__--&gt;B&lt;/p&gt;",
+    "normalized": "<p>A<!--__SPLIT__-->B</p>",
+    "looksHtml": true,
+    "text": "A B",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A",
+        "text": "A"
+      },
+      {
+        "index": 1,
+        "html": "B",
+        "text": "B"
+      }
+    ],
+    "extracted": [
+      "A",
+      "B"
+    ]
+  },
+  {
+    "content": "<pre>A\nB</pre>",
+    "decoded": "<pre>A\nB</pre>",
+    "escaped": "&lt;pre&gt;A\nB&lt;/pre&gt;",
+    "normalized": "<pre>A\nB</pre>",
+    "looksHtml": true,
+    "text": "A\nB",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A\nB",
+        "text": "A\nB"
+      }
+    ],
+    "extracted": [
+      "A\nB"
+    ]
+  },
+  {
+    "content": "x < y > z",
+    "decoded": "x < y > z",
+    "escaped": "x &lt; y &gt; z",
+    "normalized": "x < y > z",
+    "looksHtml": false,
+    "text": "x z",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "x &lt; y &gt; z",
+        "text": "x < y > z"
+      }
+    ],
+    "extracted": [
+      "x < y > z"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\">Nội dung QA</p><p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\">Nội dung QA</p><p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/p&gt;&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\">Nội dung QA</p><p>Cuối</p>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\">Nội dung QA</p><br><br><p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\">Nội dung QA</p><br><br><p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/p&gt;&lt;br&gt;&lt;br&gt;&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\">Nội dung QA</p><br><br><p>Cuối</p>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\">Nội dung QA</p>\r\n<p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\">Nội dung QA</p>\r\n<p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/p&gt;\r\n&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\">Nội dung QA</p>\r\n<p>Cuối</p>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\"><b>QA</b></p><p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\"><b>QA</b></p><p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\"><b>QA</b></p><p>Cuối</p>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\"><b>QA</b></p><br><br><p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\"><b>QA</b></p><br><br><p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/p&gt;&lt;br&gt;&lt;br&gt;&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\"><b>QA</b></p><br><br><p>Cuối</p>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\"><b>QA</b></p>\r\n<p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\"><b>QA</b></p>\r\n<p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/p&gt;\r\n&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\"><b>QA</b></p>\r\n<p>Cuối</p>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\">&nbsp;</p><p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\"> </p><p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\">&nbsp;</p><p>Cuối</p>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\">&nbsp;</p><br><br><p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\"> </p><br><br><p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/p&gt;&lt;br&gt;&lt;br&gt;&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\">&nbsp;</p><br><br><p>Cuối</p>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\">&nbsp;</p>\r\n<p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\"> </p>\r\n<p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/p&gt;\r\n&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\">&nbsp;</p>\r\n<p>Cuối</p>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\"><script>text</script></p><p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\"><script>text</script></p><p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/p&gt;&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\"><script>text</script></p><p>Cuối</p>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\"><script>text</script></p><br><br><p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\"><script>text</script></p><br><br><p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/p&gt;&lt;br&gt;&lt;br&gt;&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\"><script>text</script></p><br><br><p>Cuối</p>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\"><script>text</script></p>\r\n<p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\"><script>text</script></p>\r\n<p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/p&gt;\r\n&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\"><script>text</script></p>\r\n<p>Cuối</p>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\">Một\n\nHai</p><p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\">Một\n\nHai</p><p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/p&gt;&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\">Một\n\nHai</p><p>Cuối</p>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\">Một\n\nHai</p><br><br><p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\">Một\n\nHai</p><br><br><p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/p&gt;&lt;br&gt;&lt;br&gt;&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\">Một\n\nHai</p><br><br><p>Cuối</p>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\">Một\n\nHai</p>\r\n<p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\">Một\n\nHai</p>\r\n<p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/p&gt;\r\n&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\">Một\n\nHai</p>\r\n<p>Cuối</p>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\">A &amp; B</p><p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\">A & B</p><p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/p&gt;&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\">A &amp; B</p><p>Cuối</p>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\">A &amp; B</p><br><br><p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\">A & B</p><br><br><p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/p&gt;&lt;br&gt;&lt;br&gt;&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\">A &amp; B</p><br><br><p>Cuối</p>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<p data-qa=\"1\">A &amp; B</p>\r\n<p>Cuối</p>",
+    "decoded": "<p data-qa=\"1\">A & B</p>\r\n<p>Cuối</p>",
+    "escaped": "&lt;p data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/p&gt;\r\n&lt;p&gt;Cuối&lt;/p&gt;",
+    "normalized": "<p data-qa=\"1\">A &amp; B</p>\r\n<p>Cuối</p>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\">Nội dung QA</div><div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\">Nội dung QA</div><div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/div&gt;&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\">Nội dung QA</div><div>Cuối</div>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\">Nội dung QA</div><br><br><div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\">Nội dung QA</div><br><br><div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/div&gt;&lt;br&gt;&lt;br&gt;&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\">Nội dung QA</div><br><br><div>Cuối</div>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\">Nội dung QA</div>\r\n<div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\">Nội dung QA</div>\r\n<div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/div&gt;\r\n&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\">Nội dung QA</div>\r\n<div>Cuối</div>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\"><b>QA</b></div><div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\"><b>QA</b></div><div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/div&gt;&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\"><b>QA</b></div><div>Cuối</div>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\"><b>QA</b></div><br><br><div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\"><b>QA</b></div><br><br><div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/div&gt;&lt;br&gt;&lt;br&gt;&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\"><b>QA</b></div><br><br><div>Cuối</div>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\"><b>QA</b></div>\r\n<div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\"><b>QA</b></div>\r\n<div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/div&gt;\r\n&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\"><b>QA</b></div>\r\n<div>Cuối</div>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\">&nbsp;</div><div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\"> </div><div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/div&gt;&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\">&nbsp;</div><div>Cuối</div>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\">&nbsp;</div><br><br><div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\"> </div><br><br><div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/div&gt;&lt;br&gt;&lt;br&gt;&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\">&nbsp;</div><br><br><div>Cuối</div>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\">&nbsp;</div>\r\n<div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\"> </div>\r\n<div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/div&gt;\r\n&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\">&nbsp;</div>\r\n<div>Cuối</div>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\"><script>text</script></div><div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\"><script>text</script></div><div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/div&gt;&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\"><script>text</script></div><div>Cuối</div>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\"><script>text</script></div><br><br><div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\"><script>text</script></div><br><br><div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/div&gt;&lt;br&gt;&lt;br&gt;&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\"><script>text</script></div><br><br><div>Cuối</div>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\"><script>text</script></div>\r\n<div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\"><script>text</script></div>\r\n<div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/div&gt;\r\n&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\"><script>text</script></div>\r\n<div>Cuối</div>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\">Một\n\nHai</div><div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\">Một\n\nHai</div><div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/div&gt;&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\">Một\n\nHai</div><div>Cuối</div>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\">Một\n\nHai</div><br><br><div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\">Một\n\nHai</div><br><br><div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/div&gt;&lt;br&gt;&lt;br&gt;&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\">Một\n\nHai</div><br><br><div>Cuối</div>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\">Một\n\nHai</div>\r\n<div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\">Một\n\nHai</div>\r\n<div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/div&gt;\r\n&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\">Một\n\nHai</div>\r\n<div>Cuối</div>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\">A &amp; B</div><div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\">A & B</div><div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/div&gt;&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\">A &amp; B</div><div>Cuối</div>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\">A &amp; B</div><br><br><div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\">A & B</div><br><br><div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/div&gt;&lt;br&gt;&lt;br&gt;&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\">A &amp; B</div><br><br><div>Cuối</div>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<div data-qa=\"1\">A &amp; B</div>\r\n<div>Cuối</div>",
+    "decoded": "<div data-qa=\"1\">A & B</div>\r\n<div>Cuối</div>",
+    "escaped": "&lt;div data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/div&gt;\r\n&lt;div&gt;Cuối&lt;/div&gt;",
+    "normalized": "<div data-qa=\"1\">A &amp; B</div>\r\n<div>Cuối</div>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\">Nội dung QA</h2><h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\">Nội dung QA</h2><h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/h2&gt;&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\">Nội dung QA</h2><h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\">Nội dung QA</h2><br><br><h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\">Nội dung QA</h2><br><br><h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/h2&gt;&lt;br&gt;&lt;br&gt;&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\">Nội dung QA</h2><br><br><h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\">Nội dung QA</h2>\r\n<h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\">Nội dung QA</h2>\r\n<h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/h2&gt;\r\n&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\">Nội dung QA</h2>\r\n<h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\"><b>QA</b></h2><h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\"><b>QA</b></h2><h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/h2&gt;&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\"><b>QA</b></h2><h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\"><b>QA</b></h2><br><br><h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\"><b>QA</b></h2><br><br><h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/h2&gt;&lt;br&gt;&lt;br&gt;&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\"><b>QA</b></h2><br><br><h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\"><b>QA</b></h2>\r\n<h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\"><b>QA</b></h2>\r\n<h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/h2&gt;\r\n&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\"><b>QA</b></h2>\r\n<h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\">&nbsp;</h2><h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\"> </h2><h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/h2&gt;&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\">&nbsp;</h2><h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\">&nbsp;</h2><br><br><h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\"> </h2><br><br><h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/h2&gt;&lt;br&gt;&lt;br&gt;&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\">&nbsp;</h2><br><br><h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\">&nbsp;</h2>\r\n<h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\"> </h2>\r\n<h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/h2&gt;\r\n&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\">&nbsp;</h2>\r\n<h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\"><script>text</script></h2><h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\"><script>text</script></h2><h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/h2&gt;&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\"><script>text</script></h2><h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\"><script>text</script></h2><br><br><h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\"><script>text</script></h2><br><br><h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/h2&gt;&lt;br&gt;&lt;br&gt;&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\"><script>text</script></h2><br><br><h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\"><script>text</script></h2>\r\n<h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\"><script>text</script></h2>\r\n<h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/h2&gt;\r\n&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\"><script>text</script></h2>\r\n<h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\">Một\n\nHai</h2><h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\">Một\n\nHai</h2><h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/h2&gt;&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\">Một\n\nHai</h2><h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\">Một\n\nHai</h2><br><br><h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\">Một\n\nHai</h2><br><br><h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/h2&gt;&lt;br&gt;&lt;br&gt;&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\">Một\n\nHai</h2><br><br><h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\">Một\n\nHai</h2>\r\n<h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\">Một\n\nHai</h2>\r\n<h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/h2&gt;\r\n&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\">Một\n\nHai</h2>\r\n<h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\">A &amp; B</h2><h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\">A & B</h2><h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/h2&gt;&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\">A &amp; B</h2><h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\">A &amp; B</h2><br><br><h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\">A & B</h2><br><br><h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/h2&gt;&lt;br&gt;&lt;br&gt;&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\">A &amp; B</h2><br><br><h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<h2 data-qa=\"1\">A &amp; B</h2>\r\n<h2>Cuối</h2>",
+    "decoded": "<h2 data-qa=\"1\">A & B</h2>\r\n<h2>Cuối</h2>",
+    "escaped": "&lt;h2 data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/h2&gt;\r\n&lt;h2&gt;Cuối&lt;/h2&gt;",
+    "normalized": "<h2 data-qa=\"1\">A &amp; B</h2>\r\n<h2>Cuối</h2>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\">Nội dung QA</blockquote><blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\">Nội dung QA</blockquote><blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/blockquote&gt;&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\">Nội dung QA</blockquote><blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\">Nội dung QA</blockquote><br><br><blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\">Nội dung QA</blockquote><br><br><blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/blockquote&gt;&lt;br&gt;&lt;br&gt;&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\">Nội dung QA</blockquote><br><br><blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\">Nội dung QA</blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\">Nội dung QA</blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/blockquote&gt;\r\n&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\">Nội dung QA</blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\"><b>QA</b></blockquote><blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\"><b>QA</b></blockquote><blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/blockquote&gt;&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\"><b>QA</b></blockquote><blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\"><b>QA</b></blockquote><br><br><blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\"><b>QA</b></blockquote><br><br><blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/blockquote&gt;&lt;br&gt;&lt;br&gt;&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\"><b>QA</b></blockquote><br><br><blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\"><b>QA</b></blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\"><b>QA</b></blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/blockquote&gt;\r\n&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\"><b>QA</b></blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\">&nbsp;</blockquote><blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\"> </blockquote><blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/blockquote&gt;&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\">&nbsp;</blockquote><blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\">&nbsp;</blockquote><br><br><blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\"> </blockquote><br><br><blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/blockquote&gt;&lt;br&gt;&lt;br&gt;&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\">&nbsp;</blockquote><br><br><blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\">&nbsp;</blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\"> </blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/blockquote&gt;\r\n&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\">&nbsp;</blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\"><script>text</script></blockquote><blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\"><script>text</script></blockquote><blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/blockquote&gt;&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\"><script>text</script></blockquote><blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\"><script>text</script></blockquote><br><br><blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\"><script>text</script></blockquote><br><br><blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/blockquote&gt;&lt;br&gt;&lt;br&gt;&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\"><script>text</script></blockquote><br><br><blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\"><script>text</script></blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\"><script>text</script></blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/blockquote&gt;\r\n&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\"><script>text</script></blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\">Một\n\nHai</blockquote><blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\">Một\n\nHai</blockquote><blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/blockquote&gt;&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\">Một\n\nHai</blockquote><blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\">Một\n\nHai</blockquote><br><br><blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\">Một\n\nHai</blockquote><br><br><blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/blockquote&gt;&lt;br&gt;&lt;br&gt;&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\">Một\n\nHai</blockquote><br><br><blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\">Một\n\nHai</blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\">Một\n\nHai</blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/blockquote&gt;\r\n&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\">Một\n\nHai</blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\">A &amp; B</blockquote><blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\">A & B</blockquote><blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/blockquote&gt;&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\">A &amp; B</blockquote><blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\">A &amp; B</blockquote><br><br><blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\">A & B</blockquote><br><br><blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/blockquote&gt;&lt;br&gt;&lt;br&gt;&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\">A &amp; B</blockquote><br><br><blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<blockquote data-qa=\"1\">A &amp; B</blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "decoded": "<blockquote data-qa=\"1\">A & B</blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "escaped": "&lt;blockquote data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/blockquote&gt;\r\n&lt;blockquote&gt;Cuối&lt;/blockquote&gt;",
+    "normalized": "<blockquote data-qa=\"1\">A &amp; B</blockquote>\r\n<blockquote>Cuối</blockquote>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\">Nội dung QA</li><li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\">Nội dung QA</li><li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/li&gt;&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\">Nội dung QA</li><li>Cuối</li>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\">Nội dung QA</li><br><br><li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\">Nội dung QA</li><br><br><li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/li&gt;&lt;br&gt;&lt;br&gt;&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\">Nội dung QA</li><br><br><li>Cuối</li>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\">Nội dung QA</li>\r\n<li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\">Nội dung QA</li>\r\n<li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/li&gt;\r\n&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\">Nội dung QA</li>\r\n<li>Cuối</li>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\"><b>QA</b></li><li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\"><b>QA</b></li><li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/li&gt;&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\"><b>QA</b></li><li>Cuối</li>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\"><b>QA</b></li><br><br><li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\"><b>QA</b></li><br><br><li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/li&gt;&lt;br&gt;&lt;br&gt;&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\"><b>QA</b></li><br><br><li>Cuối</li>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\"><b>QA</b></li>\r\n<li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\"><b>QA</b></li>\r\n<li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/li&gt;\r\n&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\"><b>QA</b></li>\r\n<li>Cuối</li>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\">&nbsp;</li><li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\"> </li><li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/li&gt;&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\">&nbsp;</li><li>Cuối</li>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\">&nbsp;</li><br><br><li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\"> </li><br><br><li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/li&gt;&lt;br&gt;&lt;br&gt;&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\">&nbsp;</li><br><br><li>Cuối</li>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\">&nbsp;</li>\r\n<li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\"> </li>\r\n<li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/li&gt;\r\n&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\">&nbsp;</li>\r\n<li>Cuối</li>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\"><script>text</script></li><li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\"><script>text</script></li><li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/li&gt;&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\"><script>text</script></li><li>Cuối</li>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\"><script>text</script></li><br><br><li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\"><script>text</script></li><br><br><li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/li&gt;&lt;br&gt;&lt;br&gt;&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\"><script>text</script></li><br><br><li>Cuối</li>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\"><script>text</script></li>\r\n<li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\"><script>text</script></li>\r\n<li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/li&gt;\r\n&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\"><script>text</script></li>\r\n<li>Cuối</li>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\">Một\n\nHai</li><li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\">Một\n\nHai</li><li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/li&gt;&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\">Một\n\nHai</li><li>Cuối</li>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\">Một\n\nHai</li><br><br><li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\">Một\n\nHai</li><br><br><li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/li&gt;&lt;br&gt;&lt;br&gt;&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\">Một\n\nHai</li><br><br><li>Cuối</li>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\">Một\n\nHai</li>\r\n<li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\">Một\n\nHai</li>\r\n<li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/li&gt;\r\n&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\">Một\n\nHai</li>\r\n<li>Cuối</li>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\">A &amp; B</li><li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\">A & B</li><li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/li&gt;&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\">A &amp; B</li><li>Cuối</li>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\">A &amp; B</li><br><br><li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\">A & B</li><br><br><li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/li&gt;&lt;br&gt;&lt;br&gt;&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\">A &amp; B</li><br><br><li>Cuối</li>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<li data-qa=\"1\">A &amp; B</li>\r\n<li>Cuối</li>",
+    "decoded": "<li data-qa=\"1\">A & B</li>\r\n<li>Cuối</li>",
+    "escaped": "&lt;li data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/li&gt;\r\n&lt;li&gt;Cuối&lt;/li&gt;",
+    "normalized": "<li data-qa=\"1\">A &amp; B</li>\r\n<li>Cuối</li>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\">Nội dung QA</section><section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\">Nội dung QA</section><section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/section&gt;&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\">Nội dung QA</section><section>Cuối</section>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\">Nội dung QA</section><br><br><section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\">Nội dung QA</section><br><br><section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/section&gt;&lt;br&gt;&lt;br&gt;&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\">Nội dung QA</section><br><br><section>Cuối</section>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\">Nội dung QA</section>\r\n<section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\">Nội dung QA</section>\r\n<section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;Nội dung QA&lt;/section&gt;\r\n&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\">Nội dung QA</section>\r\n<section>Cuối</section>",
+    "looksHtml": true,
+    "text": "Nội dung QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Nội dung QA",
+        "text": "Nội dung QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Nội dung QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\"><b>QA</b></section><section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\"><b>QA</b></section><section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/section&gt;&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\"><b>QA</b></section><section>Cuối</section>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\"><b>QA</b></section><br><br><section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\"><b>QA</b></section><br><br><section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/section&gt;&lt;br&gt;&lt;br&gt;&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\"><b>QA</b></section><br><br><section>Cuối</section>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\"><b>QA</b></section>\r\n<section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\"><b>QA</b></section>\r\n<section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;&lt;b&gt;QA&lt;/b&gt;&lt;/section&gt;\r\n&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\"><b>QA</b></section>\r\n<section>Cuối</section>",
+    "looksHtml": true,
+    "text": "QA\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "<b>QA</b>",
+        "text": "QA"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "QA",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\">&nbsp;</section><section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\"> </section><section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/section&gt;&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\">&nbsp;</section><section>Cuối</section>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\">&nbsp;</section><br><br><section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\"> </section><br><br><section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/section&gt;&lt;br&gt;&lt;br&gt;&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\">&nbsp;</section><br><br><section>Cuối</section>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\">&nbsp;</section>\r\n<section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\"> </section>\r\n<section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;&amp;nbsp;&lt;/section&gt;\r\n&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\">&nbsp;</section>\r\n<section>Cuối</section>",
+    "looksHtml": true,
+    "text": "Cuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\"><script>text</script></section><section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\"><script>text</script></section><section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/section&gt;&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\"><script>text</script></section><section>Cuối</section>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\"><script>text</script></section><br><br><section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\"><script>text</script></section><br><br><section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/section&gt;&lt;br&gt;&lt;br&gt;&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\"><script>text</script></section><br><br><section>Cuối</section>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\"><script>text</script></section>\r\n<section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\"><script>text</script></section>\r\n<section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;&lt;script&gt;text&lt;/script&gt;&lt;/section&gt;\r\n&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\"><script>text</script></section>\r\n<section>Cuối</section>",
+    "looksHtml": true,
+    "text": "text\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "text",
+        "text": "text"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "text",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\">Một\n\nHai</section><section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\">Một\n\nHai</section><section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/section&gt;&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\">Một\n\nHai</section><section>Cuối</section>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\">Một\n\nHai</section><br><br><section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\">Một\n\nHai</section><br><br><section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/section&gt;&lt;br&gt;&lt;br&gt;&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\">Một\n\nHai</section><br><br><section>Cuối</section>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\">Một\n\nHai</section>\r\n<section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\">Một\n\nHai</section>\r\n<section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;Một\n\nHai&lt;/section&gt;\r\n&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\">Một\n\nHai</section>\r\n<section>Cuối</section>",
+    "looksHtml": true,
+    "text": "Một\n\nHai\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "Một",
+        "text": "Một"
+      },
+      {
+        "index": 1,
+        "html": "Hai",
+        "text": "Hai"
+      },
+      {
+        "index": 2,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "Một",
+      "Hai",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\">A &amp; B</section><section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\">A & B</section><section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/section&gt;&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\">A &amp; B</section><section>Cuối</section>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\">A &amp; B</section><br><br><section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\">A & B</section><br><br><section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/section&gt;&lt;br&gt;&lt;br&gt;&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\">A &amp; B</section><br><br><section>Cuối</section>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  },
+  {
+    "content": "<section data-qa=\"1\">A &amp; B</section>\r\n<section>Cuối</section>",
+    "decoded": "<section data-qa=\"1\">A & B</section>\r\n<section>Cuối</section>",
+    "escaped": "&lt;section data-qa=&quot;1&quot;&gt;A &amp;amp; B&lt;/section&gt;\r\n&lt;section&gt;Cuối&lt;/section&gt;",
+    "normalized": "<section data-qa=\"1\">A &amp; B</section>\r\n<section>Cuối</section>",
+    "looksHtml": true,
+    "text": "A & B\n\nCuối",
+    "blocks": [
+      {
+        "index": 0,
+        "html": "A &amp; B",
+        "text": "A & B"
+      },
+      {
+        "index": 1,
+        "html": "Cuối",
+        "text": "Cuối"
+      }
+    ],
+    "extracted": [
+      "A & B",
+      "Cuối"
+    ]
+  }
+]

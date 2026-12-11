@@ -16,6 +16,67 @@ interface CommentDetailModalProps {
   isUpdating?: boolean;
 }
 
+function commentLocation(comment: AdminCommentItem) {
+  const story = comment.storyId; const forumPost = comment.forumPostId; const chapter = comment.chapterId;
+  return (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="p-3.5 rounded-xl border border-gray-200 bg-white">
+              <span className="text-xs font-medium text-gray-500 block mb-1">
+                {forumPost ? "Bài viết diễn đàn" : "Tác phẩm"}
+              </span>
+              {story ? (
+                <Link
+                  href={`/truyen/${story.slug}`}
+                  target="_blank"
+                  className="font-semibold text-admin-brand-600 hover:text-admin-brand-800 hover:underline flex items-center gap-1.5 line-clamp-1"
+                >
+                  <span>{story.title}</span>
+                  <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </Link>
+              ) : forumPost ? (
+                <Link
+                  href={`/dien-dan/${forumPost.slug || forumPost._id}`}
+                  target="_blank"
+                  className="font-semibold text-admin-brand-600 hover:text-admin-brand-800 hover:underline flex items-center gap-1.5 line-clamp-1"
+                >
+                  <span>{forumPost.title}</span>
+                  <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </Link>
+              ) : (
+                <span className="text-gray-400 italic">Không rõ</span>
+              )}
+            </div>
+
+            <div className="p-3.5 rounded-xl border border-gray-200 bg-white">
+              <span className="text-xs font-medium text-gray-500 block mb-1">
+                Vị trí đăng
+              </span>
+              {chapter && story ? (
+                <Link
+                  href={`/truyen/${story.slug}/chuong/${chapter.chapterNumber}`}
+                  target="_blank"
+                  className="font-semibold text-admin-brand-600 hover:text-admin-brand-800 hover:underline flex items-center gap-1.5 line-clamp-1"
+                >
+                  <span>Chương {chapter.chapterNumber}: {chapter.title}</span>
+                  <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </Link>
+              ) : forumPost ? (
+                <span className="text-gray-700 font-medium">Bình luận bài viết diễn đàn</span>
+              ) : (
+                <span className="text-gray-700 font-medium">Bình luận cấp truyện chính</span>
+              )}
+            </div>
+          </div>
+
+  );
+}
+
 export function CommentDetailModal({
   comment,
   isOpen,
@@ -29,9 +90,6 @@ export function CommentDetailModal({
 
   const commenter = comment.userId;
   const replyTo = comment.replyToUserId;
-  const story = comment.storyId;
-  const forumPost = comment.forumPostId;
-  const chapter = comment.chapterId;
 
   return (
     <div
@@ -104,61 +162,7 @@ export function CommentDetailModal({
             </div>
           </div>
 
-          {/* Vị trí bình luận: Truyện / Bài viết & Chương */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="p-3.5 rounded-xl border border-gray-200 bg-white">
-              <span className="text-xs font-medium text-gray-500 block mb-1">
-                {forumPost ? "Bài viết diễn đàn" : "Tác phẩm"}
-              </span>
-              {story ? (
-                <Link
-                  href={`/truyen/${story.slug}`}
-                  target="_blank"
-                  className="font-semibold text-admin-brand-600 hover:text-admin-brand-800 hover:underline flex items-center gap-1.5 line-clamp-1"
-                >
-                  <span>{story.title}</span>
-                  <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                </Link>
-              ) : forumPost ? (
-                <Link
-                  href={`/dien-dan/${forumPost.slug || forumPost._id}`}
-                  target="_blank"
-                  className="font-semibold text-admin-brand-600 hover:text-admin-brand-800 hover:underline flex items-center gap-1.5 line-clamp-1"
-                >
-                  <span>{forumPost.title}</span>
-                  <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                </Link>
-              ) : (
-                <span className="text-gray-400 italic">Không rõ</span>
-              )}
-            </div>
-
-            <div className="p-3.5 rounded-xl border border-gray-200 bg-white">
-              <span className="text-xs font-medium text-gray-500 block mb-1">
-                Vị trí đăng
-              </span>
-              {chapter && story ? (
-                <Link
-                  href={`/truyen/${story.slug}/chuong/${chapter.chapterNumber}`}
-                  target="_blank"
-                  className="font-semibold text-admin-brand-600 hover:text-admin-brand-800 hover:underline flex items-center gap-1.5 line-clamp-1"
-                >
-                  <span>Chương {chapter.chapterNumber}: {chapter.title}</span>
-                  <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                </Link>
-              ) : forumPost ? (
-                <span className="text-gray-700 font-medium">Bình luận bài viết diễn đàn</span>
-              ) : (
-                <span className="text-gray-700 font-medium">Bình luận cấp truyện chính</span>
-              )}
-            </div>
-          </div>
+          {commentLocation(comment)}
 
           {/* Phản hồi ai & số phản hồi con */}
           {(replyTo || comment.replyCount > 0) && (

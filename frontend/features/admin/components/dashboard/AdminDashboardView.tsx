@@ -24,19 +24,32 @@ export function AdminDashboardView() {
   return <AdminFinancialDashboardView />;
 }
 
+function canExportDashboard(data: ReturnType<typeof useAdminDashboardOverview>["data"], dateRange: ReturnType<typeof useDateRange>, isFetching: boolean, isError: boolean): boolean {
+  return (!!data && dateRange.isValid && !isFetching && !isError && (dateRange.mode === "all" ? data.range.mode === "all" : data.range.startDate === dateRange.range.startDate && data.range.endDate === dateRange.range.endDate));
+}
+
+function dashboardKpiRows(kpi: NonNullable<ReturnType<typeof useAdminDashboardOverview>["data"]>["kpi"]) {
+  return (Object.entries(kpi).flatMap(([group, values]) => Object.entries(values).flatMap(([key, value]) => typeof value === "number" ? [[group, key, value]] : Object.entries(value).map(([subkey, number]) => [group, `${key}.${subkey}`, number as number]))));
+}
+
+function dashboardRevenuePresentation(revenueTab: "revenue" | "transactions" | "coins") {
+ return { valuePrefix: revenueTab === "revenue" ? "₫" : "", valueSuffix: revenueTab === "coins" ? " Xu" : revenueTab === "transactions" ? " GD" : "", secondaryLabel: revenueTab === "revenue" ? "Số giao dịch" : "Doanh thu (VND)", colorScheme: revenueTab === "revenue" ? "indigo" : revenueTab === "coins" ? "amber" : "emerald" } as const;
+}
+
 function AdminFinancialDashboardView() {
   const dateRange = useDateRange();
   const [exporting, setExporting] = useState(false);
   const [revenueTab, setRevenueTab] = useState<"revenue" | "transactions" | "coins">("revenue");
 
+  const revenuePresentation = dashboardRevenuePresentation(revenueTab);
   const { data, isLoading, isFetching, isError, refetch } = useAdminDashboardOverview(dateRange.range, dateRange.isValid);
-  const canExport = !!data && dateRange.isValid && !isFetching && !isError && (dateRange.mode === "all" ? data.range.mode === "all" : data.range.startDate === dateRange.range.startDate && data.range.endDate === dateRange.range.endDate);
+  const canExport = canExportDashboard(data, dateRange, isFetching, isError);
   const exportOverview = async (format: "xlsx" | "csv" = "xlsx") => {
     if (!data || !canExport || exporting) return;
     setExporting(true);
     try {
       await exportStatisticsData({ filename: "admin-overview", range: dateRange.range, notes: ["Số lượng nội dung/tài khoản theo ngày tạo trong kỳ, trạng thái hiện tại.", "Doanh thu là tổng tiền giao dịch được tạo trong kỳ và hiện có trạng thái thành công; không tính theo thời điểm thanh toán.", dateRange.mode === "all" ? "Toàn bộ thời gian; các trường kỳ trước và tăng trưởng không áp dụng (0). totalFollows là hiện tại." : "Các trường today, thisMonth, newToday, new7Days là kỳ đã chọn; lastMonth, newYesterday là kỳ trước cùng độ dài. totalFollows là hiện tại.", "Top truyện và giao dịch gần nhất chỉ gồm các dòng đã tải."], sheets: [
-        { name: "Tổng quan", columns: ["Nhóm", "Chỉ số", "Giá trị"], rows: Object.entries(data.kpi).flatMap(([group, values]) => Object.entries(values).flatMap(([key, value]) => typeof value === "number" ? [[group, key, value]] : Object.entries(value).map(([subkey, number]) => [group, `${key}.${subkey}`, number as number]))) },
+        { name: "Tổng quan", columns: ["Nhóm", "Chỉ số", "Giá trị"], rows: dashboardKpiRows(data.kpi) },
         { name: "Biểu đồ", columns: ["Ngày", "Doanh thu VND", "Xu", "Giao dịch", "Người dùng mới", "Lượt đọc"], rows: data.charts.timeline.map((item) => [item.date, item.revenue, item.coins, item.transactions, item.newUsers, item.views]) },
         { name: "Thể loại", columns: ["Thể loại", "Số lượng", "Tỷ lệ"], rows: data.charts.categories.map((item) => [item.name, item.count, item.percentage]) },
         { name: "Đánh giá", columns: ["Số sao", "Số lượng"], rows: Object.entries(data.charts.ratings).map(([rating, count]) => [Number(rating), count]) },
@@ -262,10 +275,10 @@ function AdminFinancialDashboardView() {
             <AdminAreaChart
               data={revenueChartData}
               height={270}
-              valuePrefix={revenueTab === "revenue" ? "₫" : ""}
-              valueSuffix={revenueTab === "coins" ? " Xu" : revenueTab === "transactions" ? " GD" : ""}
-              secondaryLabel={revenueTab === "revenue" ? "Số giao dịch" : "Doanh thu (VND)"}
-              colorScheme={revenueTab === "revenue" ? "indigo" : revenueTab === "coins" ? "amber" : "emerald"}
+              valuePrefix={revenuePresentation.valuePrefix}
+              valueSuffix={revenuePresentation.valueSuffix}
+              secondaryLabel={revenuePresentation.secondaryLabel}
+              colorScheme={revenuePresentation.colorScheme}
               formatValue={(val) => {
                 if (revenueTab === "revenue") {
                   if (val >= 1_000_000) return (val / 1_000_000).toFixed(1) + "M";

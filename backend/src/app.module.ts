@@ -2,6 +2,7 @@ import { SearchModule } from './modules/search/search.module.js';
 import { WithdrawalsModule } from './modules/withdrawals/withdrawals.module.js';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { validateJwtSecrets } from './config/jwt-secrets.js';
 import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -33,6 +34,7 @@ import { AdminDashboardModule } from './modules/admin-dashboard/admin-dashboard.
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      validate: validateJwtSecrets,
     }),
     DatabaseModule,
     SearchModule,

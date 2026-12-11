@@ -23,7 +23,7 @@ import {
   StoryViewsAnalyticsModal,
 } from "./index";
 
-export function AuthorStoriesView() {
+function useAuthorStoriesViewState() {
   const router = useRouter();
   const dateRange = useDateRange();
   const [exporting, setExporting] = useState(false);
@@ -115,7 +115,14 @@ export function AuthorStoriesView() {
     setSortBy("updatedAt");
   };
 
-  return (
+
+ return { dateRange, exporting, page, setPage, search, setSearch, statusFilter, setStatusFilter, visibilityFilter, setVisibilityFilter, sortBy, setSortBy, analyticsStory, setAnalyticsStory, resetPage, dateFilters, storiesData, isLoading, isFetching, isError, error, refetch, countsQuery, counts, filteredStories, statusCounts, exportAll, updateStoryMutation, handleOpenCreateModal, handleOpenEditModal, handleSubmitReview, handleResetFilters };
+}
+
+export function AuthorStoriesView() {
+ const view = useAuthorStoriesViewState();
+ const { dateRange, exporting, page, setPage, search, setSearch, statusFilter, setStatusFilter, visibilityFilter, setVisibilityFilter, sortBy, setSortBy, analyticsStory, setAnalyticsStory, resetPage, dateFilters, storiesData, isLoading, isFetching, isError, error, refetch, countsQuery, counts, filteredStories, statusCounts, exportAll, updateStoryMutation, handleOpenCreateModal, handleOpenEditModal, handleSubmitReview, handleResetFilters } = view;
+ return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">

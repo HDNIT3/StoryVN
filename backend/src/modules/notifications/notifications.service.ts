@@ -125,6 +125,46 @@ export class NotificationsService {
     return saved;
   }
 
+  private notificationForBatchEvent(doc: any, populatedRefs?: NotificationPopulatedRefs): any {
+    let notificationForEvent: any =
+      typeof doc.toObject === 'function' ? doc.toObject() : { ...doc };
+
+    if (populatedRefs) {
+      if (
+        populatedRefs.story &&
+        doc.storyId &&
+        String(doc.storyId) === String(populatedRefs.story._id)
+      ) {
+        notificationForEvent = {
+          ...notificationForEvent,
+          storyId: populatedRefs.story,
+        };
+      }
+      if (
+        populatedRefs.chapter &&
+        doc.chapterId &&
+        String(doc.chapterId) === String(populatedRefs.chapter._id)
+      ) {
+        notificationForEvent = {
+          ...notificationForEvent,
+          chapterId: populatedRefs.chapter,
+        };
+      }
+      if (
+        populatedRefs.actor &&
+        doc.actorId &&
+        String(doc.actorId) === String(populatedRefs.actor._id)
+      ) {
+        notificationForEvent = {
+          ...notificationForEvent,
+          actorId: populatedRefs.actor,
+        };
+      }
+    }
+
+    return notificationForEvent;
+  }
+
   /**
    * Tạo nhiều thông báo cùng lúc (batch insert)
    */
@@ -153,41 +193,7 @@ export class NotificationsService {
 
       // Phát sự kiện realtime cho từng recipient
       for (const doc of inserted as any[]) {
-        let notificationForEvent: any =
-          typeof doc.toObject === 'function' ? doc.toObject() : { ...doc };
-
-        if (populatedRefs) {
-          if (
-            populatedRefs.story &&
-            doc.storyId &&
-            String(doc.storyId) === String(populatedRefs.story._id)
-          ) {
-            notificationForEvent = {
-              ...notificationForEvent,
-              storyId: populatedRefs.story,
-            };
-          }
-          if (
-            populatedRefs.chapter &&
-            doc.chapterId &&
-            String(doc.chapterId) === String(populatedRefs.chapter._id)
-          ) {
-            notificationForEvent = {
-              ...notificationForEvent,
-              chapterId: populatedRefs.chapter,
-            };
-          }
-          if (
-            populatedRefs.actor &&
-            doc.actorId &&
-            String(doc.actorId) === String(populatedRefs.actor._id)
-          ) {
-            notificationForEvent = {
-              ...notificationForEvent,
-              actorId: populatedRefs.actor,
-            };
-          }
-        }
+        const notificationForEvent = this.notificationForBatchEvent(doc, populatedRefs);
 
         this.notificationSubject.next({
           targetUserIds: [doc.userId.toString()],

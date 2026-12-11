@@ -39,20 +39,42 @@ function parsePage(raw: string | null): number {
   return Number.isSafeInteger(page) && page > 0 ? page : 1;
 }
 
-function FollowsContent() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const basePath = pathname === "/theo-doi" ? "/theo-doi" : DEFAULT_PAGE_PATH;
+function bookshelfUnreadSummary(activeTab: FollowBookshelfTab, summary: { unreadChaptersCount: number; unreadStoriesCount: number } | undefined, unread: { unreadChaptersCount: number; unreadStoriesCount: number } | undefined) {
+  const updatesUnreadChapters =
+    (activeTab === "UPDATES"
+      ? summary?.unreadChaptersCount
+      : undefined) ??
+    unread?.unreadChaptersCount ??
+    0;
+  const updatesUnreadStories =
+    (activeTab === "UPDATES"
+      ? summary?.unreadStoriesCount
+      : undefined) ??
+    unread?.unreadStoriesCount ??
+    0;
 
-  // Tab: "STORY" | "UPDATES" | "AUTHOR"
-  const tabFromUrl = searchParams.get("tab");
+  return { updatesUnreadChapters, updatesUnreadStories };
+}
+
+function bookshelfUrlTab(tabFromUrl: string | null): FollowBookshelfTab {
   const urlTab: FollowBookshelfTab =
     tabFromUrl === "tac-gia" || tabFromUrl === "AUTHOR"
       ? "AUTHOR"
       : tabFromUrl === "chuong-moi" || tabFromUrl === "UPDATES"
         ? "UPDATES"
         : "STORY";
+
+ return urlTab;
+}
+
+function useFollowsContentState() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const basePath = pathname === "/theo-doi" ? "/theo-doi" : DEFAULT_PAGE_PATH;
+
+  // Tab: "STORY" | "UPDATES" | "AUTHOR"
+  const urlTab = bookshelfUrlTab(searchParams.get("tab"));
 
   const [prevUrlTab, setPrevUrlTab] = useState<FollowBookshelfTab>(urlTab);
   const [activeTab, setActiveTab] = useState<FollowBookshelfTab>(urlTab);
@@ -140,18 +162,7 @@ function FollowsContent() {
   // Đếm tổng số lượng cho badges
   const storyTotalItems = storyQuery.data?.pagination?.totalItems ?? 0;
   const authorTotalItems = authorQuery.data?.pagination?.totalItems ?? 0;
-  const updatesUnreadChapters =
-    (activeTab === "UPDATES"
-      ? updatesQuery.data?.summary?.unreadChaptersCount
-      : undefined) ??
-    updatesUnreadQuery.data?.unreadChaptersCount ??
-    0;
-  const updatesUnreadStories =
-    (activeTab === "UPDATES"
-      ? updatesQuery.data?.summary?.unreadStoriesCount
-      : undefined) ??
-    updatesUnreadQuery.data?.unreadStoriesCount ??
-    0;
+  const { updatesUnreadChapters, updatesUnreadStories } = bookshelfUnreadSummary(activeTab, updatesQuery.data?.summary, updatesUnreadQuery.data);
 
   // Dữ liệu hiển thị của tab hiện tại
   const isStoryTab = activeTab === "STORY";
@@ -210,76 +221,13 @@ function FollowsContent() {
     setOnlyUnread(false);
   };
 
-  return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-      {/* ─── Breadcrumb ────────────────────────────────────────── */}
-      <nav
-        aria-label="Breadcrumb"
-        className="flex items-center gap-2 text-xs font-medium text-zinc-500 select-none"
-      >
-        <Link
-          href="/ho-so"
-          className="hover:text-zinc-900 transition-colors inline-flex items-center gap-1"
-        >
-          <span>← Hồ sơ cá nhân</span>
-        </Link>
-        <span aria-hidden className="text-zinc-300">
-          /
-        </span>
-        <span className="text-zinc-900 font-semibold">Tủ truyện</span>
-      </nav>
 
-      {/* ─── Header & Bộ Lọc Chia Tabs ─────────────────────────── */}
-      <FollowsFilterBar
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        storyTotalItems={storyTotalItems}
-        authorTotalItems={authorTotalItems}
-        updatesUnreadChapters={updatesUnreadChapters}
-        updatesUnreadStories={updatesUnreadStories}
-        onlyUnread={onlyUnread}
-        onOnlyUnreadChange={setOnlyUnread}
-        onMarkAllUpdatesRead={() => markAllUpdatesMutation.mutate(undefined)}
-        isMarkingAllRead={markAllUpdatesMutation.isPending}
-        searchInput={searchInput}
-        onSearchChange={setSearchInput}
-        sortBy={sortBy}
-        onSortByChange={setSortBy}
-        onResetFilters={handleResetFilters}
-      />
+ return { activeTab, searchInput, setSearchInput, sortBy, setSortBy, onlyUnread, setOnlyUnread, page, changePage, handleTabChange, markAllUpdatesMutation, storyTotalItems, authorTotalItems, updatesUnreadChapters, updatesUnreadStories, isStoryTab, isUpdatesTab, currentQuery, storyItems, updateItems, authorItems, itemsCount, totalPages, totalItems, isFiltering, handleResetFilters };
+}
 
-      {/* ─── Danh Sách Dữ Liệu / Loading / Error ──────────────── */}
-      {currentQuery.isLoading ? (
-        <div
-          className={`grid gap-4 ${isStoryTab
-              ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-              : "grid-cols-1"
-            }`}
-        >
-          {[1, 2, 3, 4, 5, 6].map((idx) => (
-            <div
-              key={idx}
-              className="bg-white rounded-2xl border border-zinc-200 p-5 space-y-4 animate-pulse h-56"
-            />
-          ))}
-        </div>
-      ) : currentQuery.isError ? (
-        <div className="bg-white rounded-3xl border border-red-200 p-8 text-center max-w-lg mx-auto shadow-2xs">
-          <p className="text-sm font-semibold text-red-600">
-            Không thể tải danh sách theo dõi
-          </p>
-          <p className="text-xs text-zinc-500 mt-1">
-            Vui lòng kiểm tra kết nối mạng và thử lại.
-          </p>
-          <button
-            type="button"
-            onClick={() => currentQuery.refetch()}
-            className="mt-4 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold transition-colors cursor-pointer"
-          >
-            Thử lại
-          </button>
-        </div>
-      ) : itemsCount === 0 ? (
+function bookshelfResults(view: ReturnType<typeof useFollowsContentState>) {
+const { itemsCount, activeTab, isFiltering, onlyUnread, handleResetFilters, setOnlyUnread, isStoryTab, currentQuery, storyItems, isUpdatesTab, updateItems, authorItems, page, totalPages, totalItems, changePage } = view;
+return (itemsCount === 0 ? (
         <FollowsEmptyState
           activeTab={activeTab}
           isFiltering={isFiltering}
@@ -336,7 +284,87 @@ function FollowsContent() {
             onPageChange={changePage}
           />
         </>
-      )}
+      ));
+}
+
+function followedBookshelfContent(view: ReturnType<typeof useFollowsContentState>) {
+const { currentQuery, isStoryTab } = view;
+return (currentQuery.isLoading ? (
+        <div
+          className={`grid gap-4 ${isStoryTab
+              ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+              : "grid-cols-1"
+            }`}
+        >
+          {[1, 2, 3, 4, 5, 6].map((idx) => (
+            <div
+              key={idx}
+              className="bg-white rounded-2xl border border-zinc-200 p-5 space-y-4 animate-pulse h-56"
+            />
+          ))}
+        </div>
+      ) : currentQuery.isError ? (
+        <div className="bg-white rounded-3xl border border-red-200 p-8 text-center max-w-lg mx-auto shadow-2xs">
+          <p className="text-sm font-semibold text-red-600">
+            Không thể tải danh sách theo dõi
+          </p>
+          <p className="text-xs text-zinc-500 mt-1">
+            Vui lòng kiểm tra kết nối mạng và thử lại.
+          </p>
+          <button
+            type="button"
+            onClick={() => currentQuery.refetch()}
+            className="mt-4 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-semibold transition-colors cursor-pointer"
+          >
+            Thử lại
+          </button>
+        </div>
+      ) : bookshelfResults(view));
+}
+
+function FollowsContent() {
+ const view = useFollowsContentState();
+ const { activeTab, searchInput, setSearchInput, sortBy, setSortBy, onlyUnread, setOnlyUnread, handleTabChange, markAllUpdatesMutation, storyTotalItems, authorTotalItems, updatesUnreadChapters, updatesUnreadStories, handleResetFilters } = view;
+ return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      {/* ─── Breadcrumb ────────────────────────────────────────── */}
+      <nav
+        aria-label="Breadcrumb"
+        className="flex items-center gap-2 text-xs font-medium text-zinc-500 select-none"
+      >
+        <Link
+          href="/ho-so"
+          className="hover:text-zinc-900 transition-colors inline-flex items-center gap-1"
+        >
+          <span>← Hồ sơ cá nhân</span>
+        </Link>
+        <span aria-hidden className="text-zinc-300">
+          /
+        </span>
+        <span className="text-zinc-900 font-semibold">Tủ truyện</span>
+      </nav>
+
+      {/* ─── Header & Bộ Lọc Chia Tabs ─────────────────────────── */}
+      <FollowsFilterBar
+        activeTab={activeTab}
+        onTabChange={handleTabChange}
+        storyTotalItems={storyTotalItems}
+        authorTotalItems={authorTotalItems}
+        updatesUnreadChapters={updatesUnreadChapters}
+        updatesUnreadStories={updatesUnreadStories}
+        onlyUnread={onlyUnread}
+        onOnlyUnreadChange={setOnlyUnread}
+        onMarkAllUpdatesRead={() => markAllUpdatesMutation.mutate(undefined)}
+        isMarkingAllRead={markAllUpdatesMutation.isPending}
+        searchInput={searchInput}
+        onSearchChange={setSearchInput}
+        sortBy={sortBy}
+        onSortByChange={setSortBy}
+        onResetFilters={handleResetFilters}
+      />
+
+      {/* ─── Danh Sách Dữ Liệu / Loading / Error ──────────────── */}
+      {followedBookshelfContent(view)}
     </div>
   );
 }

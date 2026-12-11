@@ -34,6 +34,8 @@ import {
 } from '../enums/withdrawal-status.enum.js';
 import { WithdrawalRequest } from '../schemas/withdrawal-request.schema.js';
 
+type WithdrawalAction = 'process' | 'reject' | 'complete' | 'cancel' | 'notes';
+
 @Injectable()
 export class WithdrawalsService implements OnModuleInit {
   constructor(
@@ -314,10 +316,87 @@ export class WithdrawalsService implements OnModuleInit {
     return request;
   }
 
+  private isRepeatedWithdrawalTransition(
+    current: WithdrawalRequest,
+    action: WithdrawalAction,
+    code: string,
+  ): boolean {
+    if (
+      action === 'complete' &&
+      current.status === S.COMPLETED &&
+      current.transactionCode === code
+    )
+      return true;
+    if (action === 'cancel' && current.status === S.CANCELLED) return true;
+    if (action === 'process' && current.status === S.PROCESSING) return true;
+    return false;
+  }
+
+  private assertWithdrawalHandler(
+    current: WithdrawalRequest,
+    actor: string,
+    role?: UserRole,
+  ): void {
+    const handler = current.history.find(
+      (event) => event.status === S.PROCESSING,
+    );
+    if (
+      current.status === S.PROCESSING &&
+      handler &&
+      String(handler.actorId) !== actor &&
+      role !== UserRole.ADMIN
+    ) {
+      throw new ForbiddenException('Yêu cầu do quản lý khác phụ trách');
+    }
+  }
+
+  private assertWithdrawalTransition(
+    current: WithdrawalRequest,
+    actor: string,
+    action: WithdrawalAction,
+    note: string,
+    code: string,
+    role?: UserRole,
+  ): void {
+    if (action !== 'cancel' && String(current.authorId) === actor)
+      throw new ForbiddenException(
+        'Không được tự xử lý yêu cầu rút tiền của mình',
+      );
+    const allowed =
+      action === 'process' || action === 'cancel'
+        ? [S.PENDING]
+        : action === 'complete' || action === 'notes'
+          ? [S.PROCESSING]
+          : OPEN_STATUSES;
+    if (!allowed.includes(current.status))
+      throw new ConflictException(
+        'Trạng thái đã thay đổi hoặc không cho phép thao tác này',
+      );
+    this.assertWithdrawalHandler(current, actor, role);
+    if ((action === 'reject' || action === 'notes') && !note.trim())
+      throw new BadRequestException('Vui lòng nhập lý do hoặc ghi chú');
+    if (action === 'complete' && code.length < 3)
+      throw new BadRequestException('Vui lòng nhập mã giao dịch chuyển tiền');
+  }
+
+  private nextWithdrawalStatus(status: S, action: WithdrawalAction): S {
+    const next =
+      action === 'process'
+        ? S.PROCESSING
+        : action === 'reject'
+          ? S.REJECTED
+          : action === 'complete'
+            ? S.COMPLETED
+            : action === 'cancel'
+              ? S.CANCELLED
+              : status;
+    return next;
+  }
+
   async transition(
     id: string,
     actor: string,
-    action: 'process' | 'reject' | 'complete' | 'cancel' | 'notes',
+    action: WithdrawalAction,
     note = '',
     transactionCode = '',
     role?: UserRole,
@@ -341,55 +420,10 @@ export class WithdrawalsService implements OnModuleInit {
       if (!current)
         throw new NotFoundException('Không tìm thấy yêu cầu rút tiền');
       const code = transactionCode.trim().toUpperCase();
-      if (
-        action === 'complete' &&
-        current.status === S.COMPLETED &&
-        current.transactionCode === code
-      )
+      if (this.isRepeatedWithdrawalTransition(current, action, code))
         return current.toObject();
-      if (action === 'cancel' && current.status === S.CANCELLED)
-        return current.toObject();
-      if (action === 'process' && current.status === S.PROCESSING)
-        return current.toObject();
-      if (action !== 'cancel' && String(current.authorId) === actor)
-        throw new ForbiddenException(
-          'Không được tự xử lý yêu cầu rút tiền của mình',
-        );
-      const allowed =
-        action === 'process' || action === 'cancel'
-          ? [S.PENDING]
-          : action === 'complete' || action === 'notes'
-            ? [S.PROCESSING]
-            : OPEN_STATUSES;
-      if (!allowed.includes(current.status))
-        throw new ConflictException(
-          'Trạng thái đã thay đổi hoặc không cho phép thao tác này',
-        );
-      const handler = current.history.find(
-        (event) => event.status === S.PROCESSING,
-      );
-      if (
-        current.status === S.PROCESSING &&
-        handler &&
-        String(handler.actorId) !== actor &&
-        role !== UserRole.ADMIN
-      ) {
-        throw new ForbiddenException('Yêu cầu do quản lý khác phụ trách');
-      }
-      if ((action === 'reject' || action === 'notes') && !note.trim())
-        throw new BadRequestException('Vui lòng nhập lý do hoặc ghi chú');
-      if (action === 'complete' && code.length < 3)
-        throw new BadRequestException('Vui lòng nhập mã giao dịch chuyển tiền');
-      const next =
-        action === 'process'
-          ? S.PROCESSING
-          : action === 'reject'
-            ? S.REJECTED
-            : action === 'complete'
-              ? S.COMPLETED
-              : action === 'cancel'
-                ? S.CANCELLED
-                : current.status;
+      this.assertWithdrawalTransition(current, actor, action, note, code, role);
+      const next = this.nextWithdrawalStatus(current.status, action);
       const at = new Date();
       const updated = await this.requests.findOneAndUpdate(
         { _id: requestId, status: current.status },

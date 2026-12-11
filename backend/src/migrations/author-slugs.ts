@@ -16,6 +16,35 @@ interface AuthorProfile {
   status: string;
 }
 
+function reservePreviousPaths(
+  profiles: AuthorProfile[], users: Map<string, LegacyUser>, reserved: Map<string, string>,
+): Map<string, string> {
+  const paths = new Map<string, string>();
+  for (const profile of profiles) {
+    const owner = String(profile.userId);
+    const path = users.get(owner)?.username?.trim().toLowerCase();
+    if (profile.slug || !path || isReservedAuthorSlug(path) || reserved.has(path)) continue;
+    paths.set(owner, path);
+    reserved.set(path, owner);
+  }
+  return paths;
+}
+
+function claimAuthorSlug(
+  profile: AuthorProfile, previousPaths: Map<string, string>, reserved: Map<string, string>,
+): string {
+  const owner = String(profile.userId);
+  const base = authorSlugBase(profile.penName);
+  let slug = previousPaths.get(owner) || base;
+  let suffix = 2;
+  while (reserved.has(slug) && reserved.get(slug) !== owner) {
+    slug = `${base}-${suffix}`;
+    suffix++;
+  }
+  reserved.set(slug, owner);
+  return slug;
+}
+
 async function migrate(uri: string, apply: boolean) {
   const connection = await mongoose.createConnection(uri, { autoIndex: false }).asPromise();
   try {
@@ -41,25 +70,12 @@ async function migrate(uri: string, apply: boolean) {
     const reserved = new Map(existing.flatMap((profile) => profile.slug
       ? [[profile.slug, String(profile.userId)] as const]
       : []));
-    const previousPaths = new Map<string, string>();
-    for (const profile of allProfiles) {
-      const owner = String(profile.userId);
-      const previousPath = usersById.get(owner)?.username?.trim().toLowerCase();
-      if (profile.slug || !previousPath || isReservedAuthorSlug(previousPath) || reserved.has(previousPath)) continue;
-      previousPaths.set(owner, previousPath);
-      reserved.set(previousPath, owner);
-    }
+    const previousPaths = reservePreviousPaths(allProfiles, usersById, reserved);
 
     let updated = 0;
     for (const profile of allProfiles) {
       if (profile.slug) continue;
-      const owner = String(profile.userId);
-      const base = authorSlugBase(profile.penName);
-      let slug = previousPaths.get(owner) || base;
-      for (let suffix = 2; reserved.has(slug) && reserved.get(slug) !== owner; suffix++) {
-        slug = `${base}-${suffix}`;
-      }
-      reserved.set(slug, owner);
+      const slug = claimAuthorSlug(profile, previousPaths, reserved);
       updated++;
       if (apply) {
         await profiles.updateOne(

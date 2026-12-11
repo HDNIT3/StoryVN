@@ -1,0 +1,1233 @@
+{
+  "{\"empty\":true,\"query\":{}}": {
+    "result": {
+      "range": {
+        "mode": "all",
+        "startDate": null,
+        "endDate": null,
+        "dayCount": null,
+        "timeZone": "Asia/Ho_Chi_Minh"
+      },
+      "metadata": {
+        "cohort": "createdAt",
+        "status": "current",
+        "snapshotFields": [
+          "walletBalance",
+          "totalFollowers",
+          "totalWords",
+          "ratingAverage"
+        ],
+        "legacyPeriodFields": "allTime; previous period growth is not applicable (0); viewsToday/viewsYesterday are latest calendar days",
+        "historySources": [
+          "StoryDailyView.date",
+          "ChapterUnlock.unlockedAt"
+        ]
+      },
+      "stats": {
+        "totalStories": 0,
+        "publishedStories": 0,
+        "storiesThisMonth": 0,
+        "totalChapters": 0,
+        "publishedChapters": 0,
+        "chaptersThisMonth": 0,
+        "totalViews": 0,
+        "viewsToday": 0,
+        "viewsYesterday": 0,
+        "viewsTodayGrowthPercent": 0,
+        "viewsWeek": 0,
+        "viewsWeekGrowthPercent": 0,
+        "views30Days": 0,
+        "viewsThisMonth": 0,
+        "viewsGrowthPercent": 0,
+        "totalCoins": 0,
+        "walletBalance": 0,
+        "coinsThisMonth": 0,
+        "coinsGrowthPercent": 0,
+        "totalWords": 0,
+        "totalFollowers": 0,
+        "followersThisMonth": 5,
+        "followersGrowthPercent": 0,
+        "totalComments": 0,
+        "commentsThisMonth": 0,
+        "commentsGrowthPercent": 0,
+        "totalRatings": 0,
+        "ratingsThisMonth": 0,
+        "ratingsGrowthPercent": 0,
+        "ratingAverage": 0
+      },
+      "charts": {
+        "reads": {
+          "selectedRange": {
+            "items": [
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          },
+          "7days": {
+            "items": [
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          },
+          "30days": {
+            "items": [
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          },
+          "90days": {
+            "items": [
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          }
+        },
+        "revenue": {
+          "selectedRange": {
+            "items": [
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          },
+          "7days": {
+            "items": [
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          },
+          "30days": {
+            "items": [
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          },
+          "90days": {
+            "items": [
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          }
+        }
+      },
+      "recentComments": [],
+      "recentNotifications": []
+    },
+    "comments": [],
+    "ratings": [],
+    "follows": [
+      [
+        {
+          "$or": [
+            {
+              "targetType": "AUTHOR",
+              "targetId": "000000000000000000000009"
+            }
+          ]
+        }
+      ]
+    ],
+    "daily": [],
+    "unlocks": []
+  },
+  "{\"empty\":true,\"query\":{\"startDate\":\"2026-12-09\",\"endDate\":\"2026-12-10\"}}": {
+    "result": {
+      "range": {
+        "mode": "range",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-10",
+        "dayCount": 2,
+        "timeZone": "Asia/Ho_Chi_Minh"
+      },
+      "metadata": {
+        "cohort": "createdAt",
+        "status": "current",
+        "snapshotFields": [
+          "walletBalance",
+          "totalFollowers",
+          "totalWords",
+          "ratingAverage"
+        ],
+        "legacyPeriodFields": "selectedRange",
+        "historySources": [
+          "StoryDailyView.date",
+          "ChapterUnlock.unlockedAt"
+        ]
+      },
+      "stats": {
+        "totalStories": 0,
+        "publishedStories": 0,
+        "storiesThisMonth": 0,
+        "totalChapters": 0,
+        "publishedChapters": 0,
+        "chaptersThisMonth": 0,
+        "totalViews": 0,
+        "viewsToday": 0,
+        "viewsYesterday": 0,
+        "viewsTodayGrowthPercent": 0,
+        "viewsWeek": 0,
+        "viewsWeekGrowthPercent": 0,
+        "views30Days": 0,
+        "viewsThisMonth": 0,
+        "viewsGrowthPercent": 0,
+        "totalCoins": 0,
+        "walletBalance": 0,
+        "coinsThisMonth": 0,
+        "coinsGrowthPercent": 0,
+        "totalWords": 0,
+        "totalFollowers": 0,
+        "followersThisMonth": 5,
+        "followersGrowthPercent": 150,
+        "totalComments": 0,
+        "commentsThisMonth": 0,
+        "commentsGrowthPercent": 0,
+        "totalRatings": 0,
+        "ratingsThisMonth": 0,
+        "ratingsGrowthPercent": 0,
+        "ratingAverage": 0
+      },
+      "charts": {
+        "reads": {
+          "selectedRange": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          },
+          "7days": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          },
+          "30days": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          },
+          "90days": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          }
+        },
+        "revenue": {
+          "selectedRange": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          },
+          "7days": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          },
+          "30days": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          },
+          "90days": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 0
+              }
+            ],
+            "total": 0,
+            "growthPercent": 0
+          }
+        }
+      },
+      "recentComments": [],
+      "recentNotifications": []
+    },
+    "comments": [],
+    "ratings": [],
+    "follows": [
+      [
+        {
+          "$or": [
+            {
+              "targetType": "AUTHOR",
+              "targetId": "000000000000000000000009"
+            }
+          ],
+          "createdAt": {
+            "$gte": "2026-12-08T17:00:00.000Z",
+            "$lt": "2026-12-10T17:00:00.000Z"
+          }
+        }
+      ],
+      [
+        {
+          "$or": [
+            {
+              "targetType": "AUTHOR",
+              "targetId": "000000000000000000000009"
+            }
+          ],
+          "createdAt": {
+            "$gte": "2026-12-06T17:00:00.000Z",
+            "$lt": "2026-12-08T17:00:00.000Z"
+          }
+        }
+      ]
+    ],
+    "daily": [],
+    "unlocks": []
+  },
+  "{\"empty\":false,\"query\":{}}": {
+    "result": {
+      "range": {
+        "mode": "all",
+        "startDate": null,
+        "endDate": null,
+        "dayCount": null,
+        "timeZone": "Asia/Ho_Chi_Minh"
+      },
+      "metadata": {
+        "cohort": "createdAt",
+        "status": "current",
+        "snapshotFields": [
+          "walletBalance",
+          "totalFollowers",
+          "totalWords",
+          "ratingAverage"
+        ],
+        "legacyPeriodFields": "allTime; previous period growth is not applicable (0); viewsToday/viewsYesterday are latest calendar days",
+        "historySources": [
+          "StoryDailyView.date",
+          "ChapterUnlock.unlockedAt"
+        ]
+      },
+      "stats": {
+        "totalStories": 2,
+        "publishedStories": 1,
+        "storiesThisMonth": 2,
+        "totalChapters": 2,
+        "publishedChapters": 1,
+        "chaptersThisMonth": 2,
+        "totalViews": 20,
+        "viewsToday": 11,
+        "viewsYesterday": 7,
+        "viewsTodayGrowthPercent": 0,
+        "viewsWeek": 20,
+        "viewsWeekGrowthPercent": 0,
+        "views30Days": 20,
+        "viewsThisMonth": 20,
+        "viewsGrowthPercent": 0,
+        "totalCoins": 20,
+        "walletBalance": 123,
+        "coinsThisMonth": 20,
+        "coinsGrowthPercent": 0,
+        "totalWords": 7000,
+        "totalFollowers": 5,
+        "followersThisMonth": 5,
+        "followersGrowthPercent": 0,
+        "totalComments": 5,
+        "commentsThisMonth": 5,
+        "commentsGrowthPercent": 0,
+        "totalRatings": 5,
+        "ratingsThisMonth": 5,
+        "ratingsGrowthPercent": 0,
+        "ratingAverage": 3
+      },
+      "charts": {
+        "reads": {
+          "selectedRange": {
+            "items": [
+              {
+                "date": "2026-12-07",
+                "label": "2026-12-07",
+                "value": 0
+              },
+              {
+                "date": "2026-12-08",
+                "label": "2026-12-08",
+                "value": 2
+              },
+              {
+                "date": "2026-12-09",
+                "label": "2026-12-09",
+                "value": 7
+              },
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 11
+              }
+            ],
+            "total": 20,
+            "growthPercent": 0
+          },
+          "7days": {
+            "items": [
+              {
+                "date": "2026-12-07",
+                "label": "2026-12-07",
+                "value": 0
+              },
+              {
+                "date": "2026-12-08",
+                "label": "2026-12-08",
+                "value": 2
+              },
+              {
+                "date": "2026-12-09",
+                "label": "2026-12-09",
+                "value": 7
+              },
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 11
+              }
+            ],
+            "total": 20,
+            "growthPercent": 0
+          },
+          "30days": {
+            "items": [
+              {
+                "date": "2026-12-07",
+                "label": "2026-12-07",
+                "value": 0
+              },
+              {
+                "date": "2026-12-08",
+                "label": "2026-12-08",
+                "value": 2
+              },
+              {
+                "date": "2026-12-09",
+                "label": "2026-12-09",
+                "value": 7
+              },
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 11
+              }
+            ],
+            "total": 20,
+            "growthPercent": 0
+          },
+          "90days": {
+            "items": [
+              {
+                "date": "2026-12-07",
+                "label": "2026-12-07",
+                "value": 0
+              },
+              {
+                "date": "2026-12-08",
+                "label": "2026-12-08",
+                "value": 2
+              },
+              {
+                "date": "2026-12-09",
+                "label": "2026-12-09",
+                "value": 7
+              },
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 11
+              }
+            ],
+            "total": 20,
+            "growthPercent": 0
+          }
+        },
+        "revenue": {
+          "selectedRange": {
+            "items": [
+              {
+                "date": "2026-12-07",
+                "label": "2026-12-07",
+                "value": 0
+              },
+              {
+                "date": "2026-12-08",
+                "label": "2026-12-08",
+                "value": 9
+              },
+              {
+                "date": "2026-12-09",
+                "label": "2026-12-09",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 11
+              }
+            ],
+            "total": 20,
+            "growthPercent": 0
+          },
+          "7days": {
+            "items": [
+              {
+                "date": "2026-12-07",
+                "label": "2026-12-07",
+                "value": 0
+              },
+              {
+                "date": "2026-12-08",
+                "label": "2026-12-08",
+                "value": 9
+              },
+              {
+                "date": "2026-12-09",
+                "label": "2026-12-09",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 11
+              }
+            ],
+            "total": 20,
+            "growthPercent": 0
+          },
+          "30days": {
+            "items": [
+              {
+                "date": "2026-12-07",
+                "label": "2026-12-07",
+                "value": 0
+              },
+              {
+                "date": "2026-12-08",
+                "label": "2026-12-08",
+                "value": 9
+              },
+              {
+                "date": "2026-12-09",
+                "label": "2026-12-09",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 11
+              }
+            ],
+            "total": 20,
+            "growthPercent": 0
+          },
+          "90days": {
+            "items": [
+              {
+                "date": "2026-12-07",
+                "label": "2026-12-07",
+                "value": 0
+              },
+              {
+                "date": "2026-12-08",
+                "label": "2026-12-08",
+                "value": 9
+              },
+              {
+                "date": "2026-12-09",
+                "label": "2026-12-09",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "2026-12-10",
+                "value": 11
+              }
+            ],
+            "total": 20,
+            "growthPercent": 0
+          }
+        }
+      },
+      "recentComments": [
+        {
+          "_id": "000000000000000000000005",
+          "user": {
+            "displayName": "QA reader",
+            "avatarUrl": "qa-avatar"
+          },
+          "story": {
+            "_id": "000000000000000000000001",
+            "title": "QA",
+            "slug": "qa"
+          },
+          "chapter": {
+            "_id": "000000000000000000000003",
+            "chapterNumber": 1,
+            "title": "Chapter"
+          },
+          "content": "Comment",
+          "likeCount": 2,
+          "createdAt": "2026-12-10T00:00:00.000Z"
+        }
+      ],
+      "recentNotifications": [
+        {
+          "_id": "000000000000000000000006",
+          "type": "SYSTEM",
+          "title": "Thông báo hệ thống",
+          "message": "",
+          "isRead": false,
+          "storySlug": "qa",
+          "chapterNumber": 1
+        }
+      ]
+    },
+    "comments": [
+      [
+        {
+          "storyId": {
+            "$in": [
+              "000000000000000000000001",
+              "000000000000000000000002"
+            ]
+          },
+          "status": "VISIBLE"
+        }
+      ],
+      [
+        {
+          "storyId": {
+            "$in": [
+              "000000000000000000000001",
+              "000000000000000000000002"
+            ]
+          },
+          "status": "VISIBLE"
+        }
+      ]
+    ],
+    "ratings": [
+      [
+        {
+          "storyId": {
+            "$in": [
+              "000000000000000000000001",
+              "000000000000000000000002"
+            ]
+          },
+          "status": "VISIBLE"
+        }
+      ],
+      [
+        {
+          "storyId": {
+            "$in": [
+              "000000000000000000000001",
+              "000000000000000000000002"
+            ]
+          },
+          "status": "VISIBLE"
+        }
+      ]
+    ],
+    "follows": [
+      [
+        {
+          "$or": [
+            {
+              "targetType": "AUTHOR",
+              "targetId": "000000000000000000000009"
+            },
+            {
+              "targetType": "STORY",
+              "targetId": {
+                "$in": [
+                  "000000000000000000000001",
+                  "000000000000000000000002"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    ],
+    "daily": [
+      [
+        {
+          "storyId": {
+            "$in": [
+              "000000000000000000000001",
+              "000000000000000000000002"
+            ]
+          }
+        }
+      ]
+    ],
+    "unlocks": [
+      [
+        [
+          {
+            "$match": {
+              "chapterId": {
+                "$in": [
+                  "000000000000000000000003",
+                  "000000000000000000000004"
+                ]
+              }
+            }
+          },
+          {
+            "$group": {
+              "_id": {
+                "$dateToString": {
+                  "format": "%Y-%m-%d",
+                  "date": "$unlockedAt",
+                  "timezone": "+07:00"
+                }
+              },
+              "total": {
+                "$sum": "$coinPrice"
+              }
+            }
+          }
+        ]
+      ]
+    ]
+  },
+  "{\"empty\":false,\"query\":{\"startDate\":\"2026-12-09\",\"endDate\":\"2026-12-10\"}}": {
+    "result": {
+      "range": {
+        "mode": "range",
+        "startDate": "2026-12-09",
+        "endDate": "2026-12-10",
+        "dayCount": 2,
+        "timeZone": "Asia/Ho_Chi_Minh"
+      },
+      "metadata": {
+        "cohort": "createdAt",
+        "status": "current",
+        "snapshotFields": [
+          "walletBalance",
+          "totalFollowers",
+          "totalWords",
+          "ratingAverage"
+        ],
+        "legacyPeriodFields": "selectedRange",
+        "historySources": [
+          "StoryDailyView.date",
+          "ChapterUnlock.unlockedAt"
+        ]
+      },
+      "stats": {
+        "totalStories": 1,
+        "publishedStories": 1,
+        "storiesThisMonth": 1,
+        "totalChapters": 1,
+        "publishedChapters": 1,
+        "chaptersThisMonth": 1,
+        "totalViews": 18,
+        "viewsToday": 11,
+        "viewsYesterday": 7,
+        "viewsTodayGrowthPercent": 57,
+        "viewsWeek": 18,
+        "viewsWeekGrowthPercent": 800,
+        "views30Days": 18,
+        "viewsThisMonth": 18,
+        "viewsGrowthPercent": 800,
+        "totalCoins": 11,
+        "walletBalance": 123,
+        "coinsThisMonth": 11,
+        "coinsGrowthPercent": 22,
+        "totalWords": 7000,
+        "totalFollowers": 5,
+        "followersThisMonth": 5,
+        "followersGrowthPercent": 150,
+        "totalComments": 5,
+        "commentsThisMonth": 5,
+        "commentsGrowthPercent": 150,
+        "totalRatings": 5,
+        "ratingsThisMonth": 5,
+        "ratingsGrowthPercent": 150,
+        "ratingAverage": 3
+      },
+      "charts": {
+        "reads": {
+          "selectedRange": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 7
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 11
+              }
+            ],
+            "total": 18,
+            "growthPercent": 800
+          },
+          "7days": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 7
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 11
+              }
+            ],
+            "total": 18,
+            "growthPercent": 800
+          },
+          "30days": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 7
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 11
+              }
+            ],
+            "total": 18,
+            "growthPercent": 800
+          },
+          "90days": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 7
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 11
+              }
+            ],
+            "total": 18,
+            "growthPercent": 800
+          }
+        },
+        "revenue": {
+          "selectedRange": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 11
+              }
+            ],
+            "total": 11,
+            "growthPercent": 22
+          },
+          "7days": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 11
+              }
+            ],
+            "total": 11,
+            "growthPercent": 22
+          },
+          "30days": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 11
+              }
+            ],
+            "total": 11,
+            "growthPercent": 22
+          },
+          "90days": {
+            "items": [
+              {
+                "date": "2026-12-09",
+                "label": "09/12",
+                "value": 0
+              },
+              {
+                "date": "2026-12-10",
+                "label": "10/12",
+                "value": 11
+              }
+            ],
+            "total": 11,
+            "growthPercent": 22
+          }
+        }
+      },
+      "recentComments": [
+        {
+          "_id": "000000000000000000000005",
+          "user": {
+            "displayName": "QA reader",
+            "avatarUrl": "qa-avatar"
+          },
+          "story": {
+            "_id": "000000000000000000000001",
+            "title": "QA",
+            "slug": "qa"
+          },
+          "chapter": {
+            "_id": "000000000000000000000003",
+            "chapterNumber": 1,
+            "title": "Chapter"
+          },
+          "content": "Comment",
+          "likeCount": 2,
+          "createdAt": "2026-12-10T00:00:00.000Z"
+        }
+      ],
+      "recentNotifications": [
+        {
+          "_id": "000000000000000000000006",
+          "type": "SYSTEM",
+          "title": "Thông báo hệ thống",
+          "message": "",
+          "isRead": false,
+          "storySlug": "qa",
+          "chapterNumber": 1
+        }
+      ]
+    },
+    "comments": [
+      [
+        {
+          "storyId": {
+            "$in": [
+              "000000000000000000000001",
+              "000000000000000000000002"
+            ]
+          },
+          "status": "VISIBLE",
+          "createdAt": {
+            "$gte": "2026-12-08T17:00:00.000Z",
+            "$lt": "2026-12-10T17:00:00.000Z"
+          }
+        }
+      ],
+      [
+        {
+          "storyId": {
+            "$in": [
+              "000000000000000000000001",
+              "000000000000000000000002"
+            ]
+          },
+          "status": "VISIBLE",
+          "createdAt": {
+            "$gte": "2026-12-08T17:00:00.000Z",
+            "$lt": "2026-12-10T17:00:00.000Z"
+          }
+        }
+      ],
+      [
+        {
+          "storyId": {
+            "$in": [
+              "000000000000000000000001",
+              "000000000000000000000002"
+            ]
+          },
+          "status": "VISIBLE",
+          "createdAt": {
+            "$gte": "2026-12-06T17:00:00.000Z",
+            "$lt": "2026-12-08T17:00:00.000Z"
+          }
+        }
+      ]
+    ],
+    "ratings": [
+      [
+        {
+          "storyId": {
+            "$in": [
+              "000000000000000000000001",
+              "000000000000000000000002"
+            ]
+          },
+          "status": "VISIBLE",
+          "createdAt": {
+            "$gte": "2026-12-08T17:00:00.000Z",
+            "$lt": "2026-12-10T17:00:00.000Z"
+          }
+        }
+      ],
+      [
+        {
+          "storyId": {
+            "$in": [
+              "000000000000000000000001",
+              "000000000000000000000002"
+            ]
+          },
+          "status": "VISIBLE",
+          "createdAt": {
+            "$gte": "2026-12-08T17:00:00.000Z",
+            "$lt": "2026-12-10T17:00:00.000Z"
+          }
+        }
+      ],
+      [
+        {
+          "storyId": {
+            "$in": [
+              "000000000000000000000001",
+              "000000000000000000000002"
+            ]
+          },
+          "status": "VISIBLE",
+          "createdAt": {
+            "$gte": "2026-12-06T17:00:00.000Z",
+            "$lt": "2026-12-08T17:00:00.000Z"
+          }
+        }
+      ]
+    ],
+    "follows": [
+      [
+        {
+          "$or": [
+            {
+              "targetType": "AUTHOR",
+              "targetId": "000000000000000000000009"
+            },
+            {
+              "targetType": "STORY",
+              "targetId": {
+                "$in": [
+                  "000000000000000000000001",
+                  "000000000000000000000002"
+                ]
+              }
+            }
+          ],
+          "createdAt": {
+            "$gte": "2026-12-08T17:00:00.000Z",
+            "$lt": "2026-12-10T17:00:00.000Z"
+          }
+        }
+      ],
+      [
+        {
+          "$or": [
+            {
+              "targetType": "AUTHOR",
+              "targetId": "000000000000000000000009"
+            },
+            {
+              "targetType": "STORY",
+              "targetId": {
+                "$in": [
+                  "000000000000000000000001",
+                  "000000000000000000000002"
+                ]
+              }
+            }
+          ],
+          "createdAt": {
+            "$gte": "2026-12-06T17:00:00.000Z",
+            "$lt": "2026-12-08T17:00:00.000Z"
+          }
+        }
+      ]
+    ],
+    "daily": [
+      [
+        {
+          "storyId": {
+            "$in": [
+              "000000000000000000000001",
+              "000000000000000000000002"
+            ]
+          },
+          "date": {
+            "$gte": "2026-12-07",
+            "$lte": "2026-12-10"
+          }
+        }
+      ]
+    ],
+    "unlocks": [
+      [
+        [
+          {
+            "$match": {
+              "chapterId": {
+                "$in": [
+                  "000000000000000000000003",
+                  "000000000000000000000004"
+                ]
+              },
+              "unlockedAt": {
+                "$gte": "2026-12-06T17:00:00.000Z",
+                "$lt": "2026-12-10T17:00:00.000Z"
+              }
+            }
+          },
+          {
+            "$group": {
+              "_id": {
+                "$dateToString": {
+                  "format": "%Y-%m-%d",
+                  "date": "$unlockedAt",
+                  "timezone": "+07:00"
+                }
+              },
+              "total": {
+                "$sum": "$coinPrice"
+              }
+            }
+          }
+        ]
+      ]
+    ]
+  }
+}

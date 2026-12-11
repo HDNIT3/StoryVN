@@ -8,6 +8,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { getJwtSecret, getJwtSecrets } from '../../../config/jwt-secrets.js';
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -228,12 +229,7 @@ export class AuthService {
     };
   }
 
-  async googleLogin(dto: GoogleLoginDto) {
-    const rawToken = dto.token.trim();
-    if (!rawToken) {
-      throw new BadRequestException(ErrorCode.INVALID_GOOGLE_TOKEN);
-    }
-
+  private async resolveGoogleUser(rawToken: string) {
     const googleClientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
     let googleUser: {
       googleId: string;
@@ -283,6 +279,17 @@ export class AuthService {
         throw new UnauthorizedException(ErrorCode.INVALID_GOOGLE_TOKEN);
       }
     }
+
+    return googleUser;
+  }
+
+  async googleLogin(dto: GoogleLoginDto) {
+    const rawToken = dto.token.trim();
+    if (!rawToken) {
+      throw new BadRequestException(ErrorCode.INVALID_GOOGLE_TOKEN);
+    }
+
+    const googleUser = await this.resolveGoogleUser(rawToken);
 
     if (googleUser.emailVerified === false) {
       throw new UnauthorizedException(ErrorCode.GOOGLE_EMAIL_NOT_VERIFIED);
@@ -358,9 +365,7 @@ export class AuthService {
       throw new BadRequestException(ErrorCode.INVALID_REFRESH_TOKEN);
     }
 
-    const refreshSecret =
-      this.configService.get<string>('JWT_REFRESH_SECRET') ||
-      'storyvn_refresh_jwt_secret_key_super_secret_2026_auth_service';
+    const refreshSecret = getJwtSecret(this.configService, 'JWT_REFRESH_SECRET');
 
     let decoded: any;
     try {
@@ -587,20 +592,15 @@ export class AuthService {
       jti: crypto.randomUUID(),
     };
 
-    const jwtSecret =
-      this.configService.get<string>('JWT_SECRET') ||
-      'storyvn_jwt_secret_key_super_secret_2026_auth_service';
+    const secrets = getJwtSecrets(this.configService);
     const accessExpiresIn =
       this.configService.get<string>('JWT_EXPIRES_IN') || '15m';
 
     const accessToken = await this.jwtService.signAsync(payload, {
-      secret: jwtSecret,
+      secret: secrets.access,
       expiresIn: accessExpiresIn as any,
     });
 
-    const refreshSecret =
-      this.configService.get<string>('JWT_REFRESH_SECRET') ||
-      'storyvn_refresh_jwt_secret_key_super_secret_2026_auth_service';
     const refreshExpiresIn =
       this.configService.get<string>('REFRESH_TOKEN_EXPIRES_IN') || '7d';
 
@@ -614,7 +614,7 @@ export class AuthService {
     };
 
     const rawRefreshToken = await this.jwtService.signAsync(refreshPayload, {
-      secret: refreshSecret,
+      secret: secrets.refresh,
       expiresIn: refreshExpiresIn as any,
     });
 

@@ -35,7 +35,7 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
-export function AuthorRevenueView() {
+function useAuthorRevenueViewState() {
   const [tab, setTab] = useState<Tab>("overview");
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebounce(searchInput, 400);
@@ -72,7 +72,117 @@ export function AuthorRevenueView() {
     setPage(1);
   };
 
-  return (
+
+ return { tab, setTab, searchInput, setSearchInput, selectedStoryId, setSelectedStoryId, page, setPage, walletData, earnings, policy, isLoading, isError, refetch, isFetching, items, allStories, meta, summary, selectStory, resetFilters };
+}
+
+function revenueChapterResults(view: ReturnType<typeof useAuthorRevenueViewState>) {
+const { isLoading, isError, refetch, items, selectedStoryId, searchInput } = view;
+return (isLoading ? (
+            <RevenueLoading />
+          ) : isError ? (
+            <RevenueEmpty
+              error
+              title="Không tải được lịch sử"
+              description="Vui lòng thử lại để xem các lượt mở khóa chương."
+              action={
+                <button className={revenueButton} onClick={() => refetch()}>
+                  Thử lại
+                </button>
+              }
+            />
+          ) : !items.length ? (
+            <RevenueEmpty
+              title={
+                selectedStoryId || searchInput
+                  ? "Không có kết quả phù hợp"
+                  : "Chưa có lượt mở khóa"
+              }
+              description={
+                selectedStoryId || searchInput
+                  ? "Thử tìm kiếm khác hoặc xóa bộ lọc hiện tại."
+                  : "Doanh thu sẽ xuất hiện tại đây khi độc giả mua chương trả phí của bạn."
+              }
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px] text-left">
+                <thead className="border-b border-zinc-200 bg-zinc-50">
+                  <tr>
+                    <th className={revenueHead}>Độc giả</th>
+                    <th className={revenueHead}>Chương / Tác phẩm</th>
+                    <th className={`${revenueHead} text-right`}>
+                      Xu doanh thu
+                    </th>
+                    <th className={`${revenueHead} text-right`}>Thời gian</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-200">
+                  {items.map((item) => {
+                    const reader =
+                      item.reader?.displayName ||
+                      "Độc giả";
+                    const slug = item.story?.slug || item.story?._id;
+                    return (
+                      <tr
+                        key={item._id}
+                        className="transition hover:bg-zinc-50/70"
+                      >
+                        <td className={revenueCell}>
+                          <div className="flex items-center gap-2.5">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-50 text-xs font-bold text-sky-700">
+                              {reader.slice(0, 1).toUpperCase()}
+                            </span>
+                            <div>
+                              <p className="max-w-40 truncate text-xs font-semibold text-zinc-800">
+                                {reader}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className={revenueCell}>
+                          {slug && item.chapter ? (
+                            <Link
+                              href={`/truyen/${slug}/chuong/${item.chapter.chapterNumber}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="line-clamp-1 max-w-xs text-xs font-semibold text-zinc-800 hover:text-sky-700"
+                            >
+                              Chương {item.chapter.chapterNumber}:{" "}
+                              {item.chapter.title || "Chưa có tiêu đề"}
+                            </Link>
+                          ) : (
+                            <span className="text-xs text-zinc-500">
+                              Chương không còn hiển thị
+                            </span>
+                          )}
+                          <p className="mt-1 max-w-xs truncate text-[11px] text-zinc-400">
+                            {item.story?.title || "Tác phẩm không còn hiển thị"}
+                          </p>
+                        </td>
+                        <td
+                          className={`${revenueCell} whitespace-nowrap text-right text-xs font-bold text-amber-600 tabular-nums`}
+                        >
+                          +{coins(item.coinPrice)}
+                        </td>
+                        <td
+                          className={`${revenueCell} whitespace-nowrap text-right text-[11px] text-zinc-500`}
+                        >
+                          {dateTime(item.unlockedAt)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ));
+}
+
+export function AuthorRevenueView() {
+ const view = useAuthorRevenueViewState();
+ const { tab, setTab, searchInput, setSearchInput, selectedStoryId, setSelectedStoryId, page, setPage, walletData, earnings, policy, isLoading, isError, refetch, isFetching, allStories, meta, summary, selectStory, resetFilters } = view;
+ return (
     <div className="mx-auto w-full min-w-0 max-w-7xl space-y-5 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <header className="flex flex-col justify-between gap-4 pb-1 sm:flex-row sm:items-center">
         <div>
@@ -287,105 +397,7 @@ export function AuthorRevenueView() {
               </button>
             )}
           </div>
-          {isLoading ? (
-            <RevenueLoading />
-          ) : isError ? (
-            <RevenueEmpty
-              error
-              title="Không tải được lịch sử"
-              description="Vui lòng thử lại để xem các lượt mở khóa chương."
-              action={
-                <button className={revenueButton} onClick={() => refetch()}>
-                  Thử lại
-                </button>
-              }
-            />
-          ) : !items.length ? (
-            <RevenueEmpty
-              title={
-                selectedStoryId || searchInput
-                  ? "Không có kết quả phù hợp"
-                  : "Chưa có lượt mở khóa"
-              }
-              description={
-                selectedStoryId || searchInput
-                  ? "Thử tìm kiếm khác hoặc xóa bộ lọc hiện tại."
-                  : "Doanh thu sẽ xuất hiện tại đây khi độc giả mua chương trả phí của bạn."
-              }
-            />
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[680px] text-left">
-                <thead className="border-b border-zinc-200 bg-zinc-50">
-                  <tr>
-                    <th className={revenueHead}>Độc giả</th>
-                    <th className={revenueHead}>Chương / Tác phẩm</th>
-                    <th className={`${revenueHead} text-right`}>
-                      Xu doanh thu
-                    </th>
-                    <th className={`${revenueHead} text-right`}>Thời gian</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-200">
-                  {items.map((item) => {
-                    const reader =
-                      item.reader?.displayName ||
-                      "Độc giả";
-                    const slug = item.story?.slug || item.story?._id;
-                    return (
-                      <tr
-                        key={item._id}
-                        className="transition hover:bg-zinc-50/70"
-                      >
-                        <td className={revenueCell}>
-                          <div className="flex items-center gap-2.5">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-50 text-xs font-bold text-sky-700">
-                              {reader.slice(0, 1).toUpperCase()}
-                            </span>
-                            <div>
-                              <p className="max-w-40 truncate text-xs font-semibold text-zinc-800">
-                                {reader}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className={revenueCell}>
-                          {slug && item.chapter ? (
-                            <Link
-                              href={`/truyen/${slug}/chuong/${item.chapter.chapterNumber}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="line-clamp-1 max-w-xs text-xs font-semibold text-zinc-800 hover:text-sky-700"
-                            >
-                              Chương {item.chapter.chapterNumber}:{" "}
-                              {item.chapter.title || "Chưa có tiêu đề"}
-                            </Link>
-                          ) : (
-                            <span className="text-xs text-zinc-500">
-                              Chương không còn hiển thị
-                            </span>
-                          )}
-                          <p className="mt-1 max-w-xs truncate text-[11px] text-zinc-400">
-                            {item.story?.title || "Tác phẩm không còn hiển thị"}
-                          </p>
-                        </td>
-                        <td
-                          className={`${revenueCell} whitespace-nowrap text-right text-xs font-bold text-amber-600 tabular-nums`}
-                        >
-                          +{coins(item.coinPrice)}
-                        </td>
-                        <td
-                          className={`${revenueCell} whitespace-nowrap text-right text-[11px] text-zinc-500`}
-                        >
-                          {dateTime(item.unlockedAt)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {revenueChapterResults(view)}
           {!isError && !isLoading && (
             <RevenuePagination
               page={meta?.page ?? page}

@@ -21,6 +21,15 @@ export function plainToHtml(value: string) {
   return `<p>${value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/\n/g, "<br>")}</p>`;
 }
 
+function stripForumAttributes(element: Element): void {
+  for (const attr of [...element.attributes]) {
+    const allowed = attr.name === "style" || attr.name === "title" ||
+      (element.tagName === "A" && ["href", "target", "rel"].includes(attr.name)) ||
+      (element.tagName === "IMG" && ["src", "alt", "width", "height"].includes(attr.name));
+    if (!allowed) element.removeAttribute(attr.name);
+  }
+}
+
 export function sanitizeForumHtml(value: string, localUrls?: Set<string>): string {
   const fragment = DOMPurify.sanitize(value, {
     ALLOWED_TAGS: ["h2", "h3", "p", "br", "strong", "em", "u", "s", "ul", "ol", "li", "blockquote", "hr", "a", "img"],
@@ -29,12 +38,7 @@ export function sanitizeForumHtml(value: string, localUrls?: Set<string>): strin
     ADD_URI_SAFE_ATTR: localUrls ? ["src"] : [],
   });
   fragment.querySelectorAll("*").forEach(element => {
-    for (const attr of [...element.attributes]) {
-      const allowed = attr.name === "style" || attr.name === "title" ||
-        (element.tagName === "A" && ["href", "target", "rel"].includes(attr.name)) ||
-        (element.tagName === "IMG" && ["src", "alt", "width", "height"].includes(attr.name));
-      if (!allowed) element.removeAttribute(attr.name);
-    }
+    stripForumAttributes(element);
     const alignment = (element as HTMLElement).style.textAlign;
     element.removeAttribute("style");
     if (["left", "center", "right", "justify"].includes(alignment)) element.setAttribute("style", `text-align: ${alignment}`);

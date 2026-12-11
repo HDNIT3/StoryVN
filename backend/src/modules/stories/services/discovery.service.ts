@@ -6,7 +6,10 @@ import {
   toVnDateKey,
 } from '../../../common/utils/date-key.util.js';
 import { ChapterUnlock } from '../../chapters/schemas/chapter-unlock.schema.js';
-import { Follow, FollowTargetType } from '../../follows/schemas/follow.schema.js';
+import {
+  Follow,
+  FollowTargetType,
+} from '../../follows/schemas/follow.schema.js';
 import { ReadingHistory } from '../../reading-history/schemas/reading-history.schema.js';
 import {
   StoryRating,
@@ -35,6 +38,10 @@ const PUBLIC_STORY = {
   status: StoryStatus.PUBLISHED,
   visibility: StoryVisibility.PUBLIC,
 };
+
+// Schema-inferred models include Mongoose's default string `id` virtual;
+// explicitly typed Nest models may omit that virtual from their type.
+type DiscoveryModel<T> = Model<T> | Model<T, {}, {}, { id: string }>;
 
 export interface StoryResult {
   _id: Types.ObjectId;
@@ -66,29 +73,60 @@ export interface AuthorRankingResult {
   score?: number;
 }
 
+interface RankingDateKeys {
+  startKey: string | null;
+  endKey: string | null;
+}
+const noExplicitRange = (): RankingDateKeys => ({
+  startKey: null,
+  endKey: null,
+});
+
+function rankingDayKeys(date: string): RankingDateKeys {
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (!Number.isNaN(parsed.getTime()) && toVnDateKey(parsed) === date)
+    return { startKey: date, endKey: date };
+  return noExplicitRange();
+}
+
+function rankingMonthKeys(monthKey: string): RankingDateKeys {
+  const [year, month] = monthKey.split('-').map(Number);
+  const start = new Date(Date.UTC(year, month - 1, 1));
+  if (month >= 1 && month <= 12 && start.getUTCFullYear() === year)
+    return {
+      startKey: `${monthKey}-01`,
+      endKey: toVnDateKey(new Date(Date.UTC(year, month, 0))),
+    };
+  return noExplicitRange();
+}
+
+function rankingYearKeys(yearKey: string): RankingDateKeys {
+  const year = Number(yearKey);
+  if (year >= 2000 && year <= new Date().getUTCFullYear())
+    return { startKey: `${yearKey}-01-01`, endKey: `${yearKey}-12-31` };
+  return noExplicitRange();
+}
+
+function explicitRankingKeys(query: RankingsQueryDto): RankingDateKeys {
+  if (
+    query.dateMode === 'day' &&
+    query.date &&
+    /^\d{4}-\d{2}-\d{2}$/.test(query.date)
+  )
+    return rankingDayKeys(query.date);
+  if (
+    query.dateMode === 'month' &&
+    query.month &&
+    /^\d{4}-\d{2}$/.test(query.month)
+  )
+    return rankingMonthKeys(query.month);
+  if (query.dateMode === 'year' && query.year && /^\d{4}$/.test(query.year))
+    return rankingYearKeys(query.year);
+  return noExplicitRange();
+}
+
 function getRankingDateRange(query: RankingsQueryDto, now: Date) {
-  let startKey: string | null = null;
-  let endKey: string | null = null;
-  if (query.dateMode === 'day' && query.date && /^\d{4}-\d{2}-\d{2}$/.test(query.date)) {
-    const parsed = new Date(`${query.date}T00:00:00Z`);
-    if (!Number.isNaN(parsed.getTime()) && toVnDateKey(parsed) === query.date) {
-      startKey = query.date;
-      endKey = query.date;
-    }
-  } else if (query.dateMode === 'month' && query.month && /^\d{4}-\d{2}$/.test(query.month)) {
-    const [year, month] = query.month.split('-').map(Number);
-    const start = new Date(Date.UTC(year, month - 1, 1));
-    if (month >= 1 && month <= 12 && start.getUTCFullYear() === year) {
-      startKey = `${query.month}-01`;
-      endKey = toVnDateKey(new Date(Date.UTC(year, month, 0)));
-    }
-  } else if (query.dateMode === 'year' && query.year && /^\d{4}$/.test(query.year)) {
-    const year = Number(query.year);
-    if (year >= 2000 && year <= new Date().getUTCFullYear()) {
-      startKey = `${query.year}-01-01`;
-      endKey = `${query.year}-12-31`;
-    }
-  }
+  let { startKey, endKey } = explicitRankingKeys(query);
   if (!startKey || !endKey) {
     startKey = getTimeFrameStartDateKey(query.timeFrame, now);
     endKey = toVnDateKey(now);
@@ -96,6 +134,48 @@ function getRankingDateRange(query: RankingsQueryDto, now: Date) {
   const startDate = startKey ? new Date(`${startKey}T00:00:00+07:00`) : null;
   const endDate = endKey ? new Date(`${endKey}T23:59:59.999+07:00`) : null;
   return { startKey, endKey, startDate, endDate };
+}
+
+function lifetimeRankingPipeline(
+  metric: RankingsQueryDto['metric'],
+): PipelineStage[] {
+  const field =
+    metric === 'views'
+      ? '$stats.viewCount'
+      : metric === 'follows'
+        ? '$stats.followCount'
+        : '$stats.ratingAverage';
+  return [
+    {
+      $match: {
+        ...PUBLIC_STORY,
+        ...(metric === 'rating' ? { 'stats.ratingCount': { $gt: 0 } } : {}),
+      },
+    },
+    { $set: { metricValue: { $ifNull: [field, 0] } } },
+    ...(metric === 'rating'
+      ? [{ $set: { metricCount: { $ifNull: ['$stats.ratingCount', 0] } } }]
+      : []),
+    // Fixed prior: five votes at 3.5 stars. Display the real average, sort by adjusted score.
+    {
+      $set: {
+        score:
+          metric === 'rating'
+            ? {
+                $divide: [
+                  {
+                    $add: [
+                      { $multiply: ['$metricValue', '$stats.ratingCount'] },
+                      17.5,
+                    ],
+                  },
+                  { $add: ['$stats.ratingCount', 5] },
+                ],
+              }
+            : '$metricValue',
+      },
+    },
+  ];
 }
 
 /** Only resolve display metadata after sorting/limiting. No per-story network queries. */
@@ -134,10 +214,14 @@ function displayStages(includeDescription = false): PipelineStage[] {
         progressState: 1,
         metricValue: 1,
         metricCount: 1,
-        ...(includeDescription ? { description: { $ifNull: ['$description', ''] } } : {}),
+        ...(includeDescription
+          ? { description: { $ifNull: ['$description', ''] } }
+          : {}),
         author: {
           _id: '$authorId',
-          slug: { $ifNull: [{ $first: '$profile.slug' }, { $toString: '$authorId' }] },
+          slug: {
+            $ifNull: [{ $first: '$profile.slug' }, { $toString: '$authorId' }],
+          },
           name: {
             $ifNull: [
               { $first: '$profile.penName' },
@@ -239,25 +323,48 @@ function joinPublicStory(): PipelineStage[] {
 
 @Injectable()
 export class DiscoveryService {
+  private readonly stories: Model<Story>;
+
+  private readonly views: Model<StoryDailyView>;
+  private readonly unlocks: Model<ChapterUnlock>;
+  private readonly follows: Model<Follow>;
+  private readonly history: Model<ReadingHistory>;
+  private readonly ratings: Model<StoryRating>;
+  private readonly chapters: Model<Chapter>;
+  private readonly authorProfiles: Model<AuthorProfile>;
+
   constructor(
-    @InjectModel(Story.name) private readonly stories: Model<Story>,
+    @InjectModel(Story.name) stories: DiscoveryModel<Story>,
     @InjectModel(StoryDailyView.name)
-    private readonly views: Model<StoryDailyView>,
+    views: DiscoveryModel<StoryDailyView>,
     @InjectModel(ChapterUnlock.name)
-    private readonly unlocks: Model<ChapterUnlock>,
-    @InjectModel(Follow.name) private readonly follows: Model<Follow>,
+    unlocks: DiscoveryModel<ChapterUnlock>,
+    @InjectModel(Follow.name) follows: DiscoveryModel<Follow>,
     @InjectModel(ReadingHistory.name)
-    private readonly history: Model<ReadingHistory>,
-    @InjectModel(StoryRating.name) private readonly ratings: Model<StoryRating>,
-    @InjectModel(Chapter.name) private readonly chapters: Model<Chapter>,
+    history: DiscoveryModel<ReadingHistory>,
+    @InjectModel(StoryRating.name) ratings: DiscoveryModel<StoryRating>,
+    @InjectModel(Chapter.name) chapters: DiscoveryModel<Chapter>,
     @InjectModel(AuthorProfile.name)
-    private readonly authorProfiles: Model<AuthorProfile>,
-  ) {}
+    authorProfiles: DiscoveryModel<AuthorProfile>,
+  ) {
+    // This service uses schema fields and never depends on the optional id virtual.
+    this.stories = stories as Model<Story>;
+    this.views = views as Model<StoryDailyView>;
+    this.unlocks = unlocks as Model<ChapterUnlock>;
+    this.follows = follows as Model<Follow>;
+    this.history = history as Model<ReadingHistory>;
+    this.ratings = ratings as Model<StoryRating>;
+    this.chapters = chapters as Model<Chapter>;
+    this.authorProfiles = authorProfiles as Model<AuthorProfile>;
+  }
 
   async rankings(query: RankingsQueryDto) {
     const { metric, timeFrame, page, limit } = query;
     const now = new Date();
-    const { startKey, endKey, startDate, endDate } = getRankingDateRange(query, now);
+    const { startKey, endKey, startDate, endDate } = getRankingDateRange(
+      query,
+      now,
+    );
     let pipeline: PipelineStage[];
     let source: Model<any> = this.stories;
     if (metric === 'purchases' || metric === 'revenue') {
@@ -268,9 +375,7 @@ export class DiscoveryService {
             coinPrice: { $gt: 0 },
             unlockedAt: {
               $lte: endDate ?? now,
-              ...(startKey
-                ? { $gte: startDate! }
-                : {}),
+              ...(startKey ? { $gte: startDate! } : {}),
             },
           },
         },
@@ -335,7 +440,9 @@ export class DiscoveryService {
           $set: {
             score: {
               $divide: [
-                { $add: [{ $multiply: ['$metricValue', '$metricCount'] }, 17.5] },
+                {
+                  $add: [{ $multiply: ['$metricValue', '$metricCount'] }, 17.5],
+                },
                 { $add: ['$metricCount', 5] },
               ],
             },
@@ -351,43 +458,7 @@ export class DiscoveryService {
         ...joinPublicStory(),
       ];
     } else {
-      const field =
-        metric === 'views'
-          ? '$stats.viewCount'
-          : metric === 'follows'
-            ? '$stats.followCount'
-            : '$stats.ratingAverage';
-      pipeline = [
-        {
-          $match: {
-            ...PUBLIC_STORY,
-            ...(metric === 'rating' ? { 'stats.ratingCount': { $gt: 0 } } : {}),
-          },
-        },
-        { $set: { metricValue: { $ifNull: [field, 0] } } },
-        ...(metric === 'rating'
-          ? [{ $set: { metricCount: { $ifNull: ['$stats.ratingCount', 0] } } }]
-          : []),
-        // Fixed prior: five votes at 3.5 stars. Display the real average, sort by adjusted score.
-        {
-          $set: {
-            score:
-              metric === 'rating'
-                ? {
-                    $divide: [
-                      {
-                        $add: [
-                          { $multiply: ['$metricValue', '$stats.ratingCount'] },
-                          17.5,
-                        ],
-                      },
-                      { $add: ['$stats.ratingCount', 5] },
-                    ],
-                  }
-                : '$metricValue',
-          },
-        },
-      ];
+      pipeline = lifetimeRankingPipeline(metric);
     }
     const rows = await source
       .aggregate<StoryResult>([
@@ -404,19 +475,20 @@ export class DiscoveryService {
       timeFrame,
       page,
       hasNextPage: rows.length > limit,
-      items: rows
-        .slice(0, limit)
-        .map((row, index) => ({
-          ...row,
-          rank: (page - 1) * limit + index + 1,
-        })),
+      items: rows.slice(0, limit).map((row, index) => ({
+        ...row,
+        rank: (page - 1) * limit + index + 1,
+      })),
     };
   }
 
   async authorRankings(query: RankingsQueryDto) {
     const { metric, timeFrame, page, limit } = query;
     const now = new Date();
-    const { startKey, endKey, startDate, endDate } = getRankingDateRange(query, now);
+    const { startKey, endKey, startDate, endDate } = getRankingDateRange(
+      query,
+      now,
+    );
     const eventStart = startDate;
     let source: Model<any>;
     let pipeline: PipelineStage[];
@@ -593,6 +665,46 @@ export class DiscoveryService {
     };
   }
 
+  private recommendationSeedProfile(
+    seeds: Array<{
+      _id: Types.ObjectId;
+      genreIds: Types.ObjectId[];
+      authorId: Types.ObjectId;
+      stats?: { chapterCount?: number };
+    }>,
+    readsById: Map<string, { chapters: Types.ObjectId[]; lastReadAt: Date }>,
+    weights: Map<string, number>,
+    contextStoryId?: string,
+  ) {
+    const genreWeights = new Map<string, number>();
+    const authorWeights = new Map<string, number>();
+    const excluded = new Set<string>(contextStoryId ? [contextStoryId] : []);
+    for (const seed of seeds) {
+      const read = readsById.get(String(seed._id));
+      const progress =
+        read && seed.stats?.chapterCount
+          ? Math.min(read.chapters.length / seed.stats.chapterCount, 1)
+          : 0;
+      const weight = (weights.get(String(seed._id)) ?? 0) + progress * 2;
+      for (const genre of seed.genreIds)
+        genreWeights.set(
+          String(genre),
+          (genreWeights.get(String(genre)) ?? 0) + weight,
+        );
+      authorWeights.set(
+        String(seed.authorId),
+        (authorWeights.get(String(seed.authorId)) ?? 0) + weight / 2,
+      );
+      // Recommendations are discovery: completed/recently opened stories remain in the existing library/history.
+      if (
+        progress >= 1 ||
+        (read && Date.now() - read.lastReadAt.getTime() < 7 * 86400000)
+      )
+        excluded.add(String(seed._id));
+    }
+    return { genreWeights, authorWeights, excluded };
+  }
+
   async recommendations(userId: string, query: RecommendationsQueryDto) {
     const user = new Types.ObjectId(userId);
     const [reads, purchases, follows, ratings, context] = await Promise.all([
@@ -682,32 +794,8 @@ export class DiscoveryService {
       .select('genreIds authorId stats.chapterCount')
       .lean()
       .exec();
-    const genreWeights = new Map<string, number>();
-    const authorWeights = new Map<string, number>();
-    const excluded = new Set<string>(query.storyId ? [query.storyId] : []);
-    for (const seed of seeds) {
-      const read = readsById.get(String(seed._id));
-      const progress =
-        read && seed.stats?.chapterCount
-          ? Math.min(read.chapters.length / seed.stats.chapterCount, 1)
-          : 0;
-      const weight = (weights.get(String(seed._id)) ?? 0) + progress * 2;
-      for (const genre of seed.genreIds)
-        genreWeights.set(
-          String(genre),
-          (genreWeights.get(String(genre)) ?? 0) + weight,
-        );
-      authorWeights.set(
-        String(seed.authorId),
-        (authorWeights.get(String(seed.authorId)) ?? 0) + weight / 2,
-      );
-      // Recommendations are discovery: completed/recently opened stories remain in the existing library/history.
-      if (
-        progress >= 1 ||
-        (read && Date.now() - read.lastReadAt.getTime() < 7 * 86400000)
-      )
-        excluded.add(String(seed._id));
-    }
+    const { genreWeights, authorWeights, excluded } =
+      this.recommendationSeedProfile(seeds, readsById, weights, query.storyId);
     for (const follow of follows)
       if (follow.targetType === 'AUTHOR')
         authorWeights.set(String(follow.targetId), 8);
@@ -719,7 +807,10 @@ export class DiscoveryService {
     // Normalize the whole profile, rather than clipping each interest independently.
     // Per-interest caps made all genres tie for active readers, falling back to global views.
     const genreScale = Math.max(1, ...[...genreWeights.values()].map(Math.abs));
-    const authorScale = Math.max(1, ...[...authorWeights.values()].map(Math.abs));
+    const authorScale = Math.max(
+      1,
+      ...[...authorWeights.values()].map(Math.abs),
+    );
     const terms = [
       ...[...genreWeights].map(([id, weight]) => ({
         $cond: [
@@ -765,14 +856,13 @@ export class DiscoveryService {
     userId: Types.ObjectId,
     storyId: Types.ObjectId,
   ) {
-    const now = new Date();
     // Match the reader's sequential-release rule; do not navigate into hidden or scheduled chapters.
     const firstUnreleased = await this.chapters
       .findOne({
         storyId,
         $or: [
           { status: { $ne: ChapterStatus.PUBLISHED } },
-          { scheduledAt: { $gt: now } },
+
         ],
       })
       .sort({ chapterNumber: 1 })
@@ -782,7 +872,7 @@ export class DiscoveryService {
     const available = {
       storyId,
       status: ChapterStatus.PUBLISHED,
-      $or: [{ scheduledAt: null }, { scheduledAt: { $lte: now } }],
+
       ...(firstUnreleased
         ? { chapterNumber: { $lt: firstUnreleased.chapterNumber } }
         : {}),

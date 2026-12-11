@@ -535,7 +535,7 @@ describe('story discovery with isolated MongoDB', () => {
     expect(rated.items[0].title).toBe('new-in-preferred-genre');
   });
 
-  it('never resumes a scheduled chapter and falls back to the last available read', async () => {
+  it('ignores retired schedule dates when resuming an approved chapter', async () => {
     const seed = await story('scheduled');
     const first = await chapter(seed, 1);
     const future = await chapter(
@@ -562,8 +562,8 @@ describe('story discovery with isolated MongoDB', () => {
       String(reader),
       Object.assign(new RecommendationsQueryDto(), { storyId: String(seed) }),
     );
-    expect(result.readingContext?.chapterNumber).toBe(1);
-    expect(result.readingContext?.totalChapters).toBe(1);
+    expect(result.readingContext?.chapterNumber).toBe(2);
+    expect(result.readingContext?.totalChapters).toBe(2);
   });
 
   it('preserves different preferences for active accounts instead of saturating every genre equally', async () => {

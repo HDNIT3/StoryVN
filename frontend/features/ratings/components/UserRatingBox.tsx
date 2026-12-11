@@ -14,6 +14,57 @@ interface UserRatingBoxProps {
   authorId?: string | null;
 }
 
+function ratingSummary(existingRating: NonNullable<NonNullable<ReturnType<typeof useMyRating>["data"]>["data"]>, isDeleting: boolean, handleDelete: () => Promise<void>, setIsEditing: (editing: boolean) => void) {
+    return (
+      <div className="p-5 rounded-2xl bg-amber-50/40 border border-amber-200/80">
+        <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-amber-900 uppercase tracking-wider">
+              Đánh giá của bạn
+            </span>
+            <div className="flex text-amber-400 text-sm">
+              {[1, 2, 3, 4, 5].map((s) => (
+                <span key={s}>{s <= existingRating.rating ? "★" : "☆"}</span>
+              ))}
+            </div>
+            <span className="text-xs font-bold text-amber-900">
+              ({existingRating.rating}/5)
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsEditing(true)}
+              className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer"
+            >
+              Chỉnh sửa
+            </button>
+            <span className="text-zinc-300">|</span>
+            <button
+              type="button"
+              disabled={isDeleting}
+              onClick={handleDelete}
+              className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer disabled:opacity-50"
+            >
+              {isDeleting ? "Đang xóa..." : "Xóa"}
+            </button>
+          </div>
+        </div>
+
+        {existingRating.review ? (
+          <p className="text-sm text-zinc-700 whitespace-pre-line">
+            {existingRating.review}
+          </p>
+        ) : (
+          <p className="text-xs text-zinc-400 italic">
+            (Bạn chưa để lại nhận xét bằng chữ)
+          </p>
+        )}
+      </div>
+    );
+  }
+
 export const UserRatingBox: React.FC<UserRatingBoxProps> = ({
   storyId,
   authorId,
@@ -115,56 +166,7 @@ export const UserRatingBox: React.FC<UserRatingBoxProps> = ({
   };
 
   // Nếu người dùng đã đánh giá và không ở chế độ chỉnh sửa -> hiển thị card tóm tắt đánh giá của họ
-  if (existingRating && !isEditing) {
-    return (
-      <div className="p-5 rounded-2xl bg-amber-50/40 border border-amber-200/80">
-        <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-amber-900 uppercase tracking-wider">
-              Đánh giá của bạn
-            </span>
-            <div className="flex text-amber-400 text-sm">
-              {[1, 2, 3, 4, 5].map((s) => (
-                <span key={s}>{s <= existingRating.rating ? "★" : "☆"}</span>
-              ))}
-            </div>
-            <span className="text-xs font-bold text-amber-900">
-              ({existingRating.rating}/5)
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsEditing(true)}
-              className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer"
-            >
-              Chỉnh sửa
-            </button>
-            <span className="text-zinc-300">|</span>
-            <button
-              type="button"
-              disabled={isDeleting}
-              onClick={handleDelete}
-              className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer disabled:opacity-50"
-            >
-              {isDeleting ? "Đang xóa..." : "Xóa"}
-            </button>
-          </div>
-        </div>
-
-        {existingRating.review ? (
-          <p className="text-sm text-zinc-700 whitespace-pre-line">
-            {existingRating.review}
-          </p>
-        ) : (
-          <p className="text-xs text-zinc-400 italic">
-            (Bạn chưa để lại nhận xét bằng chữ)
-          </p>
-        )}
-      </div>
-    );
-  }
+  if (existingRating && !isEditing) { return ratingSummary(existingRating, isDeleting, handleDelete, setIsEditing); }
 
   return (
     <form

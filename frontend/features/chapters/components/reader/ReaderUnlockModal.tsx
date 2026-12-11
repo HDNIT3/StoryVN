@@ -21,30 +21,9 @@ interface ReaderUnlockModalProps {
   onClose: () => void;
 }
 
-export const ReaderUnlockModal: React.FC<ReaderUnlockModalProps> = ({
-  isOpen,
-  storyTitle,
-  chapterNumber,
-  chapterTitle,
-  coinPrice,
-  walletBalance,
-  isLoadingWallet,
-  isPending,
-  errorMessage,
-  unlockResult,
-  onConfirm,
-  onClose,
-}) => {
-  if (!isOpen) return null;
-
-  const remainingBalance = walletBalance - coinPrice;
-  const isInsufficient = !isLoadingWallet && remainingBalance < 0;
-
+function readerUnlockHeader({ unlockResult, isPending, onClose }: Pick<ReaderUnlockModalProps, "unlockResult" | "isPending" | "onClose">) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/65 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-2xl bg-white border border-zinc-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between bg-zinc-50/70">
+<div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between bg-zinc-50/70">
           <div className="flex items-center gap-2.5">
             <span
               className={`w-8 h-8 rounded-xl flex items-center justify-center ${unlockResult
@@ -77,6 +56,33 @@ export const ReaderUnlockModal: React.FC<ReaderUnlockModalProps> = ({
             </svg>
           </button>
         </div>
+  );
+}
+
+export const ReaderUnlockModal: React.FC<ReaderUnlockModalProps> = ({
+  isOpen,
+  storyTitle,
+  chapterNumber,
+  chapterTitle,
+  coinPrice,
+  walletBalance,
+  isLoadingWallet,
+  isPending,
+  errorMessage,
+  unlockResult,
+  onConfirm,
+  onClose,
+}) => {
+  if (!isOpen) return null;
+
+  const remainingBalance = walletBalance - coinPrice;
+  const isInsufficient = !isLoadingWallet && remainingBalance < 0;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/65 backdrop-blur-xs">
+      <div className="w-full max-w-md rounded-2xl bg-white border border-zinc-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        {/* Header */}
+        {readerUnlockHeader({ unlockResult, isPending, onClose })}
 
         {/* Body */}
         {unlockResult ? (
