@@ -1,0 +1,1078 @@
+{
+  "me/undefined": {
+    "calls": [
+      {
+        "kind": "posts",
+        "scope": "me",
+        "page": 1,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "posts",
+        "scope": "me",
+        "page": 2,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      }
+    ],
+    "exports": [
+      {
+        "filename": "me-forum",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "sheets": [
+          {
+            "name": "Summary",
+            "columns": [
+              "Metric",
+              "Value"
+            ],
+            "rows": [
+              [
+                "Matching posts",
+                3
+              ],
+              [
+                "Visible",
+                1
+              ],
+              [
+                "Hidden",
+                1
+              ],
+              [
+                "Deleted",
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Posts",
+            "columns": [
+              "ID",
+              "Title",
+              "Author",
+              "Status",
+              "Created at"
+            ],
+            "rows": [
+              [
+                "p1",
+                "Title p1",
+                "QA author",
+                "VISIBLE",
+                "2026-12-09"
+              ],
+              [
+                "p2",
+                "Title p2",
+                "",
+                "HIDDEN",
+                "2026-12-09"
+              ],
+              [
+                "p3",
+                "Title p3",
+                "",
+                "DELETED",
+                "2026-12-09"
+              ]
+            ]
+          }
+        ],
+        "notes": [
+          "Scope: me; status: all. Posts filtered by createdAt; current status. Reports filtered by their own createdAt, for matching posts. Likes remain lifetime and are not period metrics."
+        ]
+      }
+    ]
+  },
+  "me/VISIBLE": {
+    "calls": [
+      {
+        "kind": "posts",
+        "scope": "me",
+        "page": 1,
+        "status": "VISIBLE",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "posts",
+        "scope": "me",
+        "page": 2,
+        "status": "VISIBLE",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      }
+    ],
+    "exports": [
+      {
+        "filename": "me-forum",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "sheets": [
+          {
+            "name": "Summary",
+            "columns": [
+              "Metric",
+              "Value"
+            ],
+            "rows": [
+              [
+                "Matching posts",
+                3
+              ],
+              [
+                "Visible",
+                1
+              ],
+              [
+                "Hidden",
+                1
+              ],
+              [
+                "Deleted",
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Posts",
+            "columns": [
+              "ID",
+              "Title",
+              "Author",
+              "Status",
+              "Created at"
+            ],
+            "rows": [
+              [
+                "p1",
+                "Title p1",
+                "QA author",
+                "VISIBLE",
+                "2026-12-09"
+              ],
+              [
+                "p2",
+                "Title p2",
+                "",
+                "HIDDEN",
+                "2026-12-09"
+              ],
+              [
+                "p3",
+                "Title p3",
+                "",
+                "DELETED",
+                "2026-12-09"
+              ]
+            ]
+          }
+        ],
+        "notes": [
+          "Scope: me; status: VISIBLE. Posts filtered by createdAt; current status. Reports filtered by their own createdAt, for matching posts. Likes remain lifetime and are not period metrics."
+        ]
+      }
+    ]
+  },
+  "me/HIDDEN": {
+    "calls": [
+      {
+        "kind": "posts",
+        "scope": "me",
+        "page": 1,
+        "status": "HIDDEN",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "posts",
+        "scope": "me",
+        "page": 2,
+        "status": "HIDDEN",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      }
+    ],
+    "exports": [
+      {
+        "filename": "me-forum",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "sheets": [
+          {
+            "name": "Summary",
+            "columns": [
+              "Metric",
+              "Value"
+            ],
+            "rows": [
+              [
+                "Matching posts",
+                3
+              ],
+              [
+                "Visible",
+                1
+              ],
+              [
+                "Hidden",
+                1
+              ],
+              [
+                "Deleted",
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Posts",
+            "columns": [
+              "ID",
+              "Title",
+              "Author",
+              "Status",
+              "Created at"
+            ],
+            "rows": [
+              [
+                "p1",
+                "Title p1",
+                "QA author",
+                "VISIBLE",
+                "2026-12-09"
+              ],
+              [
+                "p2",
+                "Title p2",
+                "",
+                "HIDDEN",
+                "2026-12-09"
+              ],
+              [
+                "p3",
+                "Title p3",
+                "",
+                "DELETED",
+                "2026-12-09"
+              ]
+            ]
+          }
+        ],
+        "notes": [
+          "Scope: me; status: HIDDEN. Posts filtered by createdAt; current status. Reports filtered by their own createdAt, for matching posts. Likes remain lifetime and are not period metrics."
+        ]
+      }
+    ]
+  },
+  "me/DELETED": {
+    "calls": [
+      {
+        "kind": "posts",
+        "scope": "me",
+        "page": 1,
+        "status": "DELETED",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "posts",
+        "scope": "me",
+        "page": 2,
+        "status": "DELETED",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      }
+    ],
+    "exports": [
+      {
+        "filename": "me-forum",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "sheets": [
+          {
+            "name": "Summary",
+            "columns": [
+              "Metric",
+              "Value"
+            ],
+            "rows": [
+              [
+                "Matching posts",
+                3
+              ],
+              [
+                "Visible",
+                1
+              ],
+              [
+                "Hidden",
+                1
+              ],
+              [
+                "Deleted",
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Posts",
+            "columns": [
+              "ID",
+              "Title",
+              "Author",
+              "Status",
+              "Created at"
+            ],
+            "rows": [
+              [
+                "p1",
+                "Title p1",
+                "QA author",
+                "VISIBLE",
+                "2026-12-09"
+              ],
+              [
+                "p2",
+                "Title p2",
+                "",
+                "HIDDEN",
+                "2026-12-09"
+              ],
+              [
+                "p3",
+                "Title p3",
+                "",
+                "DELETED",
+                "2026-12-09"
+              ]
+            ]
+          }
+        ],
+        "notes": [
+          "Scope: me; status: DELETED. Posts filtered by createdAt; current status. Reports filtered by their own createdAt, for matching posts. Likes remain lifetime and are not period metrics."
+        ]
+      }
+    ]
+  },
+  "admin/undefined": {
+    "calls": [
+      {
+        "kind": "posts",
+        "scope": "admin",
+        "page": 1,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "posts",
+        "scope": "admin",
+        "page": 2,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p1",
+        "page": 1,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p1",
+        "page": 2,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p2",
+        "page": 1,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p3",
+        "page": 1,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      }
+    ],
+    "exports": [
+      {
+        "filename": "admin-forum",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "sheets": [
+          {
+            "name": "Summary",
+            "columns": [
+              "Metric",
+              "Value"
+            ],
+            "rows": [
+              [
+                "Matching posts",
+                3
+              ],
+              [
+                "Visible",
+                1
+              ],
+              [
+                "Hidden",
+                1
+              ],
+              [
+                "Deleted",
+                1
+              ],
+              [
+                "Reports in period",
+                5
+              ]
+            ]
+          },
+          {
+            "name": "Posts",
+            "columns": [
+              "ID",
+              "Title",
+              "Author",
+              "Status",
+              "Created at",
+              "Reports in period"
+            ],
+            "rows": [
+              [
+                "p1",
+                "Title p1",
+                "QA author",
+                "VISIBLE",
+                "2026-12-09",
+                4
+              ],
+              [
+                "p2",
+                "Title p2",
+                "",
+                "HIDDEN",
+                "2026-12-09",
+                0
+              ],
+              [
+                "p3",
+                "Title p3",
+                "",
+                "DELETED",
+                "2026-12-09",
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Reports",
+            "columns": [
+              "Post ID",
+              "Report ID",
+              "Reporter",
+              "Reason",
+              "Created at"
+            ],
+            "rows": [
+              [
+                "p1",
+                "r1",
+                "QA reader",
+                "QA reason",
+                "2026-12-02"
+              ],
+              [
+                "p1",
+                "r2",
+                "",
+                "",
+                "2026-12-03"
+              ]
+            ]
+          }
+        ],
+        "notes": [
+          "Scope: admin; status: all. Posts filtered by createdAt; current status. Reports filtered by their own createdAt, for matching posts. Likes remain lifetime and are not period metrics."
+        ]
+      }
+    ]
+  },
+  "admin/VISIBLE": {
+    "calls": [
+      {
+        "kind": "posts",
+        "scope": "admin",
+        "page": 1,
+        "status": "VISIBLE",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "posts",
+        "scope": "admin",
+        "page": 2,
+        "status": "VISIBLE",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p1",
+        "page": 1,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p1",
+        "page": 2,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p2",
+        "page": 1,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p3",
+        "page": 1,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      }
+    ],
+    "exports": [
+      {
+        "filename": "admin-forum",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "sheets": [
+          {
+            "name": "Summary",
+            "columns": [
+              "Metric",
+              "Value"
+            ],
+            "rows": [
+              [
+                "Matching posts",
+                3
+              ],
+              [
+                "Visible",
+                1
+              ],
+              [
+                "Hidden",
+                1
+              ],
+              [
+                "Deleted",
+                1
+              ],
+              [
+                "Reports in period",
+                5
+              ]
+            ]
+          },
+          {
+            "name": "Posts",
+            "columns": [
+              "ID",
+              "Title",
+              "Author",
+              "Status",
+              "Created at",
+              "Reports in period"
+            ],
+            "rows": [
+              [
+                "p1",
+                "Title p1",
+                "QA author",
+                "VISIBLE",
+                "2026-12-09",
+                4
+              ],
+              [
+                "p2",
+                "Title p2",
+                "",
+                "HIDDEN",
+                "2026-12-09",
+                0
+              ],
+              [
+                "p3",
+                "Title p3",
+                "",
+                "DELETED",
+                "2026-12-09",
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Reports",
+            "columns": [
+              "Post ID",
+              "Report ID",
+              "Reporter",
+              "Reason",
+              "Created at"
+            ],
+            "rows": [
+              [
+                "p1",
+                "r1",
+                "QA reader",
+                "QA reason",
+                "2026-12-02"
+              ],
+              [
+                "p1",
+                "r2",
+                "",
+                "",
+                "2026-12-03"
+              ]
+            ]
+          }
+        ],
+        "notes": [
+          "Scope: admin; status: VISIBLE. Posts filtered by createdAt; current status. Reports filtered by their own createdAt, for matching posts. Likes remain lifetime and are not period metrics."
+        ]
+      }
+    ]
+  },
+  "admin/HIDDEN": {
+    "calls": [
+      {
+        "kind": "posts",
+        "scope": "admin",
+        "page": 1,
+        "status": "HIDDEN",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "posts",
+        "scope": "admin",
+        "page": 2,
+        "status": "HIDDEN",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p1",
+        "page": 1,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p1",
+        "page": 2,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p2",
+        "page": 1,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p3",
+        "page": 1,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      }
+    ],
+    "exports": [
+      {
+        "filename": "admin-forum",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "sheets": [
+          {
+            "name": "Summary",
+            "columns": [
+              "Metric",
+              "Value"
+            ],
+            "rows": [
+              [
+                "Matching posts",
+                3
+              ],
+              [
+                "Visible",
+                1
+              ],
+              [
+                "Hidden",
+                1
+              ],
+              [
+                "Deleted",
+                1
+              ],
+              [
+                "Reports in period",
+                5
+              ]
+            ]
+          },
+          {
+            "name": "Posts",
+            "columns": [
+              "ID",
+              "Title",
+              "Author",
+              "Status",
+              "Created at",
+              "Reports in period"
+            ],
+            "rows": [
+              [
+                "p1",
+                "Title p1",
+                "QA author",
+                "VISIBLE",
+                "2026-12-09",
+                4
+              ],
+              [
+                "p2",
+                "Title p2",
+                "",
+                "HIDDEN",
+                "2026-12-09",
+                0
+              ],
+              [
+                "p3",
+                "Title p3",
+                "",
+                "DELETED",
+                "2026-12-09",
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Reports",
+            "columns": [
+              "Post ID",
+              "Report ID",
+              "Reporter",
+              "Reason",
+              "Created at"
+            ],
+            "rows": [
+              [
+                "p1",
+                "r1",
+                "QA reader",
+                "QA reason",
+                "2026-12-02"
+              ],
+              [
+                "p1",
+                "r2",
+                "",
+                "",
+                "2026-12-03"
+              ]
+            ]
+          }
+        ],
+        "notes": [
+          "Scope: admin; status: HIDDEN. Posts filtered by createdAt; current status. Reports filtered by their own createdAt, for matching posts. Likes remain lifetime and are not period metrics."
+        ]
+      }
+    ]
+  },
+  "admin/DELETED": {
+    "calls": [
+      {
+        "kind": "posts",
+        "scope": "admin",
+        "page": 1,
+        "status": "DELETED",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "posts",
+        "scope": "admin",
+        "page": 2,
+        "status": "DELETED",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p1",
+        "page": 1,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p1",
+        "page": 2,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p2",
+        "page": 1,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      },
+      {
+        "kind": "reports",
+        "id": "p3",
+        "page": 1,
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "limit": 100
+      }
+    ],
+    "exports": [
+      {
+        "filename": "admin-forum",
+        "range": {
+          "startDate": "2026-12-01",
+          "endDate": "2026-12-10"
+        },
+        "sheets": [
+          {
+            "name": "Summary",
+            "columns": [
+              "Metric",
+              "Value"
+            ],
+            "rows": [
+              [
+                "Matching posts",
+                3
+              ],
+              [
+                "Visible",
+                1
+              ],
+              [
+                "Hidden",
+                1
+              ],
+              [
+                "Deleted",
+                1
+              ],
+              [
+                "Reports in period",
+                5
+              ]
+            ]
+          },
+          {
+            "name": "Posts",
+            "columns": [
+              "ID",
+              "Title",
+              "Author",
+              "Status",
+              "Created at",
+              "Reports in period"
+            ],
+            "rows": [
+              [
+                "p1",
+                "Title p1",
+                "QA author",
+                "VISIBLE",
+                "2026-12-09",
+                4
+              ],
+              [
+                "p2",
+                "Title p2",
+                "",
+                "HIDDEN",
+                "2026-12-09",
+                0
+              ],
+              [
+                "p3",
+                "Title p3",
+                "",
+                "DELETED",
+                "2026-12-09",
+                1
+              ]
+            ]
+          },
+          {
+            "name": "Reports",
+            "columns": [
+              "Post ID",
+              "Report ID",
+              "Reporter",
+              "Reason",
+              "Created at"
+            ],
+            "rows": [
+              [
+                "p1",
+                "r1",
+                "QA reader",
+                "QA reason",
+                "2026-12-02"
+              ],
+              [
+                "p1",
+                "r2",
+                "",
+                "",
+                "2026-12-03"
+              ]
+            ]
+          }
+        ],
+        "notes": [
+          "Scope: admin; status: DELETED. Posts filtered by createdAt; current status. Reports filtered by their own createdAt, for matching posts. Likes remain lifetime and are not period metrics."
+        ]
+      }
+    ]
+  }
+}

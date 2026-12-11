@@ -12,6 +12,15 @@ function storyHref(slug: string) {
   return `/truyen/${encodeURIComponent(slug)}`;
 }
 
+function searchStatusMessage(loading: boolean, error: boolean, searchedQuery: string, canSearch: boolean, itemCount: number) {
+return (loading ? (
+                <div className="flex items-center gap-3 py-3">
+                  <span aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-emerald-100 border-t-emerald-600 motion-reduce:animate-none" />
+                  <span className="font-medium text-slate-700">Đang phân tích nội dung tìm kiếm…</span>
+                </div>
+              ) : error ? "Tìm kiếm chưa thành công. Vui lòng thử lại." : !searchedQuery ? (canSearch ? "Nhấn Enter hoặc bấm biểu tượng tìm kiếm." : SEARCH_QUERY_HINT) : itemCount ? `${itemCount} kết quả phù hợp` : "Không tìm thấy truyện phù hợp.");
+}
+
 export function HeaderSearch({
   placeholder = DEFAULT_SEARCH.placeholder,
   iconSrc = DEFAULT_SEARCH.iconSrc ?? "/icon/search.svg",
@@ -224,12 +233,7 @@ export function HeaderSearch({
 
           <div aria-busy={loading} className="min-h-0 overflow-y-auto overscroll-contain p-2">
             <div id={`${panelId}-status`} role="status" aria-live="polite" className="px-2 py-2 text-xs leading-relaxed text-slate-500 sm:px-3 sm:py-2">
-              {loading ? (
-                <div className="flex items-center gap-3 py-3">
-                  <span aria-hidden="true" className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-emerald-100 border-t-emerald-600 motion-reduce:animate-none" />
-                  <span className="font-medium text-slate-700">Đang phân tích nội dung tìm kiếm…</span>
-                </div>
-              ) : error ? "Tìm kiếm chưa thành công. Vui lòng thử lại." : !searchedQuery ? (canSearch ? "Nhấn Enter hoặc bấm biểu tượng tìm kiếm." : SEARCH_QUERY_HINT) : items.length ? `${items.length} kết quả phù hợp` : "Không tìm thấy truyện phù hợp."}
+              {searchStatusMessage(loading, error, searchedQuery, canSearch, items.length)}
             </div>
             {showRecentSearches && (
               <div className="px-2 pb-2 sm:px-3">

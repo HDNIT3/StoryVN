@@ -1,0 +1,1340 @@
+{
+  "{}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"requirePreviousChapter\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"requirePreviousChapter\":false}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":null}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":null,\"requirePreviousChapter\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":null,\"requirePreviousChapter\":false}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":0}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":0,\"requirePreviousChapter\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":0,\"requirePreviousChapter\":false}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":-1}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":-1,\"requirePreviousChapter\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":-1,\"requirePreviousChapter\":false}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":1}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":1,\"requirePreviousChapter\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":1,\"requirePreviousChapter\":false}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":99}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":99,\"requirePreviousChapter\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"coinPrice\":99,\"requirePreviousChapter\":false}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"requirePreviousChapter\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"requirePreviousChapter\":false}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":null}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":null,\"requirePreviousChapter\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":null,\"requirePreviousChapter\":false}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":0}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":0,\"requirePreviousChapter\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":0,\"requirePreviousChapter\":false}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":-1}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":-1,\"requirePreviousChapter\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":-1,\"requirePreviousChapter\":false}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":1}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":1,\"requirePreviousChapter\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":1,\"requirePreviousChapter\":false}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":99}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":99,\"requirePreviousChapter\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":true,\"coinPrice\":99,\"requirePreviousChapter\":false}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": true,
+      "coinPrice": 0,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": true,
+        "coinPrice": 0,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":false}": {
+    "rejected": true
+  },
+  "{\"isFree\":false,\"requirePreviousChapter\":true}": {
+    "rejected": true
+  },
+  "{\"isFree\":false,\"requirePreviousChapter\":false}": {
+    "rejected": true
+  },
+  "{\"isFree\":false,\"coinPrice\":null}": {
+    "rejected": true
+  },
+  "{\"isFree\":false,\"coinPrice\":null,\"requirePreviousChapter\":true}": {
+    "rejected": true
+  },
+  "{\"isFree\":false,\"coinPrice\":null,\"requirePreviousChapter\":false}": {
+    "rejected": true
+  },
+  "{\"isFree\":false,\"coinPrice\":0}": {
+    "rejected": true
+  },
+  "{\"isFree\":false,\"coinPrice\":0,\"requirePreviousChapter\":true}": {
+    "rejected": true
+  },
+  "{\"isFree\":false,\"coinPrice\":0,\"requirePreviousChapter\":false}": {
+    "rejected": true
+  },
+  "{\"isFree\":false,\"coinPrice\":-1}": {
+    "rejected": true
+  },
+  "{\"isFree\":false,\"coinPrice\":-1,\"requirePreviousChapter\":true}": {
+    "rejected": true
+  },
+  "{\"isFree\":false,\"coinPrice\":-1,\"requirePreviousChapter\":false}": {
+    "rejected": true
+  },
+  "{\"isFree\":false,\"coinPrice\":1}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": false,
+      "coinPrice": 1,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": false,
+        "coinPrice": 1,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":false,\"coinPrice\":1,\"requirePreviousChapter\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": false,
+      "coinPrice": 1,
+      "requirePreviousChapter": true,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": false,
+        "coinPrice": 1,
+        "requirePreviousChapter": true,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":false,\"coinPrice\":1,\"requirePreviousChapter\":false}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": false,
+      "coinPrice": 1,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": false,
+        "coinPrice": 1,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":false,\"coinPrice\":99}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": false,
+      "coinPrice": 99,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": false,
+        "coinPrice": 99,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":false,\"coinPrice\":99,\"requirePreviousChapter\":true}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": false,
+      "coinPrice": 99,
+      "requirePreviousChapter": true,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": false,
+        "coinPrice": 99,
+        "requirePreviousChapter": true,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  },
+  "{\"isFree\":false,\"coinPrice\":99,\"requirePreviousChapter\":false}": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "storyId": "000000000000000000000001",
+      "chapterNumber": 1,
+      "title": "QA title",
+      "content": "QA content",
+      "wordCount": 2,
+      "status": "DRAFT",
+      "isFree": false,
+      "coinPrice": 99,
+      "requirePreviousChapter": false,
+      "viewCount": 0,
+      "scheduledAt": null
+    },
+    "writes": [
+      {
+        "storyId": "000000000000000000000001",
+        "chapterNumber": 1,
+        "title": "QA title",
+        "content": "QA content",
+        "wordCount": 2,
+        "status": "DRAFT",
+        "isFree": false,
+        "coinPrice": 99,
+        "requirePreviousChapter": false,
+        "viewCount": 0,
+        "scheduledAt": null
+      }
+    ]
+  }
+}

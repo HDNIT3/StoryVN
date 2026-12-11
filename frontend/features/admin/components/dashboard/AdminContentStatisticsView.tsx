@@ -54,7 +54,37 @@ function ChartPanel({
   );
 }
 
-export function AdminContentStatisticsView({ title = "Truyện & tác giả", overview, showQueue = true, overviewError }: {
+function contentAuthorStatistics(rows: NonNullable<ReturnType<typeof useAdminContentStatistics>['data']>['stories']) {
+  const authorStats = new Map<
+    string,
+    {
+      id: string;
+      name: string;
+      stories: number;
+      chapters: number;
+      views: number;
+    }
+  >();
+  for (const row of rows) {
+    const item = authorStats.get(row.authorId) || {
+      id: row.authorId,
+      name: row.authorName,
+      stories: 0,
+      chapters: 0,
+      views: 0,
+    };
+    item.stories += Number(row.newStory);
+    item.chapters += row.chapters;
+    item.views += row.views;
+    authorStats.set(row.authorId, item);
+  }
+  const authors = [...authorStats.values()].sort(
+    (a, b) => b.chapters - a.chapters || b.views - a.views,
+  );
+ return authors;
+}
+
+function useAdminContentStatisticsViewState({ title = "Truyện & tác giả", overview, showQueue = true, overviewError }: {
   title?: string;
   overview?: React.ReactNode;
   showQueue?: boolean;
@@ -93,32 +123,7 @@ export function AdminContentStatisticsView({ title = "Truyện & tác giả", ov
     .filter((row) => row.chapters > 0)
     .sort((a, b) => b.chapters - a.chapters)
     .slice(0, 10);
-  const authorStats = new Map<
-    string,
-    {
-      id: string;
-      name: string;
-      stories: number;
-      chapters: number;
-      views: number;
-    }
-  >();
-  for (const row of rows) {
-    const item = authorStats.get(row.authorId) || {
-      id: row.authorId,
-      name: row.authorName,
-      stories: 0,
-      chapters: 0,
-      views: 0,
-    };
-    item.stories += Number(row.newStory);
-    item.chapters += row.chapters;
-    item.views += row.views;
-    authorStats.set(row.authorId, item);
-  }
-  const authors = [...authorStats.values()].sort(
-    (a, b) => b.chapters - a.chapters || b.views - a.views,
-  );
+  const authors = contentAuthorStatistics(rows);
   const statusData = Object.entries(
     statusTab === "stories"
       ? data?.storyStatuses || {}
@@ -216,7 +221,55 @@ export function AdminContentStatisticsView({ title = "Truyện & tác giả", ov
     }
   };
 
-  return (
+
+ return { title, overview, showQueue, overviewError, dateRange, author, setAuthor, statusTab, setStatusTab, exporting, search, setSearch, setPagination, data, isFetching, isError, refetch, ready, counts, timeline, searchRows, pageKey, pageCount, page, chapterRanking, authors, statusData, exportData };
+}
+
+function contentStatisticsError(view: ReturnType<typeof useAdminContentStatisticsViewState>) {
+ const { isError, overviewError, isFetching, refetch } = view;
+return ((isError || overviewError) && (
+        <div role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
+          {overviewError
+            ? isError ? "Không thể tải công việc chờ xử lý và thống kê." : "Không thể tải công việc chờ xử lý."
+            : "Không thể tải thống kê."}{" "}
+          <button type="button" disabled={isFetching || overviewError?.isFetching}
+            onClick={() => {
+              if (isError) void refetch({ cancelRefetch: false });
+              overviewError?.retry();
+            }} className="font-semibold underline disabled:opacity-50">Thử lại</button>
+        </div>
+      ));
+}
+
+function contentAuthorFilter(view: ReturnType<typeof useAdminContentStatisticsViewState>) {
+const { author, setAuthor } = view;
+return (author.id && (
+            <button
+              type="button"
+              onClick={() => setAuthor({ id: "", name: "Tất cả tác giả" })}
+              className="text-sm font-semibold text-admin-brand-600"
+            >
+              Xóa lọc tác giả
+            </button>
+          ));
+}
+
+function contentStatusTotal(view: ReturnType<typeof useAdminContentStatisticsViewState>) {
+const { statusTab, counts } = view;
+return (statusTab === "stories"
+                      ? counts?.stories || 0
+                      : counts?.chapters || 0);
+}
+
+export function AdminContentStatisticsView({ title = "Truyện & tác giả", overview, showQueue = true, overviewError }: {
+  title?: string;
+  overview?: React.ReactNode;
+  showQueue?: boolean;
+  overviewError?: { retry: () => void; isFetching: boolean };
+} = {}) {
+ const view = useAdminContentStatisticsViewState({ title, overview, showQueue, overviewError });
+ const { dateRange, author, setAuthor, statusTab, setStatusTab, exporting, search, setSearch, setPagination, data, isFetching, isError, ready, counts, timeline, searchRows, pageKey, pageCount, page, chapterRanking, authors, statusData, exportData } = view;
+ return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -247,18 +300,7 @@ export function AdminContentStatisticsView({ title = "Truyện & tác giả", ov
         </div>
       </div>
       {overview}
-      {(isError || overviewError) && (
-        <div role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">
-          {overviewError
-            ? isError ? "Không thể tải công việc chờ xử lý và thống kê." : "Không thể tải công việc chờ xử lý."
-            : "Không thể tải thống kê."}{" "}
-          <button type="button" disabled={isFetching || overviewError?.isFetching}
-            onClick={() => {
-              if (isError) void refetch({ cancelRefetch: false });
-              overviewError?.retry();
-            }} className="font-semibold underline disabled:opacity-50">Thử lại</button>
-        </div>
-      )}
+      {contentStatisticsError(view)}
       <div className="space-y-3">
         <DateRangeToolbar
           dateRange={dateRange}
@@ -292,15 +334,7 @@ export function AdminContentStatisticsView({ title = "Truyện & tác giả", ov
               ))}
             </select>
           </label>
-          {author.id && (
-            <button
-              type="button"
-              onClick={() => setAuthor({ id: "", name: "Tất cả tác giả" })}
-              className="text-sm font-semibold text-admin-brand-600"
-            >
-              Xóa lọc tác giả
-            </button>
-          )}
+          {contentAuthorFilter(view)}
         </div>
       </div>
       {isError ? null : !dateRange.isValid ? (
@@ -448,9 +482,7 @@ export function AdminContentStatisticsView({ title = "Truyện & tác giả", ov
                     statusTab === "stories" ? "Truyện mới" : "Chương mới"
                   }
                   centerValue={
-                    statusTab === "stories"
-                      ? counts?.stories || 0
-                      : counts?.chapters || 0
+                    contentStatusTotal(view)
                   }
                   size={190}
                   thickness={26}

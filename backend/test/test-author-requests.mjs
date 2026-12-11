@@ -4,7 +4,8 @@ import jwt from 'jsonwebtoken';
 
 const BASE_URL = 'http://localhost:3001/api';
 const MONGODB_URI = 'mongodb://127.0.0.1:27017/storyvn';
-const JWT_SECRET = 'storyvn_jwt_secret_key_super_secret_2026_auth_service';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET?.trim()) throw new Error('Missing required configuration: JWT_SECRET');
 
 async function testAuthorApis() {
   console.log('🚀 Bắt đầu kiểm thử toàn diện các API Nâng cấp tác giả...');

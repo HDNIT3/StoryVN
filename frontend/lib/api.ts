@@ -185,12 +185,97 @@ export async function ensureTokenRefreshed(
   return _refreshPromise;
 }
 
+async function fetchWithApiErrors(url: string, options: RequestInit): Promise<Response> {
+    try {
+      return await fetch(url, options);
+    } catch (networkError: unknown) {
+      if (networkError instanceof Error && networkError.name === "AbortError") {
+        throw networkError;
+      }
+      const error: ApiError = {
+        message: "Website chưa hoạt động vui lòng chờ",
+        statusCode: 0,
+        error: networkError instanceof Error ? networkError.message : undefined,
+      };
+      if (typeof window !== "undefined") {
+        toast.error(error.message);
+      }
+      throw error;
+    }
+
+}
+
+async function readApiResponse<T>(response: Response): Promise<T> {
+    const isJson = response.headers
+      .get("content-type")
+      ?.includes("application/json");
+    const data = isJson ? await response.json() : await response.text();
+
+    if (!response.ok) {
+      let errorMessage =
+        (typeof data === "object" && (data.message || data.error)) ||
+        response.statusText;
+
+      if (
+        !errorMessage ||
+        errorMessage === "Failed to fetch" ||
+        response.status === 502 ||
+        response.status === 503 ||
+        response.status === 504
+      ) {
+        errorMessage = "Website chưa hoạt động vui lòng chờ";
+      }
+
+      const error: ApiError = {
+        message: Array.isArray(errorMessage) ? errorMessage.join(", ") : errorMessage,
+        statusCode: response.status,
+      };
+      throw error;
+    }
+
+    return data as T;
+}
+
 // ─── ApiClient ────────────────────────────────────────────────────
 class ApiClient {
   private baseUrl: string;
 
   constructor(baseUrl: string) {
     this.baseUrl = baseUrl.replace(/\/$/, "");
+  }
+
+  private retryChangedSession<T>(endpoint: string, options: ApiRequestInit, canRetryCurrentSession: () => boolean): Promise<T> {
+    if (canRetryCurrentSession()) return this.request<T>(endpoint, options, false);
+    throw { message: "Phiên đăng nhập đã thay đổi, vui lòng thử lại", statusCode: 401 } satisfies ApiError;
+  }
+
+  private async refreshAndRetry<T>(endpoint: string, options: ApiRequestInit, requestToken: string | null, skipAuthLogout: boolean | undefined, ownsSession: () => boolean, canRetryCurrentSession: () => boolean): Promise<T> {
+        if (!ownsSession()) return this.retryChangedSession<T>(endpoint, options, canRetryCurrentSession);
+        const refreshResult = await ensureTokenRefreshed(requestToken);
+        if (!ownsSession()) return this.retryChangedSession<T>(endpoint, options, canRetryCurrentSession);
+        if (refreshResult.status === "refreshed") {
+          return this.request<T>(endpoint, options, false);
+        }
+        if (refreshResult.status === "transient_error") {
+          const error: ApiError = {
+            message: "Website chưa hoạt động vui lòng chờ",
+            statusCode: 503,
+          };
+          throw error;
+        }
+
+        // refresh thất bại thực sự → xóa phiên & logout mềm
+        if (!skipAuthLogout) {
+          clearTokens();
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent("auth:logout"));
+          }
+        }
+        const error: ApiError = {
+          message: "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
+          statusCode: 401,
+        };
+        throw error;
   }
 
   private async request<T = unknown>(
@@ -223,26 +308,7 @@ class ApiClient {
       ...(optionHeaders as Record<string, string> | undefined),
     };
 
-    let response: Response;
-    try {
-      response = await fetch(url, {
-        ...fetchOptions,
-        headers,
-      });
-    } catch (networkError: unknown) {
-      if (networkError instanceof Error && networkError.name === "AbortError") {
-        throw networkError;
-      }
-      const error: ApiError = {
-        message: "Website chưa hoạt động vui lòng chờ",
-        statusCode: 0,
-        error: networkError instanceof Error ? networkError.message : undefined,
-      };
-      if (typeof window !== "undefined") {
-        toast.error(error.message);
-      }
-      throw error;
-    }
+    const response = await fetchWithApiErrors(url, { ...fetchOptions, headers });
 
     // 401 → thử refresh token một lần (trừ các endpoint xác thực & khi chưa đăng nhập)
     if (
@@ -252,69 +318,11 @@ class ApiClient {
     ) {
       const hasAnyToken = Boolean(requestToken || getStoredRefreshToken());
       if (hasAnyToken) {
-        if (!ownsSession()) {
-          if (canRetryCurrentSession()) return this.request<T>(endpoint, options, false);
-          throw { message: "Phiên đăng nhập đã thay đổi, vui lòng thử lại", statusCode: 401 } satisfies ApiError;
-        }
-        const refreshResult = await ensureTokenRefreshed(requestToken);
-        if (!ownsSession()) {
-          if (canRetryCurrentSession()) return this.request<T>(endpoint, options, false);
-          throw { message: "Phiên đăng nhập đã thay đổi, vui lòng thử lại", statusCode: 401 } satisfies ApiError;
-        }
-        if (refreshResult.status === "refreshed") {
-          return this.request<T>(endpoint, options, false);
-        }
-        if (refreshResult.status === "transient_error") {
-          const error: ApiError = {
-            message: "Website chưa hoạt động vui lòng chờ",
-            statusCode: 503,
-          };
-          throw error;
-        }
-
-        // refresh thất bại thực sự → xóa phiên & logout mềm
-        if (!skipAuthLogout) {
-          clearTokens();
-          if (typeof window !== "undefined") {
-            window.dispatchEvent(new CustomEvent("auth:logout"));
-          }
-        }
-        const error: ApiError = {
-          message: "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
-          statusCode: 401,
-        };
-        throw error;
+        return this.refreshAndRetry<T>(endpoint, options, requestToken, skipAuthLogout, ownsSession, canRetryCurrentSession);
       }
     }
 
-    const isJson = response.headers
-      .get("content-type")
-      ?.includes("application/json");
-    const data = isJson ? await response.json() : await response.text();
-
-    if (!response.ok) {
-      let errorMessage =
-        (typeof data === "object" && (data.message || data.error)) ||
-        response.statusText;
-
-      if (
-        !errorMessage ||
-        errorMessage === "Failed to fetch" ||
-        response.status === 502 ||
-        response.status === 503 ||
-        response.status === 504
-      ) {
-        errorMessage = "Website chưa hoạt động vui lòng chờ";
-      }
-
-      const error: ApiError = {
-        message: Array.isArray(errorMessage) ? errorMessage.join(", ") : errorMessage,
-        statusCode: response.status,
-      };
-      throw error;
-    }
-
-    return data as T;
+    return readApiResponse<T>(response);
   }
 
   get<T = unknown>(endpoint: string, options?: ApiRequestInit): Promise<T> {

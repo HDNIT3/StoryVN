@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import Underline from "@tiptap/extension-underline";
 import Placeholder from "@tiptap/extension-placeholder";
+import DOMPurify from "dompurify";
+import { countChapterWords, MAX_CHAPTER_WORDS } from "@/lib/utils/chapterWriting";
 
 interface ChapterRichTextEditorProps {
   content: string;
@@ -13,279 +14,60 @@ interface ChapterRichTextEditorProps {
   disabled?: boolean;
 }
 
-export function ChapterRichTextEditor({
-  content,
-  onChange,
-  placeholder = "Bắt đầu viết nội dung chương truyện tại đây...",
-  disabled = false,
-}: ChapterRichTextEditorProps) {
-  const normalizedPlaceholder = placeholder.normalize("NFC");
+// Preserve legacy text and paragraph boundaries while removing document-only formatting.
+function writingHtml(html: string): string {
+  if (!/<\/?[a-z][^>]*>/i.test(html)) {
+    return html.split(/\n\s*\n|\r?\n/).map(line => `<p>${line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`).join("");
+  }
+  const paragraphs = html.normalize("NFC")
+    .replace(/<hr\b[^>]*>/gi, "<p>***</p>")
+    .replace(/<(\/?)(?:h[1-6]|div|blockquote|li|pre)\b[^>]*>/gi, "<$1p>");
+  return DOMPurify.sanitize(paragraphs, { ALLOWED_TAGS: ["p", "br", "strong", "b", "em", "i"], ALLOWED_ATTR: [] });
+}
 
+export function ChapterRichTextEditor({ content, onChange, placeholder = "Bắt đầu viết nội dung chương truyện tại đây...", disabled = false }: ChapterRichTextEditorProps) {
+  const lastEmitted = useRef<string | null>(null);
   const editor = useEditor({
     immediatelyRender: false,
+    shouldRerenderOnTransaction: true,
     editable: !disabled,
     extensions: [
-      StarterKit.configure({
-        heading: {
-          levels: [2, 3, 4],
-        },
-      }),
-      Underline,
-      Placeholder.configure({
-        placeholder: normalizedPlaceholder,
-        emptyEditorClass:
-          "is-editor-empty before:content-[attr(data-placeholder)] before:text-slate-400 before:float-left before:pointer-events-none before:h-0 font-sans",
-      }),
+      StarterKit.configure({ heading: false, bulletList: false, orderedList: false, listItem: false, listKeymap: false, blockquote: false, code: false, codeBlock: false, link: false, underline: false, strike: false, horizontalRule: false }),
+      Placeholder.configure({ placeholder, emptyEditorClass: "is-editor-empty" }),
     ],
     editorProps: {
-      attributes: {
-        class:
-          "outline-none focus:outline-none focus-visible:outline-none min-h-[360px] font-sans text-slate-800 text-base leading-relaxed",
-        style:
-          "font-family: var(--font-be-vietnam-pro), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;",
-      },
+      attributes: { class: "outline-none min-h-[380px] font-sans text-base leading-relaxed" },
+      transformPastedHTML: writingHtml,
     },
-    content: (content || "").normalize("NFC"),
-    onUpdate: ({ editor: currentEditor }) => {
-      const html = currentEditor.getHTML();
-      const text = currentEditor.getText();
-      const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
-      onChange(html, wordCount);
+    content: "",
+    onUpdate: ({ editor: current }) => {
+      const html = current.getHTML();
+      lastEmitted.current = html;
+      onChange(html, countChapterWords(html));
     },
   });
-
-  // Sync content when prop changes externally (e.g. initial fetch)
   useEffect(() => {
-    if (editor && content.normalize("NFC") !== editor.getHTML()) {
-      editor.commands.setContent(content.normalize("NFC"), { emitUpdate: false });
-    }
+    if (!editor || content === lastEmitted.current) return;
+    const html = writingHtml(content || "");
+    // Do not replace the live document on every keystroke (selection/undo must survive).
+    if (html !== editor.getHTML() && content !== editor.getHTML()) editor.commands.setContent(html, { emitUpdate: false });
   }, [content, editor]);
-
-  if (!editor) {
-    return (
-      <div className="w-full min-h-[360px] bg-white border border-slate-300 rounded-none p-6 animate-pulse flex items-center justify-center text-slate-400 text-sm font-sans">
-        Đang khởi động trình soạn thảo...
-      </div>
-    );
-  }
-
-  const rawText = editor.getText();
-  const wordCount = rawText.trim() ? rawText.trim().split(/\s+/).length : 0;
-
+  useEffect(() => { editor?.setEditable(!disabled); }, [editor, disabled]);
+  if (!editor) return <div className="min-h-[380px] border p-6">Đang khởi động trình soạn thảo...</div>;
+  const count = countChapterWords(editor.getHTML());
   return (
-    <div className="w-full bg-white border border-slate-300 rounded-none shadow-none flex flex-col focus-within:border-sky-500 focus-within:ring-1 focus-within:ring-sky-200 transition">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 p-2 bg-slate-50 border-b border-slate-200 text-slate-700 select-none">
-        {/* Headings */}
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().setParagraph().run()}
-          className={`px-2.5 py-1 text-xs font-semibold rounded-none transition ${
-            editor.isActive("paragraph")
-              ? "bg-sky-600 text-white"
-              : "hover:bg-slate-200/70"
-          }`}
-          title="Đoạn văn"
-        >
-          Đoạn văn
-        </button>
-
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-          className={`px-2.5 py-1 text-xs font-semibold rounded-none transition ${
-            editor.isActive("heading", { level: 2 })
-              ? "bg-sky-600 text-white"
-              : "hover:bg-slate-200/70"
-          }`}
-          title="Tiêu đề lớn"
-        >
-          H2
-        </button>
-
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-          className={`px-2.5 py-1 text-xs font-semibold rounded-none transition ${
-            editor.isActive("heading", { level: 3 })
-              ? "bg-sky-600 text-white"
-              : "hover:bg-slate-200/70"
-          }`}
-          title="Tiêu đề vừa"
-        >
-          H3
-        </button>
-
-        <div className="w-px h-5 bg-slate-200 mx-1" />
-
-        {/* Text Formats */}
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().toggleBold().run()}
-          className={`px-2 py-1 rounded-none text-sm font-bold transition ${
-            editor.isActive("bold")
-              ? "bg-sky-600 text-white"
-              : "hover:bg-slate-200/70"
-          }`}
-          title="In đậm (Ctrl+B)"
-        >
-          B
-        </button>
-
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().toggleItalic().run()}
-          className={`px-2 py-1 rounded-none text-sm italic transition ${
-            editor.isActive("italic")
-              ? "bg-sky-600 text-white"
-              : "hover:bg-slate-200/70"
-          }`}
-          title="In nghiêng (Ctrl+I)"
-        >
-          I
-        </button>
-
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().toggleUnderline().run()}
-          className={`px-2 py-1 rounded-none text-sm underline transition ${
-            editor.isActive("underline")
-              ? "bg-sky-600 text-white"
-              : "hover:bg-slate-200/70"
-          }`}
-          title="Gạch chân (Ctrl+U)"
-        >
-          U
-        </button>
-
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().toggleStrike().run()}
-          className={`px-2 py-1 rounded-none text-sm line-through transition ${
-            editor.isActive("strike")
-              ? "bg-sky-600 text-white"
-              : "hover:bg-slate-200/70"
-          }`}
-          title="Gạch ngang"
-        >
-          S
-        </button>
-
-        <div className="w-px h-5 bg-slate-200 mx-1" />
-
-        {/* Lists & Quotes */}
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().toggleBulletList().run()}
-          className={`p-1.5 rounded-none transition ${
-            editor.isActive("bulletList")
-              ? "bg-sky-600 text-white"
-              : "hover:bg-slate-200/70"
-          }`}
-          title="Danh sách dấu chấm"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().toggleOrderedList().run()}
-          className={`p-1.5 rounded-none transition ${
-            editor.isActive("orderedList")
-              ? "bg-sky-600 text-white"
-              : "hover:bg-slate-200/70"
-          }`}
-          title="Danh sách số"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M7 8h10M7 12h10M7 16h10M3 8h.01M3 12h.01M3 16h.01" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().toggleBlockquote().run()}
-          className={`p-1.5 rounded-none transition ${
-            editor.isActive("blockquote")
-              ? "bg-sky-600 text-white"
-              : "hover:bg-slate-200/70"
-          }`}
-          title="Trích dẫn"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().setHorizontalRule().run()}
-          className="px-2 py-1 rounded-none hover:bg-slate-200/70 transition"
-          title="Đường phân cách ngang"
-        >
-          ―
-        </button>
-
-        <div className="w-px h-5 bg-slate-200 mx-1" />
-
-        {/* Undo / Redo */}
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().undo().run()}
-          disabled={!editor.can().undo()}
-          className="p-1.5 rounded-none hover:bg-slate-200/70 disabled:opacity-30 transition"
-          title="Hoàn tác (Ctrl+Z)"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l6 6m-6-6l6-6" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => editor.chain().focus().redo().run()}
-          disabled={!editor.can().redo()}
-          className="p-1.5 rounded-none hover:bg-slate-200/70 disabled:opacity-30 transition"
-          title="Làm lại (Ctrl+Y)"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 10H11a5 5 0 00-5 5v2m15-7l-6 6m6-6l-6-6" />
-          </svg>
-        </button>
-
-        <div
-          className={`ml-auto text-xs px-2 select-none flex items-center gap-1.5 font-medium transition ${
-            wordCount > 2500
-              ? "text-rose-600 font-bold"
-              : wordCount > 2200
-              ? "text-amber-600"
-              : "text-slate-500"
-          }`}
-        >
-          <span>
-            {wordCount.toLocaleString()} / 2.500 từ
-          </span>
-          {wordCount > 2500 && (
-            <span className="text-[11px] bg-rose-50 text-rose-600 border border-rose-200 px-1.5 py-0.5 font-bold">
-              Vượt quá 2.500 từ
-            </span>
-          )}
-        </div>
+    <div className="border border-slate-300 bg-white focus-within:border-sky-500">
+      <div onMouseDown={(event) => event.preventDefault()} role="toolbar" aria-label="Định dạng truyện" className="flex flex-wrap items-center gap-2 p-2 border-b bg-slate-50">
+        <button type="button" disabled={disabled} aria-label="In đậm" aria-pressed={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()} className="border px-3 py-1 font-bold">B</button>
+        <button type="button" disabled={disabled} aria-label="In nghiêng" aria-pressed={editor.isActive("italic")} onClick={() => editor.chain().focus().toggleItalic().run()} className="border px-3 py-1 italic">I</button>
+        <button type="button" disabled={disabled} onClick={() => editor.chain().focus().insertContent([{ type: "paragraph", content: [{ type: "text", text: "***" }] }, { type: "paragraph" }]).run()} className="border px-3 py-1">Phân cảnh</button>
+        <button type="button" disabled={disabled || !editor.can().undo()} onClick={() => editor.chain().focus().undo().run()} className="border px-3 py-1 disabled:opacity-40">Hoàn tác</button>
+        <button type="button" disabled={disabled || !editor.can().redo()} onClick={() => editor.chain().focus().redo().run()} className="border px-3 py-1 disabled:opacity-40">Làm lại</button>
+        <span aria-live="polite" className={`ml-auto text-sm ${count > MAX_CHAPTER_WORDS ? "text-rose-600" : count >= 2700 ? "text-amber-700" : "text-slate-500"}`}>
+          {count.toLocaleString("vi-VN")} / 3.000 chữ{count > MAX_CHAPTER_WORDS && " — Vượt giới hạn, cần giảm trước khi lưu hoặc gửi"}
+        </span>
       </div>
-
-      {/* Editor Content Surface */}
-      <div
-        className="p-5 sm:p-6 min-h-[380px] lg:min-h-[460px] bg-white cursor-text font-sans text-slate-800 text-base leading-relaxed overflow-y-auto"
-        style={{
-          fontFamily:
-            "var(--font-be-vietnam-pro), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-        }}
-        onClick={() => editor.chain().focus().run()}
-      >
-        <EditorContent editor={editor} className="outline-none focus:outline-none" />
-      </div>
+      <EditorContent editor={editor} className="p-5 sm:p-6" />
     </div>
   );
 }

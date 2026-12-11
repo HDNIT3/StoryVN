@@ -77,14 +77,14 @@ export function AuthorChapterTable({
                 checked={isAllSelected}
                 onChange={onToggleSelectAll}
                 className="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 border-zinc-300 cursor-pointer"
-                title="Chọn tất cả các chương có thể gửi duyệt"
+                title="Chọn tất cả các chương có thể gửi hoặc rút yêu cầu duyệt"
               />
             </th>
             <th className="py-3 px-4 w-16 text-center">Chương</th>
             <th className="py-3 px-4">Tiêu đề chương</th>
             <th className="py-3 px-4 w-36">Trạng thái</th>
             <th className="py-3 px-4 w-36">Cấu hình xu</th>
-            <th className="py-3 px-4 w-24 text-center">Số từ</th>
+            <th className="py-3 px-4 w-24 text-center">Số chữ</th>
             <th className="py-3 px-4 w-28 text-center">Lượt xem</th>
             <th className="py-3 px-4 w-32">Cập nhật</th>
             <th className="py-3 px-4 w-48 text-right">Thao tác</th>
@@ -95,7 +95,7 @@ export function AuthorChapterTable({
             const chId = chapter._id || chapter.id || "";
             const isSelected = selectedIds.includes(chId);
             const canSubmit =
-              chapter.status === "DRAFT" ||
+              chapter.status === "PENDING_REVIEW" || chapter.pendingRevision?.status === "PENDING_REVIEW" || chapter.status === "DRAFT" ||
               chapter.status === "REJECTED" ||
               (chapter.status === "PUBLISHED" &&
                 chapter.pendingRevision &&
@@ -146,6 +146,7 @@ export function AuthorChapterTable({
                     rejectReason={chapter.rejectReason}
                     pendingRevision={chapter.pendingRevision}
                   />
+                  {chapter.waitingForChapter && <p className="mt-1 text-xs text-amber-700">Đang chờ chương {chapter.waitingForChapter}</p>}
                 </td>
 
                 {/* Coin Config */}

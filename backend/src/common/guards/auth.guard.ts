@@ -14,6 +14,7 @@ import { UserStatus } from '../../modules/users/schemas/user.schema.js';
 import { UsersService } from '../../modules/users/services/users.service.js';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
 import { ErrorCode } from '../enums/error-code.enum.js';
+import { getJwtSecret } from '../../config/jwt-secrets.js';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -33,39 +34,9 @@ export class AuthGuard implements CanActivate {
       context.getClass(),
     ]);
 
-    const authHeader = request.headers.authorization;
-    let token: string | undefined;
-
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      token = authHeader.substring(7).trim();
-    } else if (request.query && typeof request.query.token === 'string') {
-      token = request.query.token.trim();
-    }
-
+    const token = this.extractToken(request);
     if (isPublic) {
-      if (token) {
-        try {
-          const isBlacklisted = await this.redisService.get(`blacklist:token:${token}`);
-          if (!isBlacklisted) {
-            const secret =
-              this.configService.get<string>('JWT_SECRET') ||
-              'storyvn_jwt_secret_key_super_secret_2026_auth_service';
-            const payload = await this.jwtService.verifyAsync(token, { secret });
-            if (payload?.sub && (!payload.tokenType || payload.tokenType === 'access')) {
-              const user = await this.usersService.findById(payload.sub);
-              if (
-                user && user.status !== UserStatus.BANNED &&
-                (payload.versionToken ?? 0) === (user.versionToken || 0)
-              ) {
-                (request as any).user = user;
-                (request as any).token = token;
-              }
-            }
-          }
-        } catch {
-          // Route công khai: Token hết hạn hoặc không hợp lệ thì coi như khách vãng lai (Guest), không log error tránh spam terminal
-        }
-      }
+      await this.authenticateOptional(request, token);
       return true;
     }
 
@@ -81,10 +52,7 @@ export class AuthGuard implements CanActivate {
     // 2. Xác thực JWT token
     let payload: any;
     try {
-      const secret =
-        this.configService.get<string>('JWT_SECRET') ||
-        'storyvn_jwt_secret_key_super_secret_2026_auth_service';
-      payload = await this.jwtService.verifyAsync(token, { secret });
+      payload = await this.jwtService.verifyAsync(token, { secret: this.jwtSecret() });
     } catch {
       throw new UnauthorizedException(ErrorCode.TOKEN_EXPIRED);
     }
@@ -115,10 +83,38 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException(ErrorCode.TOKEN_EXPIRED);
     }
 
-    // Gắn user và token vào request
+    this.attachUser(request, user, token);
+    return true;
+  }
+
+  private extractToken(request: Request): string | undefined {
+    const authHeader = request.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) return authHeader.substring(7).trim();
+    if (request.query && typeof request.query.token === 'string') return request.query.token.trim();
+    return undefined;
+  }
+
+  private jwtSecret(): string {
+    return getJwtSecret(this.configService, 'JWT_SECRET');
+  }
+
+  private attachUser(request: Request, user: unknown, token: string): void {
     (request as any).user = user;
     (request as any).token = token;
+  }
 
-    return true;
+  private async authenticateOptional(request: Request, token?: string): Promise<void> {
+    if (!token) return;
+    try {
+      if (await this.redisService.get(`blacklist:token:${token}`)) return;
+      const payload = await this.jwtService.verifyAsync(token, { secret: this.jwtSecret() });
+      if (!payload?.sub || (payload.tokenType && payload.tokenType !== 'access')) return;
+      const user = await this.usersService.findById(payload.sub);
+      if (!user || user.status === UserStatus.BANNED ||
+          (payload.versionToken ?? 0) !== (user.versionToken || 0)) return;
+      this.attachUser(request, user, token);
+    } catch {
+      // Optional authentication keeps invalid credentials or storage failures as guests.
+    }
   }
 }

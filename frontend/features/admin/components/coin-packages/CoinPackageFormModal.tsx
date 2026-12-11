@@ -24,6 +24,19 @@ export function CoinPackageFormModal(props: Props) {
   return <CoinPackageForm key={props.pkg?._id || 'new'} {...props} />;
 }
 
+function coinPackageEconomics(coinAmount: number | "", bonusPercent: number | "", price: number | "", policy?: RoyaltyPolicy) {
+  const numCoinAmount = typeof coinAmount === "number" ? coinAmount : 0;
+  const numBonusCoin = Math.round(numCoinAmount * (typeof bonusPercent === 'number' ? bonusPercent : 0) / 100);
+  const calculatedTotalCoin = numCoinAmount + numBonusCoin;
+  const numPrice = typeof price === "number" ? price : 0;
+  const estimatedPayout = policy ? calculatedTotalCoin * policy.exchangeRate * policy.payoutPercent / 100 : 0;
+  const retained = numPrice - estimatedPayout;
+  const retainedPercent = numPrice > 0 ? retained / numPrice * 100 : 0;
+  const economicsInvalid = !policy || estimatedPayout >= numPrice;
+
+  return { numCoinAmount, numBonusCoin, calculatedTotalCoin, numPrice, estimatedPayout, retained, retainedPercent, economicsInvalid };
+}
+
 function CoinPackageForm({
   open,
   pkg,
@@ -47,14 +60,7 @@ function CoinPackageForm({
     enabled: open,
   });
 
-  const numCoinAmount = typeof coinAmount === "number" ? coinAmount : 0;
-  const numBonusCoin = Math.round(numCoinAmount * (typeof bonusPercent === 'number' ? bonusPercent : 0) / 100);
-  const calculatedTotalCoin = numCoinAmount + numBonusCoin;
-  const numPrice = typeof price === "number" ? price : 0;
-  const estimatedPayout = economics.data ? calculatedTotalCoin * economics.data.exchangeRate * economics.data.payoutPercent / 100 : 0;
-  const retained = numPrice - estimatedPayout;
-  const retainedPercent = numPrice > 0 ? retained / numPrice * 100 : 0;
-  const economicsInvalid = !economics.data || estimatedPayout >= numPrice;
+  const { numCoinAmount, numBonusCoin, calculatedTotalCoin, numPrice, estimatedPayout, retained, retainedPercent, economicsInvalid } = coinPackageEconomics(coinAmount, bonusPercent, price, economics.data);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

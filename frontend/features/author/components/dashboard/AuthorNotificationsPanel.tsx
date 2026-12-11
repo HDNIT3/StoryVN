@@ -20,7 +20,7 @@ const filters = [
   { value: "read", label: "Đã đọc" },
 ] as const;
 
-export function AuthorNotificationsPanel() {
+function useAuthorNotificationsPanelState() {
   const [filter, setFilter] =
     useState<(typeof filters)[number]["value"]>("all");
   const [page, setPage] = useState(1);
@@ -58,7 +58,134 @@ export function AuthorNotificationsPanel() {
   // without displaying placeholder rows from the previous filter as new data.
   const items = isPlaceholderData ? [] : (data?.items ?? []);
 
-  return (
+
+ return { filter, setFilter, page, setPage, selected, setSelected, detailsRef, data, isPending, isError, isFetching, isPlaceholderData, refetch, unread, markRead, markAll, navigate, busy, pagination, openNotification, items };
+}
+
+function notificationDetails(view: ReturnType<typeof useAuthorNotificationsPanelState>) {
+const { selected, detailsRef, setSelected, markRead, openNotification, navigate } = view;
+return (selected && (
+        <div
+          ref={detailsRef}
+          tabIndex={-1}
+          role="region"
+          className="space-y-3 border-t border-sky-100 bg-sky-50/40 p-4"
+          aria-label="Nội dung thông báo"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <h4 className="break-words text-sm font-bold text-slate-900">
+              {selected.title}
+            </h4>
+            <button
+              type="button"
+              onClick={() => setSelected(null)}
+              className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+            >
+              Đóng nội dung
+            </button>
+          </div>
+          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">
+            {selected.message}
+          </p>
+          {!selected.isRead && (
+            <button
+              type="button"
+              disabled={markRead.isPending}
+              onClick={() => void openNotification(selected)}
+              className="mr-3 text-xs font-semibold text-sky-700 underline"
+            >
+              Đánh dấu đã đọc
+            </button>
+          )}
+          {hasNotificationTarget(selected) && (
+            <button
+              type="button"
+              onClick={() => void navigate(selected)}
+              className="rounded-lg bg-sky-700 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-800"
+            >
+              Mở chức năng liên quan
+            </button>
+          )}
+        </div>
+      ));
+}
+
+function notificationListResults(view: ReturnType<typeof useAuthorNotificationsPanelState>) {
+const { items, filter, markRead, openNotification } = view;
+return (items.length === 0 ? (
+          <p role="status" className="p-8 text-center text-sm text-slate-500">
+            {filter === "unread"
+              ? "Không có thông báo chưa đọc."
+              : filter === "read"
+                ? "Không có thông báo đã đọc ở trang này."
+                : "Chưa có thông báo ở trang này."}
+          </p>
+        ) : (
+          <ul className="divide-y divide-slate-100">
+            {items.map((notification) => (
+              <li key={notification._id}>
+                <button
+                  type="button"
+                  disabled={markRead.isPending}
+                  onClick={() => void openNotification(notification)}
+                  className={`w-full p-4 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-600 disabled:opacity-60 ${notification.isRead ? "" : "border-l-4 border-sky-500 bg-sky-50/50"}`}
+                >
+                  <span className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-sky-700">
+                      {notification.isRead ? "Đã đọc" : "Chưa đọc"}
+                    </span>
+                    <time
+                      dateTime={notification.createdAt}
+                      className="text-[11px] text-slate-500"
+                    >
+                      {new Date(notification.createdAt).toLocaleString("vi-VN")}
+                    </time>
+                  </span>
+                  <span
+                    className={`mt-1 block break-words text-sm text-slate-800 ${notification.isRead ? "font-medium" : "font-bold"}`}
+                  >
+                    {notification.title}
+                  </span>
+                  <span className="mt-1 block line-clamp-2 break-words text-xs leading-relaxed text-slate-600">
+                    {notification.message}
+                  </span>
+                  <span className="mt-2 block text-xs font-semibold text-sky-700">
+                    Xem nội dung
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ));
+}
+
+function notificationListStatus(view: ReturnType<typeof useAuthorNotificationsPanelState>) {
+const { isError, refetch, unread, isPending, isPlaceholderData } = view;
+return (isError ? (
+          <p role="alert" className="p-5 text-sm text-red-700">
+            Không thể tải thông báo.{" "}
+            <button
+              type="button"
+              onClick={() => {
+                void refetch();
+                void unread.refetch();
+              }}
+              className="font-semibold underline"
+            >
+              Thử lại
+            </button>
+          </p>
+        ) : isPending || isPlaceholderData ? (
+          <p role="status" className="p-8 text-center text-sm text-slate-500">
+            Đang tải thông báo...
+          </p>
+        ) : notificationListResults(view));
+}
+
+export function AuthorNotificationsPanel() {
+ const view = useAuthorNotificationsPanelState();
+ const { filter, setFilter, page, setPage, setSelected, isError, isFetching, unread, markRead, markAll, busy, pagination } = view;
+ return (
     <section
       aria-label="Thông báo của bạn"
       className="min-w-0 overflow-hidden rounded-md border border-slate-200/90 bg-white shadow-xs"
@@ -120,69 +247,7 @@ export function AuthorNotificationsPanel() {
         </div>
       </div>
       <div aria-busy={isFetching}>
-        {isError ? (
-          <p role="alert" className="p-5 text-sm text-red-700">
-            Không thể tải thông báo.{" "}
-            <button
-              type="button"
-              onClick={() => {
-                void refetch();
-                void unread.refetch();
-              }}
-              className="font-semibold underline"
-            >
-              Thử lại
-            </button>
-          </p>
-        ) : isPending || isPlaceholderData ? (
-          <p role="status" className="p-8 text-center text-sm text-slate-500">
-            Đang tải thông báo...
-          </p>
-        ) : items.length === 0 ? (
-          <p role="status" className="p-8 text-center text-sm text-slate-500">
-            {filter === "unread"
-              ? "Không có thông báo chưa đọc."
-              : filter === "read"
-                ? "Không có thông báo đã đọc ở trang này."
-                : "Chưa có thông báo ở trang này."}
-          </p>
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {items.map((notification) => (
-              <li key={notification._id}>
-                <button
-                  type="button"
-                  disabled={markRead.isPending}
-                  onClick={() => void openNotification(notification)}
-                  className={`w-full p-4 text-left hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-600 disabled:opacity-60 ${notification.isRead ? "" : "border-l-4 border-sky-500 bg-sky-50/50"}`}
-                >
-                  <span className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-sky-700">
-                      {notification.isRead ? "Đã đọc" : "Chưa đọc"}
-                    </span>
-                    <time
-                      dateTime={notification.createdAt}
-                      className="text-[11px] text-slate-500"
-                    >
-                      {new Date(notification.createdAt).toLocaleString("vi-VN")}
-                    </time>
-                  </span>
-                  <span
-                    className={`mt-1 block break-words text-sm text-slate-800 ${notification.isRead ? "font-medium" : "font-bold"}`}
-                  >
-                    {notification.title}
-                  </span>
-                  <span className="mt-1 block line-clamp-2 break-words text-xs leading-relaxed text-slate-600">
-                    {notification.message}
-                  </span>
-                  <span className="mt-2 block text-xs font-semibold text-sky-700">
-                    Xem nội dung
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {notificationListStatus(view)}
       </div>
       {!isError && pagination && (
         <div className="flex items-center justify-between gap-2 border-t border-slate-100 p-4 text-xs text-slate-500">
@@ -207,50 +272,7 @@ export function AuthorNotificationsPanel() {
           </button>
         </div>
       )}
-      {selected && (
-        <div
-          ref={detailsRef}
-          tabIndex={-1}
-          role="region"
-          className="space-y-3 border-t border-sky-100 bg-sky-50/40 p-4"
-          aria-label="Nội dung thông báo"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <h4 className="break-words text-sm font-bold text-slate-900">
-              {selected.title}
-            </h4>
-            <button
-              type="button"
-              onClick={() => setSelected(null)}
-              className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
-            >
-              Đóng nội dung
-            </button>
-          </div>
-          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">
-            {selected.message}
-          </p>
-          {!selected.isRead && (
-            <button
-              type="button"
-              disabled={markRead.isPending}
-              onClick={() => void openNotification(selected)}
-              className="mr-3 text-xs font-semibold text-sky-700 underline"
-            >
-              Đánh dấu đã đọc
-            </button>
-          )}
-          {hasNotificationTarget(selected) && (
-            <button
-              type="button"
-              onClick={() => void navigate(selected)}
-              className="rounded-lg bg-sky-700 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-800"
-            >
-              Mở chức năng liên quan
-            </button>
-          )}
-        </div>
-      )}
+      {notificationDetails(view)}
     </section>
   );
 }

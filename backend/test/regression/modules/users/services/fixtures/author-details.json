@@ -1,0 +1,909 @@
+{
+  "create/0": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": null,
+      "website": null,
+      "socialLinks": {},
+      "bankName": null,
+      "bankAccountNumber": null,
+      "bankAccountName": null,
+      "reason": null,
+      "status": "PENDING"
+    },
+    "notifications": [
+      [
+        {
+          "userId": "000000000000000000000001",
+          "type": "MODERATION",
+          "title": "⏳ Đã gửi đơn đăng ký tác giả",
+          "message": "Đơn đăng ký tác giả với bút danh \"QA author\" của bạn đã được gửi thành công và đang chờ xét duyệt.",
+          "referenceId": "000000000000000000000002"
+        }
+      ]
+    ],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "create/1": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": null,
+      "website": null,
+      "socialLinks": {},
+      "bankName": null,
+      "bankAccountNumber": null,
+      "bankAccountName": null,
+      "reason": null,
+      "status": "PENDING"
+    },
+    "notifications": [
+      [
+        {
+          "userId": "000000000000000000000001",
+          "type": "MODERATION",
+          "title": "⏳ Đã gửi đơn đăng ký tác giả",
+          "message": "Đơn đăng ký tác giả với bút danh \"QA author\" của bạn đã được gửi thành công và đang chờ xét duyệt.",
+          "referenceId": "000000000000000000000002"
+        }
+      ]
+    ],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "create/2": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "",
+      "website": "",
+      "socialLinks": {},
+      "bankName": "",
+      "bankAccountNumber": "",
+      "bankAccountName": "",
+      "reason": "",
+      "status": "PENDING"
+    },
+    "notifications": [
+      [
+        {
+          "userId": "000000000000000000000001",
+          "type": "MODERATION",
+          "title": "⏳ Đã gửi đơn đăng ký tác giả",
+          "message": "Đơn đăng ký tác giả với bút danh \"QA author\" của bạn đã được gửi thành công và đang chờ xét duyệt.",
+          "referenceId": "000000000000000000000002"
+        }
+      ]
+    ],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "create/3": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "Bio",
+      "website": "https://qa.invalid",
+      "socialLinks": {
+        "facebook": " https://qa.invalid/social "
+      },
+      "bankName": "Bank",
+      "bankAccountNumber": "00123",
+      "bankAccountName": "NGUYỄN QA",
+      "reason": "Reason",
+      "status": "PENDING"
+    },
+    "notifications": [
+      [
+        {
+          "userId": "000000000000000000000001",
+          "type": "MODERATION",
+          "title": "⏳ Đã gửi đơn đăng ký tác giả",
+          "message": "Đơn đăng ký tác giả với bút danh \"QA author\" của bạn đã được gửi thành công và đang chờ xét duyệt.",
+          "referenceId": "000000000000000000000002"
+        }
+      ]
+    ],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "create/4": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": null,
+      "website": null,
+      "socialLinks": {},
+      "bankName": null,
+      "bankAccountNumber": null,
+      "bankAccountName": null,
+      "reason": null,
+      "status": "PENDING"
+    },
+    "notifications": [
+      [
+        {
+          "userId": "000000000000000000000001",
+          "type": "MODERATION",
+          "title": "⏳ Đã gửi đơn đăng ký tác giả",
+          "message": "Đơn đăng ký tác giả với bút danh \"QA author\" của bạn đã được gửi thành công và đang chờ xét duyệt.",
+          "referenceId": "000000000000000000000002"
+        }
+      ]
+    ],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "resubmit-create/0": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": null,
+      "website": null,
+      "socialLinks": {},
+      "bankName": null,
+      "bankAccountNumber": null,
+      "bankAccountName": null,
+      "reason": null,
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": null,
+      "processedBy": null,
+      "processedAt": null,
+      "updatedAt": "2026-12-10T00:00:00.000Z"
+    },
+    "notifications": [
+      [
+        {
+          "userId": "000000000000000000000001",
+          "type": "MODERATION",
+          "title": "⏳ Đã gửi đơn đăng ký tác giả",
+          "message": "Đơn đăng ký tác giả với bút danh \"QA author\" của bạn đã được gửi thành công và đang chờ xét duyệt.",
+          "referenceId": "000000000000000000000002"
+        }
+      ]
+    ],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "resubmit-create/1": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": null,
+      "website": null,
+      "socialLinks": {},
+      "bankName": null,
+      "bankAccountNumber": null,
+      "bankAccountName": null,
+      "reason": null,
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": null,
+      "processedBy": null,
+      "processedAt": null,
+      "updatedAt": "2026-12-10T00:00:00.000Z"
+    },
+    "notifications": [
+      [
+        {
+          "userId": "000000000000000000000001",
+          "type": "MODERATION",
+          "title": "⏳ Đã gửi đơn đăng ký tác giả",
+          "message": "Đơn đăng ký tác giả với bút danh \"QA author\" của bạn đã được gửi thành công và đang chờ xét duyệt.",
+          "referenceId": "000000000000000000000002"
+        }
+      ]
+    ],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "resubmit-create/2": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "",
+      "website": "",
+      "socialLinks": {},
+      "bankName": "",
+      "bankAccountNumber": "",
+      "bankAccountName": "",
+      "reason": "",
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": null,
+      "processedBy": null,
+      "processedAt": null,
+      "updatedAt": "2026-12-10T00:00:00.000Z"
+    },
+    "notifications": [
+      [
+        {
+          "userId": "000000000000000000000001",
+          "type": "MODERATION",
+          "title": "⏳ Đã gửi đơn đăng ký tác giả",
+          "message": "Đơn đăng ký tác giả với bút danh \"QA author\" của bạn đã được gửi thành công và đang chờ xét duyệt.",
+          "referenceId": "000000000000000000000002"
+        }
+      ]
+    ],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "resubmit-create/3": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "Bio",
+      "website": "https://qa.invalid",
+      "socialLinks": {
+        "facebook": " https://qa.invalid/social "
+      },
+      "bankName": "Bank",
+      "bankAccountNumber": "00123",
+      "bankAccountName": "NGUYỄN QA",
+      "reason": "Reason",
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": null,
+      "processedBy": null,
+      "processedAt": null,
+      "updatedAt": "2026-12-10T00:00:00.000Z"
+    },
+    "notifications": [
+      [
+        {
+          "userId": "000000000000000000000001",
+          "type": "MODERATION",
+          "title": "⏳ Đã gửi đơn đăng ký tác giả",
+          "message": "Đơn đăng ký tác giả với bút danh \"QA author\" của bạn đã được gửi thành công và đang chờ xét duyệt.",
+          "referenceId": "000000000000000000000002"
+        }
+      ]
+    ],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "resubmit-create/4": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": null,
+      "website": null,
+      "socialLinks": {},
+      "bankName": null,
+      "bankAccountNumber": null,
+      "bankAccountName": null,
+      "reason": null,
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": null,
+      "processedBy": null,
+      "processedAt": null,
+      "updatedAt": "2026-12-10T00:00:00.000Z"
+    },
+    "notifications": [
+      [
+        {
+          "userId": "000000000000000000000001",
+          "type": "MODERATION",
+          "title": "⏳ Đã gửi đơn đăng ký tác giả",
+          "message": "Đơn đăng ký tác giả với bút danh \"QA author\" của bạn đã được gửi thành công và đang chờ xét duyệt.",
+          "referenceId": "000000000000000000000002"
+        }
+      ]
+    ],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "update-pending/0": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "old bio",
+      "website": "old website",
+      "socialLinks": {
+        "facebook": "old social"
+      },
+      "bankName": "old bank",
+      "bankAccountNumber": "old number",
+      "bankAccountName": "OLD OWNER",
+      "reason": "old reason",
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": "old note",
+      "processedBy": "000000000000000000000001",
+      "processedAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "$where": {
+        "status": "PENDING",
+        "updatedAt": "2026-12-10T00:00:00.000Z"
+      }
+    },
+    "notifications": [],
+    "notifyAdmins": [],
+    "usersQueried": []
+  },
+  "update-pending/1": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": null,
+      "website": null,
+      "socialLinks": {},
+      "bankName": null,
+      "bankAccountNumber": null,
+      "bankAccountName": null,
+      "reason": null,
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": "old note",
+      "processedBy": "000000000000000000000001",
+      "processedAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "$where": {
+        "status": "PENDING",
+        "updatedAt": "2026-12-10T00:00:00.000Z"
+      }
+    },
+    "notifications": [],
+    "notifyAdmins": [],
+    "usersQueried": []
+  },
+  "update-pending/2": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "",
+      "website": "",
+      "socialLinks": {
+        "facebook": "old social"
+      },
+      "bankName": "",
+      "bankAccountNumber": "",
+      "bankAccountName": "",
+      "reason": "",
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": "old note",
+      "processedBy": "000000000000000000000001",
+      "processedAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "$where": {
+        "status": "PENDING",
+        "updatedAt": "2026-12-10T00:00:00.000Z"
+      }
+    },
+    "notifications": [],
+    "notifyAdmins": [],
+    "usersQueried": []
+  },
+  "update-pending/3": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "Bio",
+      "website": "https://qa.invalid",
+      "socialLinks": {
+        "facebook": " https://qa.invalid/social "
+      },
+      "bankName": "Bank",
+      "bankAccountNumber": "00123",
+      "bankAccountName": "NGUYỄN QA",
+      "reason": "Reason",
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": "old note",
+      "processedBy": "000000000000000000000001",
+      "processedAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "$where": {
+        "status": "PENDING",
+        "updatedAt": "2026-12-10T00:00:00.000Z"
+      }
+    },
+    "notifications": [],
+    "notifyAdmins": [],
+    "usersQueried": []
+  },
+  "update-pending/4": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "old bio",
+      "website": "old website",
+      "socialLinks": null,
+      "bankName": "old bank",
+      "bankAccountNumber": "old number",
+      "bankAccountName": "OLD OWNER",
+      "reason": "old reason",
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": "old note",
+      "processedBy": "000000000000000000000001",
+      "processedAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "$where": {
+        "status": "PENDING",
+        "updatedAt": "2026-12-10T00:00:00.000Z"
+      }
+    },
+    "notifications": [],
+    "notifyAdmins": [],
+    "usersQueried": []
+  },
+  "update-rejected/0": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "old bio",
+      "website": "old website",
+      "socialLinks": {
+        "facebook": "old social"
+      },
+      "bankName": "old bank",
+      "bankAccountNumber": "old number",
+      "bankAccountName": "OLD OWNER",
+      "reason": "old reason",
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": null,
+      "processedBy": null,
+      "processedAt": null,
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "$where": {
+        "status": "REJECTED",
+        "updatedAt": "2026-12-10T00:00:00.000Z"
+      }
+    },
+    "notifications": [],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "update-rejected/1": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": null,
+      "website": null,
+      "socialLinks": {},
+      "bankName": null,
+      "bankAccountNumber": null,
+      "bankAccountName": null,
+      "reason": null,
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": null,
+      "processedBy": null,
+      "processedAt": null,
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "$where": {
+        "status": "REJECTED",
+        "updatedAt": "2026-12-10T00:00:00.000Z"
+      }
+    },
+    "notifications": [],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "update-rejected/2": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "",
+      "website": "",
+      "socialLinks": {
+        "facebook": "old social"
+      },
+      "bankName": "",
+      "bankAccountNumber": "",
+      "bankAccountName": "",
+      "reason": "",
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": null,
+      "processedBy": null,
+      "processedAt": null,
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "$where": {
+        "status": "REJECTED",
+        "updatedAt": "2026-12-10T00:00:00.000Z"
+      }
+    },
+    "notifications": [],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "update-rejected/3": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "Bio",
+      "website": "https://qa.invalid",
+      "socialLinks": {
+        "facebook": " https://qa.invalid/social "
+      },
+      "bankName": "Bank",
+      "bankAccountNumber": "00123",
+      "bankAccountName": "NGUYỄN QA",
+      "reason": "Reason",
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": null,
+      "processedBy": null,
+      "processedAt": null,
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "$where": {
+        "status": "REJECTED",
+        "updatedAt": "2026-12-10T00:00:00.000Z"
+      }
+    },
+    "notifications": [],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "update-rejected/4": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "old bio",
+      "website": "old website",
+      "socialLinks": null,
+      "bankName": "old bank",
+      "bankAccountNumber": "old number",
+      "bankAccountName": "OLD OWNER",
+      "reason": "old reason",
+      "coverUrl": "old cover",
+      "status": "PENDING",
+      "adminNote": null,
+      "processedBy": null,
+      "processedAt": null,
+      "updatedAt": "2026-12-10T00:00:00.000Z",
+      "$where": {
+        "status": "REJECTED",
+        "updatedAt": "2026-12-10T00:00:00.000Z"
+      }
+    },
+    "notifications": [],
+    "notifyAdmins": [
+      [
+        {
+          "_id": "000000000000000000000001",
+          "role": "USER"
+        },
+        "QA author",
+        "000000000000000000000002"
+      ]
+    ],
+    "usersQueried": [
+      [
+        "000000000000000000000001"
+      ]
+    ]
+  },
+  "profile/0": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "old bio",
+      "website": "old website",
+      "socialLinks": {
+        "facebook": "old social"
+      },
+      "bankName": "old bank",
+      "bankAccountNumber": "old number",
+      "bankAccountName": "OLD OWNER",
+      "reason": "old reason",
+      "coverUrl": "old cover",
+      "status": "REJECTED",
+      "adminNote": "old note",
+      "processedBy": "000000000000000000000001",
+      "processedAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z"
+    },
+    "notifications": [],
+    "notifyAdmins": [],
+    "usersQueried": []
+  },
+  "profile/1": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": null,
+      "website": null,
+      "socialLinks": {},
+      "bankName": null,
+      "bankAccountNumber": null,
+      "bankAccountName": null,
+      "reason": "old reason",
+      "coverUrl": null,
+      "status": "REJECTED",
+      "adminNote": "old note",
+      "processedBy": "000000000000000000000001",
+      "processedAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z"
+    },
+    "notifications": [],
+    "notifyAdmins": [],
+    "usersQueried": []
+  },
+  "profile/2": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "",
+      "website": "",
+      "socialLinks": {
+        "facebook": "old social"
+      },
+      "bankName": "",
+      "bankAccountNumber": "",
+      "bankAccountName": "",
+      "reason": "old reason",
+      "coverUrl": "",
+      "status": "REJECTED",
+      "adminNote": "old note",
+      "processedBy": "000000000000000000000001",
+      "processedAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z"
+    },
+    "notifications": [],
+    "notifyAdmins": [],
+    "usersQueried": []
+  },
+  "profile/3": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "Bio",
+      "website": "https://qa.invalid",
+      "socialLinks": {
+        "facebook": " https://qa.invalid/social "
+      },
+      "bankName": "Bank",
+      "bankAccountNumber": "00123",
+      "bankAccountName": "NGUYỄN QA",
+      "reason": "old reason",
+      "coverUrl": "https://qa.invalid/cover",
+      "status": "REJECTED",
+      "adminNote": "old note",
+      "processedBy": "000000000000000000000001",
+      "processedAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z"
+    },
+    "notifications": [],
+    "notifyAdmins": [],
+    "usersQueried": []
+  },
+  "profile/4": {
+    "result": {
+      "_id": "000000000000000000000002",
+      "userId": "000000000000000000000001",
+      "penName": "QA author",
+      "biography": "old bio",
+      "website": "old website",
+      "socialLinks": {},
+      "bankName": "old bank",
+      "bankAccountNumber": "old number",
+      "bankAccountName": "OLD OWNER",
+      "reason": "old reason",
+      "coverUrl": "old cover",
+      "status": "REJECTED",
+      "adminNote": "old note",
+      "processedBy": "000000000000000000000001",
+      "processedAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-12-10T00:00:00.000Z"
+    },
+    "notifications": [],
+    "notifyAdmins": [],
+    "usersQueried": []
+  }
+}

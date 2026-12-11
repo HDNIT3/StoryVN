@@ -79,7 +79,7 @@ function ChapterActionModalForm({
       btnColor: "bg-purple-600 hover:bg-purple-700 text-white",
       btnText: "Xác nhận ẩn chương",
       requireReason: false,
-      description: `${chapterDisplay} sẽ bị ẩn khỏi toàn bộ độc giả (chuyển sang trạng thái Đã ẩn). Bạn có thể mở lại hiển thị công khai bất cứ lúc nào.`,
+      description: `${chapterDisplay} sẽ bị ẩn khỏi toàn bộ độc giả (chuyển sang trạng thái Đã ẩn). Các chương phía sau cũng sẽ bị chặn khỏi danh sách và không thể đọc hoặc mở khóa cho tới khi chuỗi chương trước được khôi phục. Bạn có thể mở lại hiển thị công khai.`,
       sampleReasons: [
         "Tạm ẩn chương để rà soát vi phạm tiêu chuẩn cộng đồng",
         "Có tranh chấp bản quyền hoặc khiếu nại từ độc giả",

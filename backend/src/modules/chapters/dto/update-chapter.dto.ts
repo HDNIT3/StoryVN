@@ -1,7 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsBoolean,
-  IsDateString,
   IsEnum,
   IsInt,
   IsOptional,
@@ -74,11 +73,4 @@ export class UpdateChapterDto {
   })
   action?: ChapterAction;
 
-  @ApiPropertyOptional({
-    example: '2026-10-20T08:00:00.000Z',
-    description: 'Ngày giờ lên lịch hiển thị chương cho độc giả (ISO string)',
-  })
-  @IsOptional()
-  @IsDateString({}, { message: 'scheduledAt phải là định dạng ISO date string' })
-  scheduledAt?: string | null;
 }

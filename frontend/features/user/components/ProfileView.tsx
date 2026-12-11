@@ -1,16 +1,22 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/context/AuthContext";
+import { useConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { getApiErrorMessage } from "@/lib/api";
+import { toast } from "@/lib/toast";
 import { useUserAuthorStatus } from "../queries/useUserQueries";
 import { ProfileUserCard } from "./ProfileUserCard";
 import { ProfileRolePanels } from "./ProfileRolePanels";
 import { ProfileForumPostsSection } from "./ProfileForumPostsSection";
 
 export function ProfileView() {
-  const { user, logout, refreshUser } = useAuth();
+  const { user, logout, logoutAllDevices, refreshUser } = useAuth();
   const router = useRouter();
+  const confirm = useConfirmDialog();
+  const [isLoggingOutAll, setIsLoggingOutAll] = useState(false);
+  const logoutAllPending = useRef(false);
 
   const { data: authorData } = useUserAuthorStatus(
     !!user && (user.role === "USER" || user.role === "AUTHOR")
@@ -21,6 +27,33 @@ export function ProfileView() {
   const handleLogout = async () => {
     await logout();
     router.push("/dang-nhap");
+  };
+
+  const handleLogoutAllDevices = async () => {
+    if (logoutAllPending.current) return;
+    const initiatingUserId = user._id;
+    logoutAllPending.current = true;
+    try {
+      const accepted = await confirm({
+        title: "Đăng xuất tất cả thiết bị?",
+        description: "Tất cả phiên đăng nhập, bao gồm thiết bị hiện tại, sẽ kết thúc. Bạn cần đăng nhập lại để tiếp tục sử dụng tài khoản.",
+        confirmLabel: "Đăng xuất tất cả thiết bị",
+        variant: "default",
+      });
+      if (!accepted) return;
+      setIsLoggingOutAll(true);
+      if (await logoutAllDevices(initiatingUserId)) {
+        toast.success("Đã đăng xuất tất cả thiết bị.");
+        router.replace("/dang-nhap");
+      } else {
+        toast.warning("Tài khoản đăng nhập đã thay đổi. Vui lòng xác nhận lại trên tài khoản hiện tại.");
+      }
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Không thể đăng xuất tất cả thiết bị. Vui lòng thử lại."));
+    } finally {
+      logoutAllPending.current = false;
+      setIsLoggingOutAll(false);
+    }
   };
 
   const authorRequest = authorData?.request;
@@ -36,6 +69,8 @@ export function ProfileView() {
             onEditProfile={() => router.push("/ho-so/chinh-sua")}
             onChangePassword={() => router.push("/ho-so/chinh-sua#doi-mat-khau")}
             onLogout={handleLogout}
+            onLogoutAllDevices={handleLogoutAllDevices}
+            isLoggingOutAll={isLoggingOutAll}
             onRefreshUser={refreshUser}
           />
         </div>

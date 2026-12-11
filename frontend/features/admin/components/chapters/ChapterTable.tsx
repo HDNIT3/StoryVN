@@ -104,6 +104,31 @@ function StatusBadge({ status }: { status: ChapterStatus }) {
   );
 }
 
+function chapterModerationStatus(ch: AdminChapterItem, isPendingRevisionReview: boolean) {
+  return (isPendingRevisionReview ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-300">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                        Chờ duyệt sửa
+                      </span>
+                    ) : ch.status === "PENDING_REVIEW" ? (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-300">
+                        Chờ duyệt
+                      </span>
+                    ) : ch.status === "PUBLISHED" ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100/80 text-emerald-800">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        Đã xuất bản
+                      </span>
+                    ) : ch.status === "REJECTED" ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-800 border border-rose-200">
+                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                        Bị từ chối
+                      </span>
+                    ) : (
+                      <StatusBadge status={ch.status} />
+                    ));
+}
+
 export function ChapterTable({
   chapters,
   isLoading,
@@ -265,28 +290,7 @@ export function ChapterTable({
 
                   {/* Cột Trạng thái */}
                   <td className="py-4 px-5 text-center whitespace-nowrap">
-                    {isPendingRevisionReview ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-300">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                        Chờ duyệt sửa
-                      </span>
-                    ) : ch.status === "PENDING_REVIEW" ? (
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 border border-amber-300">
-                        Chờ duyệt
-                      </span>
-                    ) : ch.status === "PUBLISHED" ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100/80 text-emerald-800">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                        Đã xuất bản
-                      </span>
-                    ) : ch.status === "REJECTED" ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-800 border border-rose-200">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
-                        Bị từ chối
-                      </span>
-                    ) : (
-                      <StatusBadge status={ch.status} />
-                    )}
+                    {chapterModerationStatus(ch, isPendingRevisionReview)}
                   </td>
 
                   {/* Cột Phí đọc / Coin */}

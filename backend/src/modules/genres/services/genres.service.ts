@@ -1,3 +1,4 @@
+import { updateTaxonomyIdentity } from '../../../common/utils/taxonomy-update.util.js';
 import { escapeRegex } from '../../../common/utils/regex.util.js';
 import { SearchService } from '../../search/services/search.service.js';
 import {
@@ -118,41 +119,9 @@ export class GenresService {
     const embeddingChanged = (dto.name !== undefined && dto.name.trim() !== genre.name)
       || (dto.isActive !== undefined && dto.isActive !== genre.isActive);
 
-    if (dto.name) {
-      const trimmedName = dto.name.trim();
-      const existingName = await this.genreModel.findOne({
-        name: { $regex: new RegExp(`^${escapeRegex(trimmedName)}$`, 'i') },
-        _id: { $ne: id },
-      });
-      if (existingName) {
-        throw new ConflictException(ErrorCode.CATEGORY_NAME_EXISTS);
-      }
-      genre.name = trimmedName;
-
-      // Nếu không chỉ định slug mới, tự sinh lại slug theo name
-      if (!dto.slug) {
-        const autoSlug = toSlug(trimmedName);
-        const existingSlug = await this.genreModel.findOne({
-          slug: autoSlug,
-          _id: { $ne: id },
-        });
-        if (!existingSlug) {
-          genre.slug = autoSlug;
-        }
-      }
-    }
-
-    if (dto.slug) {
-      const slug = toSlug(dto.slug);
-      const existingSlug = await this.genreModel.findOne({
-        slug,
-        _id: { $ne: id },
-      });
-      if (existingSlug) {
-        throw new ConflictException(ErrorCode.CATEGORY_SLUG_EXISTS);
-      }
-      genre.slug = slug;
-    }
+    await updateTaxonomyIdentity(genre, dto, id, filter => this.genreModel.findOne(filter), {
+      name: ErrorCode.CATEGORY_NAME_EXISTS, slug: ErrorCode.CATEGORY_SLUG_EXISTS,
+    });
 
     if (dto.description !== undefined) {
       genre.description = dto.description?.trim() || null;

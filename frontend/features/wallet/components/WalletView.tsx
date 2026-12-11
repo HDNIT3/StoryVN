@@ -72,7 +72,7 @@ function WalletStatCard({
   );
 }
 
-export function WalletView() {
+function useWalletViewState() {
   const { user } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -162,27 +162,359 @@ export function WalletView() {
   const spentSummary = spentData?.summary ?? { totalUnlocked: 0, totalCoinsSpent: 0 };
   const isFilteringSpent = Boolean(spentSearchInput.trim());
 
-  return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Breadcrumb */}
-      <nav
-        aria-label="Breadcrumb"
-        className="flex select-none items-center gap-2 text-xs font-medium text-zinc-500"
-      >
-        <Link
-          href="/ho-so"
-          className="inline-flex items-center gap-1 transition-colors hover:text-zinc-900"
-        >
-          <span>← Hồ sơ cá nhân</span>
-        </Link>
-        <span aria-hidden className="text-zinc-300">
-          /
-        </span>
-        <span className="font-semibold text-zinc-900">Ví của tôi</span>
-      </nav>
 
-      {/* Main Wallet Hero Section */}
-      {isWalletLoading ? (
+ return { user, activeTab, handleTabChange, wallet, isWalletLoading, isWalletError, refetchWallet, rechargeSearchInput, setRechargeSearchInput, rechargeStatus, setRechargeStatus, rechargePage, setRechargePage, isRechargeLoading, isRechargeError, refetchRecharge, rechargeItems, rechargeTotal, rechargeTotalPages, isFilteringRecharge, spentSearchInput, setSpentSearchInput, spentPage, setSpentPage, isSpentLoading, isSpentError, refetchSpent, spentItems, spentTotal, spentTotalPages, spentSummary, isFilteringSpent };
+}
+
+function walletRechargeList(view: ReturnType<typeof useWalletViewState>) {
+const { rechargeItems, isFilteringRecharge, setRechargeSearchInput, setRechargeStatus, setRechargePage } = view;
+return (rechargeItems.length === 0 ? (
+            <PaymentHistoryEmptyState
+              isFiltering={isFilteringRecharge}
+              onResetFilters={() => {
+                setRechargeSearchInput("");
+                setRechargeStatus("");
+                setRechargePage(1);
+              }}
+            />
+          ) : (
+            <div className="divide-y divide-zinc-100 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xs">
+              {rechargeItems.map((item) => (
+                <PaymentHistoryRow key={item._id} item={item} />
+              ))}
+            </div>
+          ));
+}
+
+function walletRechargeResults(view: ReturnType<typeof useWalletViewState>) {
+const { isRechargeLoading, isRechargeError, refetchRecharge } = view;
+return (isRechargeLoading ? (
+            <div className="divide-y divide-zinc-100 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xs">
+              {[1, 2, 3, 4].map((row) => (
+                <div key={row} className="flex animate-pulse items-center gap-4 px-5 py-4">
+                  <div className="h-10 w-10 rounded-xl bg-zinc-100" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3.5 w-40 rounded bg-zinc-100" />
+                    <div className="h-3 w-28 rounded bg-zinc-100" />
+                  </div>
+                  <div className="hidden h-3.5 w-24 rounded bg-zinc-100 sm:block" />
+                </div>
+              ))}
+            </div>
+          ) : isRechargeError ? (
+            <div className="rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-2xs">
+              <p className="text-sm font-semibold text-rose-600">
+                Không thể tải lịch sử nạp Xu.
+              </p>
+              <button
+                type="button"
+                onClick={() => refetchRecharge()}
+                className="mt-2 text-xs font-bold text-rose-700 underline cursor-pointer"
+              >
+                Thử lại ngay
+              </button>
+            </div>
+          ) : walletRechargeList(view));
+}
+
+function walletRechargeTab(view: ReturnType<typeof useWalletViewState>) {
+const { activeTab, rechargeTotal, rechargeStatus, setRechargeStatus, setRechargePage, rechargeSearchInput, setRechargeSearchInput, isFilteringRecharge, rechargePage, rechargeTotalPages } = view;
+return (activeTab === "nap" && (
+        <section className="space-y-4">
+          {/* Header & Filter Bar for Recharge */}
+          <div className="rounded-2xl border border-zinc-200/90 bg-white p-4 sm:p-6 shadow-2xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="font-serif text-base sm:text-lg font-bold text-zinc-900 flex items-center gap-2">
+                  <span>Giao dịch nạp tiền mua Xu</span>
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                    {rechargeTotal} đơn
+                  </span>
+                </h3>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  Lịch sử các đơn thanh toán nạp Xu qua VNPay và trạng thái cộng Xu vào ví.
+                </p>
+              </div>
+
+              <Link
+                href="/nap-xu"
+                className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-amber-600 transition shadow-2xs"
+              >
+                <span>+ Nạp Xu</span>
+              </Link>
+            </div>
+
+            {/* Filter controls */}
+            <div className="flex flex-col sm:flex-row gap-3 pt-1 border-t border-zinc-100">
+              {/* Status pills */}
+              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                {STATUS_TABS.map((tab) => {
+                  const isSelected = rechargeStatus === tab.value;
+                  return (
+                    <button
+                      key={tab.value}
+                      type="button"
+                      onClick={() => {
+                        setRechargeStatus(tab.value);
+                        setRechargePage(1);
+                      }}
+                      className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors shrink-0 ${
+                        isSelected
+                          ? "bg-amber-500 text-white shadow-2xs"
+                          : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Search input */}
+              <div className="relative flex-1 min-w-[200px]">
+                <input
+                  type="text"
+                  value={rechargeSearchInput}
+                  onChange={(e) => {
+                    setRechargeSearchInput(e.target.value);
+                    setRechargePage(1);
+                  }}
+                  placeholder="Tìm theo mã đơn hoặc gói nạp..."
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-amber-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-200"
+                />
+                {rechargeSearchInput && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRechargeSearchInput("");
+                      setRechargePage(1);
+                    }}
+                    className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-zinc-400 hover:text-zinc-600 text-xs"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              {isFilteringRecharge && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRechargeSearchInput("");
+                    setRechargeStatus("");
+                    setRechargePage(1);
+                  }}
+                  className="text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl transition cursor-pointer shrink-0"
+                >
+                  Xóa lọc
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* List of recharge transactions */}
+          {walletRechargeResults(view)}
+
+          {/* Recharge Pagination */}
+          <PaymentHistoryPaginationBar
+            page={rechargePage}
+            totalPages={rechargeTotalPages}
+            totalItems={rechargeTotal}
+            onPageChange={(p) => setRechargePage(p)}
+          />
+        </section>
+      ));
+}
+
+function walletSpentList(view: ReturnType<typeof useWalletViewState>) {
+const { spentItems, isFilteringSpent, setSpentSearchInput, setSpentPage } = view;
+return (spentItems.length === 0 ? (
+            <div className="flex flex-col items-center rounded-2xl border border-zinc-200 bg-white p-10 text-center shadow-2xs sm:p-14">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 ring-1 ring-sky-200 text-2xl">
+                📖
+              </div>
+              <h3 className="font-serif text-base font-bold text-zinc-900 sm:text-lg">
+                {isFilteringSpent
+                  ? "Không tìm thấy chương truyện nào khớp từ khóa"
+                  : "Chưa có chương truyện nào được mở khóa"}
+              </h3>
+              <p className="mt-1 max-w-sm text-xs text-zinc-500 sm:text-sm">
+                {isFilteringSpent
+                  ? "Vui lòng thử tìm kiếm với tên truyện hoặc số chương khác."
+                  : "Khi bạn dùng Xu để mở khóa các chương VIP trả phí, danh sách chương sẽ được lưu vĩnh viễn tại đây để bạn đọc lại bất kỳ lúc nào."}
+              </p>
+              <div className="mt-5">
+                {isFilteringSpent ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSpentSearchInput("");
+                      setSpentPage(1);
+                    }}
+                    className="cursor-pointer rounded-xl bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-200"
+                  >
+                    Xóa tìm kiếm
+                  </button>
+                ) : (
+                  <Link
+                    href="/truyen"
+                    className="rounded-xl bg-sky-600 px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-sky-700"
+                  >
+                    Khám phá truyện ngay
+                  </Link>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {spentItems.map((item) => (
+                <ChapterPurchaseHistoryCard key={item._id} item={item} />
+              ))}
+            </div>
+          ));
+}
+
+function walletSpentResults(view: ReturnType<typeof useWalletViewState>) {
+const { isSpentLoading, isSpentError, refetchSpent } = view;
+return (isSpentLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3, 4].map((row) => (
+                <div
+                  key={row}
+                  className="flex animate-pulse items-center gap-4 rounded-2xl border border-zinc-200 bg-white p-4"
+                >
+                  <div className="h-20 w-16 rounded-xl bg-zinc-100 shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-48 rounded bg-zinc-100" />
+                    <div className="h-3 w-32 rounded bg-zinc-100" />
+                    <div className="h-3 w-24 rounded bg-zinc-100" />
+                  </div>
+                  <div className="h-9 w-24 rounded-xl bg-zinc-100 shrink-0" />
+                </div>
+              ))}
+            </div>
+          ) : isSpentError ? (
+            <div className="rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-2xs">
+              <p className="text-sm font-semibold text-rose-600">
+                Không thể tải lịch sử mở khóa chương.
+              </p>
+              <button
+                type="button"
+                onClick={() => refetchSpent()}
+                className="mt-2 text-xs font-bold text-rose-700 underline cursor-pointer"
+              >
+                Thử lại ngay
+              </button>
+            </div>
+          ) : walletSpentList(view));
+}
+
+function walletSpentTab(view: ReturnType<typeof useWalletViewState>) {
+const { activeTab, spentTotal, spentSearchInput, setSpentSearchInput, setSpentPage, isFilteringSpent, spentTotalPages, spentPage } = view;
+return (activeTab === "tieu" && (
+        <section className="space-y-4">
+          {/* Header & Search Bar for Spent */}
+          <div className="rounded-2xl border border-zinc-200/90 bg-white p-4 sm:p-6 shadow-2xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="font-serif text-base sm:text-lg font-bold text-zinc-900 flex items-center gap-2">
+                  <span>Chương truyện đã mở khóa bằng Xu</span>
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                    {spentTotal} chương
+                  </span>
+                </h3>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  Toàn bộ các chương VIP bạn đã trả Xu mở khóa trên StoryVN. Bạn có thể bấm &quot;Đọc ngay&quot; bất cứ lúc nào mà không cần trả phí lại.
+                </p>
+              </div>
+
+              <Link
+                href="/truyen"
+                className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 transition shadow-2xs"
+              >
+                <span>Khám phá thêm truyện →</span>
+              </Link>
+            </div>
+
+            {/* Search input for chapters */}
+            <div className="flex items-center gap-3 pt-1 border-t border-zinc-100">
+              <div className="relative flex-1">
+                <input
+                  type="text"
+                  value={spentSearchInput}
+                  onChange={(e) => {
+                    setSpentSearchInput(e.target.value);
+                    setSpentPage(1);
+                  }}
+                  placeholder="Tìm theo tên truyện, tên chương hoặc số chương..."
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3.5 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-200"
+                />
+                {spentSearchInput && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSpentSearchInput("");
+                      setSpentPage(1);
+                    }}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-zinc-600 text-xs"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              {isFilteringSpent && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSpentSearchInput("");
+                    setSpentPage(1);
+                  }}
+                  className="text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl transition cursor-pointer shrink-0"
+                >
+                  Xóa lọc
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* List of Chapter Purchases */}
+          {walletSpentResults(view)}
+
+          {/* Spent Pagination */}
+          {spentTotalPages > 1 && (
+            <div className="flex items-center justify-between gap-4 border-t border-zinc-200/80 pt-4">
+              <span className="text-xs text-zinc-500 tabular-nums sm:text-sm">
+                Trang <strong className="font-semibold text-zinc-800">{spentPage}</strong> / {spentTotalPages} ({spentTotal} chương)
+              </span>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={spentPage <= 1}
+                  onClick={() => setSpentPage((p) => Math.max(1, p - 1))}
+                  className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-2xs transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  ← Trước
+                </button>
+                <button
+                  type="button"
+                  disabled={spentPage >= spentTotalPages}
+                  onClick={() => setSpentPage((p) => Math.min(spentTotalPages, p + 1))}
+                  className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-2xs transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Sau →
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      ));
+}
+
+function walletOverview(view: ReturnType<typeof useWalletViewState>) {
+const { isWalletLoading, isWalletError, wallet, refetchWallet, user, spentSummary, activeTab, handleTabChange, spentTotal } = view;
+return (isWalletLoading ? (
         <div className="h-56 animate-pulse rounded-2xl border border-zinc-200 bg-white" />
       ) : isWalletError || !wallet ? (
         <div className="mx-auto max-w-lg rounded-2xl border border-red-200 bg-white p-8 text-center shadow-2xs">
@@ -296,7 +628,33 @@ export function WalletView() {
             />
           </div>
         </>
-      )}
+      ));
+}
+
+export function WalletView() {
+ const view = useWalletViewState();
+ const { activeTab, handleTabChange, rechargeTotal, spentTotal } = view;
+ return (
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      {/* Breadcrumb */}
+      <nav
+        aria-label="Breadcrumb"
+        className="flex select-none items-center gap-2 text-xs font-medium text-zinc-500"
+      >
+        <Link
+          href="/ho-so"
+          className="inline-flex items-center gap-1 transition-colors hover:text-zinc-900"
+        >
+          <span>← Hồ sơ cá nhân</span>
+        </Link>
+        <span aria-hidden className="text-zinc-300">
+          /
+        </span>
+        <span className="font-semibold text-zinc-900">Ví của tôi</span>
+      </nav>
+
+      {/* Main Wallet Hero Section */}
+      {walletOverview(view)}
 
       {/* ─── 2 TABS SELECTION: NẠP VÀ TIÊU ─── */}
       <div className="border-b border-zinc-200">
@@ -370,326 +728,10 @@ export function WalletView() {
       </div>
 
       {/* ─── TAB 1: NẠP XU CONTENT ─── */}
-      {activeTab === "nap" && (
-        <section className="space-y-4">
-          {/* Header & Filter Bar for Recharge */}
-          <div className="rounded-2xl border border-zinc-200/90 bg-white p-4 sm:p-6 shadow-2xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="font-serif text-base sm:text-lg font-bold text-zinc-900 flex items-center gap-2">
-                  <span>Giao dịch nạp tiền mua Xu</span>
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-                    {rechargeTotal} đơn
-                  </span>
-                </h3>
-                <p className="mt-0.5 text-xs text-zinc-500">
-                  Lịch sử các đơn thanh toán nạp Xu qua VNPay và trạng thái cộng Xu vào ví.
-                </p>
-              </div>
-
-              <Link
-                href="/nap-xu"
-                className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-amber-600 transition shadow-2xs"
-              >
-                <span>+ Nạp Xu</span>
-              </Link>
-            </div>
-
-            {/* Filter controls */}
-            <div className="flex flex-col sm:flex-row gap-3 pt-1 border-t border-zinc-100">
-              {/* Status pills */}
-              <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
-                {STATUS_TABS.map((tab) => {
-                  const isSelected = rechargeStatus === tab.value;
-                  return (
-                    <button
-                      key={tab.value}
-                      type="button"
-                      onClick={() => {
-                        setRechargeStatus(tab.value);
-                        setRechargePage(1);
-                      }}
-                      className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors shrink-0 ${
-                        isSelected
-                          ? "bg-amber-500 text-white shadow-2xs"
-                          : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Search input */}
-              <div className="relative flex-1 min-w-[200px]">
-                <input
-                  type="text"
-                  value={rechargeSearchInput}
-                  onChange={(e) => {
-                    setRechargeSearchInput(e.target.value);
-                    setRechargePage(1);
-                  }}
-                  placeholder="Tìm theo mã đơn hoặc gói nạp..."
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-amber-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-200"
-                />
-                {rechargeSearchInput && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRechargeSearchInput("");
-                      setRechargePage(1);
-                    }}
-                    className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-zinc-400 hover:text-zinc-600 text-xs"
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
-
-              {isFilteringRecharge && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRechargeSearchInput("");
-                    setRechargeStatus("");
-                    setRechargePage(1);
-                  }}
-                  className="text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl transition cursor-pointer shrink-0"
-                >
-                  Xóa lọc
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* List of recharge transactions */}
-          {isRechargeLoading ? (
-            <div className="divide-y divide-zinc-100 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xs">
-              {[1, 2, 3, 4].map((row) => (
-                <div key={row} className="flex animate-pulse items-center gap-4 px-5 py-4">
-                  <div className="h-10 w-10 rounded-xl bg-zinc-100" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-3.5 w-40 rounded bg-zinc-100" />
-                    <div className="h-3 w-28 rounded bg-zinc-100" />
-                  </div>
-                  <div className="hidden h-3.5 w-24 rounded bg-zinc-100 sm:block" />
-                </div>
-              ))}
-            </div>
-          ) : isRechargeError ? (
-            <div className="rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-2xs">
-              <p className="text-sm font-semibold text-rose-600">
-                Không thể tải lịch sử nạp Xu.
-              </p>
-              <button
-                type="button"
-                onClick={() => refetchRecharge()}
-                className="mt-2 text-xs font-bold text-rose-700 underline cursor-pointer"
-              >
-                Thử lại ngay
-              </button>
-            </div>
-          ) : rechargeItems.length === 0 ? (
-            <PaymentHistoryEmptyState
-              isFiltering={isFilteringRecharge}
-              onResetFilters={() => {
-                setRechargeSearchInput("");
-                setRechargeStatus("");
-                setRechargePage(1);
-              }}
-            />
-          ) : (
-            <div className="divide-y divide-zinc-100 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xs">
-              {rechargeItems.map((item) => (
-                <PaymentHistoryRow key={item._id} item={item} />
-              ))}
-            </div>
-          )}
-
-          {/* Recharge Pagination */}
-          <PaymentHistoryPaginationBar
-            page={rechargePage}
-            totalPages={rechargeTotalPages}
-            totalItems={rechargeTotal}
-            onPageChange={(p) => setRechargePage(p)}
-          />
-        </section>
-      )}
+      {walletRechargeTab(view)}
 
       {/* ─── TAB 2: TIÊU XU (MỞ KHÓA CHƯƠNG) CONTENT ─── */}
-      {activeTab === "tieu" && (
-        <section className="space-y-4">
-          {/* Header & Search Bar for Spent */}
-          <div className="rounded-2xl border border-zinc-200/90 bg-white p-4 sm:p-6 shadow-2xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h3 className="font-serif text-base sm:text-lg font-bold text-zinc-900 flex items-center gap-2">
-                  <span>Chương truyện đã mở khóa bằng Xu</span>
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
-                    {spentTotal} chương
-                  </span>
-                </h3>
-                <p className="mt-0.5 text-xs text-zinc-500">
-                  Toàn bộ các chương VIP bạn đã trả Xu mở khóa trên StoryVN. Bạn có thể bấm &quot;Đọc ngay&quot; bất cứ lúc nào mà không cần trả phí lại.
-                </p>
-              </div>
-
-              <Link
-                href="/truyen"
-                className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 text-xs font-bold text-zinc-700 hover:bg-zinc-100 transition shadow-2xs"
-              >
-                <span>Khám phá thêm truyện →</span>
-              </Link>
-            </div>
-
-            {/* Search input for chapters */}
-            <div className="flex items-center gap-3 pt-1 border-t border-zinc-100">
-              <div className="relative flex-1">
-                <input
-                  type="text"
-                  value={spentSearchInput}
-                  onChange={(e) => {
-                    setSpentSearchInput(e.target.value);
-                    setSpentPage(1);
-                  }}
-                  placeholder="Tìm theo tên truyện, tên chương hoặc số chương..."
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50/50 px-3.5 py-2 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-sky-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-200"
-                />
-                {spentSearchInput && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSpentSearchInput("");
-                      setSpentPage(1);
-                    }}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-zinc-400 hover:text-zinc-600 text-xs"
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
-
-              {isFilteringSpent && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSpentSearchInput("");
-                    setSpentPage(1);
-                  }}
-                  className="text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl transition cursor-pointer shrink-0"
-                >
-                  Xóa lọc
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* List of Chapter Purchases */}
-          {isSpentLoading ? (
-            <div className="space-y-3">
-              {[1, 2, 3, 4].map((row) => (
-                <div
-                  key={row}
-                  className="flex animate-pulse items-center gap-4 rounded-2xl border border-zinc-200 bg-white p-4"
-                >
-                  <div className="h-20 w-16 rounded-xl bg-zinc-100 shrink-0" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 w-48 rounded bg-zinc-100" />
-                    <div className="h-3 w-32 rounded bg-zinc-100" />
-                    <div className="h-3 w-24 rounded bg-zinc-100" />
-                  </div>
-                  <div className="h-9 w-24 rounded-xl bg-zinc-100 shrink-0" />
-                </div>
-              ))}
-            </div>
-          ) : isSpentError ? (
-            <div className="rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-2xs">
-              <p className="text-sm font-semibold text-rose-600">
-                Không thể tải lịch sử mở khóa chương.
-              </p>
-              <button
-                type="button"
-                onClick={() => refetchSpent()}
-                className="mt-2 text-xs font-bold text-rose-700 underline cursor-pointer"
-              >
-                Thử lại ngay
-              </button>
-            </div>
-          ) : spentItems.length === 0 ? (
-            <div className="flex flex-col items-center rounded-2xl border border-zinc-200 bg-white p-10 text-center shadow-2xs sm:p-14">
-              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 ring-1 ring-sky-200 text-2xl">
-                📖
-              </div>
-              <h3 className="font-serif text-base font-bold text-zinc-900 sm:text-lg">
-                {isFilteringSpent
-                  ? "Không tìm thấy chương truyện nào khớp từ khóa"
-                  : "Chưa có chương truyện nào được mở khóa"}
-              </h3>
-              <p className="mt-1 max-w-sm text-xs text-zinc-500 sm:text-sm">
-                {isFilteringSpent
-                  ? "Vui lòng thử tìm kiếm với tên truyện hoặc số chương khác."
-                  : "Khi bạn dùng Xu để mở khóa các chương VIP trả phí, danh sách chương sẽ được lưu vĩnh viễn tại đây để bạn đọc lại bất kỳ lúc nào."}
-              </p>
-              <div className="mt-5">
-                {isFilteringSpent ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSpentSearchInput("");
-                      setSpentPage(1);
-                    }}
-                    className="cursor-pointer rounded-xl bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-200"
-                  >
-                    Xóa tìm kiếm
-                  </button>
-                ) : (
-                  <Link
-                    href="/truyen"
-                    className="rounded-xl bg-sky-600 px-5 py-2.5 text-xs font-bold text-white shadow-2xs transition hover:bg-sky-700"
-                  >
-                    Khám phá truyện ngay
-                  </Link>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {spentItems.map((item) => (
-                <ChapterPurchaseHistoryCard key={item._id} item={item} />
-              ))}
-            </div>
-          )}
-
-          {/* Spent Pagination */}
-          {spentTotalPages > 1 && (
-            <div className="flex items-center justify-between gap-4 border-t border-zinc-200/80 pt-4">
-              <span className="text-xs text-zinc-500 tabular-nums sm:text-sm">
-                Trang <strong className="font-semibold text-zinc-800">{spentPage}</strong> / {spentTotalPages} ({spentTotal} chương)
-              </span>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={spentPage <= 1}
-                  onClick={() => setSpentPage((p) => Math.max(1, p - 1))}
-                  className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-2xs transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  ← Trước
-                </button>
-                <button
-                  type="button"
-                  disabled={spentPage >= spentTotalPages}
-                  onClick={() => setSpentPage((p) => Math.min(spentTotalPages, p + 1))}
-                  className="cursor-pointer rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700 shadow-2xs transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Sau →
-                </button>
-              </div>
-            </div>
-          )}
-        </section>
-      )}
+      {walletSpentTab(view)}
     </div>
   );
 }

@@ -1,9 +1,25 @@
-import { BadRequestException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { buildPaginationMeta, PaginatedResult } from '../../../common/dto/pagination.dto.js';
+import {
+  buildPaginationMeta,
+  PaginatedResult,
+} from '../../../common/dto/pagination.dto.js';
 import { DateRangeQueryDto } from '../../../common/dto/date-range.dto.js';
-import { calculateGrowthPercent, dateRangeKeys, dateRangeMatch, recordedDateRange, previousDateRange, resolveDateRange } from '../../../common/utils/date-range.util.js';
+import {
+  type DateRange,
+  calculateGrowthPercent,
+  dateRangeKeys,
+  dateRangeMatch,
+  recordedDateRange,
+  previousDateRange,
+  resolveDateRange,
+} from '../../../common/utils/date-range.util.js';
 import { toSlug } from '../../../common/utils/slug.util.js';
 import {
   Chapter,
@@ -44,7 +60,10 @@ import {
   StoryDailyView,
   StoryDailyViewDocument,
 } from '../../stories/schemas/story-daily-view.schema.js';
-import { formatDateKeyLabel, toVnDateKey } from '../../../common/utils/date-key.util.js';
+import {
+  formatDateKeyLabel,
+  toVnDateKey,
+} from '../../../common/utils/date-key.util.js';
 import {
   StoryRating,
   StoryRatingDocument,
@@ -66,6 +85,112 @@ import {
   AuthorProfileStatus,
 } from '../schemas/author-profile.schema.js';
 import { User, UserDocument, UserStatus } from '../schemas/user.schema.js';
+
+function recordOverviewViews(
+  dailyViewDocs: Array<{
+    storyId?: Types.ObjectId;
+    date: string;
+    views?: unknown;
+  }>,
+  range: DateRange,
+  previousRange: DateRange,
+  start180DateKey: string,
+  dailyViewsByDate: Map<string, number>,
+  recordedDailyViewsByStory: Map<string, number>,
+) {
+  dailyViewDocs.forEach((doc) => {
+    const sId = doc.storyId ? doc.storyId.toString() : '';
+    const v = Number(doc.views) || 0;
+    if (
+      v <= 0 ||
+      (!range.allTime &&
+        (doc.date < previousRange.startDate || doc.date > range.endDate))
+    )
+      return;
+    if (sId) {
+      recordedDailyViewsByStory.set(
+        sId,
+        (recordedDailyViewsByStory.get(sId) || 0) + v,
+      );
+    }
+    if (doc.date && (range.allTime || doc.date >= start180DateKey)) {
+      dailyViewsByDate.set(doc.date, (dailyViewsByDate.get(doc.date) || 0) + v);
+    }
+  });
+}
+
+function overviewRatingAverage(
+  stories: Array<{ stats?: { ratingCount?: number; ratingAverage?: number } }>,
+) {
+  const ratedStories = stories.filter((s) => (s.stats?.ratingCount || 0) > 0);
+  return ratedStories.length > 0
+    ? Number(
+        (
+          ratedStories.reduce(
+            (sum, s) => sum + (s.stats?.ratingAverage || 0),
+            0,
+          ) / ratedStories.length
+        ).toFixed(1),
+      )
+    : 0;
+}
+
+type OverviewDay = {
+  date: string;
+  label: string;
+  reads: number;
+  coins: number;
+};
+function fillOverviewTimeline(
+  range: DateRange,
+  dailyMap: Map<string, OverviewDay>,
+  dailyViewsByDate: ReadonlyMap<string, number>,
+  unlockDays: Array<{ _id: string; total: number }>,
+  stories: Array<{ createdAt?: Date }>,
+  chapters: Array<{ createdAt?: Date }>,
+) {
+  if (range.allTime) {
+    const historyRange = recordedDateRange([
+      ...dailyViewsByDate.keys(),
+      ...unlockDays.map((day) => day._id),
+      ...stories.flatMap((s) =>
+        s.createdAt ? [toVnDateKey(s.createdAt)] : [],
+      ),
+      ...chapters.flatMap((c) =>
+        c.createdAt ? [toVnDateKey(c.createdAt)] : [],
+      ),
+    ]);
+    for (const key of dateRangeKeys(historyRange)) {
+      dailyMap.set(key, {
+        date: key,
+        label: key,
+        reads: dailyViewsByDate.get(key) || 0,
+        coins: 0,
+      });
+    }
+  }
+  for (const day of unlockDays) {
+    const bucket = dailyMap.get(day._id);
+    if (bucket) bucket.coins = day.total;
+  }
+}
+
+function overviewSeries(
+  items: OverviewDay[],
+  metric: 'reads' | 'coins',
+  total: number,
+  growthPercent: number,
+) {
+  return {
+    items: items.map((day) => ({
+      date: day.date,
+      label: day.label,
+      value: day[metric],
+    })),
+    total,
+    growthPercent,
+  };
+}
 
 @Injectable()
 export class AuthorsService {
@@ -121,7 +246,10 @@ export class AuthorsService {
         .exec();
       if (profileById?.userId) {
         return this.userModel
-          .findOne({ _id: profileById.userId, status: { $ne: UserStatus.BANNED } })
+          .findOne({
+            _id: profileById.userId,
+            status: { $ne: UserStatus.BANNED },
+          })
           .select('_id displayName avatarUrl role status createdAt')
           .lean()
           .exec();
@@ -137,7 +265,10 @@ export class AuthorsService {
       .exec();
     if (profileBySlug) {
       return this.userModel
-        .findOne({ _id: profileBySlug.userId, status: { $ne: UserStatus.BANNED } })
+        .findOne({
+          _id: profileBySlug.userId,
+          status: { $ne: UserStatus.BANNED },
+        })
         .select('_id displayName avatarUrl role status createdAt')
         .lean()
         .exec();
@@ -152,7 +283,10 @@ export class AuthorsService {
       .exec();
     if (profileByPenName?.userId) {
       return this.userModel
-        .findOne({ _id: profileByPenName.userId, status: { $ne: UserStatus.BANNED } })
+        .findOne({
+          _id: profileByPenName.userId,
+          status: { $ne: UserStatus.BANNED },
+        })
         .select('_id displayName avatarUrl role status createdAt')
         .lean()
         .exec();
@@ -167,7 +301,10 @@ export class AuthorsService {
       );
       if (matchedProfile?.userId) {
         return this.userModel
-          .findOne({ _id: matchedProfile.userId, status: { $ne: UserStatus.BANNED } })
+          .findOne({
+            _id: matchedProfile.userId,
+            status: { $ne: UserStatus.BANNED },
+          })
           .select('_id displayName avatarUrl role status createdAt')
           .lean()
           .exec();
@@ -228,7 +365,8 @@ export class AuthorsService {
     progressCounts.forEach((item) => {
       totalPublishedStories += item.count;
       if (item._id === StoryProgressState.ONGOING) ongoingCount = item.count;
-      if (item._id === StoryProgressState.COMPLETED) completedCount = item.count;
+      if (item._id === StoryProgressState.COMPLETED)
+        completedCount = item.count;
       if (item._id === StoryProgressState.ON_HOLD) onHoldCount = item.count;
     });
 
@@ -258,13 +396,23 @@ export class AuthorsService {
     };
     const ratingStats = aggregateResult.storyIds.length
       ? await this.storyRatingModel.aggregate([
-          { $match: { storyId: { $in: aggregateResult.storyIds }, status: StoryRatingStatus.VISIBLE } },
-          { $group: { _id: null, average: { $avg: '$rating' }, count: { $sum: 1 } } },
+          {
+            $match: {
+              storyId: { $in: aggregateResult.storyIds },
+              status: StoryRatingStatus.VISIBLE,
+            },
+          },
+          {
+            $group: {
+              _id: null,
+              average: { $avg: '$rating' },
+              count: { $sum: 1 },
+            },
+          },
         ])
       : [];
 
-    const penName =
-      authorProfile?.penName || user.displayName;
+    const penName = authorProfile?.penName || user.displayName;
     const avatarUrl = user.avatarUrl || null;
     const coverUrl = authorProfile?.coverUrl || null;
     const biography = authorProfile?.biography || '';
@@ -334,7 +482,10 @@ export class AuthorsService {
     }
 
     if (query.search && query.search.trim()) {
-      filter.title = { $regex: query.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+      filter.title = {
+        $regex: query.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+        $options: 'i',
+      };
     }
 
     const sort: any = {};
@@ -409,30 +560,31 @@ export class AuthorsService {
    * - totalChapters: Số chương đã xuất bản
    */
   async getCommunityStats() {
-    const [publishedAuthorIds, totalStories, chaptersResult] = await Promise.all([
-      this.storyModel.distinct('authorId', {
-        status: StoryStatus.PUBLISHED,
-        visibility: StoryVisibility.PUBLIC,
-      }),
-      this.storyModel.countDocuments({
-        status: StoryStatus.PUBLISHED,
-        visibility: StoryVisibility.PUBLIC,
-      }),
-      this.storyModel.aggregate([
-        {
-          $match: {
-            status: StoryStatus.PUBLISHED,
-            visibility: StoryVisibility.PUBLIC,
+    const [publishedAuthorIds, totalStories, chaptersResult] =
+      await Promise.all([
+        this.storyModel.distinct('authorId', {
+          status: StoryStatus.PUBLISHED,
+          visibility: StoryVisibility.PUBLIC,
+        }),
+        this.storyModel.countDocuments({
+          status: StoryStatus.PUBLISHED,
+          visibility: StoryVisibility.PUBLIC,
+        }),
+        this.storyModel.aggregate([
+          {
+            $match: {
+              status: StoryStatus.PUBLISHED,
+              visibility: StoryVisibility.PUBLIC,
+            },
           },
-        },
-        {
-          $group: {
-            _id: null,
-            totalChapters: { $sum: '$stats.chapterCount' },
+          {
+            $group: {
+              _id: null,
+              totalChapters: { $sum: '$stats.chapterCount' },
+            },
           },
-        },
-      ]),
-    ]);
+        ]),
+      ]);
 
     const totalChapters = chaptersResult[0]?.totalChapters ?? 0;
 
@@ -443,65 +595,91 @@ export class AuthorsService {
     };
   }
 
-  /**
-   * Lấy danh sách tác giả công khai (kèm bộ lọc tìm kiếm, thể loại, tiến độ, tiểu sử, sắp xếp & phân trang)
-   */
-  async getAuthorsList(query: QueryAuthorsDto): Promise<PaginatedResult<any>> {
-    const page = Math.max(Number(query.page) || 1, 1);
-    const limit = Math.min(Math.max(Number(query.limit) || 12, 1), 50);
-    const skip = (page - 1) * limit;
-
-    // 1. Lọc theo thể loại & trạng thái tiến độ truyện (nếu có)
-    let authorIdFilter: Types.ObjectId[] | null = null;
-
-    if (query.genreId) {
-      let targetGenreId: Types.ObjectId | null = null;
-      if (Types.ObjectId.isValid(query.genreId)) {
-        targetGenreId = new Types.ObjectId(query.genreId);
-      } else {
-        const genre = await this.genreModel
-          .findOne({ slug: query.genreId })
-          .lean()
-          .exec();
-        if (genre) targetGenreId = genre._id;
-      }
-
-      if (targetGenreId) {
-        const ids = await this.storyModel.distinct('authorId', {
-          genreIds: targetGenreId,
-          status: StoryStatus.PUBLISHED,
-          visibility: StoryVisibility.PUBLIC,
-        });
-        authorIdFilter = ids.map((id: any) => new Types.ObjectId(id));
-      } else {
-        authorIdFilter = [];
-      }
+  private async authorsForGenre(genreId: string): Promise<Types.ObjectId[]> {
+    let targetGenreId: Types.ObjectId | null = null;
+    if (Types.ObjectId.isValid(genreId)) {
+      targetGenreId = new Types.ObjectId(genreId);
+    } else {
+      const genre = await this.genreModel
+        .findOne({ slug: genreId })
+        .lean()
+        .exec();
+      if (genre) targetGenreId = genre._id;
     }
 
-    if (query.progressState) {
+    if (targetGenreId) {
       const ids = await this.storyModel.distinct('authorId', {
-        progressState: query.progressState,
+        genreIds: targetGenreId,
         status: StoryStatus.PUBLISHED,
         visibility: StoryVisibility.PUBLIC,
       });
-      const progressObjectIds = ids.map((id: any) => new Types.ObjectId(id));
+      return ids.map((id: any) => new Types.ObjectId(id));
+    } else {
+      return [];
+    }
+  }
 
-      if (authorIdFilter !== null) {
-        const idSet = new Set(progressObjectIds.map((id) => id.toString()));
-        authorIdFilter = authorIdFilter.filter((id) => idSet.has(id.toString()));
-      } else {
-        authorIdFilter = progressObjectIds;
+  private async applyAuthorSearch(
+    profileFilter: any,
+    search?: string,
+  ): Promise<void> {
+    if (!search) return;
+    const rawSearch = search.trim().replace(/^@/, '');
+    if (!rawSearch) return;
+    const escaped = rawSearch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const searchRegex = new RegExp(escaped, 'i');
+    const targetSlug = toSlug(rawSearch);
+
+    const matchedUsers = await this.userModel
+      .find({
+        $or: [{ displayName: { $regex: searchRegex } }],
+        status: { $ne: UserStatus.BANNED },
+      })
+      .select('_id')
+      .lean()
+      .exec();
+
+    const matchedUserIds = matchedUsers.map((u) => u._id);
+
+    const searchConditions: any[] = [
+      { penName: { $regex: searchRegex } },
+      { slug: { $regex: searchRegex } },
+    ];
+    if (matchedUserIds.length > 0) {
+      searchConditions.push({ userId: { $in: matchedUserIds } });
+    }
+
+    // Tìm thêm theo slug không dấu nếu người dùng gõ slug (vd: 'nhi-can')
+    if (targetSlug) {
+      searchConditions.push({ slug: { $regex: targetSlug } });
+      const allProfiles = await this.authorProfileModel
+        .find({ status: AuthorProfileStatus.ACTIVE })
+        .select('_id penName')
+        .lean()
+        .exec();
+      const slugMatchedIds = allProfiles
+        .filter((p) => toSlug(p.penName).includes(targetSlug))
+        .map((p) => p._id);
+      if (slugMatchedIds.length > 0) {
+        searchConditions.push({ _id: { $in: slugMatchedIds } });
       }
     }
 
-    // Nếu đã lọc theo thể loại / tiến độ mà không có tác giả nào phù hợp
-    if (authorIdFilter !== null && authorIdFilter.length === 0) {
-      return {
-        items: [],
-        pagination: buildPaginationMeta(0, page, limit),
-      };
+    if (profileFilter.$or) {
+      profileFilter.$and = [
+        { $or: profileFilter.$or },
+        { $or: searchConditions },
+      ];
+      delete profileFilter.$or;
+    } else {
+      profileFilter.$or = searchConditions;
     }
+  }
 
+  private async publicAuthorFilter(
+    query: QueryAuthorsDto,
+    authorIdFilter: Types.ObjectId[] | null,
+  ) {
     // 2. Loại bỏ các tài khoản User bị BANNED
     const bannedUsers = await this.userModel
       .find({ status: UserStatus.BANNED })
@@ -537,62 +715,52 @@ export class AuthorsService {
       ];
     }
 
-    // Lọc theo từ khóa tìm kiếm (search)
-    if (query.search) {
-      const rawSearch = query.search.trim().replace(/^@/, '');
-      if (rawSearch) {
-        const escaped = rawSearch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const searchRegex = new RegExp(escaped, 'i');
-        const targetSlug = toSlug(rawSearch);
+    await this.applyAuthorSearch(profileFilter, query.search);
+    return profileFilter;
+  }
 
-        const matchedUsers = await this.userModel
-          .find({
-            $or: [
-              { displayName: { $regex: searchRegex } },
-            ],
-            status: { $ne: UserStatus.BANNED },
-          })
-          .select('_id')
-          .lean()
-          .exec();
+  /**
+   * Lấy danh sách tác giả công khai (kèm bộ lọc tìm kiếm, thể loại, tiến độ, tiểu sử, sắp xếp & phân trang)
+   */
+  async getAuthorsList(query: QueryAuthorsDto): Promise<PaginatedResult<any>> {
+    const page = Math.max(Number(query.page) || 1, 1);
+    const limit = Math.min(Math.max(Number(query.limit) || 12, 1), 50);
+    const skip = (page - 1) * limit;
 
-        const matchedUserIds = matchedUsers.map((u) => u._id);
+    // 1. Lọc theo thể loại & trạng thái tiến độ truyện (nếu có)
+    let authorIdFilter: Types.ObjectId[] | null = null;
 
-        const searchConditions: any[] = [
-          { penName: { $regex: searchRegex } },
-          { slug: { $regex: searchRegex } },
-        ];
-        if (matchedUserIds.length > 0) {
-          searchConditions.push({ userId: { $in: matchedUserIds } });
-        }
+    if (query.genreId) {
+      authorIdFilter = await this.authorsForGenre(query.genreId);
+    }
 
-        // Tìm thêm theo slug không dấu nếu người dùng gõ slug (vd: 'nhi-can')
-        if (targetSlug) {
-          searchConditions.push({ slug: { $regex: targetSlug } });
-          const allProfiles = await this.authorProfileModel
-            .find({ status: AuthorProfileStatus.ACTIVE })
-            .select('_id penName')
-            .lean()
-            .exec();
-          const slugMatchedIds = allProfiles
-            .filter((p) => toSlug(p.penName).includes(targetSlug))
-            .map((p) => p._id);
-          if (slugMatchedIds.length > 0) {
-            searchConditions.push({ _id: { $in: slugMatchedIds } });
-          }
-        }
+    if (query.progressState) {
+      const ids = await this.storyModel.distinct('authorId', {
+        progressState: query.progressState,
+        status: StoryStatus.PUBLISHED,
+        visibility: StoryVisibility.PUBLIC,
+      });
+      const progressObjectIds = ids.map((id: any) => new Types.ObjectId(id));
 
-        if (profileFilter.$or) {
-          profileFilter.$and = [
-            { $or: profileFilter.$or },
-            { $or: searchConditions },
-          ];
-          delete profileFilter.$or;
-        } else {
-          profileFilter.$or = searchConditions;
-        }
+      if (authorIdFilter !== null) {
+        const idSet = new Set(progressObjectIds.map((id) => id.toString()));
+        authorIdFilter = authorIdFilter.filter((id) =>
+          idSet.has(id.toString()),
+        );
+      } else {
+        authorIdFilter = progressObjectIds;
       }
     }
+
+    // Nếu đã lọc theo thể loại / tiến độ mà không có tác giả nào phù hợp
+    if (authorIdFilter !== null && authorIdFilter.length === 0) {
+      return {
+        items: [],
+        pagination: buildPaginationMeta(0, page, limit),
+      };
+    }
+
+    const profileFilter = await this.publicAuthorFilter(query, authorIdFilter);
 
     // 4. Sắp xếp (Sorting)
     const sort: any = {};
@@ -672,19 +840,42 @@ export class AuthorsService {
       [profiles, totalItems] = await Promise.all([
         this.authorProfileModel.aggregate([
           { $match: profileFilter },
-          { $lookup: {
-            from: 'stories',
-            let: { authorId: '$userId' },
-            pipeline: [
-              { $match: { $expr: { $eq: ['$authorId', '$$authorId'] }, status: StoryStatus.PUBLISHED, visibility: StoryVisibility.PUBLIC } },
-              { $group: { _id: null, count: { $sum: 1 }, totalViews: { $sum: '$stats.viewCount' } } },
-            ],
-            as: 'publicStoryCounts',
-          } },
-          { $set: {
-            storyCount: { $ifNull: [{ $arrayElemAt: ['$publicStoryCounts.count', 0] }, 0] },
-            totalViews: { $ifNull: [{ $arrayElemAt: ['$publicStoryCounts.totalViews', 0] }, 0] },
-          } },
+          {
+            $lookup: {
+              from: 'stories',
+              let: { authorId: '$userId' },
+              pipeline: [
+                {
+                  $match: {
+                    $expr: { $eq: ['$authorId', '$$authorId'] },
+                    status: StoryStatus.PUBLISHED,
+                    visibility: StoryVisibility.PUBLIC,
+                  },
+                },
+                {
+                  $group: {
+                    _id: null,
+                    count: { $sum: 1 },
+                    totalViews: { $sum: '$stats.viewCount' },
+                  },
+                },
+              ],
+              as: 'publicStoryCounts',
+            },
+          },
+          {
+            $set: {
+              storyCount: {
+                $ifNull: [{ $arrayElemAt: ['$publicStoryCounts.count', 0] }, 0],
+              },
+              totalViews: {
+                $ifNull: [
+                  { $arrayElemAt: ['$publicStoryCounts.totalViews', 0] },
+                  0,
+                ],
+              },
+            },
+          },
           { $unset: 'publicStoryCounts' },
           { $sort: { ...sort, _id: 1 } },
           { $skip: skip },
@@ -716,7 +907,9 @@ export class AuthorsService {
           status: StoryStatus.PUBLISHED,
           visibility: StoryVisibility.PUBLIC,
         })
-        .select('authorId genreIds updatedAt stats.viewCount stats.chapterCount')
+        .select(
+          'authorId genreIds updatedAt stats.viewCount stats.chapterCount',
+        )
         .populate('genreIds', 'name slug')
         .lean()
         .exec(),
@@ -795,42 +988,13 @@ export class AuthorsService {
     };
   }
 
-  /**
-   * Lấy thống kê tổng quan Studio cho tác giả đang đăng nhập:
-   * - Số liệu 4 thẻ chính (Tác phẩm, Chương, Lượt đọc, Doanh thu Xu) + tăng trưởng thực tế
-   * - Số liệu tương tác thực tế (Đánh giá/Lượt thích, Lượt theo dõi, Bình luận)
-   * - Biểu đồ Lượt đọc và Doanh thu Xu theo 7 ngày, 30 ngày, 90 ngày
-   * - Bình luận mới nhất trên truyện của tác giả & thông báo gần đây
-   */
-  async getAuthorOverview(userId: string, query?: DateRangeQueryDto) {
-    const authorObjId = new Types.ObjectId(userId);
-    const range = resolveDateRange(query);
-    const startOfMonth = range.start;
-    const previousRange = previousDateRange(range);
-    const startOfPrevMonth = previousRange.start;
-    const inRange = (value: Date | undefined) => range.allTime || (value && new Date(value) >= range.start && new Date(value) < range.endExclusive);
-
-    const [authorProfile, stories, wallet] = await Promise.all([
-      this.authorProfileModel.findOne({ userId: authorObjId }).lean().exec(),
-      this.storyModel.find({ authorId: authorObjId }).lean().exec(),
-      this.walletModel.findOne({ userId: authorObjId }).lean().exec(),
-    ]);
-
-    const storyIds = stories.map((s) => s._id);
-
-    const [
-      chapters,
-      totalCommentsCount,
-      commentsThisMonthCount,
-      commentsPrevMonthCount,
-      totalRatingsCount,
-      ratingsThisMonthCount,
-      ratingsPrevMonthCount,
-      followsThisMonthCount,
-      followsPrevMonthCount,
-      recentCommentsRaw,
-      recentNotificationsRaw,
-    ] = await Promise.all([
+  private async overviewInteractions(
+    authorObjId: Types.ObjectId,
+    storyIds: Types.ObjectId[],
+    range: DateRange,
+    previousRange: DateRange,
+  ) {
+    return Promise.all([
       storyIds.length > 0
         ? this.chapterModel
             .find({ storyId: { $in: storyIds } })
@@ -851,14 +1015,17 @@ export class AuthorsService {
         ? this.commentModel.countDocuments({
             storyId: { $in: storyIds },
             status: CommentStatus.VISIBLE,
-             ...dateRangeMatch('createdAt', range),
+            ...dateRangeMatch('createdAt', range),
           })
         : Promise.resolve(0),
       storyIds.length > 0 && !range.allTime
         ? this.commentModel.countDocuments({
             storyId: { $in: storyIds },
             status: CommentStatus.VISIBLE,
-             createdAt: { $gte: previousRange.start, $lt: previousRange.endExclusive },
+            createdAt: {
+              $gte: previousRange.start,
+              $lt: previousRange.endExclusive,
+            },
           })
         : Promise.resolve(0),
       storyIds.length > 0
@@ -872,34 +1039,49 @@ export class AuthorsService {
         ? this.storyRatingModel.countDocuments({
             storyId: { $in: storyIds },
             status: StoryRatingStatus.VISIBLE,
-             ...dateRangeMatch('createdAt', range),
+            ...dateRangeMatch('createdAt', range),
           })
         : Promise.resolve(0),
       storyIds.length > 0 && !range.allTime
         ? this.storyRatingModel.countDocuments({
             storyId: { $in: storyIds },
             status: StoryRatingStatus.VISIBLE,
-             createdAt: { $gte: previousRange.start, $lt: previousRange.endExclusive },
-           })
-         : Promise.resolve(0),
-       this.followModel.countDocuments({
+            createdAt: {
+              $gte: previousRange.start,
+              $lt: previousRange.endExclusive,
+            },
+          })
+        : Promise.resolve(0),
+      this.followModel.countDocuments({
         $or: [
           { targetType: FollowTargetType.AUTHOR, targetId: authorObjId },
           ...(storyIds.length > 0
-            ? [{ targetType: FollowTargetType.STORY, targetId: { $in: storyIds } }]
+            ? [
+                {
+                  targetType: FollowTargetType.STORY,
+                  targetId: { $in: storyIds },
+                },
+              ]
             : []),
         ],
         ...dateRangeMatch('createdAt', range),
       }),
-      range.allTime ? Promise.resolve(0) : this.followModel.countDocuments({
-        $or: [
-          { targetType: FollowTargetType.AUTHOR, targetId: authorObjId },
-          ...(storyIds.length > 0
-            ? [{ targetType: FollowTargetType.STORY, targetId: { $in: storyIds } }]
-            : []),
-        ],
-        createdAt: { $gte: startOfPrevMonth, $lt: startOfMonth },
-      }),
+      range.allTime
+        ? Promise.resolve(0)
+        : this.followModel.countDocuments({
+            $or: [
+              { targetType: FollowTargetType.AUTHOR, targetId: authorObjId },
+              ...(storyIds.length > 0
+                ? [
+                    {
+                      targetType: FollowTargetType.STORY,
+                      targetId: { $in: storyIds },
+                    },
+                  ]
+                : []),
+            ],
+            createdAt: { $gte: previousRange.start, $lt: range.start },
+          }),
       storyIds.length > 0
         ? this.commentModel
             .find({
@@ -924,8 +1106,56 @@ export class AuthorsService {
         .lean()
         .exec(),
     ]);
+  }
 
-    const calcGrowthPercent = (current: number, previous: number) => range.allTime ? 0 : calculateGrowthPercent(current, previous);
+  /**
+   * Lấy thống kê tổng quan Studio cho tác giả đang đăng nhập:
+   * - Số liệu 4 thẻ chính (Tác phẩm, Chương, Lượt đọc, Doanh thu Xu) + tăng trưởng thực tế
+   * - Số liệu tương tác thực tế (Đánh giá/Lượt thích, Lượt theo dõi, Bình luận)
+   * - Biểu đồ Lượt đọc và Doanh thu Xu theo 7 ngày, 30 ngày, 90 ngày
+   * - Bình luận mới nhất trên truyện của tác giả & thông báo gần đây
+   */
+  async getAuthorOverview(userId: string, query?: DateRangeQueryDto) {
+    const authorObjId = new Types.ObjectId(userId);
+    const range = resolveDateRange(query);
+    const startOfMonth = range.start;
+    const previousRange = previousDateRange(range);
+    const startOfPrevMonth = previousRange.start;
+    const inRange = (value: Date | undefined) =>
+      range.allTime ||
+      (value &&
+        new Date(value) >= range.start &&
+        new Date(value) < range.endExclusive);
+
+    const [authorProfile, stories, wallet] = await Promise.all([
+      this.authorProfileModel.findOne({ userId: authorObjId }).lean().exec(),
+      this.storyModel.find({ authorId: authorObjId }).lean().exec(),
+      this.walletModel.findOne({ userId: authorObjId }).lean().exec(),
+    ]);
+
+    const storyIds = stories.map((s) => s._id);
+
+    const [
+      chapters,
+      totalCommentsCount,
+      commentsThisMonthCount,
+      commentsPrevMonthCount,
+      totalRatingsCount,
+      ratingsThisMonthCount,
+      ratingsPrevMonthCount,
+      followsThisMonthCount,
+      followsPrevMonthCount,
+      recentCommentsRaw,
+      recentNotificationsRaw,
+    ] = await this.overviewInteractions(
+      authorObjId,
+      storyIds,
+      range,
+      previousRange,
+    );
+
+    const calcGrowthPercent = (current: number, previous: number) =>
+      range.allTime ? 0 : calculateGrowthPercent(current, previous);
 
     // 1. Thống kê tổng quan
     const cohortStories = stories.filter((s) => inRange(s.createdAt));
@@ -933,19 +1163,16 @@ export class AuthorsService {
     const publishedStories = cohortStories.filter(
       (s) => s.status === StoryStatus.PUBLISHED,
     ).length;
-    const storiesThisMonth = stories.filter(
-      (s) => inRange(s.createdAt),
-    ).length;
+    const storiesThisMonth = stories.filter((s) => inRange(s.createdAt)).length;
 
     const cohortChapters = chapters.filter((c) => inRange(c.createdAt));
     const totalChapters = cohortChapters.length;
     const publishedChapters = cohortChapters.filter(
       (c) => c.status === ChapterStatus.PUBLISHED,
     ).length;
-    const chaptersThisMonth = chapters.filter(
-      (c) => inRange(c.createdAt),
+    const chaptersThisMonth = chapters.filter((c) =>
+      inRange(c.createdAt),
     ).length;
-
 
     const wordsFromStories = stories.reduce(
       (sum, s) => sum + (s.stats?.wordCount || 0),
@@ -961,22 +1188,12 @@ export class AuthorsService {
       (sum, s) => sum + (s.stats?.followCount || 0),
       0,
     );
-    const totalFollowers = (authorProfile?.followerCount || 0) + storyFollowsSum;
+    const totalFollowers =
+      (authorProfile?.followerCount || 0) + storyFollowsSum;
 
     const effectiveRatingsCount = totalRatingsCount;
 
-    const ratedStories = stories.filter((s) => (s.stats?.ratingCount || 0) > 0);
-    const ratingAverage =
-      ratedStories.length > 0
-        ? Number(
-            (
-              ratedStories.reduce(
-                (sum, s) => sum + (s.stats?.ratingAverage || 0),
-                0,
-              ) / ratedStories.length
-            ).toFixed(1),
-          )
-        : 0;
+    const ratingAverage = overviewRatingAverage(stories);
 
     // 2. Xây dựng chuỗi thời gian 180 ngày (90 ngày hiện tại + 90 ngày kỳ trước) theo chuẩn giờ VN
     const toDateKey = (d: Date): string => toVnDateKey(d);
@@ -989,7 +1206,9 @@ export class AuthorsService {
       { date: string; label: string; reads: number; coins: number }
     >();
 
-    for (const key of range.allTime ? [] : [...dateRangeKeys(previousRange), ...dateRangeKeys(range)]) {
+    for (const key of range.allTime
+      ? []
+      : [...dateRangeKeys(previousRange), ...dateRangeKeys(range)]) {
       const d = new Date(`${key}T00:00:00+07:00`);
       dailyMap.set(key, {
         date: key,
@@ -999,63 +1218,87 @@ export class AuthorsService {
       });
     }
 
-    const dailyViewDocs = storyIds.length > 0
+    const dailyViewDocs =
+      storyIds.length > 0
         ? await this.storyDailyViewModel
-              .find({
-                storyId: { $in: storyIds }, ...(range.allTime ? {} : { date: { $gte: previousRange.startDate, $lte: range.endDate } }),
-              })
-              .select('storyId date views')
-              .lean()
-              .exec() : [];
+            .find({
+              storyId: { $in: storyIds },
+              ...(range.allTime
+                ? {}
+                : {
+                    date: {
+                      $gte: previousRange.startDate,
+                      $lte: range.endDate,
+                    },
+                  }),
+            })
+            .select('storyId date views')
+            .lean()
+            .exec()
+        : [];
 
     // Ghi nhận lượt đọc theo ngày từ bảng story_daily_views (chuẩn xác cho cả khách + thành viên)
     const dailyViewsByDate = new Map<string, number>();
     const recordedDailyViewsByStory = new Map<string, number>();
 
-    dailyViewDocs.forEach((doc: any) => {
-      const sId = doc.storyId ? doc.storyId.toString() : '';
-      const v = Number(doc.views) || 0;
-        if (v <= 0 || (!range.allTime && (doc.date < previousRange.startDate || doc.date > range.endDate))) return;
-      if (sId) {
-        recordedDailyViewsByStory.set(
-          sId,
-          (recordedDailyViewsByStory.get(sId) || 0) + v,
-        );
-      }
-      if (doc.date && (range.allTime || doc.date >= start180DateKey)) {
-        dailyViewsByDate.set(
-          doc.date,
-          (dailyViewsByDate.get(doc.date) || 0) + v,
-        );
-      }
-    });
+    recordOverviewViews(
+      dailyViewDocs,
+      range,
+      previousRange,
+      start180DateKey,
+      dailyViewsByDate,
+      recordedDailyViewsByStory,
+    );
 
     dailyMap.forEach((bucket, key) => {
       const fromDailyViews = dailyViewsByDate.get(key) || 0;
       bucket.reads = fromDailyViews;
     });
 
-    const unlockDays = this.chapterUnlockModel && chapters.length > 0
-      ? await this.chapterUnlockModel.aggregate([
-          { $match: { chapterId: { $in: chapters.map((c) => c._id) }, ...(range.allTime ? {} : { unlockedAt: { $gte: previousRange.start, $lt: range.endExclusive } }) } },
-          { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$unlockedAt', timezone: '+07:00' } }, total: { $sum: '$coinPrice' } } },
-        ]) : [];
-    if (range.allTime) {
-      const historyRange = recordedDateRange([
-        ...dailyViewsByDate.keys(), ...unlockDays.map((day) => day._id),
-        ...stories.flatMap((s) => s.createdAt ? [toVnDateKey(s.createdAt)] : []),
-        ...chapters.flatMap((c) => c.createdAt ? [toVnDateKey(c.createdAt)] : []),
-      ]);
-      for (const key of dateRangeKeys(historyRange)) {
-        dailyMap.set(key, { date: key, label: key, reads: dailyViewsByDate.get(key) || 0, coins: 0 });
-      }
-    }
-    for (const day of unlockDays) {
-      const bucket = dailyMap.get(day._id);
-      if (bucket) bucket.coins = day.total;
-    }
-    const previousDays = range.allTime ? [] : Array.from(dailyMap.values()).filter((d) => d.date < range.startDate);
-    const all180Days = Array.from(dailyMap.values()).filter((d) => range.allTime || d.date >= range.startDate);
+    const unlockDays =
+      this.chapterUnlockModel && chapters.length > 0
+        ? await this.chapterUnlockModel.aggregate([
+            {
+              $match: {
+                chapterId: { $in: chapters.map((c) => c._id) },
+                ...(range.allTime
+                  ? {}
+                  : {
+                      unlockedAt: {
+                        $gte: previousRange.start,
+                        $lt: range.endExclusive,
+                      },
+                    }),
+              },
+            },
+            {
+              $group: {
+                _id: {
+                  $dateToString: {
+                    format: '%Y-%m-%d',
+                    date: '$unlockedAt',
+                    timezone: '+07:00',
+                  },
+                },
+                total: { $sum: '$coinPrice' },
+              },
+            },
+          ])
+        : [];
+    fillOverviewTimeline(
+      range,
+      dailyMap,
+      dailyViewsByDate,
+      unlockDays,
+      stories,
+      chapters,
+    );
+    const previousDays = range.allTime
+      ? []
+      : Array.from(dailyMap.values()).filter((d) => d.date < range.startDate);
+    const all180Days = Array.from(dailyMap.values()).filter(
+      (d) => range.allTime || d.date >= range.startDate,
+    );
     const last90Days = all180Days;
     const prev90Days = previousDays;
     const last30Days = all180Days;
@@ -1094,19 +1337,30 @@ export class AuthorsService {
     );
 
     const viewsToday = last7Days[last7Days.length - 1]?.reads || 0;
-    const previousDayKey = toVnDateKey(new Date(range.endExclusive.getTime() - 2 * 86400000));
+    const previousDayKey = toVnDateKey(
+      new Date(range.endExclusive.getTime() - 2 * 86400000),
+    );
     const viewsYesterday = dailyMap.get(previousDayKey)?.reads || 0;
-    const viewsTodayGrowthPercent = calcGrowthPercent(viewsToday, viewsYesterday);
+    const viewsTodayGrowthPercent = calcGrowthPercent(
+      viewsToday,
+      viewsYesterday,
+    );
     const viewsWeek = reads7Total;
     const viewsWeekGrowthPercent = calcGrowthPercent(reads7Total, reads7Prev);
     const views30Days = reads30Total;
     const viewsThisMonth = sumReads(currentMonthBuckets);
     const viewsPrevMonth = sumReads(prevMonthBuckets);
-    const viewsGrowthPercent = calcGrowthPercent(viewsThisMonth, viewsPrevMonth);
+    const viewsGrowthPercent = calcGrowthPercent(
+      viewsThisMonth,
+      viewsPrevMonth,
+    );
 
     const coinsThisMonth = sumCoins(currentMonthBuckets);
     const coinsPrevMonth = sumCoins(prevMonthBuckets);
-    const coinsGrowthPercent = calcGrowthPercent(coinsThisMonth, coinsPrevMonth);
+    const coinsGrowthPercent = calcGrowthPercent(
+      coinsThisMonth,
+      coinsPrevMonth,
+    );
 
     const totalCoins = sumCoins(all180Days);
     const totalViews = sumReads(all180Days);
@@ -1114,16 +1368,17 @@ export class AuthorsService {
 
     // 3. Định dạng danh sách bình luận mới nhất
     const recentComments = recentCommentsRaw.map((c: any) => {
-      const commenter = c.userId && typeof c.userId === 'object' ? c.userId : null;
-      const storyObj = c.storyId && typeof c.storyId === 'object' ? c.storyId : null;
+      const commenter =
+        c.userId && typeof c.userId === 'object' ? c.userId : null;
+      const storyObj =
+        c.storyId && typeof c.storyId === 'object' ? c.storyId : null;
       const chapterObj =
         c.chapterId && typeof c.chapterId === 'object' ? c.chapterId : null;
 
       return {
         _id: c._id.toString(),
         user: {
-          displayName:
-            commenter?.displayName || 'Độc giả StoryVN',
+          displayName: commenter?.displayName || 'Độc giả StoryVN',
           avatarUrl: commenter?.avatarUrl || null,
         },
         story: storyObj
@@ -1148,7 +1403,8 @@ export class AuthorsService {
 
     // 4. Định dạng thông báo hệ thống gần đây (nếu chưa có bản ghi Notification thì tổng hợp từ hoạt động thật của tác giả)
     const recentNotifications = recentNotificationsRaw.map((n: any) => {
-      const storyObj = n.storyId && typeof n.storyId === 'object' ? n.storyId : null;
+      const storyObj =
+        n.storyId && typeof n.storyId === 'object' ? n.storyId : null;
       const chapterObj =
         n.chapterId && typeof n.chapterId === 'object' ? n.chapterId : null;
 
@@ -1165,8 +1421,27 @@ export class AuthorsService {
     });
 
     return {
-      range: { mode: range.allTime ? 'all' : 'range', startDate: range.allTime ? null : range.startDate, endDate: range.allTime ? null : range.endDate, dayCount: range.allTime ? null : range.dayCount, timeZone: 'Asia/Ho_Chi_Minh' },
-      metadata: { cohort: 'createdAt', status: 'current', snapshotFields: ['walletBalance', 'totalFollowers', 'totalWords', 'ratingAverage'], legacyPeriodFields: range.allTime ? 'allTime; previous period growth is not applicable (0); viewsToday/viewsYesterday are latest calendar days' : 'selectedRange', historySources: ['StoryDailyView.date', 'ChapterUnlock.unlockedAt'] },
+      range: {
+        mode: range.allTime ? 'all' : 'range',
+        startDate: range.allTime ? null : range.startDate,
+        endDate: range.allTime ? null : range.endDate,
+        dayCount: range.allTime ? null : range.dayCount,
+        timeZone: 'Asia/Ho_Chi_Minh',
+      },
+      metadata: {
+        cohort: 'createdAt',
+        status: 'current',
+        snapshotFields: [
+          'walletBalance',
+          'totalFollowers',
+          'totalWords',
+          'ratingAverage',
+        ],
+        legacyPeriodFields: range.allTime
+          ? 'allTime; previous period growth is not applicable (0); viewsToday/viewsYesterday are latest calendar days'
+          : 'selectedRange',
+        historySources: ['StoryDailyView.date', 'ChapterUnlock.unlockedAt'],
+      },
       stats: {
         totalStories,
         publishedStories,
@@ -1210,64 +1485,62 @@ export class AuthorsService {
       },
       charts: {
         reads: {
-          selectedRange: { items: all180Days.map((d) => ({ date: d.date, label: d.label, value: d.reads })), total: totalViews, growthPercent: viewsGrowthPercent },
-          '7days': {
-            items: last7Days.map((d) => ({
+          selectedRange: {
+            items: all180Days.map((d) => ({
               date: d.date,
               label: d.label,
               value: d.reads,
             })),
-            total: reads7Total,
-            growthPercent: calcGrowthPercent(reads7Total, reads7Prev),
+            total: totalViews,
+            growthPercent: viewsGrowthPercent,
           },
-          '30days': {
-            items: last30Days.map((d) => ({
-              date: d.date,
-              label: d.label,
-              value: d.reads,
-            })),
-            total: reads30Total,
-            growthPercent: calcGrowthPercent(reads30Total, reads30Prev),
-          },
-          '90days': {
-            items: last90Days.map((d) => ({
-              date: d.date,
-              label: d.label,
-              value: d.reads,
-            })),
-            total: reads90Total,
-            growthPercent: calcGrowthPercent(reads90Total, reads90Prev),
-          },
+          '7days': overviewSeries(
+            last7Days,
+            'reads',
+            reads7Total,
+            calcGrowthPercent(reads7Total, reads7Prev),
+          ),
+          '30days': overviewSeries(
+            last30Days,
+            'reads',
+            reads30Total,
+            calcGrowthPercent(reads30Total, reads30Prev),
+          ),
+          '90days': overviewSeries(
+            last90Days,
+            'reads',
+            reads90Total,
+            calcGrowthPercent(reads90Total, reads90Prev),
+          ),
         },
         revenue: {
-          selectedRange: { items: all180Days.map((d) => ({ date: d.date, label: d.label, value: d.coins })), total: totalCoins, growthPercent: coinsGrowthPercent },
-          '7days': {
-            items: last7Days.map((d) => ({
+          selectedRange: {
+            items: all180Days.map((d) => ({
               date: d.date,
               label: d.label,
               value: d.coins,
             })),
-            total: coins7Total,
-            growthPercent: calcGrowthPercent(coins7Total, coins7Prev),
+            total: totalCoins,
+            growthPercent: coinsGrowthPercent,
           },
-          '30days': {
-            items: last30Days.map((d) => ({
-              date: d.date,
-              label: d.label,
-              value: d.coins,
-            })),
-            total: coins30Total,
-            growthPercent: calcGrowthPercent(coins30Total, coins30Prev),
-          },
-          '90days': {
-            items: last90Days.map((d) => ({
-              date: d.date,
-              label: d.label,
-              value: d.coins,
-            })),
-            total: coins90Total,
-            growthPercent: calcGrowthPercent(coins90Total, coins90Prev),
-          },
+          '7days': overviewSeries(
+            last7Days,
+            'coins',
+            coins7Total,
+            calcGrowthPercent(coins7Total, coins7Prev),
+          ),
+          '30days': overviewSeries(
+            last30Days,
+            'coins',
+            coins30Total,
+            calcGrowthPercent(coins30Total, coins30Prev),
+          ),
+          '90days': overviewSeries(
+            last90Days,
+            'coins',
+            coins90Total,
+            calcGrowthPercent(coins90Total, coins90Prev),
+          ),
         },
       },
       recentComments,
@@ -1282,16 +1555,25 @@ export class AuthorsService {
    */
   async getAuthorRevenueHistory(
     userId: string,
-    options?: { page?: number; limit?: number; search?: string; storyId?: string },
+    options?: {
+      page?: number;
+      limit?: number;
+      search?: string;
+      storyId?: string;
+    },
   ) {
-    if (options?.search !== undefined &&
-        (typeof options.search !== 'string' || options.search.length > 200)) {
+    if (
+      options?.search !== undefined &&
+      (typeof options.search !== 'string' || options.search.length > 200)
+    ) {
       throw new BadRequestException('Từ khóa tìm kiếm tối đa 200 ký tự');
     }
     const search = options?.search?.trim();
     const storyId = options?.storyId;
-    if (storyId !== undefined &&
-        (typeof storyId !== 'string' || !Types.ObjectId.isValid(storyId))) {
+    if (
+      storyId !== undefined &&
+      (typeof storyId !== 'string' || !Types.ObjectId.isValid(storyId))
+    ) {
       throw new BadRequestException('Mã tác phẩm không hợp lệ');
     }
     const authorObjId = new Types.ObjectId(userId);
@@ -1318,7 +1600,9 @@ export class AuthorsService {
         (id) => id.toString() === normalizedStoryId,
       );
       if (filtered.length === 0) {
-        throw new NotFoundException('Không tìm thấy tác phẩm thuộc tài khoản của bạn');
+        throw new NotFoundException(
+          'Không tìm thấy tác phẩm thuộc tài khoản của bạn',
+        );
       }
       targetStoryIds = filtered;
     }
@@ -1326,7 +1610,11 @@ export class AuthorsService {
     if (targetStoryIds.length === 0 || !this.chapterUnlockModel) {
       return {
         items: [],
-        meta: { ...buildPaginationMeta(0, page, limit), total: 0, hasPreviousPage: page > 1 },
+        meta: {
+          ...buildPaginationMeta(0, page, limit),
+          total: 0,
+          hasPreviousPage: page > 1,
+        },
         summary: {
           totalCoinsEarned: 0,
           totalUnlocks: 0,
@@ -1350,7 +1638,11 @@ export class AuthorsService {
     if (chapterIds.length === 0) {
       return {
         items: [],
-        meta: { ...buildPaginationMeta(0, page, limit), total: 0, hasPreviousPage: page > 1 },
+        meta: {
+          ...buildPaginationMeta(0, page, limit),
+          total: 0,
+          hasPreviousPage: page > 1,
+        },
         summary: {
           totalCoinsEarned: 0,
           totalUnlocks: 0,
@@ -1401,7 +1693,8 @@ export class AuthorsService {
           title: st.title,
           slug: st.slug,
           coverImage: st.coverUrl || null,
-          chapterCount: chapters.filter((c) => c.storyId.toString() === sId).length,
+          chapterCount: chapters.filter((c) => c.storyId.toString() === sId)
+            .length,
           unlockCount: 0,
           totalCoins: 0,
         });
@@ -1451,9 +1744,7 @@ export class AuthorsService {
 
       const matchedUsers = await this.userModel
         .find({
-          $or: [
-            { displayName: { $regex: escapedKeyword, $options: 'i' } },
-          ],
+          $or: [{ displayName: { $regex: escapedKeyword, $options: 'i' } }],
         })
         .select('_id')
         .lean()
@@ -1512,7 +1803,11 @@ export class AuthorsService {
 
     return {
       items,
-      meta: { ...buildPaginationMeta(total, page, limit), total, hasPreviousPage: page > 1 },
+      meta: {
+        ...buildPaginationMeta(total, page, limit),
+        total,
+        hasPreviousPage: page > 1,
+      },
       summary: {
         totalCoinsEarned,
         totalUnlocks,
@@ -1522,4 +1817,3 @@ export class AuthorsService {
     };
   }
 }
-

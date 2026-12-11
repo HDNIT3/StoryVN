@@ -9,7 +9,7 @@ import { ChapterPurchaseHistoryCard } from "./ChapterPurchaseHistoryCard";
 
 const PAGE_SIZE = 10;
 
-export function ChapterPurchaseHistoryView() {
+function useChapterPurchaseHistoryViewState() {
   const [searchInput, setSearchInput] = useState("");
   const debouncedSearch = useDebounce(searchInput, 400);
   const [page, setPage] = useState(1);
@@ -32,7 +32,128 @@ export function ChapterPurchaseHistoryView() {
   const totalPages = data?.totalPages || 1;
   const summary = data?.summary || { totalUnlocked: 0, totalCoinsSpent: 0 };
 
-  return (
+
+ return { searchInput, setSearchInput, page, setPage, handleSearchChange, walletData, isLoading, isError, refetch, items, total, totalPages, summary };
+}
+
+function chapterPurchaseResults(view: ReturnType<typeof useChapterPurchaseHistoryViewState>) {
+const { items, searchInput, setSearchInput, totalPages, page, setPage, total } = view;
+return (items.length === 0 ? (
+        <div className="rounded-2xl border border-zinc-200 bg-white p-12 text-center shadow-2xs">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-500 ring-1 ring-amber-200">
+            <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.5}
+                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
+              />
+            </svg>
+          </div>
+          <h3 className="text-base font-bold text-zinc-900">
+            {searchInput ? "Không tìm thấy chương đã mua phù hợp" : "Bạn chưa mua chương truyện nào"}
+          </h3>
+          <p className="mx-auto mt-1 max-w-sm text-xs sm:text-sm text-zinc-500">
+            {searchInput
+              ? "Hãy thử tìm kiếm với từ khóa khác như tên truyện hoặc số thứ tự chương."
+              : "Khám phá các tác phẩm đặc sắc và mở khóa để thưởng thức các chương VIP mới nhất."}
+          </p>
+          <div className="mt-5 flex items-center justify-center gap-3">
+            {searchInput ? (
+              <button
+                type="button"
+                onClick={() => setSearchInput("")}
+                className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
+              >
+                Xóa bộ lọc
+              </button>
+            ) : (
+              <Link
+                href="/truyen"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-2xs hover:bg-emerald-700 transition"
+              >
+                <span>Khám phá truyện ngay</span>
+                <span>→</span>
+              </Link>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {items.map((item) => (
+            <ChapterPurchaseHistoryCard key={item._id} item={item} />
+          ))}
+
+          {/* Phân trang */}
+          {totalPages > 1 && (
+            <div className="pt-4 flex items-center justify-between text-xs select-none">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => {
+                  setPage((p) => Math.max(1, p - 1));
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="px-3.5 py-2 rounded-xl border border-zinc-200 bg-white font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-2xs"
+              >
+                ← Trang trước
+              </button>
+
+              <span className="font-semibold text-zinc-500">
+                Trang <strong className="text-zinc-900">{page}</strong> / {totalPages} (Tổng {total} chương)
+              </span>
+
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => {
+                  setPage((p) => Math.min(totalPages, p + 1));
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="px-3.5 py-2 rounded-xl border border-zinc-200 bg-white font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-2xs"
+              >
+                Trang sau →
+              </button>
+            </div>
+          )}
+        </div>
+      ));
+}
+
+function chapterPurchasesContent(view: ReturnType<typeof useChapterPurchaseHistoryViewState>) {
+const { isLoading, isError, refetch } = view;
+return (isLoading ? (
+        <div className="space-y-3">
+          {[1, 2, 3, 4].map((n) => (
+            <div
+              key={n}
+              className="h-28 rounded-2xl border border-zinc-200 bg-white animate-pulse"
+            />
+          ))}
+        </div>
+      ) : isError ? (
+        <div className="rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-2xs">
+          <p className="text-sm font-semibold text-rose-600">
+            Không thể tải lịch sử mua chương
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Vui lòng kiểm tra kết nối mạng và thử lại.
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="mt-4 cursor-pointer rounded-xl bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-200"
+          >
+            Thử lại
+          </button>
+        </div>
+      ) : chapterPurchaseResults(view));
+}
+
+export function ChapterPurchaseHistoryView() {
+ const view = useChapterPurchaseHistoryViewState();
+ const { searchInput, setSearchInput, setPage, handleSearchChange, walletData, summary } = view;
+ return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       {/* Breadcrumb */}
       <nav
@@ -175,111 +296,7 @@ export function ChapterPurchaseHistoryView() {
       </div>
 
       {/* Danh sách kết quả */}
-      {isLoading ? (
-        <div className="space-y-3">
-          {[1, 2, 3, 4].map((n) => (
-            <div
-              key={n}
-              className="h-28 rounded-2xl border border-zinc-200 bg-white animate-pulse"
-            />
-          ))}
-        </div>
-      ) : isError ? (
-        <div className="rounded-2xl border border-rose-200 bg-white p-8 text-center shadow-2xs">
-          <p className="text-sm font-semibold text-rose-600">
-            Không thể tải lịch sử mua chương
-          </p>
-          <p className="mt-1 text-xs text-zinc-500">
-            Vui lòng kiểm tra kết nối mạng và thử lại.
-          </p>
-          <button
-            type="button"
-            onClick={() => refetch()}
-            className="mt-4 cursor-pointer rounded-xl bg-zinc-100 px-4 py-2 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-200"
-          >
-            Thử lại
-          </button>
-        </div>
-      ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-12 text-center shadow-2xs">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-500 ring-1 ring-amber-200">
-            <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.5}
-                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-              />
-            </svg>
-          </div>
-          <h3 className="text-base font-bold text-zinc-900">
-            {searchInput ? "Không tìm thấy chương đã mua phù hợp" : "Bạn chưa mua chương truyện nào"}
-          </h3>
-          <p className="mx-auto mt-1 max-w-sm text-xs sm:text-sm text-zinc-500">
-            {searchInput
-              ? "Hãy thử tìm kiếm với từ khóa khác như tên truyện hoặc số thứ tự chương."
-              : "Khám phá các tác phẩm đặc sắc và mở khóa để thưởng thức các chương VIP mới nhất."}
-          </p>
-          <div className="mt-5 flex items-center justify-center gap-3">
-            {searchInput ? (
-              <button
-                type="button"
-                onClick={() => setSearchInput("")}
-                className="rounded-xl border border-zinc-200 bg-white px-4 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-50"
-              >
-                Xóa bộ lọc
-              </button>
-            ) : (
-              <Link
-                href="/truyen"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-2xs hover:bg-emerald-700 transition"
-              >
-                <span>Khám phá truyện ngay</span>
-                <span>→</span>
-              </Link>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {items.map((item) => (
-            <ChapterPurchaseHistoryCard key={item._id} item={item} />
-          ))}
-
-          {/* Phân trang */}
-          {totalPages > 1 && (
-            <div className="pt-4 flex items-center justify-between text-xs select-none">
-              <button
-                type="button"
-                disabled={page <= 1}
-                onClick={() => {
-                  setPage((p) => Math.max(1, p - 1));
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                className="px-3.5 py-2 rounded-xl border border-zinc-200 bg-white font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-2xs"
-              >
-                ← Trang trước
-              </button>
-
-              <span className="font-semibold text-zinc-500">
-                Trang <strong className="text-zinc-900">{page}</strong> / {totalPages} (Tổng {total} chương)
-              </span>
-
-              <button
-                type="button"
-                disabled={page >= totalPages}
-                onClick={() => {
-                  setPage((p) => Math.min(totalPages, p + 1));
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                className="px-3.5 py-2 rounded-xl border border-zinc-200 bg-white font-semibold text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-2xs"
-              >
-                Trang sau →
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+      {chapterPurchasesContent(view)}
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { storyListStats } from './story-list-stats.js';
+import { computeStoryPeriodViews, type PeriodViews } from './story-period-views.js';
 import { escapeRegex } from '../../../common/utils/regex.util.js';
 import { SearchService } from '../../search/services/search.service.js';
 import {
@@ -35,7 +37,6 @@ import { User, UserDocument } from '../../users/schemas/user.schema.js';
 import { AdminModerationReasonDto } from '../dto/admin-moderation-reason.dto.js';
 import { AdminQueryStoriesDto } from '../dto/admin-query-stories.dto.js';
 import { AdminRejectStoryDto } from '../dto/admin-reject-story.dto.js';
-import { getStandardPeriodStartKeys } from '../../../common/utils/date-key.util.js';
 import {
   Story,
   StoryDocument,
@@ -63,64 +64,8 @@ export class AdminStoriesService {
     @Optional() private readonly searchEmbedding?: SearchService,
   ) { }
 
-  private async computePeriodViewsMap(
-    storyIds: Types.ObjectId[],
-  ): Promise<
-    Map<
-      string,
-      {
-        viewsToday: number;
-        viewsWeek: number;
-        viewsMonth: number;
-        viewsYear: number;
-      }
-    >
-  > {
-    const result = new Map<
-      string,
-      {
-        viewsToday: number;
-        viewsWeek: number;
-        viewsMonth: number;
-        viewsYear: number;
-      }
-    >();
-
-    if (!this.storyDailyViewModel || storyIds.length === 0) {
-      return result;
-    }
-
-    const { todayKey, weekStartKey, monthStartKey, yearStartKey } =
-      getStandardPeriodStartKeys();
-
-    const docs = await this.storyDailyViewModel
-      .find({
-        storyId: { $in: storyIds },
-        date: { $gte: yearStartKey },
-      })
-      .select('storyId date views')
-      .lean()
-      .exec();
-
-    for (const doc of docs) {
-      const sId = doc.storyId?.toString();
-      if (!sId) continue;
-      const v = Number(doc.views) || 0;
-      if (v <= 0) continue;
-
-      let entry = result.get(sId);
-      if (!entry) {
-        entry = { viewsToday: 0, viewsWeek: 0, viewsMonth: 0, viewsYear: 0 };
-        result.set(sId, entry);
-      }
-
-      if (doc.date === todayKey) entry.viewsToday += v;
-      if (doc.date >= weekStartKey) entry.viewsWeek += v;
-      if (doc.date >= monthStartKey) entry.viewsMonth += v;
-      if (doc.date >= yearStartKey) entry.viewsYear += v;
-    }
-
-    return result;
+  private async computePeriodViewsMap(storyIds: Types.ObjectId[]): Promise<Map<string, PeriodViews>> {
+    return computeStoryPeriodViews(this.storyDailyViewModel, storyIds);
   }
 
   private async loadModeration(id: string): Promise<StoryDocument> {
@@ -247,22 +192,9 @@ export class AdminStoriesService {
       const enriched = allMatching.map((item: any) => {
         const activeRevision = getActiveRevision(item.revisions);
         delete item.revisions;
-        const pViews = periodMap.get(item._id.toString()) || {
-          viewsToday: 0,
-          viewsWeek: 0,
-          viewsMonth: 0,
-          viewsYear: 0,
-        };
         return {
           ...item,
-          stats: {
-            ...(item.stats || {}),
-            viewCount: item.stats?.viewCount ?? 0,
-            viewsToday: pViews.viewsToday,
-            viewsWeek: pViews.viewsWeek,
-            viewsMonth: pViews.viewsMonth,
-            viewsYear: pViews.viewsYear,
-          },
+          stats: storyListStats(item.stats, periodMap.get(item._id.toString())),
           pendingRevision: toRevisionView(activeRevision),
           isPendingReview:
             activeRevision?.status === RevisionStatus.PENDING_REVIEW,
@@ -316,22 +248,9 @@ export class AdminStoriesService {
     const items = rawItems.map((item: any) => {
       const activeRevision = getActiveRevision(item.revisions);
       delete item.revisions;
-      const pViews = periodMap.get(item._id.toString()) || {
-        viewsToday: 0,
-        viewsWeek: 0,
-        viewsMonth: 0,
-        viewsYear: 0,
-      };
       return {
         ...item,
-        stats: {
-          ...(item.stats || {}),
-          viewCount: item.stats?.viewCount ?? 0,
-          viewsToday: pViews.viewsToday,
-          viewsWeek: pViews.viewsWeek,
-          viewsMonth: pViews.viewsMonth,
-          viewsYear: pViews.viewsYear,
-        },
+        stats: storyListStats(item.stats, periodMap.get(item._id.toString())),
         pendingRevision: toRevisionView(activeRevision),
         isPendingReview:
           activeRevision?.status === RevisionStatus.PENDING_REVIEW,

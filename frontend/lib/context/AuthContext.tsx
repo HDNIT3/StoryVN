@@ -44,6 +44,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (accessToken: string, refreshToken: string) => Promise<void>;
   logout: (options?: { localOnly?: boolean }) => Promise<void>;
+  logoutAllDevices: (expectedUserId: string) => Promise<boolean>;
   refreshUser: () => Promise<void>;
 }
 
@@ -72,22 +73,7 @@ function stillOwnsSession(snapshot: AuthSessionSnapshot): boolean {
   return snapshot.accessToken === current.accessToken && snapshot.refreshToken === current.refreshToken;
 }
 
-// ─── Provider ────────────────────────────────────────────────────
-export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const queryClient = useQueryClient();
-  const [user, setUser] = useState<UserProfile | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const initializedRef = useRef(false);
-  const authGenerationRef = useRef(0);
-
-  // Fetch current profile từ API (tự refresh thầm lặng nếu accessToken sắp/đã hết hạn nhưng còn refreshToken)
-  const fetchProfile = useCallback(
-    async (generation: number, options?: {
-      silentAuthFailure?: boolean;
-    }): Promise<UserProfile | null | undefined> => {
-      const session = readSession();
-      const isCurrent = () => authGenerationRef.current === generation && stillOwnsSession(session);
-      if (!isCurrent()) return undefined;
+async function profileAccessToken(session: AuthSessionSnapshot, isCurrent: () => boolean, options?: { silentAuthFailure?: boolean }): Promise<string | null | undefined> {
       let token = session.accessToken;
       const refreshToken = session.refreshToken;
 
@@ -118,6 +104,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return null;
       }
 
+      return token;
+}
+
+async function fetchCurrentProfile(isCurrent: () => boolean, options?: { silentAuthFailure?: boolean }): Promise<UserProfile | null | undefined> {
       try {
         const res = await userService.getProfile({
           // Handle auth failure only after checking this request still owns the session.
@@ -146,6 +136,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
         return null;
       }
+}
+
+// ─── Provider ────────────────────────────────────────────────────
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const queryClient = useQueryClient();
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const initializedRef = useRef(false);
+  const authGenerationRef = useRef(0);
+
+  // Fetch current profile từ API (tự refresh thầm lặng nếu accessToken sắp/đã hết hạn nhưng còn refreshToken)
+  const fetchProfile = useCallback(
+    async (generation: number, options?: {
+      silentAuthFailure?: boolean;
+    }): Promise<UserProfile | null | undefined> => {
+      const session = readSession();
+      const isCurrent = () => authGenerationRef.current === generation && stillOwnsSession(session);
+      if (!isCurrent()) return undefined;
+      const token = await profileAccessToken(session, isCurrent, options);
+      if (token === undefined) return undefined;
+      if (token === null) return null;
+
+      return fetchCurrentProfile(isCurrent, options);
     },
     []
   );
@@ -212,35 +225,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("storage", handleStorage);
   }, [user, fetchProfile, queryClient]);
 
-  // Khi người dùng quay lại tab sau một thời gian, chủ động làm mới token/cookie nếu sắp hoặc đã hết hạn
+  // Another browser profile can revoke a still-unexpired token without a storage event.
   useEffect(() => {
     if (!user) return;
 
-    const handleVisibilityChange = () => {
-      if (document.visibilityState !== "visible") return;
-      const token = getStoredAccessToken();
-      const refreshToken = getStoredRefreshToken();
-      if ((!token || isJwtExpired(token, 60)) && refreshToken) {
-        const generation = authGenerationRef.current;
-        const session = readSession();
-        ensureTokenRefreshed(token).then((result) => {
-          if (authGenerationRef.current !== generation || !stillOwnsSession(session)) return;
-          if (result.status === "unauthorized") {
-            authGenerationRef.current += 1;
-            clearTokens();
-            queryClient.clear();
-            setIsLoading(false);
-            setUser(null);
-          }
-        });
+    let checking = false;
+    let disposed = false;
+    const verifySession = async () => {
+      if (document.visibilityState !== "visible" || checking) return;
+      checking = true;
+      const generation = authGenerationRef.current;
+      try {
+        const profile = await fetchProfile(generation);
+        if (disposed || authGenerationRef.current !== generation || profile === undefined) return;
+        if (profile) {
+          setUser(profile);
+        } else if (!getStoredAccessToken() && !getStoredRefreshToken()) {
+          queryClient.clear();
+          setUser(null);
+        }
+      } catch {
+        // An incomplete connectivity check must not revoke otherwise valid local credentials.
+      } finally {
+        checking = false;
+        if (!disposed && authGenerationRef.current === generation) setIsLoading(false);
       }
     };
+    const handleVisibilityChange = () => { void verifySession(); };
 
+    window.addEventListener("focus", handleVisibilityChange);
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => {
+      disposed = true;
+      window.removeEventListener("focus", handleVisibilityChange);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [user, queryClient]);
+  }, [user, fetchProfile, queryClient]);
 
   const login = useCallback(
     async (accessToken: string, refreshToken: string) => {
@@ -285,6 +305,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (profile !== undefined && authGenerationRef.current === generation) setUser(profile);
   }, [fetchProfile]);
 
+  const logoutAllDevices = useCallback(async (expectedUserId: string): Promise<boolean> => {
+    const generation = authGenerationRef.current;
+    const session = readSession();
+    const principal = decodeJwtPayloadClient(session.accessToken ?? "")?.sub ??
+      decodeJwtPayloadClient(session.refreshToken ?? "")?.sub;
+    // A confirmation opened for another account must not refresh or revoke this session.
+    if (principal !== expectedUserId) return false;
+    const isCurrent = () => authGenerationRef.current === generation && stillOwnsSession(session);
+
+    if (!session.accessToken || isJwtExpired(session.accessToken, 10)) {
+      const result = await ensureTokenRefreshed(session.accessToken);
+      if (!isCurrent()) return false;
+      if (result.status !== "refreshed") {
+        throw new Error(result.status === "unauthorized"
+          ? "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để đăng xuất tất cả thiết bị."
+          : "Chưa thể kết nối máy chủ. Vui lòng thử lại để đăng xuất tất cả thiết bị.");
+      }
+    }
+
+    const response = await authService.logout({
+      allDevices: true,
+      refreshToken: getStoredRefreshToken() ?? undefined,
+    });
+    if (!response.success) throw new Error(response.message || "Không thể đăng xuất tất cả thiết bị.");
+    if (!isCurrent()) return false;
+
+    authGenerationRef.current += 1;
+    clearTokens();
+    queryClient.clear();
+    setUser(null);
+    setIsLoading(false);
+    return true;
+  }, [queryClient]);
+
   return (
     <AuthContext.Provider
       value={{
@@ -293,6 +347,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         login,
         logout,
+        logoutAllDevices,
         refreshUser,
       }}
     >

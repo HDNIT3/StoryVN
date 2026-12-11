@@ -1,3 +1,4 @@
+import { parseChapterBlocks } from "@/lib/utils/htmlToPlainText";
 import React from "react";
 import Link from "next/link";
 import { ChapterItem } from "@/features/chapters";
@@ -11,15 +12,7 @@ interface AuthorChapterPreviewModalProps {
   onClose: () => void;
 }
 
-export function AuthorChapterPreviewModal({
-  previewChapter,
-  previewDetail,
-  isLoading,
-  isError,
-  onClose,
-}: AuthorChapterPreviewModalProps) {
-  if (!previewChapter) return null;
-
+function previewChapterContent(previewChapter: ChapterItem, previewDetail?: ChapterItem | null) {
   // Bản sửa đang mở: xem trước đúng nội dung tác giả đã chỉnh/gửi duyệt
   const activeRevision =
     (previewDetail ?? previewChapter).pendingRevision ?? null;
@@ -44,6 +37,20 @@ export function AuthorChapterPreviewModal({
       : activeRevision?.status === "REJECTED"
       ? { label: "Đang xem bản bị từ chối", className: "bg-rose-50 text-rose-700 border-rose-200" }
       : null;
+
+  return { displayTitle, displayContent, displayIsFree, displayCoinPrice, revisionChip };
+}
+
+export function AuthorChapterPreviewModal({
+  previewChapter,
+  previewDetail,
+  isLoading,
+  isError,
+  onClose,
+}: AuthorChapterPreviewModalProps) {
+  if (!previewChapter) return null;
+
+  const { displayTitle, displayContent, displayIsFree, displayCoinPrice, revisionChip } = previewChapterContent(previewChapter, previewDetail);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-900/60 backdrop-blur-xs overflow-y-auto">
@@ -102,7 +109,7 @@ export function AuthorChapterPreviewModal({
             dangerouslySetInnerHTML={{
               __html:
                 displayContent && displayContent !== "<p></p>"
-                  ? displayContent
+                  ? parseChapterBlocks(displayContent).map((block) => `<p>${block.html}</p>`).join("")
                   : "<p class='text-zinc-400 italic'>Chương này chưa có nội dung văn bản.</p>",
             }}
           />

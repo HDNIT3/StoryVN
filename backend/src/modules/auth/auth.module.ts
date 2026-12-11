@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
+import { getJwtSecrets } from '../../config/jwt-secrets.js';
 import { AuthGuard } from '../../common/guards/auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
 import { UsersModule } from '../users/users.module.js';
@@ -22,14 +23,15 @@ import { AuthService } from './services/auth.service.js';
       global: true,
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        secret:
-          configService.get<string>('JWT_SECRET') ||
-          'storyvn_jwt_secret_key_super_secret_2026_auth_service',
-        signOptions: {
-          expiresIn: (configService.get<string>('JWT_EXPIRES_IN') || '15m') as any,
-        },
-      }),
+      useFactory: (configService: ConfigService) => {
+        const secrets = getJwtSecrets(configService);
+        return {
+          secret: secrets.access,
+          signOptions: {
+            expiresIn: (configService.get<string>('JWT_EXPIRES_IN') || '15m') as any,
+          },
+        };
+      },
     }),
   ],
   controllers: [AuthController],

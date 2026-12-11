@@ -41,8 +41,8 @@ export interface ChapterItem {
   isUnlocked?: boolean;
   viewCount: number;
   wordCount?: number;
-  scheduledAt?: string | null;
   publishedAt?: string | null;
+  waitingForChapter?: number | null;
   rejectReason?: string | null;
   pendingRevision?: ChapterRevisionItem | null;
   createdAt: string;
@@ -146,7 +146,6 @@ export interface CreateChapterPayload {
   coinPrice?: number;
   requirePreviousChapter?: boolean;
   action?: ChapterAction;
-  scheduledAt?: string | null;
 }
 
 export interface UpdateChapterPayload {
@@ -157,7 +156,6 @@ export interface UpdateChapterPayload {
   coinPrice?: number;
   requirePreviousChapter?: boolean;
   action?: ChapterAction;
-  scheduledAt?: string | null;
 }
 
 export interface BulkSubmitChaptersPayload {

@@ -31,6 +31,8 @@ interface ProfileUserCardProps {
   onEditProfile: () => void;
   onChangePassword: () => void;
   onLogout: () => void;
+  onLogoutAllDevices: () => void;
+  isLoggingOutAll?: boolean;
   onRefreshUser: () => Promise<void>;
 }
 
@@ -39,6 +41,8 @@ export function ProfileUserCard({
   onEditProfile,
   onChangePassword,
   onLogout,
+  onLogoutAllDevices,
+  isLoggingOutAll = false,
   onRefreshUser,
 }: ProfileUserCardProps) {
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
@@ -232,6 +236,7 @@ export function ProfileUserCard({
             size="sm"
             fullWidth
             onClick={onLogout}
+            disabled={isLoggingOutAll}
             className="text-rose-600 border-rose-200 hover:bg-rose-50 hover:border-rose-300 mt-1 font-bold"
             leftIcon={
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -240,6 +245,17 @@ export function ProfileUserCard({
             }
           >
             Đăng xuất
+          </Button>
+          <Button
+            id="btn-logout-all-devices"
+            variant="outline"
+            size="sm"
+            fullWidth
+            onClick={onLogoutAllDevices}
+            isLoading={isLoggingOutAll}
+            className="text-rose-600 border-rose-200 hover:bg-rose-50 hover:border-rose-300 font-bold"
+          >
+            {isLoggingOutAll ? "Đang đăng xuất..." : "Đăng xuất tất cả thiết bị"}
           </Button>
         </div>
       </div>

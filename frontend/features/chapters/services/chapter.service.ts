@@ -22,6 +22,9 @@ export interface ApiResponse<T> {
 }
 
 export const chapterService = {
+  async bulkWithdrawChapters(chapterIds: string[]) {
+    return api.post<ApiResponse<{ withdrawnCount: number; message: string }>>("/chapters/bulk-withdraw", { chapterIds });
+  },
   /**
    * Lấy danh sách chương của tác phẩm (UC-16)
    */

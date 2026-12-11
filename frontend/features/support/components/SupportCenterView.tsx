@@ -214,14 +214,140 @@ const VIOLATION_OPTIONS_BY_TARGET: Record<
   ],
 };
 
-export function SupportCenterView() {
+function synchronizeSupportContact(user: ReturnType<typeof useAuth>['user'], supportEmail: string, supportSenderName: string, lookupEmail: string, setSupportEmail: (value: string) => void, setSupportSenderName: (value: string) => void, setLookupEmail: (value: string) => void): void {
+    if (user?.email && !supportEmail) {
+      setSupportEmail(user.email);
+    }
+    if (user?.displayName && !supportSenderName) {
+      setSupportSenderName(user.displayName);
+    }
+    if (user?.email && !lookupEmail) {
+      setLookupEmail(user.email);
+    }
+}
+
+function selectSupportTicket(activeTab: SupportMainTab, ticketList: SupportTicketItem[] | undefined, codeParam: string, selectedTicket: SupportTicketItem | null, setSelectedTicket: (ticket: SupportTicketItem) => void): void {
+    const list = activeTab === "inbox" ? ticketList ?? [] : [];
+    if (codeParam && list.length > 0) {
+      const matched = list.find(
+        (item) => item.ticketCode.toUpperCase() === codeParam.toUpperCase()
+      );
+      if (matched) {
+        setSelectedTicket(matched);
+      }
+    }
+    if (!selectedTicket && list.length > 0 && !codeParam) {
+      setSelectedTicket(list[0]);
+    }
+}
+
+function supportReportTargetId(reportTargetType: ReportTargetType, pickedStory: { _id: string } | null, pickedChapterId: string, pickedForumPost: { _id: string } | null, pickedComment: { _id: string } | null): string | null {
+    // Picker mode
+    let resolvedTargetId = "";
+    if (reportTargetType === "STORY") {
+      if (!pickedStory?._id) {
+        toast.error("Vui lòng tìm và chọn tác phẩm truyện cần báo cáo.");
+        return null;
+      }
+      resolvedTargetId = pickedStory._id;
+    } else if (reportTargetType === "CHAPTER") {
+      if (!pickedStory?._id) {
+        toast.error("Vui lòng chọn tác phẩm truyện trước.");
+        return null;
+      }
+      if (!pickedChapterId) {
+        toast.error("Vui lòng chọn chương truyện cần báo cáo.");
+        return null;
+      }
+      resolvedTargetId = pickedChapterId;
+    } else if (reportTargetType === "FORUM_POST") {
+      if (!pickedForumPost?._id) {
+        toast.error("Vui lòng tìm và chọn bài viết diễn đàn cần báo cáo.");
+        return null;
+      }
+      resolvedTargetId = pickedForumPost._id;
+    } else if (reportTargetType === "COMMENT") {
+      if (!pickedComment?._id) {
+        toast.error("Vui lòng chọn bình luận cụ thể cần báo cáo.");
+        return null;
+      }
+      resolvedTargetId = pickedComment._id;
+    }
+
+    return resolvedTargetId;
+}
+
+function needsSupportStoryPicker(activeTab: SupportMainTab, reportInputMode: ReportInputMode, reportTargetType: ReportTargetType, commentScope: CommentSourceScope): boolean {
+  const needStoryPicker =
+    activeTab === "report" &&
+    reportInputMode === "picker" &&
+    (reportTargetType === "STORY" ||
+      reportTargetType === "CHAPTER" ||
+      (reportTargetType === "COMMENT" && commentScope === "STORY"));
+
+  return needStoryPicker;
+}
+
+function needsSupportForumPicker(activeTab: SupportMainTab, reportInputMode: ReportInputMode, reportTargetType: ReportTargetType, commentScope: CommentSourceScope): boolean {
+  const needForumPicker =
+    activeTab === "report" &&
+    reportInputMode === "picker" &&
+    (reportTargetType === "FORUM_POST" ||
+      (reportTargetType === "COMMENT" && commentScope === "FORUM"));
+
+ return needForumPicker;
+}
+
+function needsSupportCommentPicker(activeTab: SupportMainTab, reportInputMode: ReportInputMode, reportTargetType: ReportTargetType, commentScope: CommentSourceScope, pickedStory: { _id: string } | null, pickedForumPost: { _id: string } | null): boolean {
+return (activeTab === "report" &&
+      reportInputMode === "picker" &&
+      reportTargetType === "COMMENT" &&
+      Boolean(
+        (commentScope === "STORY" && pickedStory?._id) ||
+          (commentScope === "FORUM" && pickedForumPost?._id)
+      ));
+}
+
+async function supportPickerComments(commentScope: CommentSourceScope, storyId: string | undefined, forumId: string | undefined) {
+      if (commentScope === "STORY" && storyId) {
+        const res = await commentService.getStoryComments(storyId, {
+          page: 1,
+          limit: 20,
+        });
+        return res.data?.items ?? [];
+      }
+      if (commentScope === "FORUM" && forumId) {
+        const res = await commentService.getForumPostComments(
+          forumId,
+          { page: 1, limit: 20 }
+        );
+        return res.data?.items ?? [];
+      }
+      return [];
+}
+
+function recognizedSupportTab(tab: string | null): SupportMainTab | undefined {
+  if (tab === "report" || tab === "inbox" || tab === "help") return tab;
+  return undefined;
+}
+
+function canLookupSupportLink(activeTab: SupportMainTab, codeParam: string, emailParam: string, userEmail?: string): boolean {
+  return activeTab === "inbox" && Boolean(codeParam && (emailParam || userEmail));
+}
+
+function firstSupportViolation(target: ReportTargetType): string | undefined {
+  const options = VIOLATION_OPTIONS_BY_TARGET[target];
+  if (options && options.length > 0) return options[0].id;
+  return undefined;
+}
+
+function useSupportCenterViewState() {
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
   const codeParam = searchParams.get("code") || "";
   const emailParam = searchParams.get("email") || "";
 
-  const initialTab: SupportMainTab =
-    tabParam === "report" ? "report" : tabParam === "inbox" ? "inbox" : "help";
+  const initialTab: SupportMainTab = recognizedSupportTab(tabParam) ?? "help";
 
   const { user, isAuthenticated } = useAuth();
   const submitReport = useSubmitReport();
@@ -296,35 +422,24 @@ export function SupportCenterView() {
   const [previousTabParam, setPreviousTabParam] = useState(tabParam);
   if (previousTabParam !== tabParam) {
     setPreviousTabParam(tabParam);
-    const t = tabParam;
-    if (t === "report") setActiveTab("report");
-    else if (t === "inbox") setActiveTab("inbox");
-    else if (t === "help") setActiveTab("help");
+    const tab = recognizedSupportTab(tabParam);
+    if (tab) setActiveTab(tab);
   }
 
   const userContactKey = JSON.stringify([user?.email, user?.displayName]);
   const [previousUserContact, setPreviousUserContact] = useState(userContactKey);
   if (previousUserContact !== userContactKey) {
     setPreviousUserContact(userContactKey);
-    if (user?.email && !supportEmail) {
-      setSupportEmail(user.email);
-    }
-    if (user?.displayName && !supportSenderName) {
-      setSupportSenderName(user.displayName);
-    }
-    if (user?.email && !lookupEmail) {
-      setLookupEmail(user.email);
-    }
+    synchronizeSupportContact(user, supportEmail, supportSenderName, lookupEmail, setSupportEmail, setSupportSenderName, setLookupEmail);
+
   }
 
   // Reset violation option when changing target type
   const [previousTargetType, setPreviousTargetType] = useState(reportTargetType);
   if (previousTargetType !== reportTargetType) {
     setPreviousTargetType(reportTargetType);
-    const opts = VIOLATION_OPTIONS_BY_TARGET[reportTargetType];
-    if (opts && opts.length > 0) {
-      setReportViolationId(opts[0].id);
-    }
+    const firstViolation = firstSupportViolation(reportTargetType);
+    if (firstViolation !== undefined) setReportViolationId(firstViolation);
     setPickedChapterId("");
     setPickedComment(null);
   }
@@ -334,18 +449,8 @@ export function SupportCenterView() {
   const [previousTicketSelection, setPreviousTicketSelection] = useState({ activeTab, ticketList, codeParam });
   if (previousTicketSelection.activeTab !== activeTab || previousTicketSelection.ticketList !== ticketList || previousTicketSelection.codeParam !== codeParam) {
     setPreviousTicketSelection({ activeTab, ticketList, codeParam });
-    const list = activeTab === "inbox" ? ticketList ?? [] : [];
-    if (codeParam && list.length > 0) {
-      const matched = list.find(
-        (item) => item.ticketCode.toUpperCase() === codeParam.toUpperCase()
-      );
-      if (matched) {
-        setSelectedTicket(matched);
-      }
-    }
-    if (!selectedTicket && list.length > 0 && !codeParam) {
-      setSelectedTicket(list[0]);
-    }
+    selectSupportTicket(activeTab, ticketList, codeParam, selectedTicket, setSelectedTicket);
+
   }
 
   const autoLookup = useQuery({
@@ -353,7 +458,7 @@ export function SupportCenterView() {
     staleTime: 0,
     gcTime: 0,
     queryFn: async () => (await supportService.lookupTicket(codeParam, emailParam || user?.email || "")).data,
-    enabled: activeTab === "inbox" && Boolean(codeParam && (emailParam || user?.email)),
+    enabled: canLookupSupportLink(activeTab, codeParam, emailParam, user?.email),
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
@@ -367,12 +472,7 @@ export function SupportCenterView() {
   const lookupLoading = manualLookupLoading || autoLookup.isFetching;
 
   // Queries for interactive report picker
-  const needStoryPicker =
-    activeTab === "report" &&
-    reportInputMode === "picker" &&
-    (reportTargetType === "STORY" ||
-      reportTargetType === "CHAPTER" ||
-      (reportTargetType === "COMMENT" && commentScope === "STORY"));
+  const needStoryPicker = needsSupportStoryPicker(activeTab, reportInputMode, reportTargetType, commentScope);
 
   const storyPickerQuery = useQuery({
     queryKey: ["report-picker-stories", storySearchQuery.trim()],
@@ -406,11 +506,7 @@ export function SupportCenterView() {
       Boolean(pickedStory?.slug),
   });
 
-  const needForumPicker =
-    activeTab === "report" &&
-    reportInputMode === "picker" &&
-    (reportTargetType === "FORUM_POST" ||
-      (reportTargetType === "COMMENT" && commentScope === "FORUM"));
+  const needForumPicker = needsSupportForumPicker(activeTab, reportInputMode, reportTargetType, commentScope);
 
   const forumPickerQuery = useQuery({
     queryKey: ["report-picker-forum"],
@@ -429,31 +525,8 @@ export function SupportCenterView() {
       pickedStory?._id,
       pickedForumPost?._id,
     ],
-    queryFn: async () => {
-      if (commentScope === "STORY" && pickedStory?._id) {
-        const res = await commentService.getStoryComments(pickedStory._id, {
-          page: 1,
-          limit: 20,
-        });
-        return res.data?.items ?? [];
-      }
-      if (commentScope === "FORUM" && pickedForumPost?._id) {
-        const res = await commentService.getForumPostComments(
-          pickedForumPost._id,
-          { page: 1, limit: 20 }
-        );
-        return res.data?.items ?? [];
-      }
-      return [];
-    },
-    enabled:
-      activeTab === "report" &&
-      reportInputMode === "picker" &&
-      reportTargetType === "COMMENT" &&
-      Boolean(
-        (commentScope === "STORY" && pickedStory?._id) ||
-          (commentScope === "FORUM" && pickedForumPost?._id)
-      ),
+    queryFn: () => supportPickerComments(commentScope, pickedStory?._id, pickedForumPost?._id),
+    enabled: needsSupportCommentPicker(activeTab, reportInputMode, reportTargetType, commentScope, pickedStory, pickedForumPost),
   });
 
   const filteredFaqs = FAQ_LIST.filter((item) => {
@@ -565,37 +638,8 @@ export function SupportCenterView() {
       return;
     }
 
-    // Picker mode
-    let resolvedTargetId = "";
-    if (reportTargetType === "STORY") {
-      if (!pickedStory?._id) {
-        toast.error("Vui lòng tìm và chọn tác phẩm truyện cần báo cáo.");
-        return;
-      }
-      resolvedTargetId = pickedStory._id;
-    } else if (reportTargetType === "CHAPTER") {
-      if (!pickedStory?._id) {
-        toast.error("Vui lòng chọn tác phẩm truyện trước.");
-        return;
-      }
-      if (!pickedChapterId) {
-        toast.error("Vui lòng chọn chương truyện cần báo cáo.");
-        return;
-      }
-      resolvedTargetId = pickedChapterId;
-    } else if (reportTargetType === "FORUM_POST") {
-      if (!pickedForumPost?._id) {
-        toast.error("Vui lòng tìm và chọn bài viết diễn đàn cần báo cáo.");
-        return;
-      }
-      resolvedTargetId = pickedForumPost._id;
-    } else if (reportTargetType === "COMMENT") {
-      if (!pickedComment?._id) {
-        toast.error("Vui lòng chọn bình luận cụ thể cần báo cáo.");
-        return;
-      }
-      resolvedTargetId = pickedComment._id;
-    }
+    const resolvedTargetId = supportReportTargetId(reportTargetType, pickedStory, pickedChapterId, pickedForumPost, pickedComment);
+    if (resolvedTargetId === null) return;
 
     submitReport.mutate(
       {
@@ -617,78 +661,13 @@ export function SupportCenterView() {
 
   const myTickets = myTicketsQuery.data?.items ?? [];
 
-  return (
-    <div className="min-h-screen bg-slate-50/60 py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-8">
-        {/* Hero Banner */}
-        <header className="relative overflow-hidden rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-900 via-slate-900 to-indigo-950 px-6 py-9 sm:px-10 sm:py-12 text-white shadow-lg">
-          <div
-            aria-hidden="true"
-            className="absolute -right-16 -top-20 h-72 w-72 rounded-full bg-sky-500/20 blur-3xl pointer-events-none"
-          />
-          <div className="relative max-w-2xl space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/20 border border-sky-400/30 px-3 py-1 text-xs font-bold uppercase tracking-wider text-sky-300">
-              Trung tâm Hỗ trợ & An toàn StoryVN
-            </span>
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-              Chúng tôi có thể giúp gì cho bạn?
-            </h1>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Gửi phiếu hỗ trợ nhận giải đáp trực tiếp qua Email, theo dõi tiến độ xử lý hoặc báo cáo nhanh các nội dung vi phạm tiêu chuẩn cộng đồng.
-            </p>
-          </div>
 
-          {/* Main Switch Tabs */}
-          <div className="relative mt-7 inline-flex flex-wrap gap-2 rounded-2xl bg-white/10 p-1.5 backdrop-blur-md border border-white/15">
-            <button
-              type="button"
-              onClick={() => setActiveTab("help")}
-              className={`flex items-center gap-2 rounded-xl px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
-                activeTab === "help"
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-200 hover:bg-white/10"
-              }`}
-            >
-              <svg className="h-4 w-4 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span>Trợ giúp & Gửi yêu cầu</span>
-            </button>
+ return { isAuthenticated, submitReport, createSupportMutation, userReplyMutation, activeTab, setActiveTab, helpCategory, setHelpCategory, faqSearch, setFaqSearch, openFaqId, setOpenFaqId, supportTopic, setSupportTopic, supportSenderName, setSupportSenderName, supportEmail, setSupportEmail, supportSubject, setSupportSubject, supportMessage, setSupportMessage, createdTicket, myTicketsQuery, selectedTicket, setSelectedTicket, lookupCode, setLookupCode, lookupEmail, setLookupEmail, followUpText, setFollowUpText, reportTargetType, setReportTargetType, reportInputMode, setReportInputMode, reportUrlInput, setReportUrlInput, storySearchQuery, setStorySearchQuery, pickedStory, setPickedStory, pickedChapterId, setPickedChapterId, forumSearchQuery, setForumSearchQuery, pickedForumPost, setPickedForumPost, commentScope, setCommentScope, pickedComment, setPickedComment, reportViolationId, setReportViolationId, reportReasonText, setReportReasonText, lookupLoading, storyPickerQuery, chaptersPickerQuery, forumPickerQuery, commentsPickerQuery, filteredFaqs, filteredForumOptions, handleSupportSubmit, handleManualLookup, handleFollowUpSubmit, handleReportSubmit, myTickets };
+}
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("inbox")}
-              className={`flex items-center gap-2 rounded-xl px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
-                activeTab === "inbox"
-                  ? "bg-sky-500 text-white shadow-sm"
-                  : "text-slate-200 hover:bg-white/10"
-              }`}
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-              <span>Hộp thư phản hồi & Email</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("report")}
-              className={`flex items-center gap-2 rounded-xl px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
-                activeTab === "report"
-                  ? "bg-rose-600 text-white shadow-sm"
-                  : "text-slate-200 hover:bg-white/10"
-              }`}
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              <span>Tố cáo vi phạm</span>
-            </button>
-          </div>
-        </header>
-
-        {/* ================= TAB 1: TRỢ GIÚP & GỬI YÊU CẦU ================= */}
-        {activeTab === "help" && (
+function supportHelpTab(view: ReturnType<typeof useSupportCenterViewState>) {
+const { activeTab, helpCategory, setHelpCategory, faqSearch, setFaqSearch, filteredFaqs, openFaqId, setOpenFaqId, createdTicket, setActiveTab, handleSupportSubmit, supportTopic, setSupportTopic, supportSenderName, setSupportSenderName, supportEmail, setSupportEmail, supportSubject, setSupportSubject, supportMessage, setSupportMessage, createSupportMutation } = view;
+return (activeTab === "help" && (
           <div className="grid items-start gap-8 lg:grid-cols-12">
             {/* Left 7 cols: Categories & FAQs */}
             <div className="lg:col-span-7 space-y-6">
@@ -966,10 +945,12 @@ export function SupportCenterView() {
               </div>
             </aside>
           </div>
-        )}
+        ));
+}
 
-        {/* ================= TAB 2: HỘP THƯ PHẢN HỒI & EMAIL NGƯỜI DÙNG ================= */}
-        {activeTab === "inbox" && (
+function supportInboxTab(view: ReturnType<typeof useSupportCenterViewState>) {
+const { activeTab, setActiveTab, isAuthenticated, myTickets, myTicketsQuery, selectedTicket, setSelectedTicket, handleManualLookup, lookupCode, setLookupCode, lookupEmail, setLookupEmail, lookupLoading, handleFollowUpSubmit, followUpText, setFollowUpText, userReplyMutation } = view;
+return (activeTab === "inbox" && (
           <div className="space-y-6">
             {/* Email Sync Info Banner */}
             <div className="rounded-3xl border border-sky-200/80 bg-sky-50/70 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1311,185 +1292,12 @@ export function SupportCenterView() {
               </div>
             </div>
           </div>
-        )}
+        ));
+}
 
-        {/* ================= TAB 3: TỐ CÁO VI PHẠM (TRỰC QUAN, KHÔNG NHẬP MÃ ID) ================= */}
-        {activeTab === "report" && (
-          <div className="grid items-start gap-8 lg:grid-cols-12">
-            {/* Left 8 cols: Intuitive Visual Report Form */}
-            <div className="lg:col-span-8 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs space-y-6">
-              <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
-                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
-                </div>
-                <div>
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">
-                    Báo cáo nội dung vi phạm tiêu chuẩn cộng đồng
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Tìm chọn trực tiếp tác phẩm, chương truyện, bài viết diễn đàn hoặc dán liên kết trang web
-                  </p>
-                </div>
-              </div>
-
-              {!isAuthenticated ? (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center space-y-3">
-                  <p className="text-sm font-semibold text-amber-900">
-                    Vui lòng đăng nhập tài khoản để gửi báo cáo vi phạm tới bộ phận kiểm duyệt StoryVN.
-                  </p>
-                  <Link
-                    href="/dang-nhap?returnUrl=/ho-tro?tab=report"
-                    className="inline-block rounded-xl bg-sky-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-sky-700 transition"
-                  >
-                    Đăng nhập ngay
-                  </Link>
-                </div>
-              ) : (
-                <form onSubmit={handleReportSubmit} className="space-y-6">
-                  {/* BƯỚC 1: CHỌN LOẠI NỘI DUNG */}
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
-                      1. Chọn loại nội dung vi phạm
-                    </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      {(
-                        [
-                          { type: "STORY", label: "Tác phẩm truyện", sub: "Đạo văn, 18+, rác" },
-                          { type: "CHAPTER", label: "Chương truyện", sub: "Chương lỗi, lừa Xu" },
-                          { type: "FORUM_POST", label: "Bài viết diễn đàn", sub: "Spam, gây war" },
-                          { type: "COMMENT", label: "Bình luận", sub: "Xúc phạm, spoiler" },
-                        ] as { type: ReportTargetType; label: string; sub: string }[]
-                      ).map((item) => {
-                        const active = reportTargetType === item.type;
-                        return (
-                          <button
-                            key={item.type}
-                            type="button"
-                            onClick={() => setReportTargetType(item.type)}
-                            className={`rounded-2xl border p-3 text-left transition cursor-pointer ${
-                              active
-                                ? "border-rose-500 bg-rose-50/80 ring-1 ring-rose-400 shadow-2xs"
-                                : "border-slate-200 bg-white hover:bg-slate-50"
-                            }`}
-                          >
-                            <div
-                              className={`text-xs sm:text-sm font-bold ${
-                                active ? "text-rose-800" : "text-slate-800"
-                              }`}
-                            >
-                              {item.label}
-                            </div>
-                            <div className="text-[11px] text-slate-500 mt-0.5">
-                              {item.sub}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* BƯỚC 2: TÌM CHỌN NỘI DUNG HOẶC DÁN LINK (KHÔNG CÓ BẤT KỲ MÃ ID NÀO) */}
-                  <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 sm:p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                        2. Xác định nội dung cần báo cáo
-                      </label>
-
-                      <div className="inline-flex rounded-xl bg-slate-200/80 p-1 text-xs font-bold">
-                        <button
-                          type="button"
-                          onClick={() => setReportInputMode("picker")}
-                          className={`rounded-lg px-3 py-1 transition cursor-pointer ${
-                            reportInputMode === "picker"
-                              ? "bg-white text-slate-900 shadow-2xs"
-                              : "text-slate-600 hover:text-slate-900"
-                          }`}
-                        >
-                          Tìm & chọn trực tiếp
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setReportInputMode("url")}
-                          className={`rounded-lg px-3 py-1 transition cursor-pointer ${
-                            reportInputMode === "url"
-                              ? "bg-white text-slate-900 shadow-2xs"
-                              : "text-slate-600 hover:text-slate-900"
-                          }`}
-                        >
-                          Dán đường dẫn (Link)
-                        </button>
-                      </div>
-                    </div>
-
-                    {reportInputMode === "url" ? (
-                      <div className="space-y-1.5">
-                        <input
-                          type="text"
-                          value={reportUrlInput}
-                          onChange={(e) => setReportUrlInput(e.target.value)}
-                          placeholder={
-                            reportTargetType === "STORY"
-                              ? "Dán link truyện, ví dụ: https://.../truyen/ten-tac-pham"
-                              : reportTargetType === "CHAPTER"
-                                ? "Dán link chương, ví dụ: https://.../truyen/ten-tac-pham/chuong/1"
-                                : reportTargetType === "FORUM_POST"
-                                  ? "Dán link bài viết diễn đàn, ví dụ: https://.../dien-dan/tieu-de-bai-viet"
-                                  : "Dán link bình luận hoặc chuyển sang 'Tìm & chọn trực tiếp' bên cạnh"
-                          }
-                          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:border-rose-500 focus:outline-none"
-                        />
-                        <p className="text-[11px] text-slate-500">
-                          Chỉ cần sao chép đường dẫn trên thanh địa chỉ trình duyệt và dán vào đây, hệ thống sẽ tự nhận diện nội dung.
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="space-y-3.5">
-                        {/* NẾU LÀ BÌNH LUẬN -> CHỌN NGUỒN TRUYỆN HAY DIỄN ĐÀN */}
-                        {reportTargetType === "COMMENT" && (
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold text-slate-600">
-                              Bình luận nằm tại:
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setCommentScope("STORY");
-                                setPickedComment(null);
-                              }}
-                              className={`rounded-xl px-3 py-1.5 text-xs font-bold border transition cursor-pointer ${
-                                commentScope === "STORY"
-                                  ? "border-rose-400 bg-rose-50 text-rose-800"
-                                  : "border-slate-200 bg-white text-slate-600"
-                              }`}
-                            >
-                              Tác phẩm truyện
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setCommentScope("FORUM");
-                                setPickedComment(null);
-                              }}
-                              className={`rounded-xl px-3 py-1.5 text-xs font-bold border transition cursor-pointer ${
-                                commentScope === "FORUM"
-                                  ? "border-rose-400 bg-rose-50 text-rose-800"
-                                  : "border-slate-200 bg-white text-slate-600"
-                              }`}
-                            >
-                              Bài viết diễn đàn
-                            </button>
-                          </div>
-                        )}
-
-                        {/* STORY PICKER (Dùng cho STORY, CHAPTER, hoặc COMMENT trong STORY) */}
-                        {(reportTargetType === "STORY" ||
-                          reportTargetType === "CHAPTER" ||
-                          (reportTargetType === "COMMENT" &&
-                            commentScope === "STORY")) && (
-                          <div className="space-y-2">
-                            {pickedStory ? (
+function supportStoryPicker(view: ReturnType<typeof useSupportCenterViewState>) {
+const { pickedStory, setPickedStory, setPickedChapterId, setPickedComment, storySearchQuery, setStorySearchQuery, storyPickerQuery } = view;
+return (pickedStory ? (
                               <div className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-white p-3 shadow-2xs">
                                 <div className="flex items-center gap-3 min-w-0">
                                   {pickedStory.coverUrl ? (
@@ -1604,17 +1412,12 @@ export function SupportCenterView() {
                                   )}
                                 </div>
                               </div>
-                            )}
-                          </div>
-                        )}
+                            ));
+}
 
-                        {/* CHAPTER SELECTOR (Sau khi đã chọn truyện) */}
-                        {reportTargetType === "CHAPTER" && pickedStory && (
-                          <div className="space-y-1.5">
-                            <label className="block text-xs font-semibold text-slate-700">
-                              Chọn chương cần báo cáo trong truyện &quot;{pickedStory.title}&quot;
-                            </label>
-                            {chaptersPickerQuery.isPending ? (
+function supportChapterPicker(view: ReturnType<typeof useSupportCenterViewState>) {
+const { chaptersPickerQuery, pickedChapterId, setPickedChapterId } = view;
+return (chaptersPickerQuery.isPending ? (
                               <div className="text-xs text-slate-400 py-2">
                                 Đang tải danh sách chương...
                               </div>
@@ -1642,16 +1445,12 @@ export function SupportCenterView() {
                                   )
                                 )}
                               </select>
-                            )}
-                          </div>
-                        )}
+                            ));
+}
 
-                        {/* FORUM POST PICKER */}
-                        {(reportTargetType === "FORUM_POST" ||
-                          (reportTargetType === "COMMENT" &&
-                            commentScope === "FORUM")) && (
-                          <div className="space-y-2">
-                            {pickedForumPost ? (
+function supportForumPicker(view: ReturnType<typeof useSupportCenterViewState>) {
+const { pickedForumPost, setPickedForumPost, setPickedComment, forumSearchQuery, setForumSearchQuery, forumPickerQuery, filteredForumOptions } = view;
+return (pickedForumPost ? (
                               <div className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-white p-3.5 shadow-2xs">
                                 <div className="min-w-0">
                                   <div className="text-[11px] font-bold uppercase text-rose-600">
@@ -1731,19 +1530,12 @@ export function SupportCenterView() {
                                   )}
                                 </div>
                               </div>
-                            )}
-                          </div>
-                        )}
+                            ));
+}
 
-                        {/* COMMENT SELECTOR (Sau khi đã chọn Truyện hoặc Bài viết diễn đàn) */}
-                        {reportTargetType === "COMMENT" &&
-                          ((commentScope === "STORY" && pickedStory) ||
-                            (commentScope === "FORUM" && pickedForumPost)) && (
-                            <div className="space-y-2">
-                              <label className="block text-xs font-semibold text-slate-700">
-                                Chọn bình luận vi phạm bên dưới:
-                              </label>
-                              {pickedComment ? (
+function supportCommentPicker(view: ReturnType<typeof useSupportCenterViewState>) {
+const { pickedComment, setPickedComment, commentsPickerQuery } = view;
+return (pickedComment ? (
                                 <div className="flex items-start justify-between gap-3 rounded-2xl border border-rose-300 bg-rose-50/50 p-3.5">
                                   <div className="min-w-0">
                                     <div className="text-[11px] font-bold text-rose-700">
@@ -1801,11 +1593,232 @@ export function SupportCenterView() {
                                     }
                                   )}
                                 </div>
-                              )}
+                              ));
+}
+
+function supportCommentSource(view: ReturnType<typeof useSupportCenterViewState>) {
+const { reportTargetType, commentScope, setCommentScope, setPickedComment } = view;
+return (reportTargetType === "COMMENT" && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-semibold text-slate-600">
+                              Bình luận nằm tại:
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCommentScope("STORY");
+                                setPickedComment(null);
+                              }}
+                              className={`rounded-xl px-3 py-1.5 text-xs font-bold border transition cursor-pointer ${
+                                commentScope === "STORY"
+                                  ? "border-rose-400 bg-rose-50 text-rose-800"
+                                  : "border-slate-200 bg-white text-slate-600"
+                              }`}
+                            >
+                              Tác phẩm truyện
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setCommentScope("FORUM");
+                                setPickedComment(null);
+                              }}
+                              className={`rounded-xl px-3 py-1.5 text-xs font-bold border transition cursor-pointer ${
+                                commentScope === "FORUM"
+                                  ? "border-rose-400 bg-rose-50 text-rose-800"
+                                  : "border-slate-200 bg-white text-slate-600"
+                              }`}
+                            >
+                              Bài viết diễn đàn
+                            </button>
+                          </div>
+                        ));
+}
+
+function supportReportInput(view: ReturnType<typeof useSupportCenterViewState>) {
+const { reportInputMode, reportUrlInput, setReportUrlInput, reportTargetType, commentScope, pickedStory, pickedForumPost } = view;
+return (reportInputMode === "url" ? (
+                      <div className="space-y-1.5">
+                        <input
+                          type="text"
+                          value={reportUrlInput}
+                          onChange={(e) => setReportUrlInput(e.target.value)}
+                          placeholder={
+                            reportTargetType === "STORY"
+                              ? "Dán link truyện, ví dụ: https://.../truyen/ten-tac-pham"
+                              : reportTargetType === "CHAPTER"
+                                ? "Dán link chương, ví dụ: https://.../truyen/ten-tac-pham/chuong/1"
+                                : reportTargetType === "FORUM_POST"
+                                  ? "Dán link bài viết diễn đàn, ví dụ: https://.../dien-dan/tieu-de-bai-viet"
+                                  : "Dán link bình luận hoặc chuyển sang 'Tìm & chọn trực tiếp' bên cạnh"
+                          }
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:border-rose-500 focus:outline-none"
+                        />
+                        <p className="text-[11px] text-slate-500">
+                          Chỉ cần sao chép đường dẫn trên thanh địa chỉ trình duyệt và dán vào đây, hệ thống sẽ tự nhận diện nội dung.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-3.5">
+                        {/* NẾU LÀ BÌNH LUẬN -> CHỌN NGUỒN TRUYỆN HAY DIỄN ĐÀN */}
+                        {supportCommentSource(view)}
+
+                        {/* STORY PICKER (Dùng cho STORY, CHAPTER, hoặc COMMENT trong STORY) */}
+                        {(reportTargetType === "STORY" ||
+                          reportTargetType === "CHAPTER" ||
+                          (reportTargetType === "COMMENT" &&
+                            commentScope === "STORY")) && (
+                          <div className="space-y-2">
+                            {supportStoryPicker(view)}
+                          </div>
+                        )}
+
+                        {/* CHAPTER SELECTOR (Sau khi đã chọn truyện) */}
+                        {reportTargetType === "CHAPTER" && pickedStory && (
+                          <div className="space-y-1.5">
+                            <label className="block text-xs font-semibold text-slate-700">
+                              Chọn chương cần báo cáo trong truyện &quot;{pickedStory.title}&quot;
+                            </label>
+                            {supportChapterPicker(view)}
+                          </div>
+                        )}
+
+                        {/* FORUM POST PICKER */}
+                        {(reportTargetType === "FORUM_POST" ||
+                          (reportTargetType === "COMMENT" &&
+                            commentScope === "FORUM")) && (
+                          <div className="space-y-2">
+                            {supportForumPicker(view)}
+                          </div>
+                        )}
+
+                        {/* COMMENT SELECTOR (Sau khi đã chọn Truyện hoặc Bài viết diễn đàn) */}
+                        {reportTargetType === "COMMENT" &&
+                          ((commentScope === "STORY" && pickedStory) ||
+                            (commentScope === "FORUM" && pickedForumPost)) && (
+                            <div className="space-y-2">
+                              <label className="block text-xs font-semibold text-slate-700">
+                                Chọn bình luận vi phạm bên dưới:
+                              </label>
+                              {supportCommentPicker(view)}
                             </div>
                           )}
                       </div>
-                    )}
+                    ));
+}
+
+function supportReportTab(view: ReturnType<typeof useSupportCenterViewState>) {
+const { activeTab, isAuthenticated, handleReportSubmit, reportTargetType, setReportTargetType, setReportInputMode, reportInputMode, reportViolationId, setReportViolationId, reportReasonText, setReportReasonText, submitReport } = view;
+return (activeTab === "report" && (
+          <div className="grid items-start gap-8 lg:grid-cols-12">
+            {/* Left 8 cols: Intuitive Visual Report Form */}
+            <div className="lg:col-span-8 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs space-y-6">
+              <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </div>
+                <div>
+                  <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                    Báo cáo nội dung vi phạm tiêu chuẩn cộng đồng
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Tìm chọn trực tiếp tác phẩm, chương truyện, bài viết diễn đàn hoặc dán liên kết trang web
+                  </p>
+                </div>
+              </div>
+
+              {!isAuthenticated ? (
+                <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center space-y-3">
+                  <p className="text-sm font-semibold text-amber-900">
+                    Vui lòng đăng nhập tài khoản để gửi báo cáo vi phạm tới bộ phận kiểm duyệt StoryVN.
+                  </p>
+                  <Link
+                    href="/dang-nhap?returnUrl=/ho-tro?tab=report"
+                    className="inline-block rounded-xl bg-sky-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-sky-700 transition"
+                  >
+                    Đăng nhập ngay
+                  </Link>
+                </div>
+              ) : (
+                <form onSubmit={handleReportSubmit} className="space-y-6">
+                  {/* BƯỚC 1: CHỌN LOẠI NỘI DUNG */}
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
+                      1. Chọn loại nội dung vi phạm
+                    </label>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {(
+                        [
+                          { type: "STORY", label: "Tác phẩm truyện", sub: "Đạo văn, 18+, rác" },
+                          { type: "CHAPTER", label: "Chương truyện", sub: "Chương lỗi, lừa Xu" },
+                          { type: "FORUM_POST", label: "Bài viết diễn đàn", sub: "Spam, gây war" },
+                          { type: "COMMENT", label: "Bình luận", sub: "Xúc phạm, spoiler" },
+                        ] as { type: ReportTargetType; label: string; sub: string }[]
+                      ).map((item) => {
+                        const active = reportTargetType === item.type;
+                        return (
+                          <button
+                            key={item.type}
+                            type="button"
+                            onClick={() => setReportTargetType(item.type)}
+                            className={`rounded-2xl border p-3 text-left transition cursor-pointer ${
+                              active
+                                ? "border-rose-500 bg-rose-50/80 ring-1 ring-rose-400 shadow-2xs"
+                                : "border-slate-200 bg-white hover:bg-slate-50"
+                            }`}
+                          >
+                            <div
+                              className={`text-xs sm:text-sm font-bold ${
+                                active ? "text-rose-800" : "text-slate-800"
+                              }`}
+                            >
+                              {item.label}
+                            </div>
+                            <div className="text-[11px] text-slate-500 mt-0.5">
+                              {item.sub}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* BƯỚC 2: TÌM CHỌN NỘI DUNG HOẶC DÁN LINK (KHÔNG CÓ BẤT KỲ MÃ ID NÀO) */}
+                  <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 sm:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                        2. Xác định nội dung cần báo cáo
+                      </label>
+
+                      <div className="inline-flex rounded-xl bg-slate-200/80 p-1 text-xs font-bold">
+                        <button
+                          type="button"
+                          onClick={() => setReportInputMode("picker")}
+                          className={`rounded-lg px-3 py-1 transition cursor-pointer ${
+                            reportInputMode === "picker"
+                              ? "bg-white text-slate-900 shadow-2xs"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          Tìm & chọn trực tiếp
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setReportInputMode("url")}
+                          className={`rounded-lg px-3 py-1 transition cursor-pointer ${
+                            reportInputMode === "url"
+                              ? "bg-white text-slate-900 shadow-2xs"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          Dán đường dẫn (Link)
+                        </button>
+                      </div>
+                    </div>
+
+                    {supportReportInput(view)}
                   </div>
 
                   {/* BƯỚC 3: PHÂN LOẠI VI PHẠM */}
@@ -1942,7 +1955,90 @@ export function SupportCenterView() {
               </div>
             </aside>
           </div>
-        )}
+        ));
+}
+
+export function SupportCenterView() {
+ const view = useSupportCenterViewState();
+ const { activeTab, setActiveTab } = view;
+ return (
+    <div className="min-h-screen bg-slate-50/60 py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-8">
+        {/* Hero Banner */}
+        <header className="relative overflow-hidden rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-900 via-slate-900 to-indigo-950 px-6 py-9 sm:px-10 sm:py-12 text-white shadow-lg">
+          <div
+            aria-hidden="true"
+            className="absolute -right-16 -top-20 h-72 w-72 rounded-full bg-sky-500/20 blur-3xl pointer-events-none"
+          />
+          <div className="relative max-w-2xl space-y-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/20 border border-sky-400/30 px-3 py-1 text-xs font-bold uppercase tracking-wider text-sky-300">
+              Trung tâm Hỗ trợ & An toàn StoryVN
+            </span>
+            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+              Chúng tôi có thể giúp gì cho bạn?
+            </h1>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+              Gửi phiếu hỗ trợ nhận giải đáp trực tiếp qua Email, theo dõi tiến độ xử lý hoặc báo cáo nhanh các nội dung vi phạm tiêu chuẩn cộng đồng.
+            </p>
+          </div>
+
+          {/* Main Switch Tabs */}
+          <div className="relative mt-7 inline-flex flex-wrap gap-2 rounded-2xl bg-white/10 p-1.5 backdrop-blur-md border border-white/15">
+            <button
+              type="button"
+              onClick={() => setActiveTab("help")}
+              className={`flex items-center gap-2 rounded-xl px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
+                activeTab === "help"
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-200 hover:bg-white/10"
+              }`}
+            >
+              <svg className="h-4 w-4 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Trợ giúp & Gửi yêu cầu</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("inbox")}
+              className={`flex items-center gap-2 rounded-xl px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
+                activeTab === "inbox"
+                  ? "bg-sky-500 text-white shadow-sm"
+                  : "text-slate-200 hover:bg-white/10"
+              }`}
+            >
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span>Hộp thư phản hồi & Email</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("report")}
+              className={`flex items-center gap-2 rounded-xl px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
+                activeTab === "report"
+                  ? "bg-rose-600 text-white shadow-sm"
+                  : "text-slate-200 hover:bg-white/10"
+              }`}
+            >
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <span>Tố cáo vi phạm</span>
+            </button>
+          </div>
+        </header>
+
+        {/* ================= TAB 1: TRỢ GIÚP & GỬI YÊU CẦU ================= */}
+        {supportHelpTab(view)}
+
+        {/* ================= TAB 2: HỘP THƯ PHẢN HỒI & EMAIL NGƯỜI DÙNG ================= */}
+        {supportInboxTab(view)}
+
+        {/* ================= TAB 3: TỐ CÁO VI PHẠM (TRỰC QUAN, KHÔNG NHẬP MÃ ID) ================= */}
+        {supportReportTab(view)}
       </div>
     </div>
   );
