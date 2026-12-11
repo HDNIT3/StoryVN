@@ -10,6 +10,52 @@ interface RevisionDetailViewerProps {
   onWithdraw?: (revision: ChapterRevisionItem) => void;
 }
 
+function RevisionMetadata({ revision }: { revision: ChapterRevisionItem }) {
+  return (
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3.5 pt-3 border-t border-zinc-200 text-xs">
+          <div>
+            <span className="text-zinc-400 block text-[11px]">Trạng thái:</span>
+            <span className="font-semibold text-zinc-800">
+              {revision.status === "APPROVED"
+                ? "Đã duyệt"
+                : revision.status === "PENDING_REVIEW"
+                ? "Chờ duyệt"
+                : revision.status === "REJECTED"
+                ? "Bị từ chối"
+                : "Bản nháp"}
+            </span>
+          </div>
+
+          <div>
+            <span className="text-zinc-400 block text-[11px]">Cấu hình xu:</span>
+            <span className="font-semibold text-zinc-800">
+              {revision.isFree ? "Miễn phí" : `${revision.coinPrice} xu`}
+            </span>
+          </div>
+
+          <div>
+            <span className="text-zinc-400 block text-[11px]">Ngày tạo:</span>
+            <span className="font-semibold text-zinc-800">
+              {revision.createdAt
+                ? new Date(revision.createdAt).toLocaleDateString("vi-VN")
+                : "—"}
+            </span>
+          </div>
+
+          <div>
+            <span className="text-zinc-400 block text-[11px]">Người kiểm duyệt:</span>
+            <span className="font-semibold text-zinc-800">
+              {revision.reviewerId && typeof revision.reviewerId === "object"
+                ? revision.reviewerId.displayName
+                : "—"}
+            </span>
+          </div>
+        </div>
+
+  );
+}
+
 export function RevisionDetailViewer({
   selectedRevision,
   isMutating = false,
@@ -120,46 +166,7 @@ export function RevisionDetailViewer({
           </div>
         </div>
 
-        {/* Metadata Chips */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3.5 pt-3 border-t border-zinc-200 text-xs">
-          <div>
-            <span className="text-zinc-400 block text-[11px]">Trạng thái:</span>
-            <span className="font-semibold text-zinc-800">
-              {selectedRevision.status === "APPROVED"
-                ? "Đã duyệt"
-                : selectedRevision.status === "PENDING_REVIEW"
-                ? "Chờ duyệt"
-                : selectedRevision.status === "REJECTED"
-                ? "Bị từ chối"
-                : "Bản nháp"}
-            </span>
-          </div>
-
-          <div>
-            <span className="text-zinc-400 block text-[11px]">Cấu hình xu:</span>
-            <span className="font-semibold text-zinc-800">
-              {selectedRevision.isFree ? "Miễn phí" : `${selectedRevision.coinPrice} xu`}
-            </span>
-          </div>
-
-          <div>
-            <span className="text-zinc-400 block text-[11px]">Ngày tạo:</span>
-            <span className="font-semibold text-zinc-800">
-              {selectedRevision.createdAt
-                ? new Date(selectedRevision.createdAt).toLocaleDateString("vi-VN")
-                : "—"}
-            </span>
-          </div>
-
-          <div>
-            <span className="text-zinc-400 block text-[11px]">Người kiểm duyệt:</span>
-            <span className="font-semibold text-zinc-800">
-              {selectedRevision.reviewerId && typeof selectedRevision.reviewerId === "object"
-                ? selectedRevision.reviewerId.displayName
-                : "—"}
-            </span>
-          </div>
-        </div>
+        <RevisionMetadata revision={selectedRevision} />
 
         {/* Rejection Note */}
         {selectedRevision.rejectReason && selectedRevision.status === "REJECTED" && (

@@ -14,7 +14,7 @@ import {
 } from '../../../common/dto/pagination.dto.js';
 import { ErrorCode } from '../../../common/enums/error-code.enum.js';
 import { RevisionStatus } from '../../../common/enums/revision-status.enum.js';
-import { countWords } from '../../../common/utils/text.util.js';
+import { countChapterWords as countWords } from '../chapter-writing.js';
 import {
   getActiveRevision,
   getLatestRevisionWithStatus,
@@ -33,7 +33,7 @@ import {
 import { AdminChapterModerationReasonDto } from '../dto/admin-chapter-moderation-reason.dto.js';
 import { AdminQueryChaptersDto } from '../dto/admin-query-chapters.dto.js';
 import { AdminRejectChapterDto } from '../dto/admin-reject-chapter.dto.js';
-import { ChapterReleaseService } from './chapter-release.service.js';
+import { ChapterReleaseService, updateStoryChapterStats } from './chapter-release.service.js';
 
 @Injectable()
 export class AdminChaptersService {
@@ -84,77 +84,14 @@ export class AdminChaptersService {
 
   /**
    * Helper cập nhật thống kê hiển thị cho độc giả trong Story:
-   * - stats.chapterCount: số chương PUBLISHED mà scheduledAt <= now hoặc null.
+   * - stats.chapterCount: số chương PUBLISHED đã được duyệt.
    * - stats.wordCount: tổng số từ của các chương đang hiển thị cho độc giả.
    * Đồng thời điền wordCount cho các chương cũ chưa từng được tính.
    */
   private async updateStoryStats(
     storyId: Types.ObjectId,
   ): Promise<{ chapterCount: number; wordCount: number }> {
-    const now = new Date();
-    // Tìm chương đầu tiên chưa được phát hành tới độc giả (để đảm bảo không đếm nhảy cóc)
-    const firstUnreleased = await this.chapterModel
-      .findOne({
-        storyId,
-        $or: [
-          { status: { $ne: ChapterStatus.PUBLISHED } },
-          { scheduledAt: { $gt: now } },
-        ],
-      })
-      .sort({ chapterNumber: 1 })
-      .lean();
-
-    const countFilter: any = {
-      storyId,
-      status: ChapterStatus.PUBLISHED,
-      $or: [
-        { scheduledAt: null },
-        { scheduledAt: { $lte: now } },
-      ],
-    };
-
-    if (firstUnreleased) {
-      countFilter.chapterNumber = { $lt: firstUnreleased.chapterNumber };
-    }
-
-    const chapters = await this.chapterModel
-      .find(countFilter)
-      .select('wordCount content')
-      .lean();
-
-    let wordCount = 0;
-    const needUpdate: any[] = [];
-
-    for (const chapter of chapters as any[]) {
-      let chapterWordCount = chapter.wordCount;
-      // Chương cũ (trước khi có trường wordCount) được tính bù tại đây
-      if (typeof chapterWordCount !== 'number') {
-        chapterWordCount = countWords(chapter.content);
-        needUpdate.push({
-          updateOne: {
-            filter: { _id: chapter._id },
-            update: { $set: { wordCount: chapterWordCount } },
-          },
-        });
-      }
-      wordCount += chapterWordCount;
-    }
-
-    if (needUpdate.length > 0) {
-      await this.chapterModel.bulkWrite(needUpdate);
-    }
-
-    const totalChapters = chapters.length;
-
-    await this.storyModel.updateOne(
-      { _id: storyId },
-      {
-        'stats.chapterCount': totalChapters,
-        'stats.wordCount': wordCount,
-      },
-    );
-
-    return { chapterCount: totalChapters, wordCount };
+    return updateStoryChapterStats(this.chapterModel, this.storyModel, storyId);
   }
 
   private mapChapterRevision(revision: any, chapter: any): any {
@@ -416,7 +353,7 @@ export class AdminChaptersService {
         !chapter.isFree && Boolean(chapter.requirePreviousChapter);
       chapter.status = ChapterStatus.PUBLISHED;
       chapter.rejectReason = null;
-      chapter.scheduledAt = chapter.scheduledAt || new Date();
+
 
       pendingRevision.status = RevisionStatus.APPROVED;
       pendingRevision.rejectReason = null;
@@ -488,7 +425,7 @@ export class AdminChaptersService {
     const now = new Date();
     chapter.status = ChapterStatus.PUBLISHED;
     chapter.rejectReason = null;
-    chapter.scheduledAt = chapter.scheduledAt || now;
+
     chapter.wordCount = countWords(chapter.content);
     if (!chapter.followerNotifiedAt) {
       chapter.notifyFollowersPending = true;
@@ -667,7 +604,7 @@ export class AdminChaptersService {
 
     const reason = dto?.reason?.trim() || null;
     chapter.status = ChapterStatus.DRAFT;
-    chapter.scheduledAt = null;
+
     chapter.notifyFollowersPending = false;
     if (reason) {
       chapter.rejectReason = reason;

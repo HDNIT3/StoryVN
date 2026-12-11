@@ -79,6 +79,14 @@ export class ChaptersController {
     };
   }
 
+  @Roles(UserRole.AUTHOR, UserRole.ADMIN)
+  @Post('bulk-withdraw')
+  @HttpCode(HttpStatus.OK)
+  async bulkWithdraw(@CurrentUser() user: any, @Body() dto: BulkSubmitChaptersDto) {
+    const result = await this.chaptersService.bulkWithdrawChapters(user._id, dto.chapterIds, user.role);
+    return { success: true, message: result.message, data: result };
+  }
+
   @ApiOperation({
     summary: 'Lấy danh sách chương của tác phẩm - UC-16',
     description: 'Lấy danh sách chương theo truyện (hỗ trợ lọc trạng thái, sắp xếp thứ tự)',

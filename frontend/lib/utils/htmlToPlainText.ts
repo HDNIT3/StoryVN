@@ -30,9 +30,11 @@ export function decodeEntities(input: string): string {
   }
 
   return text
-    .replace(/&#(\d+);/g, (_, code: string) => String.fromCharCode(Number(code)))
+    .replace(/&#(\d+);/g, (_, code: string) =>
+      String.fromCharCode(Number(code)),
+    )
     .replace(/&#x([0-9a-f]+);/gi, (_, code: string) =>
-      String.fromCharCode(parseInt(code, 16))
+      String.fromCharCode(parseInt(code, 16)),
     );
 }
 
@@ -66,11 +68,11 @@ export function htmlToPlainText(content?: string | null): string {
     .replace(/<\s*br\s*\/?>/gi, "\n")
     .replace(
       /<\s*\/\s*(p|div|h[1-6]|blockquote|li|tr|section|article)\s*>/gi,
-      "\n\n"
+      "\n\n",
     )
     .replace(
       /<\s*(p|div|h[1-6]|blockquote|li|tr|section|article)[^>]*>/gi,
-      "\n"
+      "\n",
     )
     .replace(/<[^>]*>/g, " ");
 
@@ -102,9 +104,74 @@ export interface ChapterBlock {
  */
 function sanitizeSegmentHtml(rawHtml: string): string {
   return rawHtml
-    .replace(/<\s*(?:script|style|iframe|form|button|input)[^>]*>[\s\S]*?<\s*\/\s*(?:script|style|iframe|form|button|input)\s*>/gi, "")
+    .replace(
+      /<\s*(?:script|style|iframe|form|button|input)[^>]*>[\s\S]*?<\s*\/\s*(?:script|style|iframe|form|button|input)\s*>/gi,
+      "",
+    )
     .replace(/<(?!\/?(?:b|strong|i|em|u|s|strike|span|a|br)\b)[^>]*>/gi, "")
     .trim();
+}
+
+type ContentSegment = { html: string; text: string };
+
+function htmlChapterSegments(cleanSource: string): ContentSegment[] {
+  const rawSegments: ContentSegment[] = [];
+  // 1. Chuẩn hoá các dạng ngắt đoạn trong HTML:
+  // - Hai hoặc nhiều thẻ <br> liên tiếp (kể cả có &nbsp; hoặc khoảng trắng) được coi là phân đoạn mới.
+  // - Các thẻ kết thúc khối </p>, </div>, </blockquote>, </li>, </h1-6> được coi là ranh giới phân đoạn.
+  const normalizedHtml = cleanSource
+    .replace(/<hr\b[^>]*>/gi, "<p>***</p>")
+    .replace(/(?:<\s*br\s*\/?>[\s\u00a0]*){2,}/gi, "<!--__SPLIT__-->")
+    .replace(
+      /<\s*\/\s*(p|div|h[1-6]|blockquote|li|section|article)\s*>/gi,
+      "<!--__SPLIT__-->",
+    )
+    .replace(/<\s*(p|div|h[1-6]|blockquote|li|section|article)[^>]*>/gi, "")
+    .replace(/<\s*p\s*>\s*<\s*\/\s*p\s*>/gi, "");
+
+  const parts = normalizedHtml.split("<!--__SPLIT__-->");
+
+  for (const part of parts) {
+    const trimmedPart = part.trim();
+    if (!trimmedPart) continue;
+
+    // Nếu bên trong đoạn vẫn còn chứa nhiều dòng \n\n (do plain text lồng trong thẻ)
+    const subParts = trimmedPart.split(/\n\s*\n+/);
+    for (const sub of subParts) {
+      const textContent = normalizeWhitespace(
+        decodeEntities(sub.replace(/<[^>]*>/g, " ")),
+      );
+      if (!textContent) continue;
+
+      const safeHtml = sanitizeSegmentHtml(sub);
+      rawSegments.push({
+        html: safeHtml || escapeHtml(textContent),
+        text: textContent,
+      });
+    }
+  }
+  return rawSegments;
+}
+
+function plainChapterSegments(cleanSource: string): ContentSegment[] {
+  const rawSegments: ContentSegment[] = [];
+  // Văn bản thuần:
+  // Kiểm tra xem văn bản có phân đoạn bằng \n\n không.
+  // Nếu có \n\n thì tách bằng \n\n+. Nếu không có \n\n (chỉ có \n đơn lẻ) thì tách theo \n+.
+  const hasDoubleNewlines = /\n\s*\n/.test(cleanSource);
+  const splitRegex = hasDoubleNewlines ? /\n\s*\n+/ : /\n+/;
+  const lines = cleanSource.split(splitRegex);
+
+  for (const line of lines) {
+    const textContent = normalizeWhitespace(line);
+    if (!textContent) continue;
+
+    rawSegments.push({
+      html: escapeHtml(textContent),
+      text: textContent,
+    });
+  }
+  return rawSegments;
 }
 
 /**
@@ -122,57 +189,9 @@ export function parseChapterBlocks(content?: string | null): ChapterBlock[] {
 
   const hasHtml = looksLikeHtml(cleanSource);
 
-  const rawSegments: { html: string; text: string }[] = [];
-
-  if (hasHtml) {
-    // 1. Chuẩn hoá các dạng ngắt đoạn trong HTML:
-    // - Hai hoặc nhiều thẻ <br> liên tiếp (kể cả có &nbsp; hoặc khoảng trắng) được coi là phân đoạn mới.
-    // - Các thẻ kết thúc khối </p>, </div>, </blockquote>, </li>, </h1-6> được coi là ranh giới phân đoạn.
-    const normalizedHtml = cleanSource
-      .replace(/(?:<\s*br\s*\/?>[\s\u00a0]*){2,}/gi, "<!--__SPLIT__-->")
-      .replace(/<\s*\/\s*(p|div|h[1-6]|blockquote|li|section|article)\s*>/gi, "<!--__SPLIT__-->")
-      .replace(/<\s*(p|div|h[1-6]|blockquote|li|section|article)[^>]*>/gi, "")
-      .replace(/<\s*p\s*>\s*<\s*\/\s*p\s*>/gi, "");
-
-    const parts = normalizedHtml.split("<!--__SPLIT__-->");
-
-    for (const part of parts) {
-      const trimmedPart = part.trim();
-      if (!trimmedPart) continue;
-
-      // Nếu bên trong đoạn vẫn còn chứa nhiều dòng \n\n (do plain text lồng trong thẻ)
-      const subParts = trimmedPart.split(/\n\s*\n+/);
-      for (const sub of subParts) {
-        const textContent = normalizeWhitespace(
-          decodeEntities(sub.replace(/<[^>]*>/g, " "))
-        );
-        if (!textContent) continue;
-
-        const safeHtml = sanitizeSegmentHtml(sub);
-        rawSegments.push({
-          html: safeHtml || escapeHtml(textContent),
-          text: textContent,
-        });
-      }
-    }
-  } else {
-    // Văn bản thuần:
-    // Kiểm tra xem văn bản có phân đoạn bằng \n\n không.
-    // Nếu có \n\n thì tách bằng \n\n+. Nếu không có \n\n (chỉ có \n đơn lẻ) thì tách theo \n+.
-    const hasDoubleNewlines = /\n\s*\n/.test(cleanSource);
-    const splitRegex = hasDoubleNewlines ? /\n\s*\n+/ : /\n+/;
-    const lines = cleanSource.split(splitRegex);
-
-    for (const line of lines) {
-      const textContent = normalizeWhitespace(line);
-      if (!textContent) continue;
-
-      rawSegments.push({
-        html: escapeHtml(textContent),
-        text: textContent,
-      });
-    }
-  }
+  const rawSegments = hasHtml
+    ? htmlChapterSegments(cleanSource)
+    : plainChapterSegments(cleanSource);
 
   // Đánh chỉ số thứ tự 0, 1, 2, ...
   return rawSegments.map((seg, idx) => ({

@@ -1,0 +1,1258 @@
+{
+  "overviewAll": {
+    "range": {
+      "mode": "all",
+      "startDate": null,
+      "endDate": null,
+      "dayCount": null,
+      "timeZone": "Asia/Ho_Chi_Minh"
+    },
+    "metadata": {
+      "cohort": "createdAt",
+      "status": "current",
+      "snapshotFields": [
+        "kpi.stories.totalFollows",
+        "topStories.likes",
+        "topStories.chapterCount",
+        "topStories.ratingAverage",
+        "topStories.ratingCount"
+      ],
+      "legacyPeriodFields": "allTime; previous period and growth are not applicable (0)"
+    },
+    "kpi": {
+      "revenue": {
+        "total": 10000,
+        "today": 10000,
+        "thisMonth": 10000,
+        "lastMonth": 0,
+        "growthRate": 0,
+        "totalTransactions": 1,
+        "todayTransactions": 1,
+        "coins": {
+          "base": 100,
+          "bonus": 10,
+          "total": 110
+        }
+      },
+      "users": {
+        "total": 3,
+        "active": 2,
+        "banned": 1,
+        "roles": {
+          "user": 2,
+          "author": 1,
+          "manager": 0,
+          "admin": 0
+        },
+        "newToday": 3,
+        "newYesterday": 0,
+        "growthToday": 0,
+        "new7Days": 3
+      },
+      "stories": {
+        "total": 3,
+        "published": 1,
+        "pending": 1,
+        "rejected": 0,
+        "draft": 1,
+        "totalViews": 35,
+        "totalFollows": 4
+      },
+      "chapters": {
+        "total": 3,
+        "published": 1,
+        "pending": 1,
+        "rejected": 0,
+        "draft": 1
+      },
+      "pendingSummary": {
+        "stories": 1,
+        "chapters": 1,
+        "authorRequests": 2,
+        "totalPending": 4
+      },
+      "engagement": {
+        "totalComments": 1,
+        "visibleComments": 1,
+        "hiddenComments": 0,
+        "deletedComments": 0,
+        "totalRatings": 2,
+        "averageRating": 3,
+        "ratingDistribution": {
+          "1": 1,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 1
+        }
+      },
+      "transactionsBreakdown": {
+        "SUCCESS": 1,
+        "PENDING": 0,
+        "FAILED": 1
+      }
+    },
+    "charts": {
+      "timeline": [
+        {
+          "date": "2026-12-05",
+          "label": "2026-12-05",
+          "revenue": 0,
+          "coins": 0,
+          "transactions": 0,
+          "newUsers": 1,
+          "views": 0
+        },
+        {
+          "date": "2026-12-06",
+          "label": "2026-12-06",
+          "revenue": 0,
+          "coins": 0,
+          "transactions": 0,
+          "newUsers": 0,
+          "views": 0
+        },
+        {
+          "date": "2026-12-07",
+          "label": "2026-12-07",
+          "revenue": 0,
+          "coins": 0,
+          "transactions": 0,
+          "newUsers": 0,
+          "views": 0
+        },
+        {
+          "date": "2026-12-08",
+          "label": "2026-12-08",
+          "revenue": 10000,
+          "coins": 110,
+          "transactions": 1,
+          "newUsers": 1,
+          "views": 10
+        },
+        {
+          "date": "2026-12-09",
+          "label": "2026-12-09",
+          "revenue": 0,
+          "coins": 0,
+          "transactions": 0,
+          "newUsers": 1,
+          "views": 0
+        },
+        {
+          "date": "2026-12-10",
+          "label": "2026-12-10",
+          "revenue": 0,
+          "coins": 0,
+          "transactions": 0,
+          "newUsers": 0,
+          "views": 25
+        }
+      ],
+      "categories": [
+        {
+          "id": "000000000000000000000007",
+          "name": "QA Genre",
+          "count": 3,
+          "percentage": 75
+        },
+        {
+          "id": "000000000000000000000008",
+          "name": "Khác",
+          "count": 1,
+          "percentage": 25
+        }
+      ],
+      "ratings": {
+        "1": 1,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 1
+      }
+    },
+    "topStories": [
+      {
+        "_id": "00000000000000000000000a",
+        "title": "QA Published",
+        "slug": "qa-published",
+        "coverImage": null,
+        "authorName": "QA Author",
+        "authorAvatar": null,
+        "views": 30,
+        "likes": 4,
+        "chapterCount": 2,
+        "ratingAverage": 4,
+        "ratingCount": 2
+      }
+    ],
+    "recentTransactions": [
+      {
+        "_id": "00000000000000000000003e",
+        "orderCode": "QA_FAILED",
+        "amount": 20000,
+        "coinAmount": 200,
+        "bonusCoin": 0,
+        "totalCoin": 200,
+        "status": "FAILED",
+        "bankCode": "VNPAY",
+        "createdAt": "2026-12-09T03:00:00.000Z",
+        "packageName": "QA Package",
+        "user": {
+          "_id": "000000000000000000000003",
+          "displayName": "QA Banned",
+          "email": "banned@example.invalid",
+          "avatarUrl": null
+        }
+      },
+      {
+        "_id": "00000000000000000000003d",
+        "orderCode": "QA_SUCCESS",
+        "amount": 10000,
+        "coinAmount": 100,
+        "bonusCoin": 10,
+        "totalCoin": 110,
+        "status": "SUCCESS",
+        "bankCode": "VNPAY",
+        "createdAt": "2026-12-08T03:00:00.000Z",
+        "packageName": "QA Package",
+        "user": {
+          "_id": "000000000000000000000002",
+          "displayName": "QA Applicant",
+          "email": "applicant@example.invalid",
+          "avatarUrl": null
+        }
+      }
+    ],
+    "urgentQueue": {
+      "stories": [
+        {
+          "_id": "00000000000000000000000b",
+          "title": "QA Pending",
+          "slug": "qa-pending",
+          "coverImage": null,
+          "authorName": "QA Applicant",
+          "createdAt": "2026-12-09T03:00:00.000Z"
+        }
+      ],
+      "chapters": [
+        {
+          "_id": "000000000000000000000016",
+          "title": "QA Pending chapter",
+          "chapterNumber": 1,
+          "storyTitle": "QA Pending",
+          "createdAt": "2026-12-10T03:00:00.000Z"
+        }
+      ],
+      "authorRequests": [
+        {
+          "_id": "000000000000000000000005",
+          "penName": "QA Old application",
+          "userName": "QA Author",
+          "userEmail": "author@example.invalid",
+          "userAvatar": null,
+          "createdAt": "2026-12-08T03:00:00.000Z"
+        },
+        {
+          "_id": "000000000000000000000006",
+          "penName": "QA Pending",
+          "userName": "QA Applicant",
+          "userEmail": "applicant@example.invalid",
+          "userAvatar": null,
+          "createdAt": "2026-12-09T03:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "overviewRange": {
+    "range": {
+      "mode": "range",
+      "startDate": "2026-12-08",
+      "endDate": "2026-12-10",
+      "dayCount": 3,
+      "timeZone": "Asia/Ho_Chi_Minh"
+    },
+    "metadata": {
+      "cohort": "createdAt",
+      "status": "current",
+      "snapshotFields": [
+        "kpi.stories.totalFollows",
+        "topStories.likes",
+        "topStories.chapterCount",
+        "topStories.ratingAverage",
+        "topStories.ratingCount"
+      ],
+      "legacyPeriodFields": "selectedRange; lastMonth and newYesterday compare previous equal-length range"
+    },
+    "kpi": {
+      "revenue": {
+        "total": 10000,
+        "today": 10000,
+        "thisMonth": 10000,
+        "lastMonth": 0,
+        "growthRate": 100,
+        "totalTransactions": 1,
+        "todayTransactions": 1,
+        "coins": {
+          "base": 100,
+          "bonus": 10,
+          "total": 110
+        }
+      },
+      "users": {
+        "total": 2,
+        "active": 1,
+        "banned": 1,
+        "roles": {
+          "user": 2,
+          "author": 0,
+          "manager": 0,
+          "admin": 0
+        },
+        "newToday": 2,
+        "newYesterday": 1,
+        "growthToday": 100,
+        "new7Days": 2
+      },
+      "stories": {
+        "total": 2,
+        "published": 0,
+        "pending": 1,
+        "rejected": 0,
+        "draft": 1,
+        "totalViews": 35,
+        "totalFollows": 4
+      },
+      "chapters": {
+        "total": 3,
+        "published": 1,
+        "pending": 1,
+        "rejected": 0,
+        "draft": 1
+      },
+      "pendingSummary": {
+        "stories": 1,
+        "chapters": 1,
+        "authorRequests": 2,
+        "totalPending": 4
+      },
+      "engagement": {
+        "totalComments": 1,
+        "visibleComments": 1,
+        "hiddenComments": 0,
+        "deletedComments": 0,
+        "totalRatings": 2,
+        "averageRating": 3,
+        "ratingDistribution": {
+          "1": 1,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 1
+        }
+      },
+      "transactionsBreakdown": {
+        "SUCCESS": 1,
+        "PENDING": 0,
+        "FAILED": 1
+      }
+    },
+    "charts": {
+      "timeline": [
+        {
+          "date": "2026-12-08",
+          "label": "08/12",
+          "revenue": 10000,
+          "coins": 110,
+          "transactions": 1,
+          "newUsers": 1,
+          "views": 10
+        },
+        {
+          "date": "2026-12-09",
+          "label": "09/12",
+          "revenue": 0,
+          "coins": 0,
+          "transactions": 0,
+          "newUsers": 1,
+          "views": 0
+        },
+        {
+          "date": "2026-12-10",
+          "label": "10/12",
+          "revenue": 0,
+          "coins": 0,
+          "transactions": 0,
+          "newUsers": 0,
+          "views": 25
+        }
+      ],
+      "categories": [
+        {
+          "id": "000000000000000000000007",
+          "name": "QA Genre",
+          "count": 2,
+          "percentage": 67
+        },
+        {
+          "id": "000000000000000000000008",
+          "name": "Khác",
+          "count": 1,
+          "percentage": 33
+        }
+      ],
+      "ratings": {
+        "1": 1,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 1
+      }
+    },
+    "topStories": [
+      {
+        "_id": "00000000000000000000000a",
+        "title": "QA Published",
+        "slug": "qa-published",
+        "coverImage": null,
+        "authorName": "QA Author",
+        "authorAvatar": null,
+        "views": 30,
+        "likes": 4,
+        "chapterCount": 2,
+        "ratingAverage": 4,
+        "ratingCount": 2
+      }
+    ],
+    "recentTransactions": [
+      {
+        "_id": "00000000000000000000003e",
+        "orderCode": "QA_FAILED",
+        "amount": 20000,
+        "coinAmount": 200,
+        "bonusCoin": 0,
+        "totalCoin": 200,
+        "status": "FAILED",
+        "bankCode": "VNPAY",
+        "createdAt": "2026-12-09T03:00:00.000Z",
+        "packageName": "QA Package",
+        "user": {
+          "_id": "000000000000000000000003",
+          "displayName": "QA Banned",
+          "email": "banned@example.invalid",
+          "avatarUrl": null
+        }
+      },
+      {
+        "_id": "00000000000000000000003d",
+        "orderCode": "QA_SUCCESS",
+        "amount": 10000,
+        "coinAmount": 100,
+        "bonusCoin": 10,
+        "totalCoin": 110,
+        "status": "SUCCESS",
+        "bankCode": "VNPAY",
+        "createdAt": "2026-12-08T03:00:00.000Z",
+        "packageName": "QA Package",
+        "user": {
+          "_id": "000000000000000000000002",
+          "displayName": "QA Applicant",
+          "email": "applicant@example.invalid",
+          "avatarUrl": null
+        }
+      }
+    ],
+    "urgentQueue": {
+      "stories": [
+        {
+          "_id": "00000000000000000000000b",
+          "title": "QA Pending",
+          "slug": "qa-pending",
+          "coverImage": null,
+          "authorName": "QA Applicant",
+          "createdAt": "2026-12-09T03:00:00.000Z"
+        }
+      ],
+      "chapters": [
+        {
+          "_id": "000000000000000000000016",
+          "title": "QA Pending chapter",
+          "chapterNumber": 1,
+          "storyTitle": "QA Pending",
+          "createdAt": "2026-12-10T03:00:00.000Z"
+        }
+      ],
+      "authorRequests": [
+        {
+          "_id": "000000000000000000000005",
+          "penName": "QA Old application",
+          "userName": "QA Author",
+          "userEmail": "author@example.invalid",
+          "userAvatar": null,
+          "createdAt": "2026-12-08T03:00:00.000Z"
+        },
+        {
+          "_id": "000000000000000000000006",
+          "penName": "QA Pending",
+          "userName": "QA Applicant",
+          "userEmail": "applicant@example.invalid",
+          "userAvatar": null,
+          "createdAt": "2026-12-09T03:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "overviewNumeric": {
+    "range": {
+      "mode": "range",
+      "startDate": "2026-12-08",
+      "endDate": "2026-12-10",
+      "dayCount": 3,
+      "timeZone": "Asia/Ho_Chi_Minh"
+    },
+    "metadata": {
+      "cohort": "createdAt",
+      "status": "current",
+      "snapshotFields": [
+        "kpi.stories.totalFollows",
+        "topStories.likes",
+        "topStories.chapterCount",
+        "topStories.ratingAverage",
+        "topStories.ratingCount"
+      ],
+      "legacyPeriodFields": "selectedRange; lastMonth and newYesterday compare previous equal-length range"
+    },
+    "kpi": {
+      "revenue": {
+        "total": 10000,
+        "today": 10000,
+        "thisMonth": 10000,
+        "lastMonth": 0,
+        "growthRate": 100,
+        "totalTransactions": 1,
+        "todayTransactions": 1,
+        "coins": {
+          "base": 100,
+          "bonus": 10,
+          "total": 110
+        }
+      },
+      "users": {
+        "total": 2,
+        "active": 1,
+        "banned": 1,
+        "roles": {
+          "user": 2,
+          "author": 0,
+          "manager": 0,
+          "admin": 0
+        },
+        "newToday": 2,
+        "newYesterday": 1,
+        "growthToday": 100,
+        "new7Days": 2
+      },
+      "stories": {
+        "total": 2,
+        "published": 0,
+        "pending": 1,
+        "rejected": 0,
+        "draft": 1,
+        "totalViews": 35,
+        "totalFollows": 4
+      },
+      "chapters": {
+        "total": 3,
+        "published": 1,
+        "pending": 1,
+        "rejected": 0,
+        "draft": 1
+      },
+      "pendingSummary": {
+        "stories": 1,
+        "chapters": 1,
+        "authorRequests": 2,
+        "totalPending": 4
+      },
+      "engagement": {
+        "totalComments": 1,
+        "visibleComments": 1,
+        "hiddenComments": 0,
+        "deletedComments": 0,
+        "totalRatings": 2,
+        "averageRating": 3,
+        "ratingDistribution": {
+          "1": 1,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 1
+        }
+      },
+      "transactionsBreakdown": {
+        "SUCCESS": 1,
+        "PENDING": 0,
+        "FAILED": 1
+      }
+    },
+    "charts": {
+      "timeline": [
+        {
+          "date": "2026-12-08",
+          "label": "08/12",
+          "revenue": 10000,
+          "coins": 110,
+          "transactions": 1,
+          "newUsers": 1,
+          "views": 10
+        },
+        {
+          "date": "2026-12-09",
+          "label": "09/12",
+          "revenue": 0,
+          "coins": 0,
+          "transactions": 0,
+          "newUsers": 1,
+          "views": 0
+        },
+        {
+          "date": "2026-12-10",
+          "label": "10/12",
+          "revenue": 0,
+          "coins": 0,
+          "transactions": 0,
+          "newUsers": 0,
+          "views": 25
+        }
+      ],
+      "categories": [
+        {
+          "id": "000000000000000000000007",
+          "name": "QA Genre",
+          "count": 2,
+          "percentage": 67
+        },
+        {
+          "id": "000000000000000000000008",
+          "name": "Khác",
+          "count": 1,
+          "percentage": 33
+        }
+      ],
+      "ratings": {
+        "1": 1,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 1
+      }
+    },
+    "topStories": [
+      {
+        "_id": "00000000000000000000000a",
+        "title": "QA Published",
+        "slug": "qa-published",
+        "coverImage": null,
+        "authorName": "QA Author",
+        "authorAvatar": null,
+        "views": 30,
+        "likes": 4,
+        "chapterCount": 2,
+        "ratingAverage": 4,
+        "ratingCount": 2
+      }
+    ],
+    "recentTransactions": [
+      {
+        "_id": "00000000000000000000003e",
+        "orderCode": "QA_FAILED",
+        "amount": 20000,
+        "coinAmount": 200,
+        "bonusCoin": 0,
+        "totalCoin": 200,
+        "status": "FAILED",
+        "bankCode": "VNPAY",
+        "createdAt": "2026-12-09T03:00:00.000Z",
+        "packageName": "QA Package",
+        "user": {
+          "_id": "000000000000000000000003",
+          "displayName": "QA Banned",
+          "email": "banned@example.invalid",
+          "avatarUrl": null
+        }
+      },
+      {
+        "_id": "00000000000000000000003d",
+        "orderCode": "QA_SUCCESS",
+        "amount": 10000,
+        "coinAmount": 100,
+        "bonusCoin": 10,
+        "totalCoin": 110,
+        "status": "SUCCESS",
+        "bankCode": "VNPAY",
+        "createdAt": "2026-12-08T03:00:00.000Z",
+        "packageName": "QA Package",
+        "user": {
+          "_id": "000000000000000000000002",
+          "displayName": "QA Applicant",
+          "email": "applicant@example.invalid",
+          "avatarUrl": null
+        }
+      }
+    ],
+    "urgentQueue": {
+      "stories": [
+        {
+          "_id": "00000000000000000000000b",
+          "title": "QA Pending",
+          "slug": "qa-pending",
+          "coverImage": null,
+          "authorName": "QA Applicant",
+          "createdAt": "2026-12-09T03:00:00.000Z"
+        }
+      ],
+      "chapters": [
+        {
+          "_id": "000000000000000000000016",
+          "title": "QA Pending chapter",
+          "chapterNumber": 1,
+          "storyTitle": "QA Pending",
+          "createdAt": "2026-12-10T03:00:00.000Z"
+        }
+      ],
+      "authorRequests": [
+        {
+          "_id": "000000000000000000000005",
+          "penName": "QA Old application",
+          "userName": "QA Author",
+          "userEmail": "author@example.invalid",
+          "userAvatar": null,
+          "createdAt": "2026-12-08T03:00:00.000Z"
+        },
+        {
+          "_id": "000000000000000000000006",
+          "penName": "QA Pending",
+          "userName": "QA Applicant",
+          "userEmail": "applicant@example.invalid",
+          "userAvatar": null,
+          "createdAt": "2026-12-09T03:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "contentAll": {
+    "counts": {
+      "stories": 3,
+      "chapters": 3,
+      "authors": 2,
+      "views": 35
+    },
+    "storyStatuses": {
+      "PUBLISHED": 1,
+      "PENDING_REVIEW": 1,
+      "DRAFT": 1
+    },
+    "chapterStatuses": {
+      "DRAFT": 1,
+      "PUBLISHED": 1,
+      "PENDING_REVIEW": 1
+    },
+    "ratings": {
+      "1": 1,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 1
+    },
+    "authors": [
+      {
+        "_id": "000000000000000000000002",
+        "penName": "QA Pending",
+        "name": "QA Applicant - QA Pending"
+      },
+      {
+        "_id": "000000000000000000000001",
+        "penName": "QA Approved",
+        "name": "QA Author - QA Approved"
+      }
+    ],
+    "timeline": [
+      {
+        "date": "2026-12-06",
+        "label": "2026-12-06",
+        "stories": 1,
+        "chapters": 0,
+        "views": 0
+      },
+      {
+        "date": "2026-12-08",
+        "label": "2026-12-08",
+        "stories": 0,
+        "chapters": 1,
+        "views": 10
+      },
+      {
+        "date": "2026-12-09",
+        "label": "2026-12-09",
+        "stories": 1,
+        "chapters": 1,
+        "views": 0
+      },
+      {
+        "date": "2026-12-10",
+        "label": "2026-12-10",
+        "stories": 1,
+        "chapters": 1,
+        "views": 25
+      }
+    ],
+    "categories": [
+      {
+        "id": "000000000000000000000007",
+        "name": "QA Genre",
+        "count": 3,
+        "percentage": 75
+      },
+      {
+        "id": "000000000000000000000008",
+        "name": "Khác",
+        "count": 1,
+        "percentage": 25
+      }
+    ],
+    "stories": [
+      {
+        "_id": "00000000000000000000000a",
+        "title": "QA Published",
+        "slug": "qa-published",
+        "authorId": "000000000000000000000001",
+        "authorName": "QA Author",
+        "status": "PUBLISHED",
+        "newStory": true,
+        "chapters": 2,
+        "publishedChapters": 1,
+        "pendingChapters": 1,
+        "views": 30
+      },
+      {
+        "_id": "00000000000000000000000b",
+        "title": "QA Pending",
+        "slug": "qa-pending",
+        "authorId": "000000000000000000000002",
+        "authorName": "QA Applicant",
+        "status": "PENDING_REVIEW",
+        "newStory": true,
+        "chapters": 1,
+        "publishedChapters": 0,
+        "pendingChapters": 1,
+        "views": 5
+      },
+      {
+        "_id": "00000000000000000000000c",
+        "title": "QA Draft",
+        "slug": "qa-draft",
+        "authorId": "000000000000000000000001",
+        "authorName": "QA Author",
+        "status": "DRAFT",
+        "newStory": true,
+        "chapters": 0,
+        "publishedChapters": 0,
+        "pendingChapters": 0,
+        "views": 0
+      }
+    ],
+    "pending": {
+      "stories": 1,
+      "chapters": 2,
+      "authorRequests": 2
+    },
+    "urgentQueue": {
+      "stories": [
+        {
+          "_id": "00000000000000000000000b",
+          "title": "QA Pending",
+          "slug": "qa-pending",
+          "authorName": "QA Applicant",
+          "createdAt": "2026-12-09T03:00:00.000Z"
+        }
+      ],
+      "chapters": [
+        {
+          "_id": "000000000000000000000014",
+          "title": "QA Official",
+          "chapterNumber": 1,
+          "storyTitle": "QA Published",
+          "createdAt": "2026-12-08T03:00:00.000Z"
+        },
+        {
+          "_id": "000000000000000000000016",
+          "title": "QA Pending chapter",
+          "chapterNumber": 1,
+          "storyTitle": "QA Pending",
+          "createdAt": "2026-12-10T03:00:00.000Z"
+        }
+      ],
+      "authorRequests": [
+        {
+          "_id": "000000000000000000000005",
+          "penName": "QA Old application",
+          "userName": "QA Author",
+          "userEmail": "",
+          "createdAt": "2026-12-08T03:00:00.000Z"
+        },
+        {
+          "_id": "000000000000000000000006",
+          "penName": "QA Pending",
+          "userName": "QA Applicant",
+          "userEmail": "",
+          "createdAt": "2026-12-09T03:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "contentRange": {
+    "counts": {
+      "stories": 2,
+      "chapters": 3,
+      "authors": 2,
+      "views": 35
+    },
+    "storyStatuses": {
+      "PENDING_REVIEW": 1,
+      "DRAFT": 1
+    },
+    "chapterStatuses": {
+      "PUBLISHED": 1,
+      "DRAFT": 1,
+      "PENDING_REVIEW": 1
+    },
+    "ratings": {
+      "1": 1,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 1
+    },
+    "authors": [
+      {
+        "_id": "000000000000000000000002",
+        "penName": "QA Pending",
+        "name": "QA Applicant - QA Pending"
+      },
+      {
+        "_id": "000000000000000000000001",
+        "penName": "QA Approved",
+        "name": "QA Author - QA Approved"
+      }
+    ],
+    "timeline": [
+      {
+        "date": "2026-12-08",
+        "label": "08/12",
+        "stories": 0,
+        "chapters": 1,
+        "views": 10
+      },
+      {
+        "date": "2026-12-09",
+        "label": "09/12",
+        "stories": 1,
+        "chapters": 1,
+        "views": 0
+      },
+      {
+        "date": "2026-12-10",
+        "label": "10/12",
+        "stories": 1,
+        "chapters": 1,
+        "views": 25
+      }
+    ],
+    "categories": [
+      {
+        "id": "000000000000000000000007",
+        "name": "QA Genre",
+        "count": 2,
+        "percentage": 67
+      },
+      {
+        "id": "000000000000000000000008",
+        "name": "Khác",
+        "count": 1,
+        "percentage": 33
+      }
+    ],
+    "stories": [
+      {
+        "_id": "00000000000000000000000a",
+        "title": "QA Published",
+        "slug": "qa-published",
+        "authorId": "000000000000000000000001",
+        "authorName": "QA Author",
+        "status": "PUBLISHED",
+        "newStory": false,
+        "chapters": 2,
+        "publishedChapters": 1,
+        "pendingChapters": 1,
+        "views": 30
+      },
+      {
+        "_id": "00000000000000000000000b",
+        "title": "QA Pending",
+        "slug": "qa-pending",
+        "authorId": "000000000000000000000002",
+        "authorName": "QA Applicant",
+        "status": "PENDING_REVIEW",
+        "newStory": true,
+        "chapters": 1,
+        "publishedChapters": 0,
+        "pendingChapters": 1,
+        "views": 5
+      },
+      {
+        "_id": "00000000000000000000000c",
+        "title": "QA Draft",
+        "slug": "qa-draft",
+        "authorId": "000000000000000000000001",
+        "authorName": "QA Author",
+        "status": "DRAFT",
+        "newStory": true,
+        "chapters": 0,
+        "publishedChapters": 0,
+        "pendingChapters": 0,
+        "views": 0
+      }
+    ],
+    "pending": {
+      "stories": 1,
+      "chapters": 2,
+      "authorRequests": 2
+    },
+    "urgentQueue": {
+      "stories": [
+        {
+          "_id": "00000000000000000000000b",
+          "title": "QA Pending",
+          "slug": "qa-pending",
+          "authorName": "QA Applicant",
+          "createdAt": "2026-12-09T03:00:00.000Z"
+        }
+      ],
+      "chapters": [
+        {
+          "_id": "000000000000000000000014",
+          "title": "QA Official",
+          "chapterNumber": 1,
+          "storyTitle": "QA Published",
+          "createdAt": "2026-12-08T03:00:00.000Z"
+        },
+        {
+          "_id": "000000000000000000000016",
+          "title": "QA Pending chapter",
+          "chapterNumber": 1,
+          "storyTitle": "QA Pending",
+          "createdAt": "2026-12-10T03:00:00.000Z"
+        }
+      ],
+      "authorRequests": [
+        {
+          "_id": "000000000000000000000005",
+          "penName": "QA Old application",
+          "userName": "QA Author",
+          "userEmail": "",
+          "createdAt": "2026-12-08T03:00:00.000Z"
+        },
+        {
+          "_id": "000000000000000000000006",
+          "penName": "QA Pending",
+          "userName": "QA Applicant",
+          "userEmail": "",
+          "createdAt": "2026-12-09T03:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "contentAuthor": {
+    "counts": {
+      "stories": 1,
+      "chapters": 2,
+      "authors": 1,
+      "views": 30
+    },
+    "storyStatuses": {
+      "DRAFT": 1
+    },
+    "chapterStatuses": {
+      "PUBLISHED": 1,
+      "DRAFT": 1
+    },
+    "ratings": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 1
+    },
+    "authors": [
+      {
+        "_id": "000000000000000000000002",
+        "penName": "QA Pending",
+        "name": "QA Applicant - QA Pending"
+      },
+      {
+        "_id": "000000000000000000000001",
+        "penName": "QA Approved",
+        "name": "QA Author - QA Approved"
+      }
+    ],
+    "timeline": [
+      {
+        "date": "2026-12-08",
+        "label": "08/12",
+        "stories": 0,
+        "chapters": 1,
+        "views": 10
+      },
+      {
+        "date": "2026-12-09",
+        "label": "09/12",
+        "stories": 0,
+        "chapters": 1,
+        "views": 0
+      },
+      {
+        "date": "2026-12-10",
+        "label": "10/12",
+        "stories": 1,
+        "chapters": 0,
+        "views": 20
+      }
+    ],
+    "categories": [
+      {
+        "id": "000000000000000000000007",
+        "name": "QA Genre",
+        "count": 1,
+        "percentage": 100
+      }
+    ],
+    "stories": [
+      {
+        "_id": "00000000000000000000000a",
+        "title": "QA Published",
+        "slug": "qa-published",
+        "authorId": "000000000000000000000001",
+        "authorName": "QA Author",
+        "status": "PUBLISHED",
+        "newStory": false,
+        "chapters": 2,
+        "publishedChapters": 1,
+        "pendingChapters": 1,
+        "views": 30
+      },
+      {
+        "_id": "00000000000000000000000c",
+        "title": "QA Draft",
+        "slug": "qa-draft",
+        "authorId": "000000000000000000000001",
+        "authorName": "QA Author",
+        "status": "DRAFT",
+        "newStory": true,
+        "chapters": 0,
+        "publishedChapters": 0,
+        "pendingChapters": 0,
+        "views": 0
+      }
+    ],
+    "pending": {
+      "stories": 0,
+      "chapters": 1,
+      "authorRequests": 1
+    },
+    "urgentQueue": {
+      "stories": [],
+      "chapters": [
+        {
+          "_id": "000000000000000000000014",
+          "title": "QA Official",
+          "chapterNumber": 1,
+          "storyTitle": "QA Published",
+          "createdAt": "2026-12-08T03:00:00.000Z"
+        }
+      ],
+      "authorRequests": [
+        {
+          "_id": "000000000000000000000005",
+          "penName": "QA Old application",
+          "userName": "QA Author",
+          "userEmail": "",
+          "createdAt": "2026-12-08T03:00:00.000Z"
+        }
+      ]
+    }
+  },
+  "contentEmpty": {
+    "counts": {
+      "stories": 0,
+      "chapters": 0,
+      "authors": 0,
+      "views": 0
+    },
+    "storyStatuses": {},
+    "chapterStatuses": {},
+    "ratings": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0
+    },
+    "authors": [
+      {
+        "_id": "000000000000000000000002",
+        "penName": "QA Pending",
+        "name": "QA Applicant - QA Pending"
+      },
+      {
+        "_id": "000000000000000000000001",
+        "penName": "QA Approved",
+        "name": "QA Author - QA Approved"
+      }
+    ],
+    "timeline": [
+      {
+        "date": "2026-12-08",
+        "label": "08/12",
+        "stories": 0,
+        "chapters": 0,
+        "views": 0
+      },
+      {
+        "date": "2026-12-09",
+        "label": "09/12",
+        "stories": 0,
+        "chapters": 0,
+        "views": 0
+      },
+      {
+        "date": "2026-12-10",
+        "label": "10/12",
+        "stories": 0,
+        "chapters": 0,
+        "views": 0
+      }
+    ],
+    "categories": [],
+    "stories": [],
+    "pending": {
+      "stories": 0,
+      "chapters": 0,
+      "authorRequests": 0
+    },
+    "urgentQueue": {
+      "stories": [],
+      "chapters": [],
+      "authorRequests": []
+    }
+  }
+}

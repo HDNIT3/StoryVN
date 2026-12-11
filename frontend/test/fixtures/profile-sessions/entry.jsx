@@ -1,0 +1,20 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
+import { AuthProvider } from '../../../lib/context/AuthContext';
+import { ConfirmDialogProvider } from '../../../components/ui/ConfirmDialog';
+import { ProfileView } from '../../../features/user/components/ProfileView';
+import { AuthorLayoutView } from '../../../features/author/components/layout/AuthorLayoutView';
+import { saveTokens, getStoredAccessToken } from '../../../lib/auth-tokens';
+const root = createRoot(document.getElementById('root'));
+let key = 0;
+window.sessionEvents = [];
+window.storedSession = () => getStoredAccessToken();
+window.showSession = scenario => {
+  flushSync(() => root.render(null));
+  window.sessionScenario = scenario;
+  window.sessionEvents = [];
+  saveTokens('header.' + btoa(JSON.stringify({ sub: 'profile-qa', role: scenario.role || 'USER', exp: 9999999999 })) + '.signature', 'refresh-qa');
+  flushSync(() => root.render(<AuthProvider key={++key}><ConfirmDialogProvider>{scenario.authorLayout ? <AuthorLayoutView><h1>Tổng quan tác giả</h1></AuthorLayoutView> : <ProfileView />}</ConfirmDialogProvider></AuthProvider>));
+};
+window.sessionReady = true;

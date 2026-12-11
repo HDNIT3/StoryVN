@@ -22,6 +22,16 @@ interface StoryDetailViewProps {
   initialStory?: StoryDetailData;
 }
 
+function initialStoryDetailTab(tabParam: string | null, commentIdParam: string | null): "about" | "chapters" | "ratings" | "comments" {
+  return (    tabParam === "comments" || commentIdParam
+      ? "comments"
+      : tabParam === "ratings"
+      ? "ratings"
+      : tabParam === "chapters"
+      ? "chapters"
+      : "about");
+}
+
 export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
   slug: initialSlug,
   initialStory,
@@ -36,13 +46,7 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
   const commentIdParam = searchParams.get("commentId");
 
   const [activeTab, setActiveTab] = useState<"about" | "chapters" | "ratings" | "comments">(
-    tabParam === "comments" || commentIdParam
-      ? "comments"
-      : tabParam === "ratings"
-      ? "ratings"
-      : tabParam === "chapters"
-      ? "chapters"
-      : "about"
+    initialStoryDetailTab(tabParam, commentIdParam)
   );
 
   const tabKey = JSON.stringify([tabParam, commentIdParam]);

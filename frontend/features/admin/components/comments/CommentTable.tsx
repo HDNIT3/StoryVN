@@ -16,6 +16,52 @@ interface CommentTableProps {
   isUpdating?: boolean;
 }
 
+function commentLocationCell(comment: AdminCommentItem) {
+  const story = comment.storyId; const forumPost = comment.forumPostId; const chapter = comment.chapterId;
+  return (
+                  <td className="py-4 px-5 align-top max-w-[160px]">
+                    {story ? (
+                      <>
+                        <Link
+                          href={`/truyen/${story.slug}`}
+                          target="_blank"
+                          className="font-semibold text-gray-900 hover:text-admin-brand-600 transition-colors line-clamp-1 block text-xs"
+                          title={story.title}
+                        >
+                          {story.title}
+                        </Link>
+                        {chapter ? (
+                          <span className="inline-block mt-1 px-1.5 py-0.2 rounded text-xs font-semibold bg-gray-100 text-gray-600 border border-gray-200">
+                            Chương {chapter.chapterNumber}
+                          </span>
+                        ) : (
+                          <span className="inline-block mt-1 text-xs text-gray-400">
+                            Trang truyện
+                          </span>
+                        )}
+                      </>
+                    ) : forumPost ? (
+                      <>
+                        <Link
+                          href={`/dien-dan/${forumPost.slug || forumPost._id}`}
+                          target="_blank"
+                          className="font-semibold text-gray-900 hover:text-admin-brand-600 transition-colors line-clamp-1 block text-xs"
+                          title={forumPost.title}
+                        >
+                          {forumPost.title}
+                        </Link>
+                        <span className="inline-block mt-1 px-1.5 py-0.2 rounded text-xs font-semibold bg-admin-brand-50 text-admin-brand-700 border border-admin-brand-200">
+                          Bài viết diễn đàn
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-gray-400 italic text-xs">Không rõ</span>
+                    )}
+                  </td>
+
+  );
+}
+
 export function CommentTable({
   comments,
   isLoading,
@@ -74,10 +120,7 @@ export function CommentTable({
             {comments.map((comment) => {
               const commenter = comment.userId;
               const replyTo = comment.replyToUserId;
-              const story = comment.storyId;
-              const forumPost = comment.forumPostId;
-              const chapter = comment.chapterId;
-              const isHidden = comment.status === "HIDDEN";
+                                                  const isHidden = comment.status === "HIDDEN";
               const isDeleted = comment.status === "DELETED";
 
               return (
@@ -113,46 +156,7 @@ export function CommentTable({
                     </div>
                   </td>
 
-                  {/* Tác phẩm / Vị trí */}
-                  <td className="py-4 px-5 align-top max-w-[160px]">
-                    {story ? (
-                      <>
-                        <Link
-                          href={`/truyen/${story.slug}`}
-                          target="_blank"
-                          className="font-semibold text-gray-900 hover:text-admin-brand-600 transition-colors line-clamp-1 block text-xs"
-                          title={story.title}
-                        >
-                          {story.title}
-                        </Link>
-                        {chapter ? (
-                          <span className="inline-block mt-1 px-1.5 py-0.2 rounded text-xs font-semibold bg-gray-100 text-gray-600 border border-gray-200">
-                            Chương {chapter.chapterNumber}
-                          </span>
-                        ) : (
-                          <span className="inline-block mt-1 text-xs text-gray-400">
-                            Trang truyện
-                          </span>
-                        )}
-                      </>
-                    ) : forumPost ? (
-                      <>
-                        <Link
-                          href={`/dien-dan/${forumPost.slug || forumPost._id}`}
-                          target="_blank"
-                          className="font-semibold text-gray-900 hover:text-admin-brand-600 transition-colors line-clamp-1 block text-xs"
-                          title={forumPost.title}
-                        >
-                          {forumPost.title}
-                        </Link>
-                        <span className="inline-block mt-1 px-1.5 py-0.2 rounded text-xs font-semibold bg-admin-brand-50 text-admin-brand-700 border border-admin-brand-200">
-                          Bài viết diễn đàn
-                        </span>
-                      </>
-                    ) : (
-                      <span className="text-gray-400 italic text-xs">Không rõ</span>
-                    )}
-                  </td>
+          {commentLocationCell(comment)}
 
                   {/* Nội dung */}
                   <td className="py-4 px-5 align-top">

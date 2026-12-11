@@ -14,7 +14,15 @@ import {
 import { RevisionDetailViewer } from "./RevisionDetailViewer";
 import { RevisionListSidebar } from "./RevisionListSidebar";
 
-export function AuthorChapterHistoryView() {
+function chapterHistoryFilterState(storyQueryParam: string, chapterQueryParam: string, selectedStoryId: string, selectedChapterId: string, isLoadingStories: boolean, isLoadingChapters: boolean, storiesError: boolean, storiesData: unknown, needsChapterLookup: boolean, lookupError: boolean, storyChaptersData: unknown) {
+  const waitingForFilters = (Boolean(storyQueryParam) && isLoadingStories) || isLoadingChapters;
+  const filtersError = (Boolean(storyQueryParam) && storiesError && !storiesData) || (needsChapterLookup && lookupError && !storyChaptersData);
+  const unresolvedFilter = (Boolean(storyQueryParam) && !selectedStoryId) || (Boolean(chapterQueryParam) && !selectedChapterId);
+
+  return { waitingForFilters, filtersError, unresolvedFilter };
+}
+
+function useAuthorChapterHistoryViewState() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -62,9 +70,7 @@ export function AuthorChapterHistoryView() {
     ? storyChaptersData?.items.find((chapter) => chapter.chapterNumber === Number(chapterQueryParam))
     : undefined;
   const selectedChapterId = isChapterId ? chapterQueryParam : matchedChapter?._id || "";
-  const waitingForFilters = (Boolean(storyQueryParam) && isLoadingStories) || isLoadingChapters;
-  const filtersError = (Boolean(storyQueryParam) && storiesError && !storiesData) || (needsChapterLookup && lookupError && !storyChaptersData);
-  const unresolvedFilter = (Boolean(storyQueryParam) && !selectedStoryId) || (Boolean(chapterQueryParam) && !selectedChapterId);
+  const { waitingForFilters, filtersError, unresolvedFilter } = chapterHistoryFilterState(storyQueryParam, chapterQueryParam, selectedStoryId, selectedChapterId, isLoadingStories, isLoadingChapters, storiesError, storiesData, needsChapterLookup, lookupError, storyChaptersData);
 
   // Fetch history list
   const { data: historyData, isLoading, isError, refetch } = useAllChapterHistory({
@@ -176,7 +182,14 @@ export function AuthorChapterHistoryView() {
     router.replace(`/tac-gia/chuong-truyen/lich-su?${params.toString()}`);
   };
 
-  return (
+
+ return { router, storiesData, storiesError, refetchStories, stories, selectedStoryId, statusFilter, setStatusFilter, searchKeyword, setSearchKeyword, page, setPage, setSelectedRevisionId, refetchChapters, selectedChapterId, waitingForFilters, filtersError, unresolvedFilter, isLoading, isError, refetch, historyItems, totalItems, totalPages, selectedRevision, hasActiveRevision, updateChapterMutation, restoreRevisionMutation, handleWithdrawRevision, handleRestoreRevision, currentStory, chapterDisplayTitle, handleClearChapterFilter, handleStoryChange };
+}
+
+export function AuthorChapterHistoryView() {
+ const view = useAuthorChapterHistoryViewState();
+ const { router, storiesData, storiesError, refetchStories, stories, selectedStoryId, statusFilter, setStatusFilter, searchKeyword, setSearchKeyword, page, setPage, setSelectedRevisionId, refetchChapters, selectedChapterId, waitingForFilters, filtersError, unresolvedFilter, isLoading, isError, refetch, historyItems, totalItems, totalPages, selectedRevision, hasActiveRevision, updateChapterMutation, restoreRevisionMutation, handleWithdrawRevision, handleRestoreRevision, currentStory, chapterDisplayTitle, handleClearChapterFilter, handleStoryChange } = view;
+ return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto space-y-6">
       {/* Top Breadcrumb & Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

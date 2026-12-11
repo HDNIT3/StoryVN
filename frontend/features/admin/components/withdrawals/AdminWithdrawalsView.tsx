@@ -37,6 +37,185 @@ const STATUS_TABS = [
   { value: "CANCELLED", label: "Đã hủy" },
 ] as const;
 
+function adminWithdrawalRow(request: Withdrawal, user: ReturnType<typeof useAuth>['user'], open: (request: Withdrawal) => void) {
+
+                    const author =
+                      typeof request.authorId === "string"
+                        ? null
+                        : request.authorId;
+                    const name =
+                      author?.displayName ||
+                      "Tài khoản đã xóa";
+                    const handler = request.history.find(
+                      (event) => event.status === "PROCESSING",
+                    );
+                    const handlerId =
+                      handler &&
+                      (typeof handler.actorId === "string"
+                        ? handler.actorId
+                        : handler.actorId?._id);
+                    return (
+                      <tr
+                        key={request._id}
+                        className="transition hover:bg-admin-brand-50/25"
+                      >
+                        <td className={revenueCell}>
+                          <div className="flex items-center gap-2.5">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-admin-brand-50 text-xs font-medium text-admin-brand-600">
+                              {name.slice(0, 1).toUpperCase()}
+                            </span>
+                            <div className="min-w-0">
+                              <p
+                                className="max-w-40 truncate text-xs font-semibold text-gray-800"
+                                title={name}
+                              >
+                                {name}
+                              </p>
+                              <p
+                                className="mt-1 max-w-40 truncate text-xs text-gray-400"
+                                title={author?.email}
+                              >
+                                {author?.email ||
+                                  "—"}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className={revenueCell}>
+                          <button
+                            className="font-mono text-sm font-semibold text-gray-600 hover:text-admin-brand-600"
+                            title={request._id}
+                            onClick={() => open(request)}
+                          >
+                            #{request._id.slice(-8).toUpperCase()}
+                          </button>
+                          <p className="mt-1.5 whitespace-nowrap text-xs text-gray-400">
+                            {dateTime(request.createdAt)}
+                          </p>
+                        </td>
+                        <td className={revenueCell}>
+                          <p
+                            className="max-w-40 truncate text-xs font-medium text-gray-700"
+                            title={request.bankName}
+                          >
+                            {request.bankName}
+                          </p>
+                          <p className="mt-1.5 text-xs text-gray-400">
+                            ••••{" "}
+                            {request.bankAccountNumber
+                              .replace(/\s/g, "")
+                              .slice(-4)}
+                          </p>
+                        </td>
+                        <td
+                          className={`${revenueCell} whitespace-nowrap text-right`}
+                        >
+                          <p className="text-sm font-medium text-gray-900 tabular-nums">
+                            {money(request.amount)}
+                          </p>
+                          <p className="mt-1 text-xs text-gray-400 tabular-nums">
+                            {coins(request.coinAmount)}
+                          </p>
+                        </td>
+                        <td className={revenueCell}>
+                          <WithdrawalBadge status={request.status} />
+                          {request.status === "PROCESSING" && handlerId && (
+                            <p className="mt-1.5 text-xs text-gray-400">
+                              {handlerId === user?._id
+                                ? "Bạn đang phụ trách"
+                                : "Quản lý đã tiếp nhận"}
+                            </p>
+                          )}
+                          {request.status === "REJECTED" && request.note && (
+                            <p
+                              className="mt-1.5 max-w-36 truncate text-xs text-rose-500"
+                              title={request.note}
+                            >
+                              {request.note}
+                            </p>
+                          )}
+                        </td>
+                        <td className={`${revenueCell} text-right`}>
+                          <button
+                            aria-label={`Xem yêu cầu ${request._id.slice(-8)}`}
+                            className={`inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-brand-400 ${request.status === "PENDING" ? "bg-admin-brand-600 text-white hover:bg-admin-brand-700" : request.status === "PROCESSING" ? "border border-admin-brand-200 bg-admin-brand-50 text-admin-brand-700 hover:bg-admin-brand-100" : "text-gray-500 hover:bg-gray-100 hover:text-gray-800"}`}
+                            onClick={() => open(request)}
+                          >
+                            {request.status === "PENDING"
+                              ? "Xét duyệt"
+                              : request.status === "PROCESSING"
+                                ? "Tiếp tục xử lý"
+                                : "Chi tiết"}
+                            <RevenueIcon name="chevron" className="h-3 w-3" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  
+}
+
+function emptyAdminWithdrawalList(hasFilters: boolean, reset: () => void) {
+return (<RevenueEmpty
+              title={
+                hasFilters
+                  ? "Không có yêu cầu phù hợp"
+                  : "Chưa có yêu cầu rút nhuận bút"
+              }
+              description={
+                hasFilters
+                  ? "Thử đổi trạng thái, từ khóa hoặc khoảng ngày để xem yêu cầu khác."
+                  : "Khi tác giả gửi yêu cầu, bạn có thể tiếp nhận và theo dõi việc thanh toán tại đây."
+              }
+              action={
+                hasFilters ? (
+                  <button className={revenueButton} onClick={reset}>
+                    Xóa bộ lọc
+                  </button>
+                ) : undefined
+              }
+            />);
+}
+
+function adminWithdrawalBody(query: ReturnType<typeof useWithdrawals>, hasFilters: boolean, reset: () => void, user: ReturnType<typeof useAuth>['user'], open: (request: Withdrawal) => void) {
+return (query.isPending ? (
+            <RevenueLoading />
+          ) : query.isError ? (
+            <RevenueEmpty
+              error
+              title="Không tải được yêu cầu"
+              description="Vui lòng tải lại để tiếp tục kiểm tra và xử lý các yêu cầu rút nhuận bút."
+              action={
+                <button
+                  className={revenueButton}
+                  onClick={() => query.refetch()}
+                >
+                  Thử lại
+                </button>
+              }
+            />
+          ) : !query.data?.items.length ? (
+            emptyAdminWithdrawalList(hasFilters, reset)
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="admin-data-table w-full min-w-[1000px] text-left">
+                <thead className="border-y border-gray-100 bg-gray-50/70">
+                  <tr>
+                    <th className={revenueHead}>Tác giả</th>
+                    <th className={revenueHead}>Yêu cầu / Ngày gửi</th>
+                    <th className={revenueHead}>Tài khoản nhận</th>
+                    <th className={`${revenueHead} text-right`}>Thực nhận</th>
+                    <th className={revenueHead}>Trạng thái</th>
+                    <th className={`${revenueHead} text-right`}>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {query.data.items.map(request => adminWithdrawalRow(request, user, open))}
+                </tbody>
+              </table>
+            </div>
+          ));
+}
+
 export function AdminWithdrawalsView() {
   const { user } = useAuth();
   const canViewFinance = user?.role === "ADMIN";
@@ -422,174 +601,7 @@ export function AdminWithdrawalsView() {
               </select>
             </label>
           </div>
-          {query.isPending ? (
-            <RevenueLoading />
-          ) : query.isError ? (
-            <RevenueEmpty
-              error
-              title="Không tải được yêu cầu"
-              description="Vui lòng tải lại để tiếp tục kiểm tra và xử lý các yêu cầu rút nhuận bút."
-              action={
-                <button
-                  className={revenueButton}
-                  onClick={() => query.refetch()}
-                >
-                  Thử lại
-                </button>
-              }
-            />
-          ) : !query.data?.items.length ? (
-            <RevenueEmpty
-              title={
-                hasFilters
-                  ? "Không có yêu cầu phù hợp"
-                  : "Chưa có yêu cầu rút nhuận bút"
-              }
-              description={
-                hasFilters
-                  ? "Thử đổi trạng thái, từ khóa hoặc khoảng ngày để xem yêu cầu khác."
-                  : "Khi tác giả gửi yêu cầu, bạn có thể tiếp nhận và theo dõi việc thanh toán tại đây."
-              }
-              action={
-                hasFilters ? (
-                  <button className={revenueButton} onClick={reset}>
-                    Xóa bộ lọc
-                  </button>
-                ) : undefined
-              }
-            />
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="admin-data-table w-full min-w-[1000px] text-left">
-                <thead className="border-y border-gray-100 bg-gray-50/70">
-                  <tr>
-                    <th className={revenueHead}>Tác giả</th>
-                    <th className={revenueHead}>Yêu cầu / Ngày gửi</th>
-                    <th className={revenueHead}>Tài khoản nhận</th>
-                    <th className={`${revenueHead} text-right`}>Thực nhận</th>
-                    <th className={revenueHead}>Trạng thái</th>
-                    <th className={`${revenueHead} text-right`}>Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {query.data.items.map((request) => {
-                    const author =
-                      typeof request.authorId === "string"
-                        ? null
-                        : request.authorId;
-                    const name =
-                      author?.displayName ||
-                      "Tài khoản đã xóa";
-                    const handler = request.history.find(
-                      (event) => event.status === "PROCESSING",
-                    );
-                    const handlerId =
-                      handler &&
-                      (typeof handler.actorId === "string"
-                        ? handler.actorId
-                        : handler.actorId?._id);
-                    return (
-                      <tr
-                        key={request._id}
-                        className="transition hover:bg-admin-brand-50/25"
-                      >
-                        <td className={revenueCell}>
-                          <div className="flex items-center gap-2.5">
-                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-admin-brand-50 text-xs font-medium text-admin-brand-600">
-                              {name.slice(0, 1).toUpperCase()}
-                            </span>
-                            <div className="min-w-0">
-                              <p
-                                className="max-w-40 truncate text-xs font-semibold text-gray-800"
-                                title={name}
-                              >
-                                {name}
-                              </p>
-                              <p
-                                className="mt-1 max-w-40 truncate text-xs text-gray-400"
-                                title={author?.email}
-                              >
-                                {author?.email ||
-                                  "—"}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className={revenueCell}>
-                          <button
-                            className="font-mono text-sm font-semibold text-gray-600 hover:text-admin-brand-600"
-                            title={request._id}
-                            onClick={() => open(request)}
-                          >
-                            #{request._id.slice(-8).toUpperCase()}
-                          </button>
-                          <p className="mt-1.5 whitespace-nowrap text-xs text-gray-400">
-                            {dateTime(request.createdAt)}
-                          </p>
-                        </td>
-                        <td className={revenueCell}>
-                          <p
-                            className="max-w-40 truncate text-xs font-medium text-gray-700"
-                            title={request.bankName}
-                          >
-                            {request.bankName}
-                          </p>
-                          <p className="mt-1.5 text-xs text-gray-400">
-                            ••••{" "}
-                            {request.bankAccountNumber
-                              .replace(/\s/g, "")
-                              .slice(-4)}
-                          </p>
-                        </td>
-                        <td
-                          className={`${revenueCell} whitespace-nowrap text-right`}
-                        >
-                          <p className="text-sm font-medium text-gray-900 tabular-nums">
-                            {money(request.amount)}
-                          </p>
-                          <p className="mt-1 text-xs text-gray-400 tabular-nums">
-                            {coins(request.coinAmount)}
-                          </p>
-                        </td>
-                        <td className={revenueCell}>
-                          <WithdrawalBadge status={request.status} />
-                          {request.status === "PROCESSING" && handlerId && (
-                            <p className="mt-1.5 text-xs text-gray-400">
-                              {handlerId === user?._id
-                                ? "Bạn đang phụ trách"
-                                : "Quản lý đã tiếp nhận"}
-                            </p>
-                          )}
-                          {request.status === "REJECTED" && request.note && (
-                            <p
-                              className="mt-1.5 max-w-36 truncate text-xs text-rose-500"
-                              title={request.note}
-                            >
-                              {request.note}
-                            </p>
-                          )}
-                        </td>
-                        <td className={`${revenueCell} text-right`}>
-                          <button
-                            aria-label={`Xem yêu cầu ${request._id.slice(-8)}`}
-                            className={`inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-admin-brand-400 ${request.status === "PENDING" ? "bg-admin-brand-600 text-white hover:bg-admin-brand-700" : request.status === "PROCESSING" ? "border border-admin-brand-200 bg-admin-brand-50 text-admin-brand-700 hover:bg-admin-brand-100" : "text-gray-500 hover:bg-gray-100 hover:text-gray-800"}`}
-                            onClick={() => open(request)}
-                          >
-                            {request.status === "PENDING"
-                              ? "Xét duyệt"
-                              : request.status === "PROCESSING"
-                                ? "Tiếp tục xử lý"
-                                : "Chi tiết"}
-                            <RevenueIcon name="chevron" className="h-3 w-3" />
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {adminWithdrawalBody(query, hasFilters, reset, user, open)}
           {!query.isPending && !query.isError && (
             <RevenuePagination
               page={query.data?.pagination.page ?? page}

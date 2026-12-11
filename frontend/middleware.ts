@@ -14,7 +14,9 @@ function matchesRoutePrefix(pathname: string, prefix: string): boolean {
 /**
  * Giải mã JWT payload an toàn ở Edge Runtime mà không cần external library
  */
-function decodeJwtPayload(token: string): { sub?: string; role?: string; exp?: number } | null {
+function decodeJwtPayload(
+  token: string,
+): { sub?: string; role?: string; exp?: number } | null {
   try {
     const parts = token.split(".");
     if (parts.length !== 3) return null;
@@ -25,7 +27,7 @@ function decodeJwtPayload(token: string): { sub?: string; role?: string; exp?: n
       atob(padded)
         .split("")
         .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-        .join("")
+        .join(""),
     );
     return JSON.parse(jsonPayload);
   } catch {
@@ -33,19 +35,53 @@ function decodeJwtPayload(token: string): { sub?: string; role?: string; exp?: n
   }
 }
 
-export function middleware(request: NextRequest) {
+function loginRedirect(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  const loginUrl = new URL("/dang-nhap", request.url);
+  loginUrl.searchParams.set("returnUrl", `${pathname}${search}`);
+  return NextResponse.redirect(loginUrl);
+}
+
+function managementRouteResponse(
+  request: NextRequest,
+  hasSession: boolean,
+  role?: string,
+) {
+  if (!hasSession) return loginRedirect(request);
+  if (role && role !== "ADMIN" && role !== "MANAGER") {
+    return NextResponse.redirect(new URL("/ho-so", request.url));
+  }
+  return null;
+}
+
+function authorStudioResponse(
+  request: NextRequest,
+  hasSession: boolean,
+  role?: string,
+) {
+  if (!hasSession) return loginRedirect(request);
+  if (role && role !== "AUTHOR") {
+    return NextResponse.rewrite(new URL("/_not-found", request.url));
+  }
+  return null;
+}
+
+export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
 
   const accessTokenCookie = request.cookies.get("accessToken")?.value;
   const userRoleCookie = request.cookies.get("user_role")?.value;
-  const hasRefreshTokenCookie = request.cookies.get("has_refresh_token")?.value === "1";
+  const hasRefreshTokenCookie =
+    request.cookies.get("has_refresh_token")?.value === "1";
 
-  const payload = accessTokenCookie ? decodeJwtPayload(accessTokenCookie) : null;
+  const payload = accessTokenCookie
+    ? decodeJwtPayload(accessTokenCookie)
+    : null;
   // Ưu tiên user_role cookie (được cập nhật từ DB khi đổi vai trò), fallback về role trong JWT
   const userRole = userRoleCookie || payload?.role;
 
   const isAccessTokenValid = Boolean(
-    payload?.sub && (!payload.exp || Date.now() < payload.exp * 1000)
+    payload?.sub && (!payload.exp || Date.now() < payload.exp * 1000),
   );
   // Nếu accessToken hết hạn (15m) nhưng vẫn còn phiên refreshToken (7d),
   // cho phép đi tiếp để client AuthProvider + api.ts tự refresh thầm lặng thay vì đá về /dang-nhap
@@ -54,35 +90,27 @@ export function middleware(request: NextRequest) {
 
   // ─── 1. BẢO VỆ PHÂN HỆ QUẢN LÝ (/quan-ly/*) ──────────────────────
   if (matchesRoutePrefix(pathname, "/quan-ly")) {
-    if (!hasRefreshableSession) {
-      const loginUrl = new URL("/dang-nhap", request.url);
-      loginUrl.searchParams.set("returnUrl", `${pathname}${search}`);
-      return NextResponse.redirect(loginUrl);
-    }
-
-    if (userRole && userRole !== "ADMIN" && userRole !== "MANAGER") {
-      return NextResponse.redirect(new URL("/ho-so", request.url));
-    }
+    const response = managementRouteResponse(
+      request,
+      hasRefreshableSession,
+      userRole,
+    );
+    if (response) return response;
   }
 
   // ─── 2. BẢO VỆ PHÂN HỆ STUDIO TÁC GIẢ ───────────────────────────
   // Không chặn các route công khai (/tac-gia, /tac-gia/[slug]) hay trang /tac-gia/dang-ky
   const isAuthorStudioRoute = AUTHOR_STUDIO_PREFIXES.some((prefix) =>
-    matchesRoutePrefix(pathname, prefix)
+    matchesRoutePrefix(pathname, prefix),
   );
 
   if (isAuthorStudioRoute) {
-    if (!hasRefreshableSession) {
-      const loginUrl = new URL("/dang-nhap", request.url);
-      loginUrl.searchParams.set("returnUrl", `${pathname}${search}`);
-      return NextResponse.redirect(loginUrl);
-    }
-
-    // PHƯƠNG ÁN 1: Chỉ duy nhất AUTHOR được phép truy cập phân hệ tác giả
-    // Bất kỳ role nào khác (kể cả ADMIN, MANAGER hay USER) đều nhận trang 404 Not Found
-    if (userRole && userRole !== "AUTHOR") {
-      return NextResponse.rewrite(new URL("/_not-found", request.url));
-    }
+    const response = authorStudioResponse(
+      request,
+      hasRefreshableSession,
+      userRole,
+    );
+    if (response) return response;
   }
 
   // ─── 3. TRANG XÁC THỰC (/dang-nhap, /dang-ky) ───────────────────

@@ -11,6 +11,7 @@ import {
   useDeleteChapter,
   useReorderChapters,
   useBulkSubmitChapters,
+  useBulkWithdrawChapters,
   ChapterItem,
   ChapterStatus,
 } from "@/features/chapters";
@@ -21,7 +22,7 @@ import { AuthorChapterPreviewModal } from "./AuthorChapterPreviewModal";
 import { AuthorChapterReorderModal } from "./AuthorChapterReorderModal";
 import { AuthorChapterDeleteModal } from "./AuthorChapterDeleteModal";
 
-export function AuthorChaptersListView() {
+function useAuthorChaptersListViewState() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const storyParam = searchParams.get("story");
@@ -76,6 +77,7 @@ export function AuthorChaptersListView() {
   const deleteChapterMutation = useDeleteChapter();
   const reorderChaptersMutation = useReorderChapters();
   const bulkSubmitMutation = useBulkSubmitChapters();
+  const bulkWithdrawMutation = useBulkWithdrawChapters();
 
   // Bulk Selection States
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -83,7 +85,7 @@ export function AuthorChaptersListView() {
   const submittableChapters = useMemo(() => {
     return filteredChapters.filter(
       (c) =>
-        c.status === "DRAFT" ||
+        c.status === "PENDING_REVIEW" || c.pendingRevision?.status === "PENDING_REVIEW" || c.status === "DRAFT" ||
         c.status === "REJECTED" ||
         (c.status === "PUBLISHED" &&
           (c.pendingRevision?.status === "DRAFT" || c.pendingRevision?.status === "REJECTED"))
@@ -108,10 +110,16 @@ export function AuthorChaptersListView() {
     );
   };
 
+  const selectedChapters = chapters.filter(c => selectedIds.includes(c._id || c.id || ""));
+  const canSubmitSelection = selectedChapters.length === selectedIds.length && selectedChapters.length > 0 && selectedChapters.every(c => c.status === "DRAFT" || c.status === "REJECTED" || ["DRAFT", "REJECTED"].includes(c.pendingRevision?.status || ""));
+  const canWithdrawSelection = selectedChapters.length === selectedIds.length && selectedChapters.length > 0 && selectedChapters.every(c => c.status === "PENDING_REVIEW" || c.pendingRevision?.status === "PENDING_REVIEW");
   const handleBulkSubmit = async () => {
-    if (selectedIds.length === 0) return;
-    await bulkSubmitMutation.mutateAsync(selectedIds);
-    setSelectedIds([]);
+    if (!canSubmitSelection) return;
+    try { await bulkSubmitMutation.mutateAsync(selectedIds); setSelectedIds([]); } catch { /* mutation displays errors */ }
+  };
+  const handleBulkWithdraw = async () => {
+    if (!canWithdrawSelection || !window.confirm("Rút các yêu cầu duyệt đã chọn? Nội dung được giữ lại thành nháp. Các chương sau vẫn chờ và phải đợi các chương trước được duyệt.")) return;
+    try { await bulkWithdrawMutation.mutateAsync(selectedIds); setSelectedIds([]); } catch { /* mutation displays errors */ }
   };
 
   // Preview Modal
@@ -187,7 +195,14 @@ export function AuthorChaptersListView() {
     setChapterToDelete(null);
   };
 
-  return (
+
+ return { router, storiesData, isLoadingStories, storiesError, refetchStories, stories, currentStory, selectedStoryId, statusFilter, setStatusFilter, searchKeyword, setSearchKeyword, chaptersData, isLoadingChapters, chaptersError, refetchChapters, chapters, stats, filteredChapters, deleteChapterMutation, reorderChaptersMutation, bulkSubmitMutation, bulkWithdrawMutation, selectedIds, setSelectedIds, isAllSelected, handleToggleSelectAll, handleToggleSelect, canSubmitSelection, canWithdrawSelection, handleBulkSubmit, handleBulkWithdraw, previewChapter, setPreviewChapter, previewDetail, isLoadingPreview, isPreviewError, chapterToDelete, setChapterToDelete, isReorderOpen, setIsReorderOpen, reorderList, handleOpenReorder, handleMoveChapter, handleSaveReorder, handleQuickSubmitReview, handleConfirmDelete };
+}
+
+export function AuthorChaptersListView() {
+ const view = useAuthorChaptersListViewState();
+ const { router, storiesData, isLoadingStories, storiesError, refetchStories, stories, currentStory, selectedStoryId, statusFilter, setStatusFilter, searchKeyword, setSearchKeyword, chaptersData, isLoadingChapters, chaptersError, refetchChapters, chapters, stats, filteredChapters, deleteChapterMutation, reorderChaptersMutation, bulkSubmitMutation, bulkWithdrawMutation, selectedIds, setSelectedIds, isAllSelected, handleToggleSelectAll, handleToggleSelect, canSubmitSelection, canWithdrawSelection, handleBulkSubmit, handleBulkWithdraw, previewChapter, setPreviewChapter, previewDetail, isLoadingPreview, isPreviewError, chapterToDelete, setChapterToDelete, isReorderOpen, setIsReorderOpen, reorderList, handleOpenReorder, handleMoveChapter, handleSaveReorder, handleQuickSubmitReview, handleConfirmDelete } = view;
+ return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -342,7 +357,7 @@ export function AuthorChaptersListView() {
             searchKeyword={searchKeyword}
             onSearchChange={setSearchKeyword}
             statusFilter={statusFilter}
-            onStatusChange={setStatusFilter}
+            onStatusChange={(status) => { setSelectedIds([]); setStatusFilter(status); }}
           />
 
           {chaptersError && <p role="alert" className="p-4 text-sm text-red-700">
@@ -365,6 +380,7 @@ export function AuthorChaptersListView() {
         </div>
       )}
 
+      {selectedIds.length > 0 && !canSubmitSelection && !canWithdrawSelection && <p role="status" className="text-sm text-amber-700">Hãy chọn riêng nhóm chương nháp để gửi duyệt hoặc nhóm chương đang chờ để rút yêu cầu.</p>}
       {/* Floating Bulk Action Bar */}
       {selectedIds.length > 0 && (
         <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100vw-2rem)] sm:w-auto max-w-md bg-zinc-900/95 backdrop-blur-md text-white px-4 sm:px-5 py-2.5 rounded-xl shadow-xl flex items-center justify-between sm:justify-center gap-3 sm:gap-4 border border-zinc-700/80 animate-in fade-in slide-in-from-bottom-4">
@@ -375,12 +391,13 @@ export function AuthorChaptersListView() {
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              disabled={bulkSubmitMutation.isPending}
+              disabled={!canSubmitSelection || bulkSubmitMutation.isPending || bulkWithdrawMutation.isPending}
               onClick={handleBulkSubmit}
               className="px-3.5 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-md text-xs font-semibold transition shadow-xs disabled:opacity-50 cursor-pointer whitespace-nowrap"
             >
               {bulkSubmitMutation.isPending ? "Đang gửi duyệt..." : `Gửi duyệt (${selectedIds.length})`}
             </button>
+            <button type="button" disabled={!canWithdrawSelection || bulkSubmitMutation.isPending || bulkWithdrawMutation.isPending} onClick={handleBulkWithdraw} className="px-3 py-1.5 border rounded-md disabled:opacity-40">Rút yêu cầu duyệt</button>
             <button
               type="button"
               onClick={() => setSelectedIds([])}

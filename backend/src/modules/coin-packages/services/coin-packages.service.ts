@@ -143,6 +143,27 @@ export class CoinPackagesService {
     return pkg;
   }
 
+  private async updatePackageOrder(pkg: CoinPackageDocument, id: string, sortOrder: number | undefined): Promise<void> {
+    if (sortOrder !== undefined && sortOrder >= 1) {
+      const targetOrder = sortOrder;
+      const currentOrder = pkg.sortOrder;
+
+      if (targetOrder !== currentOrder) {
+        // Hoán đổi vị trí với gói nạp đang giữ targetOrder (nếu có)
+        const existingAtTarget = await this.coinPackageModel.findOne({
+          _id: { $ne: id },
+          sortOrder: targetOrder,
+        });
+
+        if (existingAtTarget) {
+          existingAtTarget.sortOrder = currentOrder;
+          await existingAtTarget.save();
+        }
+        pkg.sortOrder = targetOrder;
+      }
+    }
+  }
+
   async update(id: string, dto: UpdateCoinPackageDto): Promise<CoinPackageDocument> {
     this.validateObjectId(id);
     const pkg = await this.findById(id);
@@ -185,24 +206,7 @@ export class CoinPackagesService {
       pkg.isFeatured = dto.isFeatured;
     }
 
-    if (dto.sortOrder !== undefined && dto.sortOrder >= 1) {
-      const targetOrder = dto.sortOrder;
-      const currentOrder = pkg.sortOrder;
-
-      if (targetOrder !== currentOrder) {
-        // Hoán đổi vị trí với gói nạp đang giữ targetOrder (nếu có)
-        const existingAtTarget = await this.coinPackageModel.findOne({
-          _id: { $ne: id },
-          sortOrder: targetOrder,
-        });
-
-        if (existingAtTarget) {
-          existingAtTarget.sortOrder = currentOrder;
-          await existingAtTarget.save();
-        }
-        pkg.sortOrder = targetOrder;
-      }
-    }
+    await this.updatePackageOrder(pkg, id, dto.sortOrder);
 
     return pkg.save();
   }

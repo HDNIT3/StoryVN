@@ -48,7 +48,7 @@ function formatRelativeTime(dateStr?: string): string {
   }
 }
 
-export const CommentItemCard: React.FC<CommentItemCardProps> = ({
+function useCommentItemCardState({
   comment,
   storyId,
   forumPostId,
@@ -56,7 +56,7 @@ export const CommentItemCard: React.FC<CommentItemCardProps> = ({
   storySlug,
   targetCommentId,
   targetParentId,
-}) => {
+}: CommentItemCardProps) {
   const confirmAction = useConfirmDialog();
   const { user } = useAuth();
   const isParentOfTarget = Boolean(targetParentId && comment._id === targetParentId);
@@ -172,7 +172,61 @@ export const CommentItemCard: React.FC<CommentItemCardProps> = ({
 
   const isTargeted = comment._id === targetCommentId;
 
-  return (
+
+ return { comment, storyAuthorId, storySlug, targetCommentId, user, showReplies, setShowReplies, isReporting, setIsReporting, cardRef, showReplyInput, setShowReplyInput, replyTarget, setReplyTarget, isEditing, setIsEditing, editContent, setEditContent, commenter, displayName, replyToDisplayName, avatarUrl, isOwner, isStoryAuthor, canModerate, isHidden, isDeleted, isSubmittingReply, isUpdating, isDeleting, toggleVisibility, isToggling, handleReplySubmit, handleSaveEdit, handleDelete, handleRootReplyClick, handleChildReplyClick, handleClearReplyTarget, isTargeted };
+}
+
+function commentTextEditor(view: ReturnType<typeof useCommentItemCardState>) {
+const { isEditing, editContent, setEditContent, setIsEditing, isUpdating, handleSaveEdit, isDeleted, comment } = view;
+return (isEditing ? (
+          <div className="space-y-2">
+            <textarea
+              rows={3}
+              value={editContent}
+              onChange={(e) => setEditContent(e.target.value)}
+              className="w-full p-2.5 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white resize-none focus:outline-hidden focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setIsEditing(false)}
+                className="px-3 py-1.5 text-xs font-semibold text-zinc-600 bg-zinc-100 rounded-lg hover:bg-zinc-200 cursor-pointer"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={isUpdating}
+                onClick={handleSaveEdit}
+                className="px-4 py-1.5 text-xs font-bold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 cursor-pointer"
+              >
+                {isUpdating ? "Đang lưu..." : "Lưu thay đổi"}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p
+            className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line break-words ${
+              isDeleted ? "text-zinc-400 italic" : "text-zinc-800"
+            }`}
+          >
+            {comment.content}
+          </p>
+        ));
+}
+
+export function CommentItemCard({
+  comment,
+  storyId,
+  forumPostId,
+  storyAuthorId,
+  storySlug,
+  targetCommentId,
+  targetParentId,
+}: CommentItemCardProps) {
+ const view = useCommentItemCardState({ comment, storyId, forumPostId, storyAuthorId, storySlug, targetCommentId, targetParentId });
+ const { showReplies, setShowReplies, isReporting, setIsReporting, cardRef, showReplyInput, setShowReplyInput, replyTarget, setReplyTarget, isEditing, setIsEditing, commenter, displayName, replyToDisplayName, avatarUrl, isOwner, canModerate, isHidden, isDeleted, isSubmittingReply, isDeleting, toggleVisibility, isToggling, handleReplySubmit, handleDelete, handleRootReplyClick, handleChildReplyClick, handleClearReplyTarget, isTargeted } = view;
+ return (
     <div
       ref={cardRef}
       id={`comment-${comment._id}`}
@@ -270,41 +324,7 @@ export const CommentItemCard: React.FC<CommentItemCardProps> = ({
 
       {/* Nội dung bình luận */}
       <div className="mt-3 sm:pl-13">
-        {isEditing ? (
-          <div className="space-y-2">
-            <textarea
-              rows={3}
-              value={editContent}
-              onChange={(e) => setEditContent(e.target.value)}
-              className="w-full p-2.5 text-xs sm:text-sm rounded-xl border border-zinc-200 bg-white resize-none focus:outline-hidden focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600"
-            />
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setIsEditing(false)}
-                className="px-3 py-1.5 text-xs font-semibold text-zinc-600 bg-zinc-100 rounded-lg hover:bg-zinc-200 cursor-pointer"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                disabled={isUpdating}
-                onClick={handleSaveEdit}
-                className="px-4 py-1.5 text-xs font-bold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 cursor-pointer"
-              >
-                {isUpdating ? "Đang lưu..." : "Lưu thay đổi"}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <p
-            className={`text-xs sm:text-sm leading-relaxed whitespace-pre-line break-words ${
-              isDeleted ? "text-zinc-400 italic" : "text-zinc-800"
-            }`}
-          >
-            {comment.content}
-          </p>
-        )}
+        {commentTextEditor(view)}
 
         {/* Action bar */}
         {!isEditing && !isDeleted && (
@@ -432,4 +452,4 @@ export const CommentItemCard: React.FC<CommentItemCardProps> = ({
       />
     </div>
   );
-};
+}

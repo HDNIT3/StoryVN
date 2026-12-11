@@ -12,6 +12,11 @@ import { AdminQueryReportsDto, QueryReportsDto, SubmitReportDto, UpdateReportSta
 import { ContentReport, ContentReportDocument, ContentReportStatus, ContentReportTargetType } from '../schemas/content-report.schema.js';
 import { UserDocument } from '../../users/schemas/user.schema.js';
 
+interface ReportTargetMeta { title: string; subtitle?: string; url?: string }
+interface ReportTargetMaps {
+  forum: Map<string, any>; story: Map<string, any>; chapter: Map<string, any>; comment: Map<string, any>;
+}
+
 @Injectable()
 export class ReportsService {
   constructor(
@@ -36,16 +41,25 @@ export class ReportsService {
   private async resolveTargetIdFromUrl(targetType: ContentReportTargetType, rawUrl: string): Promise<Types.ObjectId> {
     const cleaned = rawUrl.trim();
     if (!cleaned) throw new BadRequestException('Vui lòng chọn nội dung hoặc dán đường dẫn hợp lệ');
-
-    // Cho phép trích xuất commentId từ query hoặc hash (#comment-xxx hoặc ?commentId=xxx)
-    if (targetType === ContentReportTargetType.COMMENT) {
-      const commentMatch = cleaned.match(/(?:commentId=|#comment-)([a-f\d]{24})/i);
-      if (commentMatch && Types.ObjectId.isValid(commentMatch[1])) {
-        return new Types.ObjectId(commentMatch[1]);
-      }
-      throw new BadRequestException('Vui lòng chọn bình luận cụ thể trong danh sách hoặc bấm nút Báo cáo ngay dưới bình luận đó.');
+    if (targetType === ContentReportTargetType.COMMENT) return this.resolveCommentUrl(cleaned);
+    const pathname = this.reportPathname(cleaned);
+    switch (targetType) {
+      case ContentReportTargetType.FORUM_POST: return this.resolveForumPostUrl(pathname);
+      case ContentReportTargetType.STORY: return this.resolveStoryUrl(pathname);
+      case ContentReportTargetType.CHAPTER: return this.resolveChapterUrl(pathname);
+      default: throw new BadRequestException('Invalid report target');
     }
+  }
 
+  private resolveCommentUrl(cleaned: string): Types.ObjectId {
+    const commentMatch = cleaned.match(/(?:commentId=|#comment-)([a-f\d]{24})/i);
+    if (commentMatch && Types.ObjectId.isValid(commentMatch[1])) {
+      return new Types.ObjectId(commentMatch[1]);
+    }
+    throw new BadRequestException('Vui lòng chọn bình luận cụ thể trong danh sách hoặc bấm nút Báo cáo ngay dưới bình luận đó.');
+  }
+
+  private reportPathname(cleaned: string): string {
     let pathname = cleaned;
     try {
       if (cleaned.startsWith('http://') || cleaned.startsWith('https://')) {
@@ -57,51 +71,66 @@ export class ReportsService {
       pathname = cleaned.split('?')[0].split('#')[0];
     }
 
-    if (targetType === ContentReportTargetType.FORUM_POST) {
-      const match = pathname.match(/\/dien-dan\/([^/]+)/i);
-      const identifier = decodeURIComponent(match ? match[1] : pathname.replace(/^\/+|\/+$/g, '')).trim();
-      if (!identifier) throw new BadRequestException('Đường dẫn bài viết diễn đàn không hợp lệ');
-      if (/^[a-f\d]{24}$/i.test(identifier) && Types.ObjectId.isValid(identifier)) {
-        return new Types.ObjectId(identifier);
-      }
-      if (typeof this.posts.findOne === 'function') {
-        const post = await this.posts.findOne({ slug: identifier.toLowerCase(), status: ForumPostStatus.VISIBLE }).select('_id').lean();
-        if (!post) throw new NotFoundException('Không tìm thấy bài viết diễn đàn từ đường dẫn này');
-        return post._id;
-      }
-      throw new NotFoundException('Report target not found');
-    }
+    return pathname;
+  }
 
-    if (targetType === ContentReportTargetType.STORY) {
-      const match = pathname.match(/\/truyen\/([^/]+)/i);
-      const slug = decodeURIComponent(match ? match[1] : pathname.replace(/^\/+|\/+$/g, '')).trim().toLowerCase();
-      if (!slug) throw new BadRequestException('Đường dẫn tác phẩm truyện không hợp lệ');
-      if (typeof this.stories.findOne === 'function') {
-        const story = await this.stories.findOne({ slug, status: StoryStatus.PUBLISHED, visibility: StoryVisibility.PUBLIC }).select('_id').lean();
-        if (!story) throw new NotFoundException('Không tìm thấy tác phẩm truyện từ đường dẫn này');
-        return story._id;
-      }
-      throw new NotFoundException('Report target not found');
+  private async resolveForumPostUrl(pathname: string): Promise<Types.ObjectId> {
+    const match = pathname.match(/\/dien-dan\/([^/]+)/i);
+    const identifier = decodeURIComponent(match ? match[1] : pathname.replace(/^\/+|\/+$/g, '')).trim();
+    if (!identifier) throw new BadRequestException('Đường dẫn bài viết diễn đàn không hợp lệ');
+    if (/^[a-f\d]{24}$/i.test(identifier) && Types.ObjectId.isValid(identifier)) {
+      return new Types.ObjectId(identifier);
     }
-
-    if (targetType === ContentReportTargetType.CHAPTER) {
-      const match = pathname.match(/\/truyen\/([^/]+)\/chuong\/(\d+)/i);
-      if (!match) {
-        throw new BadRequestException('Đường dẫn chương truyện cần có dạng /truyen/ten-truyen/chuong/so-chuong');
-      }
-      const storySlug = decodeURIComponent(match[1]).trim().toLowerCase();
-      const chapterNumber = Number(match[2]);
-      if (typeof this.stories.findOne === 'function' && this.chapters && typeof this.chapters.findOne === 'function') {
-        const story = await this.stories.findOne({ slug: storySlug, status: StoryStatus.PUBLISHED, visibility: StoryVisibility.PUBLIC }).select('_id').lean();
-        if (!story) throw new NotFoundException('Không tìm thấy truyện của chương này');
-        const chapter = await this.chapters.findOne({ storyId: story._id, chapterNumber, status: ChapterStatus.PUBLISHED }).select('_id').lean();
-        if (!chapter) throw new NotFoundException('Không tìm thấy chương truyện tương ứng');
-        return chapter._id;
-      }
-      throw new NotFoundException('Report target not found');
+    if (typeof this.posts.findOne === 'function') {
+      const post = await this.posts.findOne({ slug: identifier.toLowerCase(), status: ForumPostStatus.VISIBLE }).select('_id').lean();
+      if (!post) throw new NotFoundException('Không tìm thấy bài viết diễn đàn từ đường dẫn này');
+      return post._id;
     }
+    throw new NotFoundException('Report target not found');
+  }
 
-    throw new BadRequestException('Invalid report target');
+  private async resolveStoryUrl(pathname: string): Promise<Types.ObjectId> {
+    const match = pathname.match(/\/truyen\/([^/]+)/i);
+    const slug = decodeURIComponent(match ? match[1] : pathname.replace(/^\/+|\/+$/g, '')).trim().toLowerCase();
+    if (!slug) throw new BadRequestException('Đường dẫn tác phẩm truyện không hợp lệ');
+    if (typeof this.stories.findOne === 'function') {
+      const story = await this.stories.findOne({ slug, status: StoryStatus.PUBLISHED, visibility: StoryVisibility.PUBLIC }).select('_id').lean();
+      if (!story) throw new NotFoundException('Không tìm thấy tác phẩm truyện từ đường dẫn này');
+      return story._id;
+    }
+    throw new NotFoundException('Report target not found');
+  }
+
+  private async resolveChapterUrl(pathname: string): Promise<Types.ObjectId> {
+    const match = pathname.match(/\/truyen\/([^/]+)\/chuong\/(\d+)/i);
+    if (!match) {
+      throw new BadRequestException('Đường dẫn chương truyện cần có dạng /truyen/ten-truyen/chuong/so-chuong');
+    }
+    const storySlug = decodeURIComponent(match[1]).trim().toLowerCase();
+    const chapterNumber = Number(match[2]);
+    if (typeof this.stories.findOne === 'function' && this.chapters && typeof this.chapters.findOne === 'function') {
+      const story = await this.stories.findOne({ slug: storySlug, status: StoryStatus.PUBLISHED, visibility: StoryVisibility.PUBLIC }).select('_id').lean();
+      if (!story) throw new NotFoundException('Không tìm thấy truyện của chương này');
+      const chapter = await this.chapters.findOne({ storyId: story._id, chapterNumber, status: ChapterStatus.PUBLISHED }).select('_id').lean();
+      if (!chapter) throw new NotFoundException('Không tìm thấy chương truyện tương ứng');
+      return chapter._id;
+    }
+    throw new NotFoundException('Report target not found');
+  }
+
+  private async findTarget(targetType: ContentReportTargetType, targetId: Types.ObjectId, publicOnly: boolean): Promise<unknown> {
+    const filter = { _id: targetId };
+    switch (targetType) {
+      case ContentReportTargetType.FORUM_POST:
+        return this.posts.exists({ ...filter, ...(publicOnly ? { status: ForumPostStatus.VISIBLE } : {}) });
+      case ContentReportTargetType.STORY:
+        return this.stories.exists({ ...filter, ...(publicOnly ? { status: StoryStatus.PUBLISHED, visibility: StoryVisibility.PUBLIC } : {}) });
+      case ContentReportTargetType.CHAPTER:
+        return this.chapters ? this.chapters.exists({ ...filter, ...(publicOnly ? { status: ChapterStatus.PUBLISHED } : {}) }) : filter;
+      case ContentReportTargetType.COMMENT:
+        return this.comments ? this.comments.exists({ ...filter, ...(publicOnly ? { status: CommentStatus.VISIBLE } : {}) }) : filter;
+      default: return null;
+    }
   }
 
   async submit(userId: string, dto: SubmitReportDto): Promise<{ reported: true }> {
@@ -115,20 +144,7 @@ export class ReportsService {
       : dto.targetUrl
         ? await this.resolveTargetIdFromUrl(dto.targetType, dto.targetUrl)
         : this.objectId('');
-    let target: unknown = null;
-    if (dto.targetType === ContentReportTargetType.FORUM_POST) {
-      target = await this.posts.exists({ _id: targetId, status: ForumPostStatus.VISIBLE });
-    } else if (dto.targetType === ContentReportTargetType.STORY) {
-      target = await this.stories.exists({ _id: targetId, status: StoryStatus.PUBLISHED, visibility: StoryVisibility.PUBLIC });
-    } else if (dto.targetType === ContentReportTargetType.CHAPTER) {
-      target = this.chapters
-        ? await this.chapters.exists({ _id: targetId, status: ChapterStatus.PUBLISHED })
-        : { _id: targetId };
-    } else if (dto.targetType === ContentReportTargetType.COMMENT) {
-      target = this.comments
-        ? await this.comments.exists({ _id: targetId, status: CommentStatus.VISIBLE })
-        : { _id: targetId };
-    }
+    const target = await this.findTarget(dto.targetType, targetId, true);
     if (!target) throw new NotFoundException('Report target not found');
 
     try {
@@ -158,16 +174,7 @@ export class ReportsService {
   async listForTarget(targetType: ContentReportTargetType, id: string, query: QueryReportsDto) {
     this.validateTargetType(targetType);
     const targetId = this.objectId(id);
-    let target: unknown = null;
-    if (targetType === ContentReportTargetType.FORUM_POST) {
-      target = await this.posts.exists({ _id: targetId });
-    } else if (targetType === ContentReportTargetType.STORY) {
-      target = await this.stories.exists({ _id: targetId });
-    } else if (targetType === ContentReportTargetType.CHAPTER) {
-      target = this.chapters ? await this.chapters.exists({ _id: targetId }) : { _id: targetId };
-    } else if (targetType === ContentReportTargetType.COMMENT) {
-      target = this.comments ? await this.comments.exists({ _id: targetId }) : { _id: targetId };
-    }
+    const target = await this.findTarget(targetType, targetId, false);
     if (!target) throw new NotFoundException('Report target not found');
     return this.list(Object.assign(new AdminQueryReportsDto(), query, { targetType, targetId: id }));
   }
@@ -244,64 +251,69 @@ export class ReportsService {
     const chapterMap = new Map((chapterDocs as any[]).map((d) => [d._id.toString(), d]));
     const commentMap = new Map((commentDocs as any[]).map((d) => [d._id.toString(), d]));
 
-    return items.map((item) => {
+    const maps = { forum: forumMap, story: storyMap, chapter: chapterMap, comment: commentMap };
+    return items.map(item => {
       const tid = item.targetId?.toString?.() ?? String(item.targetId);
-      let targetMeta: { title: string; subtitle?: string; url?: string } | undefined;
-
-      if (item.targetType === ContentReportTargetType.FORUM_POST) {
-        const p = forumMap.get(tid);
-        if (p) {
-          targetMeta = {
-            title: p.title,
-            subtitle: 'Bài viết cộng đồng',
-            url: `/dien-dan/${p.slug || p._id.toString()}`,
-          };
-        }
-      } else if (item.targetType === ContentReportTargetType.STORY) {
-        const s = storyMap.get(tid);
-        if (s) {
-          targetMeta = {
-            title: s.title,
-            subtitle: 'Tác phẩm truyện',
-            url: `/truyen/${s.slug}`,
-          };
-        }
-      } else if (item.targetType === ContentReportTargetType.CHAPTER) {
-        const c = chapterMap.get(tid);
-        if (c) {
-          const st = c.storyId as any;
-          targetMeta = {
-            title: `Chương ${c.chapterNumber}: ${c.title || ''}`.trim(),
-            subtitle: st?.title ? `Truyện: ${st.title}` : undefined,
-            url: st?.slug ? `/truyen/${st.slug}/chuong/${c.chapterNumber}` : undefined,
-          };
-        }
-      } else if (item.targetType === ContentReportTargetType.COMMENT) {
-        const cm = commentMap.get(tid);
-        if (cm) {
-          const st = cm.storyId as any;
-          const fp = cm.forumPostId as any;
-          const ch = cm.chapterId as any;
-          let url: string | undefined;
-          if (st?.slug && ch?.chapterNumber) {
-            url = `/truyen/${st.slug}/chuong/${ch.chapterNumber}#comment-${tid}`;
-          } else if (st?.slug) {
-            url = `/truyen/${st.slug}?tab=comments#comment-${tid}`;
-          } else if (fp) {
-            url = `/dien-dan/${fp.slug || fp._id?.toString()}#comment-${tid}`;
-          }
-          targetMeta = {
-            title: cm.content ? `"${String(cm.content).slice(0, 90)}${String(cm.content).length > 90 ? '…' : ''}"` : 'Bình luận độc giả',
-            subtitle: st?.title ? `Tại truyện: ${st.title}` : fp?.title ? `Tại bài viết: ${fp.title}` : undefined,
-            url,
-          };
-        }
-      }
-
-      return {
-        ...item,
-        ...(targetMeta ? { targetMeta } : {}),
-      };
+      const targetMeta = this.targetMetadata(item.targetType, tid, maps);
+      return { ...item, ...(targetMeta ? { targetMeta } : {}) };
     });
   }
+  private targetMetadata(type: ContentReportTargetType, id: string, maps: ReportTargetMaps): ReportTargetMeta | undefined {
+    switch (type) {
+      case ContentReportTargetType.FORUM_POST: return this.forumMetadata(maps.forum.get(id));
+      case ContentReportTargetType.STORY: return this.storyMetadata(maps.story.get(id));
+      case ContentReportTargetType.CHAPTER: return this.chapterMetadata(maps.chapter.get(id));
+      case ContentReportTargetType.COMMENT: return this.commentMetadata(maps.comment.get(id), id);
+      default: return undefined;
+    }
+  }
+
+  private forumMetadata(p: any): ReportTargetMeta | undefined {
+    if (!p) return undefined;
+    return {
+      title: p.title,
+      subtitle: 'Bài viết cộng đồng',
+      url: `/dien-dan/${p.slug || p._id.toString()}`,
+  };
+  }
+
+  private storyMetadata(s: any): ReportTargetMeta | undefined {
+    if (!s) return undefined;
+    return {
+      title: s.title,
+      subtitle: 'Tác phẩm truyện',
+      url: `/truyen/${s.slug}`,
+  };
+  }
+
+  private chapterMetadata(c: any): ReportTargetMeta | undefined {
+    if (!c) return undefined;
+    const st = c.storyId as any;
+    return {
+      title: `Chương ${c.chapterNumber}: ${c.title || ''}`.trim(),
+      subtitle: st?.title ? `Truyện: ${st.title}` : undefined,
+      url: st?.slug ? `/truyen/${st.slug}/chuong/${c.chapterNumber}` : undefined,
+  };
+  }
+
+  private commentMetadata(cm: any, tid: string): ReportTargetMeta | undefined {
+    if (!cm) return undefined;
+    const st = cm.storyId as any;
+    const fp = cm.forumPostId as any;
+    const ch = cm.chapterId as any;
+    let url: string | undefined;
+    if (st?.slug && ch?.chapterNumber) {
+      url = `/truyen/${st.slug}/chuong/${ch.chapterNumber}#comment-${tid}`;
+  } else if (st?.slug) {
+    url = `/truyen/${st.slug}?tab=comments#comment-${tid}`;
+  } else if (fp) {
+    url = `/dien-dan/${fp.slug || fp._id?.toString()}#comment-${tid}`;
+  }
+  return {
+    title: cm.content ? `"${String(cm.content).slice(0, 90)}${String(cm.content).length > 90 ? '…' : ''}"` : 'Bình luận độc giả',
+    subtitle: st?.title ? `Tại truyện: ${st.title}` : fp?.title ? `Tại bài viết: ${fp.title}` : undefined,
+    url,
+  };
+  }
+
 }

@@ -22,7 +22,7 @@ const STATUS_TABS = [
   { key: "REJECTED", label: "Bị từ chối" },
 ];
 
-export function AuthorStoryHistoryView() {
+function useAuthorStoryHistoryViewState() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -125,7 +125,119 @@ export function AuthorStoryHistoryView() {
     ? `/tac-gia/tac-pham/chinh-sua/${currentStory.slug}`
     : null;
 
-  return (
+
+ return { storiesData, isLoadingStories, storiesError, refetchStories, stories, statusFilter, setStatusFilter, searchKeyword, setSearchKeyword, setSelectedRevisionId, currentStory, selectedStoryId, identifier, isLoading, isError, refetch, allRevisions, hasActiveRevision, filteredRevisions, selectedRevision, updateStoryMutation, restoreRevisionMutation, handleWithdrawRevision, handleRestoreRevision, handleStoryChange, editStoryHref };
+}
+
+function storyHistoryResults(view: ReturnType<typeof useAuthorStoryHistoryViewState>) {
+const { filteredRevisions, allRevisions, statusFilter, searchKeyword, setStatusFilter, setSearchKeyword, selectedRevision, setSelectedRevisionId, currentStory, updateStoryMutation, restoreRevisionMutation, hasActiveRevision, handleRestoreRevision, handleWithdrawRevision } = view;
+return (filteredRevisions.length === 0 ? (
+        <div className="bg-white rounded-lg border border-zinc-200 p-10 sm:p-14 text-center flex flex-col items-center justify-center">
+          <div className="w-12 h-12 rounded-lg bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 className="text-sm sm:text-base font-bold text-zinc-900">
+            {allRevisions.length === 0
+              ? "Chưa có lịch sử chỉnh sửa nào"
+              : "Không có bản sửa nào phù hợp bộ lọc"}
+          </h3>
+          <p className="text-xs sm:text-sm text-zinc-500 mt-1 max-w-sm mb-4">
+            {allRevisions.length === 0
+              ? "Khi bạn chỉnh sửa tác phẩm đã xuất bản, các phiên bản sẽ được lưu lại tại đây."
+              : "Hãy thử đổi trạng thái hoặc từ khóa tìm kiếm."}
+          </p>
+          {(statusFilter !== "ALL" || searchKeyword) && (
+            <button
+              type="button"
+              onClick={() => {
+                setStatusFilter("ALL");
+                setSearchKeyword("");
+              }}
+              className="px-3.5 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-md text-xs font-semibold transition cursor-pointer"
+            >
+              Đặt lại bộ lọc
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <StoryRevisionListSidebar
+            items={filteredRevisions}
+            selectedRevisionId={selectedRevision?._id ?? null}
+            onSelectRevisionId={setSelectedRevisionId}
+          />
+          <div className="lg:col-span-7 bg-white rounded-lg border border-zinc-200 shadow-2xs overflow-hidden sticky top-6">
+            <StoryRevisionDetailViewer
+              selectedRevision={selectedRevision}
+              storySlug={currentStory?.slug}
+              isMutating={
+                updateStoryMutation.isPending || restoreRevisionMutation.isPending
+              }
+              hasActiveRevision={hasActiveRevision}
+              onRestore={handleRestoreRevision}
+              onWithdraw={handleWithdrawRevision}
+            />
+          </div>
+        </div>
+      ));
+}
+
+function storyRevisionContent(view: ReturnType<typeof useAuthorStoryHistoryViewState>) {
+const { isLoading, isError, refetch } = view;
+return (isLoading ? (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-5 space-y-3">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="bg-white rounded-lg border border-zinc-200 p-4 animate-pulse h-24" />
+            ))}
+          </div>
+          <div className="lg:col-span-7 bg-white rounded-lg border border-zinc-200 p-6 animate-pulse h-96" />
+        </div>
+      ) : isError ? (
+        <div className="bg-white rounded-lg border border-red-200 p-8 text-center">
+          <p className="text-sm font-semibold text-red-600">
+            Không thể tải danh sách lịch sử sửa đổi
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="mt-3 px-3.5 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded-md text-xs font-semibold cursor-pointer"
+          >
+            Thử lại
+          </button>
+        </div>
+      ) : storyHistoryResults(view));
+}
+
+function storyHistoryContent(view: ReturnType<typeof useAuthorStoryHistoryViewState>) {
+const { isLoadingStories, storiesError, storiesData, refetchStories, identifier } = view;
+return (isLoadingStories ? (
+        <p role="status" className="text-sm text-zinc-600">Đang tải danh sách tác phẩm…</p>
+      ) : storiesError && !storiesData ? (
+        <p role="alert" className="text-sm text-red-700">Không thể tải danh sách tác phẩm. <button type="button" className="underline" onClick={() => void refetchStories()}>Thử lại</button></p>
+      ) : !identifier ? (
+        <div className="bg-white rounded-lg border border-zinc-200 p-10 sm:p-14 text-center flex flex-col items-center justify-center">
+          <div className="w-12 h-12 rounded-lg bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
+            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 className="text-sm sm:text-base font-bold text-zinc-900">
+            Chọn một tác phẩm để xem lịch sử
+          </h3>
+          <p className="text-xs sm:text-sm text-zinc-500 mt-1 max-w-sm">
+            Lịch sử chỉnh sửa được lưu riêng cho từng tác phẩm.
+          </p>
+        </div>
+      ) : storyRevisionContent(view));
+}
+
+export function AuthorStoryHistoryView() {
+ const view = useAuthorStoryHistoryViewState();
+ const { stories, statusFilter, setStatusFilter, searchKeyword, setSearchKeyword, selectedStoryId, handleStoryChange, editStoryHref } = view;
+ return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto space-y-6">
       {/* Top Breadcrumb & Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -240,97 +352,7 @@ export function AuthorStoryHistoryView() {
       </div>
 
       {/* Main Content Area */}
-      {isLoadingStories ? (
-        <p role="status" className="text-sm text-zinc-600">Đang tải danh sách tác phẩm…</p>
-      ) : storiesError && !storiesData ? (
-        <p role="alert" className="text-sm text-red-700">Không thể tải danh sách tác phẩm. <button type="button" className="underline" onClick={() => void refetchStories()}>Thử lại</button></p>
-      ) : !identifier ? (
-        <div className="bg-white rounded-lg border border-zinc-200 p-10 sm:p-14 text-center flex flex-col items-center justify-center">
-          <div className="w-12 h-12 rounded-lg bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <h3 className="text-sm sm:text-base font-bold text-zinc-900">
-            Chọn một tác phẩm để xem lịch sử
-          </h3>
-          <p className="text-xs sm:text-sm text-zinc-500 mt-1 max-w-sm">
-            Lịch sử chỉnh sửa được lưu riêng cho từng tác phẩm.
-          </p>
-        </div>
-      ) : isLoading ? (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-5 space-y-3">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="bg-white rounded-lg border border-zinc-200 p-4 animate-pulse h-24" />
-            ))}
-          </div>
-          <div className="lg:col-span-7 bg-white rounded-lg border border-zinc-200 p-6 animate-pulse h-96" />
-        </div>
-      ) : isError ? (
-        <div className="bg-white rounded-lg border border-red-200 p-8 text-center">
-          <p className="text-sm font-semibold text-red-600">
-            Không thể tải danh sách lịch sử sửa đổi
-          </p>
-          <button
-            type="button"
-            onClick={() => refetch()}
-            className="mt-3 px-3.5 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-800 rounded-md text-xs font-semibold cursor-pointer"
-          >
-            Thử lại
-          </button>
-        </div>
-      ) : filteredRevisions.length === 0 ? (
-        <div className="bg-white rounded-lg border border-zinc-200 p-10 sm:p-14 text-center flex flex-col items-center justify-center">
-          <div className="w-12 h-12 rounded-lg bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <h3 className="text-sm sm:text-base font-bold text-zinc-900">
-            {allRevisions.length === 0
-              ? "Chưa có lịch sử chỉnh sửa nào"
-              : "Không có bản sửa nào phù hợp bộ lọc"}
-          </h3>
-          <p className="text-xs sm:text-sm text-zinc-500 mt-1 max-w-sm mb-4">
-            {allRevisions.length === 0
-              ? "Khi bạn chỉnh sửa tác phẩm đã xuất bản, các phiên bản sẽ được lưu lại tại đây."
-              : "Hãy thử đổi trạng thái hoặc từ khóa tìm kiếm."}
-          </p>
-          {(statusFilter !== "ALL" || searchKeyword) && (
-            <button
-              type="button"
-              onClick={() => {
-                setStatusFilter("ALL");
-                setSearchKeyword("");
-              }}
-              className="px-3.5 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 rounded-md text-xs font-semibold transition cursor-pointer"
-            >
-              Đặt lại bộ lọc
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <StoryRevisionListSidebar
-            items={filteredRevisions}
-            selectedRevisionId={selectedRevision?._id ?? null}
-            onSelectRevisionId={setSelectedRevisionId}
-          />
-          <div className="lg:col-span-7 bg-white rounded-lg border border-zinc-200 shadow-2xs overflow-hidden sticky top-6">
-            <StoryRevisionDetailViewer
-              selectedRevision={selectedRevision}
-              storySlug={currentStory?.slug}
-              isMutating={
-                updateStoryMutation.isPending || restoreRevisionMutation.isPending
-              }
-              hasActiveRevision={hasActiveRevision}
-              onRestore={handleRestoreRevision}
-              onWithdraw={handleWithdrawRevision}
-            />
-          </div>
-        </div>
-      )}
+      {storyHistoryContent(view)}
     </div>
   );
 }

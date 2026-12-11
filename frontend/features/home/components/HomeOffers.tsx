@@ -15,6 +15,8 @@ import { ShowcaseHeading } from "./HomeShowcase";
 const number = new Intl.NumberFormat("vi-VN");
 const currency = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
 
+function coinPackageEmptyMessage(isPending: boolean, isError: boolean) { return (isPending ? "Đang tải gói nạp…" : isError ? "Chưa tải được gói nạp." : "Hiện chưa có gói nạp đang mở."); }
+
 export function HomeOffers() {
   const { user } = useAuth();
   const packagesQuery = useActiveCoinPackages();
@@ -68,7 +70,7 @@ export function HomeOffers() {
               </ul>
             ) : (
               <p role="status">
-                {packagesQuery.isPending ? "Đang tải gói nạp…" : packagesQuery.isError ? "Chưa tải được gói nạp." : "Hiện chưa có gói nạp đang mở."}
+                {coinPackageEmptyMessage(packagesQuery.isPending, packagesQuery.isError)}
               </p>
             )}
             <Link className="story-cta" href="/nap-xu">

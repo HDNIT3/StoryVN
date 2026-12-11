@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
+import { chapterContentError } from "@/lib/utils/chapterWriting";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMyStories, StoryItem } from "@/features/stories";
 import { useCreateChapter, useStoryChapters, ChapterAction } from "@/features/chapters";
@@ -9,7 +10,13 @@ import { ChapterRichTextEditor } from "./ChapterRichTextEditor";
 import { StoryPickerDropdown } from "./StoryPickerDropdown";
 import { ChapterPricingFields } from "./ChapterPricingFields";
 
-export function AuthorNewChapterView() {
+function selectedChapterStory(stories: StoryItem[], storyParam: string | null) {
+  const currentStory = stories.find((story) => storyParam &&
+    (story.slug === storyParam || story._id === storyParam || story.id === storyParam)) ?? stories[0];
+  return currentStory;
+}
+
+function useAuthorNewChapterViewState() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const storyParam = searchParams.get("story");
@@ -21,8 +28,7 @@ export function AuthorNewChapterView() {
   });
   const stories = useMemo(() => storiesData?.items || [], [storiesData]);
 
-  const currentStory = stories.find((story) => storyParam &&
-    (story.slug === storyParam || story._id === storyParam || story.id === storyParam)) ?? stories[0];
+  const currentStory = selectedChapterStory(stories, storyParam);
   const selectedStoryId = currentStory?._id || currentStory?.id || "";
 
   // Fetch current chapters to auto-calculate chapterNumber
@@ -38,11 +44,10 @@ export function AuthorNewChapterView() {
   // Form states
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [wordCount, setWordCount] = useState(0);
+  const [, setWordCount] = useState(0);
   const [isFree, setIsFree] = useState(true);
   const [coinPrice, setCoinPrice] = useState<number>(0);
   const [requirePrevious, setRequirePrevious] = useState(false);
-  const [scheduledAt, setScheduledAt] = useState<string>("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [storySwitchNotice, setStorySwitchNotice] = useState<{ title: string } | null>(null);
 
@@ -60,8 +65,13 @@ export function AuthorNewChapterView() {
         e.preventDefault();
       }
     };
+    const protectLink = (event: MouseEvent) => {
+      const link = (event.target as Element)?.closest?.("a[href]");
+      if (link && (title.trim() || content) && !isSubmittedRef.current && !window.confirm("Nội dung chưa được lưu. Bạn có muốn rời trang?")) { event.preventDefault(); event.stopPropagation(); }
+    };
+    document.addEventListener("click", protectLink, true);
     window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+    return () => { window.removeEventListener("beforeunload", handleBeforeUnload); document.removeEventListener("click", protectLink, true); };
   }, [title, content]);
 
   const createChapterMutation = useCreateChapter();
@@ -75,11 +85,8 @@ export function AuthorNewChapterView() {
     if (!title.trim()) {
       errs.title = "Vui lòng nhập tiêu đề chương";
     }
-    if (!content.trim() || content === "<p></p>") {
-      errs.content = "Vui lòng nhập nội dung chương";
-    } else if (wordCount > 2500) {
-      errs.content = `Nội dung chương có ${wordCount.toLocaleString()} từ, vượt quá giới hạn tối đa 2.500 từ`;
-    }
+    const contentError = chapterContentError(content);
+    if (contentError) errs.content = contentError;
     if (!isFree) {
       if (!coinPrice || coinPrice <= 0) {
         errs.coinPrice = "Giá xu phải lớn hơn 0 khi đặt chương trả phí";
@@ -92,7 +99,7 @@ export function AuthorNewChapterView() {
   const handleSubmit = async (action: ChapterAction, continueCreating = false) => {
     if (!validateForm() || !selectedStoryId || !chaptersData) return;
 
-    isSubmittedRef.current = true;
+    try {
     await createChapterMutation.mutateAsync({
       storyId: selectedStoryId,
       chapterNumber,
@@ -102,14 +109,15 @@ export function AuthorNewChapterView() {
       coinPrice: isFree ? 0 : coinPrice,
       requirePreviousChapter: isFree ? false : requirePrevious,
       action,
-      scheduledAt: scheduledAt ? new Date(scheduledAt).toISOString() : null,
+
     });
 
+    isSubmittedRef.current = true;
     if (continueCreating) {
       setLastCreated({ storyId: selectedStoryId, number: chapterNumber });
       setTitle("");
       setContent("");
-      setScheduledAt("");
+
       setWordCount(0);
       setErrors({});
       setEditorKey((k) => k + 1);
@@ -119,9 +127,26 @@ export function AuthorNewChapterView() {
 
     const storySlug = currentStory?.slug || selectedStoryId;
     router.push(`/tac-gia/chuong-truyen?story=${storySlug}`);
+    } catch { isSubmittedRef.current = false; }
   };
 
-  return (
+
+ return { storiesData, isLoadingStories, storiesError, refetchStories, stories, currentStory, selectedStoryId, chaptersData, isPendingChapters, chapterListError, refetchChapters, existingChapters, chapterNumber, title, setTitle, content, setContent, setWordCount, isFree, setIsFree, coinPrice, setCoinPrice, requirePrevious, setRequirePrevious, errors, setErrors, storySwitchNotice, setStorySwitchNotice, editorKey, createChapterMutation, handleSubmit };
+}
+
+function nextChapterNumberStatus(view: ReturnType<typeof useAuthorNewChapterViewState>) {
+const { selectedStoryId, isPendingChapters, chapterListError, chaptersData, refetchChapters } = view;
+return (selectedStoryId && isPendingChapters ? (
+              <p role="status" className="mt-1 text-xs text-slate-600">Đang tải số chương tiếp theo…</p>
+            ) : chapterListError && !chaptersData ? (
+              <p role="alert" className="mt-1 text-xs text-red-700">Không thể tải số chương tiếp theo. <button type="button" className="underline" onClick={() => void refetchChapters()}>Thử lại</button></p>
+            ) : <p className="mt-1 text-xs text-slate-600">Tự động gán số chương tiếp theo.</p>);
+}
+
+export function AuthorNewChapterView() {
+ const view = useAuthorNewChapterViewState();
+ const { storiesData, isLoadingStories, storiesError, refetchStories, stories, currentStory, selectedStoryId, chaptersData, existingChapters, chapterNumber, title, setTitle, content, setContent, setWordCount, isFree, setIsFree, coinPrice, setCoinPrice, requirePrevious, setRequirePrevious, errors, setErrors, storySwitchNotice, setStorySwitchNotice, editorKey, createChapterMutation, handleSubmit } = view;
+ return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-5xl mx-auto space-y-6">
       {/* Top Navigation Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -135,25 +160,7 @@ export function AuthorNewChapterView() {
           <span>Quay lại danh sách chương</span>
         </Link>
 
-        {/* Top Actions */}
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            disabled={createChapterMutation.isPending || !chaptersData}
-            onClick={() => handleSubmit("DRAFT")}
-            className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition shadow-xs disabled:opacity-50"
-          >
-            Lưu bản nháp
-          </button>
-          <button
-            type="button"
-            disabled={createChapterMutation.isPending || !chaptersData}
-            onClick={() => handleSubmit("SUBMIT")}
-            className="px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-xl transition shadow-xs hover:shadow-md disabled:opacity-50"
-          >
-            {createChapterMutation.isPending ? "Đang xử lý..." : "Gửi duyệt ngay"}
-          </button>
-        </div>
+
       </div>
 
       {/* Main Container */}
@@ -250,11 +257,7 @@ export function AuthorNewChapterView() {
                 className="w-full bg-slate-100 border border-slate-200 rounded-xl pl-8 pr-3.5 py-2.5 text-sm font-bold text-slate-600 cursor-not-allowed opacity-80 transition"
               />
             </div>
-            {selectedStoryId && isPendingChapters ? (
-              <p role="status" className="mt-1 text-xs text-slate-600">Đang tải số chương tiếp theo…</p>
-            ) : chapterListError && !chaptersData ? (
-              <p role="alert" className="mt-1 text-xs text-red-700">Không thể tải số chương tiếp theo. <button type="button" className="underline" onClick={() => void refetchChapters()}>Thử lại</button></p>
-            ) : <p className="mt-1 text-xs text-slate-600">Tự động gán số chương tiếp theo.</p>}
+            {nextChapterNumberStatus(view)}
           </div>
 
           <div className="sm:col-span-3">
@@ -289,6 +292,7 @@ export function AuthorNewChapterView() {
           <ChapterRichTextEditor
             key={editorKey}
             content={content}
+              disabled={createChapterMutation.isPending}
             onChange={(html, count) => {
               setContent(html);
               setWordCount(count);
@@ -312,42 +316,8 @@ export function AuthorNewChapterView() {
           error={errors.coinPrice}
         />
 
-        {/* Đặt lịch xuất bản (Tùy chọn) */}
-        <div className="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-5 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <svg className="w-4 h-4 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <span>Lên lịch hiển thị cho độc giả (Tùy chọn)</span>
-              </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Nếu không đặt lịch, chương sẽ tự động hiển thị cho độc giả ngay sau khi được Ban quản trị phê duyệt.
-              </p>
-            </div>
-            {scheduledAt && (
-              <button
-                type="button"
-                onClick={() => setScheduledAt("")}
-                className="text-xs text-rose-600 hover:text-rose-700 font-semibold self-start sm:self-auto cursor-pointer"
-              >
-                Xóa lịch hẹn
-              </button>
-            )}
-          </div>
-          <div className="max-w-xs">
-            <input
-              type="datetime-local"
-              value={scheduledAt}
-              onChange={(e) => setScheduledAt(e.target.value)}
-              className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-100 transition"
-            />
-          </div>
-        </div>
-
         {/* Bottom Actions */}
-        <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div className="sticky bottom-0 z-10 bg-white py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <Link
             href={`/tac-gia/chuong-truyen${currentStory?.slug ? `?story=${currentStory.slug}` : ""}`}
             className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
@@ -362,16 +332,16 @@ export function AuthorNewChapterView() {
               onClick={() => handleSubmit("DRAFT", false)}
               className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition disabled:opacity-50"
             >
-              Lưu bản nháp
+              Lưu nháp và đóng
             </button>
             <button
               type="button"
               disabled={createChapterMutation.isPending || !chaptersData}
               onClick={() => handleSubmit("DRAFT", true)}
               className="px-4 py-2 text-xs sm:text-sm font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl transition disabled:opacity-50"
-              title="Lưu bản nháp hiện tại và tạo ngay chương tiếp theo"
+              title="Lưu chương hiện tại thành nháp và mở chương tiếp theo"
             >
-              Lưu nháp & Viết tiếp
+              Lưu nháp và tạo chương tiếp
             </button>
             <button
               type="button"
@@ -379,7 +349,7 @@ export function AuthorNewChapterView() {
               onClick={() => handleSubmit("SUBMIT", false)}
               className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-xl transition shadow-xs hover:shadow-md disabled:opacity-50"
             >
-              {createChapterMutation.isPending ? "Đang xử lý..." : "Gửi duyệt ngay"}
+              {createChapterMutation.isPending ? "Đang xử lý..." : "Gửi duyệt"}
             </button>
           </div>
         </div>

@@ -13,7 +13,7 @@ import { RequestStatusCard } from "./RequestStatusCard";
 import { AuthorRequestForm } from "./AuthorRequestForm";
 import { AuthorBenefitsSidebar } from "./AuthorBenefitsSidebar";
 
-export function AuthorRegisterView() {
+function useAuthorRegisterViewState() {
   const { user } = useAuth();
   const router = useRouter();
   const [showEditForm, setShowEditForm] = useState(false);
@@ -52,7 +52,29 @@ export function AuthorRegisterView() {
   const hasExistingRequest = statusData?.request !== null && statusData?.request !== undefined;
   const isAuthor = statusData?.isAuthor ?? false;
 
-  return (
+
+ return { router, showEditForm, setShowEditForm, statusData, isLoadingStatus, statusError, refetchStatus, isSubmitting, handleCreate, handleUpdate, hasExistingRequest, isAuthor };
+}
+
+function authorRegistrationInitialData(view: ReturnType<typeof useAuthorRegisterViewState>) {
+const { showEditForm, statusData } = view;
+return (showEditForm && statusData?.request
+                      ? {
+                          penName: statusData.request.penName,
+                          biography: statusData.request.biography ?? "",
+                          website: statusData.request.website ?? "",
+                          bankName: statusData.request.bankName ?? "",
+                          bankAccountNumber: statusData.request.bankAccountNumber ?? "",
+                          bankAccountName: statusData.request.bankAccountName ?? "",
+                          reason: statusData.request.reason ?? "",
+                        }
+                      : undefined);
+}
+
+export function AuthorRegisterView() {
+ const view = useAuthorRegisterViewState();
+ const { router, showEditForm, setShowEditForm, statusData, isLoadingStatus, statusError, refetchStatus, isSubmitting, handleCreate, handleUpdate, hasExistingRequest, isAuthor } = view;
+ return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
       {isLoadingStatus ? (
         <div className="flex flex-col items-center justify-center py-24 gap-3">
@@ -117,17 +139,7 @@ export function AuthorRegisterView() {
 
                 <AuthorRequestForm
                   initialData={
-                    showEditForm && statusData?.request
-                      ? {
-                          penName: statusData.request.penName,
-                          biography: statusData.request.biography ?? "",
-                          website: statusData.request.website ?? "",
-                          bankName: statusData.request.bankName ?? "",
-                          bankAccountNumber: statusData.request.bankAccountNumber ?? "",
-                          bankAccountName: statusData.request.bankAccountName ?? "",
-                          reason: statusData.request.reason ?? "",
-                        }
-                      : undefined
+                    authorRegistrationInitialData(view)
                   }
                   onSubmit={showEditForm ? handleUpdate : handleCreate}
                   isLoading={isSubmitting}

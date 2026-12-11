@@ -1,0 +1,170 @@
+{
+  "400/0": {
+    "message": "QA message",
+    "statusCode": 400
+  },
+  "400/1": {
+    "message": "QA error",
+    "statusCode": 400
+  },
+  "400/2": {
+    "message": "First, Second",
+    "statusCode": 400
+  },
+  "400/3": {
+    "message": "QA status",
+    "statusCode": 400
+  },
+  "400/4": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 400
+  },
+  "400/5": {},
+  "401/0": {
+    "message": "QA message",
+    "statusCode": 401
+  },
+  "401/1": {
+    "message": "QA error",
+    "statusCode": 401
+  },
+  "401/2": {
+    "message": "First, Second",
+    "statusCode": 401
+  },
+  "401/3": {
+    "message": "QA status",
+    "statusCode": 401
+  },
+  "401/4": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 401
+  },
+  "401/5": {},
+  "403/0": {
+    "message": "QA message",
+    "statusCode": 403
+  },
+  "403/1": {
+    "message": "QA error",
+    "statusCode": 403
+  },
+  "403/2": {
+    "message": "First, Second",
+    "statusCode": 403
+  },
+  "403/3": {
+    "message": "QA status",
+    "statusCode": 403
+  },
+  "403/4": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 403
+  },
+  "403/5": {},
+  "404/0": {
+    "message": "QA message",
+    "statusCode": 404
+  },
+  "404/1": {
+    "message": "QA error",
+    "statusCode": 404
+  },
+  "404/2": {
+    "message": "First, Second",
+    "statusCode": 404
+  },
+  "404/3": {
+    "message": "QA status",
+    "statusCode": 404
+  },
+  "404/4": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 404
+  },
+  "404/5": {},
+  "500/0": {
+    "message": "QA message",
+    "statusCode": 500
+  },
+  "500/1": {
+    "message": "QA error",
+    "statusCode": 500
+  },
+  "500/2": {
+    "message": "First, Second",
+    "statusCode": 500
+  },
+  "500/3": {
+    "message": "QA status",
+    "statusCode": 500
+  },
+  "500/4": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 500
+  },
+  "500/5": {},
+  "502/0": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 502
+  },
+  "502/1": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 502
+  },
+  "502/2": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 502
+  },
+  "502/3": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 502
+  },
+  "502/4": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 502
+  },
+  "502/5": {},
+  "503/0": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 503
+  },
+  "503/1": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 503
+  },
+  "503/2": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 503
+  },
+  "503/3": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 503
+  },
+  "503/4": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 503
+  },
+  "503/5": {},
+  "504/0": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 504
+  },
+  "504/1": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 504
+  },
+  "504/2": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 504
+  },
+  "504/3": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 504
+  },
+  "504/4": {
+    "message": "Website chưa hoạt động vui lòng chờ",
+    "statusCode": 504
+  },
+  "504/5": {}
+}

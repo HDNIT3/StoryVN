@@ -71,6 +71,40 @@ export function cleanTextForSpeech(text: string): string {
  * Tách một đoạn văn bản thành các câu hoặc mệnh đề ngắn vừa phải,
  * không ngắt lìa dấu ngoặc kép hay để sót các mẩu rác chỉ có dấu câu.
  */
+function splitSpeechSentence(raw: string): string[] {
+  const chunks: string[] = [];
+  let sentence = raw.trim();
+  if (!sentence) return chunks;
+
+  while (sentence.length > SAFE_MAX_CHUNK_LENGTH) {
+    const sub = sentence.slice(0, SAFE_MAX_CHUNK_LENGTH);
+
+    // Tìm điểm ngắt tốt nhất: dấu phẩy, chấm phẩy, hai chấm, gạch ngang
+    const commaIdx = Math.max(
+      sub.lastIndexOf(", "),
+      sub.lastIndexOf("; "),
+      sub.lastIndexOf(": "),
+      sub.lastIndexOf(" - ")
+    );
+
+    let cut = -1;
+    if (commaIdx >= 35) {
+      cut = commaIdx + 1;
+    } else {
+      // Nếu không có dấu câu, cắt tại khoảng trắng gần nhất
+      cut = sub.lastIndexOf(" ");
+      if (cut < 30) cut = SAFE_MAX_CHUNK_LENGTH;
+    }
+
+    const part = sentence.slice(0, cut).trim();
+    if (part) chunks.push(part);
+    sentence = sentence.slice(cut).trim();
+  }
+
+  if (sentence) chunks.push(sentence);
+  return chunks;
+}
+
 export function splitIntoChunks(text: string): string[] {
   if (!text) return [];
 
@@ -80,35 +114,7 @@ export function splitIntoChunks(text: string): string[] {
   const chunks: string[] = [];
 
   for (const raw of rawSentences) {
-    let sentence = raw.trim();
-    if (!sentence) continue;
-
-    while (sentence.length > SAFE_MAX_CHUNK_LENGTH) {
-      const sub = sentence.slice(0, SAFE_MAX_CHUNK_LENGTH);
-
-      // Tìm điểm ngắt tốt nhất: dấu phẩy, chấm phẩy, hai chấm, gạch ngang
-      const commaIdx = Math.max(
-        sub.lastIndexOf(", "),
-        sub.lastIndexOf("; "),
-        sub.lastIndexOf(": "),
-        sub.lastIndexOf(" - ")
-      );
-
-      let cut = -1;
-      if (commaIdx >= 35) {
-        cut = commaIdx + 1;
-      } else {
-        // Nếu không có dấu câu, cắt tại khoảng trắng gần nhất
-        cut = sub.lastIndexOf(" ");
-        if (cut < 30) cut = SAFE_MAX_CHUNK_LENGTH;
-      }
-
-      const part = sentence.slice(0, cut).trim();
-      if (part) chunks.push(part);
-      sentence = sentence.slice(cut).trim();
-    }
-
-    if (sentence) chunks.push(sentence);
+    for (const part of splitSpeechSentence(raw)) chunks.push(part);
   }
 
   return chunks;
@@ -134,6 +140,17 @@ function buildTtsUrl(text: string): string {
  * 2. Tự động dự phòng sang Web Speech API (window.speechSynthesis) khi mạng lỗi hoặc Google rate-limit.
  * 3. Chống kẹt/đơ audio: luôn tiếp tục câu kế tiếp, không bao giờ ngưng giữa chừng.
  */
+function revokeCachedSpeechAudio(promise: Promise<string>): void {
+  promise.then((url) => URL.revokeObjectURL(url)).catch(() => {});
+}
+
+function advanceStalledSpeech(audio: HTMLAudioElement, generation: number, generationRef: { current: number }, statusRef: { current: TtsStatus }, playChunkRef: { current: (index: number) => void }, safeIndex: number): void {
+  if (generation === generationRef.current && statusRef.current === "playing") {
+    audio.pause();
+    playChunkRef.current(safeIndex + 1);
+  }
+}
+
 export function useSpeechReader(content?: string | null): UseSpeechReaderResult {
   const [status, setStatus] = useState<TtsStatus>("idle");
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -363,12 +380,7 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
 
             // Thiết lập watchdog bảo vệ: Nếu audio bị đơ hoặc nuốt event onended
             const estSeconds = Math.max(3, (spokenText.length / 10) / speedRef.current) + 3;
-            watchdogTimerRef.current = setTimeout(() => {
-              if (generation === generationRef.current && statusRef.current === "playing") {
-                audio.pause();
-                playChunkRef.current(safeIndex + 1);
-              }
-            }, estSeconds * 1000);
+            watchdogTimerRef.current = setTimeout(advanceStalledSpeech, estSeconds * 1000, audio, generation, generationRef, statusRef, playChunkRef, safeIndex);
           });
         })
         .catch(() => {
@@ -424,9 +436,7 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
         audio.pause();
         audio.removeAttribute("src");
       }
-      cache.forEach((promise) => {
-        promise.then((url) => URL.revokeObjectURL(url)).catch(() => {});
-      });
+      cache.forEach(revokeCachedSpeechAudio);
       cache.clear();
     };
   }, [clearWatchdog]);

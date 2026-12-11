@@ -10,6 +10,14 @@ import Image from "next/image";
 import { paymentService } from "@/features/payments";
 import { toast } from "@/lib/toast";
 
+function paymentReturnError(orderCode: string, authLoading: boolean, isAuthenticated: boolean, isError: boolean, error: unknown): string | null { return (!orderCode
+    ? "Không tìm thấy mã đơn hàng cần kiểm tra"
+    : !authLoading && !isAuthenticated
+      ? "Vui lòng đăng nhập để xem giao dịch của bạn"
+      : isError
+        ? getApiErrorMessage(error, "Không thể tải thông tin giao dịch từ máy chủ")
+        : null); }
+
 function PaymentReturnContent() {
   const searchParams = useSearchParams();
   const orderCode = searchParams.get("orderCode") || searchParams.get("vnp_TxnRef") || "";
@@ -26,13 +34,7 @@ function PaymentReturnContent() {
   const transaction = transactionQuery.data?.data ?? null;
   const isLoading = authLoading || (isAuthenticated && !!orderCode && transactionQuery.isPending);
   const isRefreshing = transactionQuery.isRefetching;
-  const errorMsg = !orderCode
-    ? "Không tìm thấy mã đơn hàng cần kiểm tra"
-    : !authLoading && !isAuthenticated
-      ? "Vui lòng đăng nhập để xem giao dịch của bạn"
-      : transactionQuery.isError
-        ? getApiErrorMessage(transactionQuery.error, "Không thể tải thông tin giao dịch từ máy chủ")
-        : null;
+  const errorMsg = paymentReturnError(orderCode, authLoading, isAuthenticated, transactionQuery.isError, transactionQuery.error);
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       router.replace("/dang-nhap?returnUrl=" + encodeURIComponent("/payments/vnpay-return?" + queryString));

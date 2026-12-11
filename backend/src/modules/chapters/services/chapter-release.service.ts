@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { countWords } from '../../../common/utils/text.util.js';
+import { countChapterWords as countWords } from '../chapter-writing.js';
 import {
   Follow,
   FollowDocument,
@@ -30,15 +30,80 @@ import {
   ChapterStatus,
 } from '../schemas/chapter.schema.js';
 
-const SCHEDULED_POLL_INTERVAL_MS = 60_000;
-const SCHEDULE_GRACE_WINDOW_MS = 5 * 60 * 1000;
+/** Shared published-prefix statistics; preserves sequential release and legacy word counts. */
+export async function updateStoryChapterStats(
+  chapterModel: Model<ChapterDocument>,
+  storyModel: Model<StoryDocument>,
+  storyId: Types.ObjectId,
+): Promise<{ chapterCount: number; wordCount: number }> {
+  // Tìm chương đầu tiên chưa được phát hành tới độc giả (để đảm bảo không đếm nhảy cóc)
+  const firstUnreleased = await chapterModel
+    .findOne({
+      storyId,
+      $or: [
+        { status: { $ne: ChapterStatus.PUBLISHED } },
+      ],
+    })
+    .sort({ chapterNumber: 1 })
+    .lean();
+
+  const countFilter: any = {
+    storyId,
+    status: ChapterStatus.PUBLISHED,
+  };
+
+  if (firstUnreleased) {
+    countFilter.chapterNumber = { $lt: firstUnreleased.chapterNumber };
+  }
+
+  const chapters = await chapterModel
+    .find(countFilter)
+    .select('wordCount content')
+    .lean();
+
+  let wordCount = 0;
+  const needUpdate: any[] = [];
+
+  for (const chapter of chapters as any[]) {
+    let chapterWordCount = chapter.wordCount;
+    // Chương cũ (trước khi có trường wordCount) được tính bù tại đây
+    if (typeof chapterWordCount !== 'number') {
+      chapterWordCount = countWords(chapter.content);
+      needUpdate.push({
+        updateOne: {
+          filter: { _id: chapter._id },
+          update: { $set: { wordCount: chapterWordCount } },
+        },
+      });
+    }
+    wordCount += chapterWordCount;
+  }
+
+  if (needUpdate.length > 0) {
+    await chapterModel.bulkWrite(needUpdate);
+  }
+
+  const totalChapters = chapters.length;
+
+  await storyModel.updateOne(
+    { _id: storyId },
+    {
+      'stats.chapterCount': totalChapters,
+      'stats.wordCount': wordCount,
+    },
+  );
+
+  return { chapterCount: totalChapters, wordCount };
+}
+
+const RELEASE_RECOVERY_INTERVAL_MS = 60_000;
 
 @Injectable()
 export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(ChapterReleaseService.name);
   private intervalRef: ReturnType<typeof setInterval> | null = null;
   private startupTimeoutRef: ReturnType<typeof setTimeout> | null = null;
-  private isProcessingScheduled = false;
+  private isProcessingReleases = false;
 
   constructor(
     @InjectModel(Chapter.name)
@@ -58,15 +123,15 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
     }
 
     this.startupTimeoutRef = setTimeout(() => {
-      void this.processDueScheduledReleases();
+      void this.processPendingReleases();
     }, 3000);
     if (typeof this.startupTimeoutRef.unref === 'function') {
       this.startupTimeoutRef.unref();
     }
 
     this.intervalRef = setInterval(() => {
-      void this.processDueScheduledReleases();
-    }, SCHEDULED_POLL_INTERVAL_MS);
+      void this.processPendingReleases();
+    }, RELEASE_RECOVERY_INTERVAL_MS);
     if (typeof this.intervalRef.unref === 'function') {
       this.intervalRef.unref();
     }
@@ -84,22 +149,21 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
   }
 
   /**
-   * Quét định kỳ các chương đã được duyệt và tới giờ phát hành (scheduledAt <= now)
+   * Quét định kỳ các chương đã được duyệt và đủ điều kiện phát hành
    * nhưng chưa từng gửi thông báo chương mới cho người theo dõi truyện.
    */
-  async processDueScheduledReleases(): Promise<number> {
-    if (this.isProcessingScheduled) {
+  async processPendingReleases(): Promise<number> {
+    if (this.isProcessingReleases) {
       return 0;
     }
 
-    this.isProcessingScheduled = true;
+    this.isProcessingReleases = true;
     try {
       const now = new Date();
       const storyIds = await this.chapterModel.distinct('storyId', {
         status: ChapterStatus.PUBLISHED,
         notifyFollowersPending: true,
         followerNotifiedAt: null,
-        $or: [{ scheduledAt: null }, { scheduledAt: { $lte: now } }],
       });
 
       if (!storyIds || storyIds.length === 0) {
@@ -123,7 +187,7 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
 
       return totalNotifications;
     } finally {
-      this.isProcessingScheduled = false;
+      this.isProcessingReleases = false;
     }
   }
 
@@ -163,7 +227,6 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
         storyId,
         $or: [
           { status: { $ne: ChapterStatus.PUBLISHED } },
-          { scheduledAt: { $gt: now } },
         ],
       })
       .sort({ chapterNumber: 1 })
@@ -176,7 +239,6 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
       status: ChapterStatus.PUBLISHED,
       notifyFollowersPending: true,
       followerNotifiedAt: null,
-      $or: [{ scheduledAt: null }, { scheduledAt: { $lte: now } }],
     };
 
     if (firstUnreleased) {
@@ -186,7 +248,7 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
     const candidates = await this.chapterModel
       .find(releaseFilter)
       .sort({ chapterNumber: 1 })
-      .select('_id chapterNumber title scheduledAt releasedAt updatedAt')
+      .select('_id chapterNumber title releasedAt updatedAt')
       .lean()
       .exec();
 
@@ -209,7 +271,6 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
             _id: candidate._id,
             status: ChapterStatus.PUBLISHED,
             followerNotifiedAt: null,
-            $or: [{ scheduledAt: null }, { scheduledAt: { $lte: now } }],
           },
           {
             $set: {
@@ -304,32 +365,13 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
   private resolveReleasedAt(
     chapter: {
       releasedAt?: Date | null;
-      scheduledAt?: Date | null;
+
       updatedAt?: Date | null;
     },
     now: Date,
   ): Date {
     if (chapter.releasedAt) {
       return new Date(chapter.releasedAt);
-    }
-
-    if (chapter.scheduledAt) {
-      const scheduledTime = new Date(chapter.scheduledAt).getTime();
-      const updatedTime = chapter.updatedAt
-        ? new Date(chapter.updatedAt).getTime()
-        : 0;
-      const elapsedSinceSchedule = now.getTime() - scheduledTime;
-
-      // Nếu chương được hẹn giờ trước khi đến giờ phát hành và mới đến hạn gần đây,
-      // giữ đúng mốc scheduledAt để đồng bộ với thời điểm độc giả bắt đầu nhìn thấy chương.
-      if (
-        elapsedSinceSchedule >= 0 &&
-        elapsedSinceSchedule <= SCHEDULE_GRACE_WINDOW_MS &&
-        updatedTime > 0 &&
-        updatedTime < scheduledTime
-      ) {
-        return new Date(chapter.scheduledAt);
-      }
     }
 
     return now;
@@ -345,7 +387,6 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
         storyId,
         $or: [
           { status: { $ne: ChapterStatus.PUBLISHED } },
-          { scheduledAt: { $gt: now } },
         ],
       })
       .sort({ chapterNumber: 1 })
@@ -356,7 +397,6 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
     const countFilter: Record<string, any> = {
       storyId,
       status: ChapterStatus.PUBLISHED,
-      $or: [{ scheduledAt: null }, { scheduledAt: { $lte: now } }],
     };
 
     if (firstUnreleased) {

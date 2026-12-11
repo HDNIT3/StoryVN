@@ -1,3 +1,4 @@
+import { accumulateContentActivity, buildOverviewTimeline, contentStoryRow, dashboardGrowth, summarizeRatingDistribution, summarizeTransactionStatuses } from './dashboard-aggregation.js';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -17,7 +18,7 @@ import { WithdrawalDocument, WithdrawalRequest } from '../withdrawals/schemas/wi
 import { ContentStatisticsQueryDto } from './content-statistics-query.dto.js';
 import { RevisionStatus } from '../../common/enums/revision-status.enum.js';
 import { AuthorProfile, AuthorProfileDocument } from '../users/schemas/author-profile.schema.js';
-import { calculateGrowthPercent, dateRangeKeys, dateRangeMatch, previousDateRange, resolveDateRange } from '../../common/utils/date-range.util.js';
+import { dateRangeKeys, dateRangeMatch, previousDateRange, resolveDateRange } from '../../common/utils/date-range.util.js';
 
 @Injectable()
 export class AdminDashboardService {
@@ -108,46 +109,11 @@ export class AdminDashboardService {
     const counts = { stories: 0, chapters: 0, authors: 0, views: 0 };
     const storyStatuses: Record<string, number> = {};
     const chapterStatuses: Record<string, number> = {};
-    let pendingChapterCount = 0;
     const categories = new Map<string, number>();
-    const rows = new Map(stories.map((story) => {
-      const createdAt = story.createdAt;
-      const inPeriod = allTime || (!!createdAt && createdAt >= range.start && createdAt < range.endExclusive);
-      if (inPeriod) {
-        counts.stories++;
-        storyStatuses[story.status] = (storyStatuses[story.status] || 0) + 1;
-        for (const genreId of story.genreIds || []) {
-          const id = genreId.toString();
-          categories.set(id, (categories.get(id) || 0) + 1);
-        }
-        if (createdAt) day(new Date(createdAt.getTime() + 7 * 3600000).toISOString().slice(0, 10)).stories++;
-      }
-      return [story._id.toString(), {
-        _id: story._id.toString(), title: story.title, slug: story.slug,
-        authorId: story.authorId?.toString() || '', authorName: authorNames.get(story.authorId?.toString()) || 'Tác giả',
-        status: story.status, newStory: inPeriod, chapters: 0, publishedChapters: 0, pendingChapters: 0, views: 0,
-      }];
-    }));
-    for (const group of chapterGroups) {
-      const row = rows.get(group._id.storyId.toString());
-      if (!row) continue;
-      row.chapters += group.count;
-      if (group._id.status === ChapterStatus.PUBLISHED) row.publishedChapters += group.count;
-      if (group._id.pendingReview) {
-        row.pendingChapters += group.count;
-        pendingChapterCount += group.count;
-      }
-      counts.chapters += group.count;
-      chapterStatuses[group._id.status] = (chapterStatuses[group._id.status] || 0) + group.count;
-      day(group._id.date).chapters += group.count;
-    }
-    for (const group of viewGroups) {
-      const row = rows.get(group._id.storyId.toString());
-      if (!row) continue;
-      row.views += group.views;
-      counts.views += group.views;
-      day(group._id.date).views += group.views;
-    }
+    const rows = new Map(stories.map(story => contentStoryRow(story, {
+      allTime, range, counts, storyStatuses, categories, day, authorNames,
+    })));
+    const pendingChapterCount = accumulateContentActivity({ rows, chapterGroups, viewGroups, counts, chapterStatuses, day });
     const activeRows = [...rows.values()].filter((row) => row.newStory || row.chapters > 0 || row.views > 0)
       .sort((a, b) => b.views - a.views || b.chapters - a.chapters || a._id.localeCompare(b._id));
     counts.authors = new Set(activeRows.map((row) => row.authorId).filter(Boolean)).size;
@@ -312,23 +278,9 @@ export class AdminDashboardService {
     const thisMonthRevenue = revenueThisMonthResult[0]?.monthRevenue || 0;
     const lastMonthRevenue = revenueLastMonthResult[0]?.monthRevenue || 0;
 
-    let revenueGrowth = 0;
-    if (lastMonthRevenue > 0) {
-      revenueGrowth = Math.round(((thisMonthRevenue - lastMonthRevenue) / lastMonthRevenue) * 100);
-    } else if (thisMonthRevenue > 0) {
-      revenueGrowth = 100;
-    }
+    let revenueGrowth = dashboardGrowth(thisMonthRevenue, lastMonthRevenue);
 
-    const txStatusMap: Record<string, number> = {
-      SUCCESS: 0,
-      PENDING: 0,
-      FAILED: 0,
-    };
-    for (const item of txStatusCounts) {
-      if (item._id && txStatusMap.hasOwnProperty(item._id)) {
-        txStatusMap[item._id] = item.count;
-      }
-    }
+    const txStatusMap = summarizeTransactionStatuses(txStatusCounts);
 
     // 2. NGƯỜI DÙNG & TÁC GIẢ
     const [
@@ -357,12 +309,7 @@ export class AdminDashboardService {
       this.authorRequestModel.countDocuments({ status: AuthorRequestStatus.PENDING, ...withinRange('createdAt') }),
     ]);
 
-    let userGrowthToday = 0;
-    if (newUsersYesterday > 0) {
-      userGrowthToday = calculateGrowthPercent(newUsersToday, newUsersYesterday);
-    } else if (newUsersToday > 0) {
-      userGrowthToday = 100;
-    }
+    let userGrowthToday = dashboardGrowth(newUsersToday, newUsersYesterday);
 
     // 3. TRUYỆN & CHƯƠNG & KIỂM DUYỆT
     const [
@@ -429,17 +376,7 @@ export class AdminDashboardService {
       ]),
     ]);
 
-    const ratingDistribution: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-    let sumScore = 0;
-    let validRatingsCount = 0;
-    for (const item of ratingStarsAgg) {
-      if (item._id >= 1 && item._id <= 5) {
-        ratingDistribution[item._id] = item.count;
-        sumScore += item._id * item.count;
-        validRatingsCount += item.count;
-      }
-    }
-    const averageRatingScore = validRatingsCount > 0 ? Number((sumScore / validRatingsCount).toFixed(1)) : 5.0;
+    const { ratingDistribution, averageRatingScore } = summarizeRatingDistribution(ratingStarsAgg);
 
     // 5. TIME-SERIES CHARTS (Theo từng ngày trong N ngày gần nhất)
     // Lấy doanh thu theo ngày
@@ -510,54 +447,12 @@ export class AdminDashboardService {
     });
 
     if (allTime) { revenueGrowth = 0; userGrowthToday = 0; }
-    const todayKey = range.endDate;
     const firstActivity = allTime ? await Promise.all([
       this.storyModel, this.chapterModel, this.commentModel, this.ratingModel, this.authorRequestModel,
     ].map((model) => model.aggregate([
       { $group: { _id: null, first: { $min: '$createdAt' } } },
     ]))) : [];
-    const recordedDates = [
-      ...firstActivity.flatMap((rows) => rows[0]?.first ? [new Date(new Date(rows[0].first).getTime() + 7 * 3600000).toISOString().slice(0, 10)] : []),
-      ...revenueByDayMap.keys(),
-      ...userByDayMap.keys(),
-      ...viewsByDayMap.keys(),
-    ].filter((key) => typeof key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(key) && key <= todayKey).sort();
-    const timelineStart = allTime ? (recordedDates[0] || todayKey) : range.startDate;
-    const timelineEnd = allTime ? todayKey : range.endDate;
-    const timelineKeys: string[] = [];
-    for (let cursor = new Date(`${timelineStart}T00:00:00Z`), end = new Date(`${timelineEnd}T00:00:00Z`); cursor <= end; cursor = new Date(cursor.getTime() + 24 * 60 * 60 * 1000)) {
-      timelineKeys.push(cursor.toISOString().slice(0, 10));
-    }
-
-    // Tạo danh sách liên tục các ngày
-    const chartTimeline: Array<{
-      date: string;
-      label: string;
-      revenue: number;
-      coins: number;
-      transactions: number;
-      newUsers: number;
-      views: number;
-    }> = [];
-
-    for (const dateStr of timelineKeys) {
-      const [, mm, dd] = dateStr.split('-');
-      const label = allTime ? dateStr : `${dd}/${mm}`;
-
-      const revData = revenueByDayMap.get(dateStr) || { revenue: 0, coins: 0, txCount: 0 };
-      const newUsers = userByDayMap.get(dateStr) || 0;
-      const views = viewsByDayMap.get(dateStr) || 0;
-
-      chartTimeline.push({
-        date: dateStr,
-        label,
-        revenue: revData.revenue,
-        coins: revData.coins,
-        transactions: revData.txCount,
-        newUsers,
-        views,
-      });
-    }
+    const chartTimeline = buildOverviewTimeline({ allTime, range, firstActivity, revenueByDayMap, userByDayMap, viewsByDayMap });
 
     // 6. PHÂN BỐ THỂ LOẠI (Category / Genre Distribution)
     const genreDistributionAgg = await this.storyModel.aggregate([

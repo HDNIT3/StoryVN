@@ -180,7 +180,7 @@ describe('ChapterReleaseService', () => {
     ).not.toHaveBeenCalled();
   });
 
-  it('tôn trọng ràng buộc liên tục: Chương 2 không phát hành khi Chương 1 đang hẹn giờ tương lai', async () => {
+  it('tôn trọng ràng buộc liên tục: Chương 2 không phát hành khi Chương 1 chưa được duyệt', async () => {
     const now = new Date('2026-11-08T10:00:00.000Z');
 
     mockStoryModel.findById.mockReturnValue(
@@ -248,13 +248,13 @@ describe('ChapterReleaseService', () => {
     ).not.toHaveBeenCalled();
   });
 
-  it('processDueScheduledReleases quét các story có chương đến hạn phát hành', async () => {
+  it('processPendingReleases khôi phục thông báo cho các chương đã được duyệt', async () => {
     mockChapterModel.distinct.mockResolvedValue([storyId]);
     const releaseSpy = vi
       .spyOn(service, 'releaseAndNotifyStoryChapters')
       .mockResolvedValue(3);
 
-    const total = await service.processDueScheduledReleases();
+    const total = await service.processPendingReleases();
 
     expect(total).toBe(3);
     expect(releaseSpy).toHaveBeenCalledWith(

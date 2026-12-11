@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useAuth } from "@/lib/context/AuthContext";
 import { useWithdrawal, useWithdrawalAction } from "./queries";
-import { coins, dateTime, money, statusLabels } from "./types";
+import { coins, dateTime, money, statusLabels, type Withdrawal } from "./types";
 import {
   RevenueDialog,
   RevenueEmpty,
@@ -15,6 +15,27 @@ import {
   revenueField,
   revenuePrimary,
 } from "./RevenueUi";
+
+function canHandleWithdrawal(request: Withdrawal | undefined, user: ReturnType<typeof useAuth>['user'], admin: boolean): boolean {
+  const handler = request?.history.find(
+    (event) => event.status === "PROCESSING",
+  );
+  const handlerId =
+    handler &&
+    (typeof handler.actorId === "string"
+      ? handler.actorId
+      : handler.actorId?._id);
+  const authorId =
+    request &&
+    (typeof request.authorId === "string"
+      ? request.authorId
+      : request.authorId?._id);
+  const mayHandle =
+    admin &&
+    authorId !== user?._id &&
+    (!handlerId || handlerId === user?._id || user?.role === "ADMIN");
+  return mayHandle;
+}
 
 export function WithdrawalDetail({
   id,
@@ -64,23 +85,7 @@ export function WithdrawalDetail({
       /* displayed by mutation */
     }
   };
-  const handler = request?.history.find(
-    (event) => event.status === "PROCESSING",
-  );
-  const handlerId =
-    handler &&
-    (typeof handler.actorId === "string"
-      ? handler.actorId
-      : handler.actorId?._id);
-  const authorId =
-    request &&
-    (typeof request.authorId === "string"
-      ? request.authorId
-      : request.authorId?._id);
-  const mayHandle =
-    admin &&
-    authorId !== user?._id &&
-    (!handlerId || handlerId === user?._id || user?.role === "ADMIN");
+  const mayHandle = canHandleWithdrawal(request, user, admin);
   const historySize = 6;
   const events =
     request?.history.slice(

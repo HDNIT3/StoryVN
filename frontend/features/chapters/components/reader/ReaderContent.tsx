@@ -128,6 +128,60 @@ function findTextRange(root: HTMLElement, needle: string): Range | null {
   return range;
 }
 
+function updateReadingHighlight(container: HTMLElement, highlighting: boolean, activeBlockIndex: number, activeText: string): HighlightRegistry | undefined {
+  const registry =
+    typeof CSS !== "undefined"
+      ? (CSS as unknown as { highlights?: HighlightRegistry }).highlights
+      : undefined;
+  const HighlightClass =
+    typeof window !== "undefined"
+      ? (window as unknown as { Highlight?: HighlightConstructor }).Highlight
+      : undefined;
+
+  if (registry && HighlightClass) {
+    registry.delete(HIGHLIGHT_NAME);
+
+    if (highlighting && activeBlockIndex >= 0 && activeText) {
+      const targetBlock = container.querySelector<HTMLElement>(
+        `[data-block-index="${activeBlockIndex}"]`
+      );
+      if (targetBlock) {
+        const range = findTextRange(targetBlock, activeText);
+        if (range) registry.set(HIGHLIGHT_NAME, new HighlightClass(range));
+      }
+    }
+  }
+
+  return registry;
+}
+
+function scrollReadingBlock(container: HTMLElement, highlighting: boolean, activeBlockIndex: number, lastScrolledBlockRef: { current: number }): void {
+  // Tự động cuộn mượt tới đoạn văn đang phát thanh
+  if (
+    highlighting &&
+    activeBlockIndex >= 0 &&
+    lastScrolledBlockRef.current !== activeBlockIndex
+  ) {
+    lastScrolledBlockRef.current = activeBlockIndex;
+    const targetBlock = container.querySelector<HTMLElement>(
+      `[data-block-index="${activeBlockIndex}"]`
+    );
+    if (targetBlock) {
+      const rect = targetBlock.getBoundingClientRect();
+      const outOfView =
+        rect.top < 80 || rect.bottom > window.innerHeight - 80;
+      if (outOfView) {
+        targetBlock.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  }
+
+  if (!highlighting) {
+    lastScrolledBlockRef.current = -1;
+  }
+
+}
+
 export const ReaderContent: React.FC<ReaderContentProps> = ({
   slug,
   storyTitle,
@@ -162,52 +216,9 @@ export const ReaderContent: React.FC<ReaderContentProps> = ({
     const container = contentRef.current;
     if (!container) return;
 
-    const registry =
-      typeof CSS !== "undefined"
-        ? (CSS as unknown as { highlights?: HighlightRegistry }).highlights
-        : undefined;
-    const HighlightClass =
-      typeof window !== "undefined"
-        ? (window as unknown as { Highlight?: HighlightConstructor }).Highlight
-        : undefined;
+    const registry = updateReadingHighlight(container, highlighting, activeBlockIndex, activeText);
 
-    if (registry && HighlightClass) {
-      registry.delete(HIGHLIGHT_NAME);
-
-      if (highlighting && activeBlockIndex >= 0 && activeText) {
-        const targetBlock = container.querySelector<HTMLElement>(
-          `[data-block-index="${activeBlockIndex}"]`
-        );
-        if (targetBlock) {
-          const range = findTextRange(targetBlock, activeText);
-          if (range) registry.set(HIGHLIGHT_NAME, new HighlightClass(range));
-        }
-      }
-    }
-
-    // Tự động cuộn mượt tới đoạn văn đang phát thanh
-    if (
-      highlighting &&
-      activeBlockIndex >= 0 &&
-      lastScrolledBlockRef.current !== activeBlockIndex
-    ) {
-      lastScrolledBlockRef.current = activeBlockIndex;
-      const targetBlock = container.querySelector<HTMLElement>(
-        `[data-block-index="${activeBlockIndex}"]`
-      );
-      if (targetBlock) {
-        const rect = targetBlock.getBoundingClientRect();
-        const outOfView =
-          rect.top < 80 || rect.bottom > window.innerHeight - 80;
-        if (outOfView) {
-          targetBlock.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-      }
-    }
-
-    if (!highlighting) {
-      lastScrolledBlockRef.current = -1;
-    }
+    scrollReadingBlock(container, highlighting, activeBlockIndex, lastScrolledBlockRef);
 
     return () => {
       if (registry) registry.delete(HIGHLIGHT_NAME);

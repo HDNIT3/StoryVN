@@ -1,0 +1,123 @@
+{
+  "urls": [
+    [
+      "",
+      false
+    ],
+    [
+      "https://example.invalid/qa",
+      true
+    ],
+    [
+      "http://example.invalid",
+      true
+    ],
+    [
+      "javascript:alert(1)",
+      false
+    ],
+    [
+      "data:text/html,qa",
+      false
+    ],
+    [
+      "blob:qa-local",
+      false
+    ],
+    [
+      "/uploads/qa.png",
+      true
+    ],
+    [
+      "/uploads/../secret",
+      false
+    ],
+    [
+      "/uploads/%2fqa.png",
+      false
+    ],
+    [
+      "/uploads/%zz",
+      false
+    ],
+    [
+      "https://example.invalid/a b",
+      false
+    ],
+    [
+      "//example.invalid/qa",
+      false
+    ]
+  ],
+  "html": [
+    [
+      "",
+      ""
+    ],
+    [
+      "<p>QA <strong>bold</strong> <em>italic</em></p>",
+      "<p>QA <strong>bold</strong> <em>italic</em></p>"
+    ],
+    [
+      "<p>Safe</p>",
+      "<p>Safe</p>"
+    ],
+    [
+      "",
+      ""
+    ],
+    [
+      "<p style=\"text-align: center\">QA</p>",
+      "<p style=\"text-align: center\">QA</p>"
+    ],
+    [
+      "<a href=\"\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>",
+      "<a href=\"\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>"
+    ],
+    [
+      "<a href=\"https://example.invalid/qa\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a><img src=\"https://example.invalid/qa\" alt=\"QA\" width=\"10\">",
+      "<a href=\"https://example.invalid/qa\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a><img src=\"https://example.invalid/qa\" alt=\"QA\" width=\"10\">"
+    ],
+    [
+      "<a href=\"http://example.invalid\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a><img src=\"http://example.invalid\" alt=\"QA\" width=\"10\">",
+      "<a href=\"http://example.invalid\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a><img src=\"http://example.invalid\" alt=\"QA\" width=\"10\">"
+    ],
+    [
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>",
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>"
+    ],
+    [
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>",
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>"
+    ],
+    [
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>",
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a><img src=\"blob:qa-local\" alt=\"QA\" width=\"10\">"
+    ],
+    [
+      "<a href=\"http://localhost:3000/uploads/qa.png\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a><img src=\"http://localhost:3000/uploads/qa.png\" alt=\"QA\" width=\"10\">",
+      "<a href=\"http://localhost:3000/uploads/qa.png\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a><img src=\"http://localhost:3000/uploads/qa.png\" alt=\"QA\" width=\"10\">"
+    ],
+    [
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>",
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>"
+    ],
+    [
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>",
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>"
+    ],
+    [
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>",
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>"
+    ],
+    [
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>",
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>"
+    ],
+    [
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>",
+      "<a target=\"_blank\" rel=\"noopener noreferrer nofollow\" title=\"QA\">Link</a>"
+    ]
+  ],
+  "plain": "<p>&lt;QA&gt; &amp; &quot;quotes&quot;<br>line</p>"
+}

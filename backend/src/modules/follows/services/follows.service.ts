@@ -171,6 +171,19 @@ interface StoryUpdateSnapshot {
   updatesSeenAt: Date | null;
 }
 
+function summarizeUnreadUpdates(snapshots: Iterable<Pick<StoryUpdateSnapshot, 'unreadChapterCount'>>): FollowedUpdatesSummary {
+    let unreadStoriesCount = 0;
+    let unreadChaptersCount = 0;
+
+    for (const snap of snapshots) {
+      if (snap.unreadChapterCount > 0) {
+        unreadStoriesCount += 1;
+        unreadChaptersCount += snap.unreadChapterCount;
+      }
+    }
+    return { unreadStoriesCount, unreadChaptersCount };
+}
+
 @Injectable()
 export class FollowsService {
   private readonly logger = new Logger(FollowsService.name);
@@ -543,15 +556,7 @@ export class FollowsService {
       publicFollowRows,
     );
 
-    let unreadStoriesCount = 0;
-    let unreadChaptersCount = 0;
-
-    for (const snap of snapshotMap.values()) {
-      if (snap.unreadChapterCount > 0) {
-        unreadStoriesCount += 1;
-        unreadChaptersCount += snap.unreadChapterCount;
-      }
-    }
+    const { unreadStoriesCount, unreadChaptersCount } = summarizeUnreadUpdates(snapshotMap.values());
 
     return { unreadStoriesCount, unreadChaptersCount };
   }
@@ -609,15 +614,7 @@ export class FollowsService {
       publicFollowRows,
     );
 
-    let unreadStoriesCount = 0;
-    let unreadChaptersCount = 0;
-
-    for (const snap of snapshotMap.values()) {
-      if (snap.unreadChapterCount > 0) {
-        unreadStoriesCount += 1;
-        unreadChaptersCount += snap.unreadChapterCount;
-      }
-    }
+    const { unreadStoriesCount, unreadChaptersCount } = summarizeUnreadUpdates(snapshotMap.values());
 
     const searchRegex = query.search?.trim()
       ? new RegExp(query.search.trim(), 'i')
@@ -821,7 +818,6 @@ export class FollowsService {
     }
 
     const storyIds = followRows.map((f) => new Types.ObjectId(String(f.targetId)));
-    const now = new Date();
 
     const [firstUnreleasedRows, publishedChapters, readHistoryRows] =
       await Promise.all([
@@ -834,7 +830,7 @@ export class FollowsService {
               storyId: { $in: storyIds },
               $or: [
                 { status: { $ne: ChapterStatus.PUBLISHED } },
-                { scheduledAt: { $gt: now } },
+
               ],
             },
           },
@@ -849,10 +845,10 @@ export class FollowsService {
           .find({
             storyId: { $in: storyIds },
             status: ChapterStatus.PUBLISHED,
-            $or: [{ scheduledAt: null }, { scheduledAt: { $lte: now } }],
+
           })
           .select(
-            '_id storyId chapterNumber title wordCount releasedAt scheduledAt createdAt',
+            '_id storyId chapterNumber title wordCount releasedAt createdAt',
           )
           .sort({ storyId: 1, chapterNumber: -1 })
           .lean()
@@ -900,101 +896,107 @@ export class FollowsService {
 
     for (const follow of followRows) {
       const sId = String(follow.targetId);
-      const followedAt = this.resolveDateFallback(
-        follow.createdAt,
-        follow._id,
-      );
-      const updatesSeenAt = follow.updatesSeenAt
-        ? new Date(follow.updatesSeenAt)
-        : null;
-      const seenCutoff = updatesSeenAt ?? followedAt;
-
-      const releasedChapters = chaptersByStory.get(sId) ?? [];
-      if (releasedChapters.length === 0) {
-        result.set(sId, {
-          latestChapter: null,
-          recentNewChapters: [],
-          unreadChapterCount: 0,
-          hasUnread: false,
-          lastReadChapterNumber: null,
-          targetChapterNumber: null,
-          followedAt,
-          updatesSeenAt,
-        });
-        continue;
-      }
-
-      let lastReadChapterNumber: number | null = null;
-      const unreadChapters: FollowedChapterBrief[] = [];
-
-      const mappedChapters: FollowedChapterBrief[] = releasedChapters.map(
-        (ch) => {
-          const chId = String(ch._id);
-          const isRead = readChapterIdSet.has(chId);
-          if (
-            isRead &&
-            (lastReadChapterNumber === null ||
-              ch.chapterNumber > lastReadChapterNumber)
-          ) {
-            lastReadChapterNumber = ch.chapterNumber;
-          }
-
-          const releasedAt = this.resolveChapterReleasedAt(ch);
-          const isUnread =
-            !isRead && releasedAt.getTime() > seenCutoff.getTime();
-
-          const brief: FollowedChapterBrief = {
-            _id: chId,
-            chapterNumber: ch.chapterNumber,
-            title: ch.title,
-            wordCount: typeof ch.wordCount === 'number' ? ch.wordCount : 0,
-            releasedAt,
-            isUnread,
-            isRead,
-          };
-
-          if (isUnread) {
-            unreadChapters.push(brief);
-          }
-
-          return brief;
-        },
-      );
-
-      const latestChapter = mappedChapters[0] ?? null;
-      const recentNewChapters =
-        unreadChapters.length > 0
-          ? unreadChapters.slice(0, 4)
-          : mappedChapters.slice(0, 3);
-
-      const targetChapterNumber =
-        unreadChapters.length > 0
-          ? unreadChapters[unreadChapters.length - 1].chapterNumber
-          : (latestChapter?.chapterNumber ?? null);
-
-      result.set(sId, {
-        latestChapter,
-        recentNewChapters,
-        unreadChapterCount: unreadChapters.length,
-        hasUnread: unreadChapters.length > 0,
-        lastReadChapterNumber,
-        targetChapterNumber,
-        followedAt,
-        updatesSeenAt,
-      });
+      result.set(sId, this.storyUpdateSnapshot(follow, chaptersByStory.get(sId) ?? [], readChapterIdSet));
     }
 
     return result;
   }
 
+  private storyUpdateSnapshot(
+    follow: { targetId: Types.ObjectId; createdAt?: Date; updatesSeenAt?: Date | null; _id?: Types.ObjectId },
+    releasedChapters: any[],
+    readChapterIdSet: Set<string>,
+  ): StoryUpdateSnapshot {
+    const followedAt = this.resolveDateFallback(
+      follow.createdAt,
+      follow._id,
+    );
+    const updatesSeenAt = follow.updatesSeenAt
+      ? new Date(follow.updatesSeenAt)
+      : null;
+    const seenCutoff = updatesSeenAt ?? followedAt;
+
+    if (releasedChapters.length === 0) {
+      return {
+        latestChapter: null,
+        recentNewChapters: [],
+        unreadChapterCount: 0,
+        hasUnread: false,
+        lastReadChapterNumber: null,
+        targetChapterNumber: null,
+        followedAt,
+        updatesSeenAt,
+      };
+    }
+
+    let lastReadChapterNumber: number | null = null;
+    const unreadChapters: FollowedChapterBrief[] = [];
+
+    const mappedChapters: FollowedChapterBrief[] = releasedChapters.map(
+      (ch) => {
+        const chId = String(ch._id);
+        const isRead = readChapterIdSet.has(chId);
+        if (
+          isRead &&
+          (lastReadChapterNumber === null ||
+            ch.chapterNumber > lastReadChapterNumber)
+        ) {
+          lastReadChapterNumber = ch.chapterNumber;
+        }
+
+        const releasedAt = this.resolveChapterReleasedAt(ch);
+        const isUnread =
+          !isRead && releasedAt.getTime() > seenCutoff.getTime();
+
+        const brief: FollowedChapterBrief = {
+          _id: chId,
+          chapterNumber: ch.chapterNumber,
+          title: ch.title,
+          wordCount: typeof ch.wordCount === 'number' ? ch.wordCount : 0,
+          releasedAt,
+          isUnread,
+          isRead,
+        };
+
+        if (isUnread) {
+          unreadChapters.push(brief);
+        }
+
+        return brief;
+      },
+    );
+
+    const latestChapter = mappedChapters[0] ?? null;
+    const recentNewChapters =
+      unreadChapters.length > 0
+        ? unreadChapters.slice(0, 4)
+        : mappedChapters.slice(0, 3);
+
+    const targetChapterNumber =
+      unreadChapters.length > 0
+        ? unreadChapters[unreadChapters.length - 1].chapterNumber
+        : (latestChapter?.chapterNumber ?? null);
+
+    return {
+      latestChapter,
+      recentNewChapters,
+      unreadChapterCount: unreadChapters.length,
+      hasUnread: unreadChapters.length > 0,
+      lastReadChapterNumber,
+      targetChapterNumber,
+      followedAt,
+      updatesSeenAt,
+    };
+  }
+
   private resolveChapterReleasedAt(ch: {
     releasedAt?: Date | null;
-    scheduledAt?: Date | null;
+
     createdAt?: Date | null;
     _id?: Types.ObjectId;
   }): Date {
     if (ch.releasedAt) return new Date(ch.releasedAt);
-    if (ch.scheduledAt) return new Date(ch.scheduledAt);
+
     return this.resolveDateFallback(ch.createdAt, ch._id);
   }
 

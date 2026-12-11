@@ -6,15 +6,21 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
-import { buildPaginationMeta, PaginatedResult } from '../../../common/dto/pagination.dto.js';
+import { Model, Types, type ClientSession } from 'mongoose';
+import {
+  buildPaginationMeta,
+  PaginatedResult,
+} from '../../../common/dto/pagination.dto.js';
 import { ErrorCode } from '../../../common/enums/error-code.enum.js';
 import { authorSlugBase } from '../author-slug.js';
 import { MailService } from '../../mail/mail.service.js';
 import { NotificationsService } from '../../notifications/notifications.service.js';
 import { CreateAuthorRequestDto } from '../dto/create-author-request.dto.js';
 import { QueryAuthorRequestsDto } from '../dto/query-author-requests.dto.js';
-import { ReviewAction, ReviewAuthorRequestDto } from '../dto/review-author-request.dto.js';
+import {
+  ReviewAction,
+  ReviewAuthorRequestDto,
+} from '../dto/review-author-request.dto.js';
 import { UpdateAuthorProfileDto } from '../dto/update-author-profile.dto.js';
 import { UpdateAuthorRequestDto } from '../dto/update-author-request.dto.js';
 import {
@@ -28,7 +34,84 @@ import {
   AuthorRequestStatus,
 } from '../schemas/author-request.schema.js';
 import { NotificationType } from '../../notifications/schemas/notification.schema.js';
-import { User, UserDocument, UserRole, UserStatus } from '../schemas/user.schema.js';
+import {
+  User,
+  UserDocument,
+  UserRole,
+  UserStatus,
+} from '../schemas/user.schema.js';
+
+function authorRequestDetails(
+  dto: CreateAuthorRequestDto,
+  trimmedPenName: string,
+) {
+  return {
+    penName: trimmedPenName,
+    biography: dto.biography ? dto.biography.trim() : null,
+    website: dto.website ? dto.website.trim() : null,
+    socialLinks: dto.socialLinks || {},
+    bankName: dto.bankName ? dto.bankName.trim() : null,
+    bankAccountNumber: dto.bankAccountNumber
+      ? dto.bankAccountNumber.trim()
+      : null,
+    bankAccountName: dto.bankAccountName
+      ? dto.bankAccountName.trim().toUpperCase()
+      : null,
+    reason: dto.reason ? dto.reason.trim() : null,
+  };
+}
+
+type BankFields = 'bankName' | 'bankAccountNumber' | 'bankAccountName';
+function applyBankDetails(
+  target: Pick<AuthorRequestDocument, BankFields>,
+  dto: Pick<UpdateAuthorRequestDto, BankFields>,
+) {
+  if (dto.bankName !== undefined)
+    target.bankName = dto.bankName ? dto.bankName.trim() : null;
+  if (dto.bankAccountNumber !== undefined) {
+    target.bankAccountNumber = dto.bankAccountNumber
+      ? dto.bankAccountNumber.trim()
+      : null;
+  }
+  if (dto.bankAccountName !== undefined) {
+    target.bankAccountName = dto.bankAccountName
+      ? dto.bankAccountName.trim().toUpperCase()
+      : null;
+  }
+}
+
+function applyRequestDetails(
+  request: AuthorRequestDocument,
+  dto: UpdateAuthorRequestDto,
+) {
+  if (dto.biography !== undefined)
+    request.biography = dto.biography ? dto.biography.trim() : null;
+  if (dto.website !== undefined)
+    request.website = dto.website ? dto.website.trim() : null;
+  if (dto.socialLinks !== undefined) request.socialLinks = dto.socialLinks;
+  applyBankDetails(request, dto);
+  if (dto.reason !== undefined)
+    request.reason = dto.reason ? dto.reason.trim() : null;
+}
+
+function applyProfileDetails(
+  authorProfile: AuthorProfileDocument,
+  dto: UpdateAuthorProfileDto,
+) {
+  if (dto.coverUrl !== undefined) {
+    authorProfile.coverUrl = dto.coverUrl ? dto.coverUrl.trim() : null;
+  }
+  if (dto.biography !== undefined) {
+    authorProfile.biography = dto.biography ? dto.biography.trim() : null;
+  }
+  if (dto.website !== undefined) {
+    authorProfile.website = dto.website ? dto.website.trim() : null;
+  }
+  if (dto.socialLinks !== undefined) {
+    authorProfile.socialLinks = dto.socialLinks || {};
+  }
+  applyBankDetails(authorProfile, dto);
+}
 
 @Injectable()
 export class AuthorRequestsService {
@@ -36,10 +119,14 @@ export class AuthorRequestsService {
 
   private literalPattern(value: string, exact = false): RegExp {
     if (typeof value !== 'string' || value.length > 200) {
-      throw new BadRequestException('Bút danh hoặc từ khóa tìm kiếm tối đa 200 ký tự');
+      throw new BadRequestException(
+        'Bút danh hoặc từ khóa tìm kiếm tối đa 200 ký tự',
+      );
     }
     if (exact && value.trim().length < 2) {
-      throw new BadRequestException('Bút danh phải có ít nhất 2 ký tự, không tính khoảng trắng ở đầu và cuối');
+      throw new BadRequestException(
+        'Bút danh phải có ít nhất 2 ký tự, không tính khoảng trắng ở đầu và cuối',
+      );
     }
     const escaped = value.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return new RegExp(exact ? `^${escaped}$` : escaped, 'i');
@@ -94,18 +181,10 @@ export class AuthorRequestsService {
     let savedRequest: AuthorRequestDocument;
 
     if (previousRejected) {
-      previousRejected.penName = trimmedPenName;
-      previousRejected.biography = dto.biography ? dto.biography.trim() : null;
-      previousRejected.website = dto.website ? dto.website.trim() : null;
-      previousRejected.socialLinks = dto.socialLinks || {};
-      previousRejected.bankName = dto.bankName ? dto.bankName.trim() : null;
-      previousRejected.bankAccountNumber = dto.bankAccountNumber
-        ? dto.bankAccountNumber.trim()
-        : null;
-      previousRejected.bankAccountName = dto.bankAccountName
-        ? dto.bankAccountName.trim().toUpperCase()
-        : null;
-      previousRejected.reason = dto.reason ? dto.reason.trim() : null;
+      Object.assign(
+        previousRejected,
+        authorRequestDetails(dto, trimmedPenName),
+      );
       previousRejected.status = AuthorRequestStatus.PENDING;
       previousRejected.adminNote = null;
       previousRejected.processedBy = null;
@@ -114,18 +193,7 @@ export class AuthorRequestsService {
     } else {
       const newRequest = new this.authorRequestModel({
         userId: user._id,
-        penName: trimmedPenName,
-        biography: dto.biography ? dto.biography.trim() : null,
-        website: dto.website ? dto.website.trim() : null,
-        socialLinks: dto.socialLinks || {},
-        bankName: dto.bankName ? dto.bankName.trim() : null,
-        bankAccountNumber: dto.bankAccountNumber
-          ? dto.bankAccountNumber.trim()
-          : null,
-        bankAccountName: dto.bankAccountName
-          ? dto.bankAccountName.trim().toUpperCase()
-          : null,
-        reason: dto.reason ? dto.reason.trim() : null,
+        ...authorRequestDetails(dto, trimmedPenName),
         status: AuthorRequestStatus.PENDING,
       });
       savedRequest = await newRequest.save();
@@ -202,7 +270,10 @@ export class AuthorRequestsService {
     }
     request.$where = { status: request.status, updatedAt: request.updatedAt };
 
-    if (dto.penName && dto.penName.trim().toLowerCase() !== request.penName.toLowerCase()) {
+    if (
+      dto.penName &&
+      dto.penName.trim().toLowerCase() !== request.penName.toLowerCase()
+    ) {
       const trimmedPenName = dto.penName.trim();
       const existingPenName = await this.authorProfileModel.findOne({
         penName: { $regex: this.literalPattern(trimmedPenName, true) },
@@ -213,17 +284,7 @@ export class AuthorRequestsService {
       request.penName = trimmedPenName;
     }
 
-    if (dto.biography !== undefined) request.biography = dto.biography ? dto.biography.trim() : null;
-    if (dto.website !== undefined) request.website = dto.website ? dto.website.trim() : null;
-    if (dto.socialLinks !== undefined) request.socialLinks = dto.socialLinks;
-    if (dto.bankName !== undefined) request.bankName = dto.bankName ? dto.bankName.trim() : null;
-    if (dto.bankAccountNumber !== undefined) {
-      request.bankAccountNumber = dto.bankAccountNumber ? dto.bankAccountNumber.trim() : null;
-    }
-    if (dto.bankAccountName !== undefined) {
-      request.bankAccountName = dto.bankAccountName ? dto.bankAccountName.trim().toUpperCase() : null;
-    }
-    if (dto.reason !== undefined) request.reason = dto.reason ? dto.reason.trim() : null;
+    applyRequestDetails(request, dto);
 
     const wasRejected = request.status === AuthorRequestStatus.REJECTED;
     if (wasRejected) {
@@ -237,8 +298,14 @@ export class AuthorRequestsService {
     try {
       saved = await request.save();
     } catch (error) {
-      if (['DocumentNotFoundError', 'VersionError'].includes((error as Error).name)) {
-        throw new ConflictException('Đơn đăng ký vừa được cập nhật hoặc xét duyệt. Vui lòng tải lại.');
+      if (
+        ['DocumentNotFoundError', 'VersionError'].includes(
+          (error as Error).name,
+        )
+      ) {
+        throw new ConflictException(
+          'Đơn đăng ký vừa được cập nhật hoặc xét duyệt. Vui lòng tải lại.',
+        );
       }
       throw error;
     }
@@ -281,31 +348,7 @@ export class AuthorRequestsService {
       authorProfile.penName = trimmedPenName;
     }
 
-    if (dto.coverUrl !== undefined) {
-      authorProfile.coverUrl = dto.coverUrl ? dto.coverUrl.trim() : null;
-    }
-    if (dto.biography !== undefined) {
-      authorProfile.biography = dto.biography ? dto.biography.trim() : null;
-    }
-    if (dto.website !== undefined) {
-      authorProfile.website = dto.website ? dto.website.trim() : null;
-    }
-    if (dto.socialLinks !== undefined) {
-      authorProfile.socialLinks = dto.socialLinks || {};
-    }
-    if (dto.bankName !== undefined) {
-      authorProfile.bankName = dto.bankName ? dto.bankName.trim() : null;
-    }
-    if (dto.bankAccountNumber !== undefined) {
-      authorProfile.bankAccountNumber = dto.bankAccountNumber
-        ? dto.bankAccountNumber.trim()
-        : null;
-    }
-    if (dto.bankAccountName !== undefined) {
-      authorProfile.bankAccountName = dto.bankAccountName
-        ? dto.bankAccountName.trim().toUpperCase()
-        : null;
-    }
+    applyProfileDetails(authorProfile, dto);
 
     return authorProfile.save();
   }
@@ -336,17 +379,31 @@ export class AuthorRequestsService {
       filter.$or = [
         { penName: searchRegex },
         ...(reviewerRole === UserRole.ADMIN
-          ? [{ bankAccountName: searchRegex }, { bankAccountNumber: searchRegex }]
+          ? [
+              { bankAccountName: searchRegex },
+              { bankAccountNumber: searchRegex },
+            ]
           : []),
       ];
     }
 
     const skip = ((page || 1) - 1) * (limit || 10);
 
-    const [items, totalItems, pendingCount, approvedCount, rejectedCount, allCount] = await Promise.all([
+    const [
+      items,
+      totalItems,
+      pendingCount,
+      approvedCount,
+      rejectedCount,
+      allCount,
+    ] = await Promise.all([
       this.authorRequestModel
         .find(filter)
-        .select(reviewerRole === UserRole.MANAGER ? '-bankName -bankAccountNumber -bankAccountName' : '')
+        .select(
+          reviewerRole === UserRole.MANAGER
+            ? '-bankName -bankAccountNumber -bankAccountName'
+            : '',
+        )
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -354,9 +411,15 @@ export class AuthorRequestsService {
         .populate('processedBy', 'email displayName role')
         .exec(),
       this.authorRequestModel.countDocuments(filter),
-      this.authorRequestModel.countDocuments({ status: AuthorRequestStatus.PENDING }),
-      this.authorRequestModel.countDocuments({ status: AuthorRequestStatus.APPROVED }),
-      this.authorRequestModel.countDocuments({ status: AuthorRequestStatus.REJECTED }),
+      this.authorRequestModel.countDocuments({
+        status: AuthorRequestStatus.PENDING,
+      }),
+      this.authorRequestModel.countDocuments({
+        status: AuthorRequestStatus.APPROVED,
+      }),
+      this.authorRequestModel.countDocuments({
+        status: AuthorRequestStatus.REJECTED,
+      }),
       this.authorRequestModel.countDocuments({}),
     ]);
 
@@ -372,101 +435,188 @@ export class AuthorRequestsService {
     } as any;
   }
 
+  private async resolveApprovalSlug(
+    profile: AuthorProfileDocument | null,
+    penName: string,
+    session: ClientSession,
+  ) {
+    let slug = profile?.slug;
+    if (!slug) {
+      const base = authorSlugBase(penName);
+      for (let suffix = 1; suffix <= 10000; suffix++) {
+        const candidate = suffix === 1 ? base : `${base}-${suffix}`;
+        if (
+          !(await this.authorProfileModel
+            .exists({ slug: candidate })
+            .session(session))
+        ) {
+          slug = candidate;
+          break;
+        }
+      }
+      if (!slug)
+        throw new ConflictException(
+          'Chưa thể tạo đường dẫn tác giả. Vui lòng thử lại.',
+        );
+    }
+    return slug;
+  }
+
+  private async approveRequestProfile(
+    request: AuthorRequestDocument,
+    targetUser: UserDocument,
+    session: ClientSession,
+  ): Promise<void> {
+    if (targetUser.role !== UserRole.USER) {
+      throw new ConflictException(
+        'Quyền tài khoản đã thay đổi. Vui lòng tải lại đơn đăng ký.',
+      );
+    }
+    const duplicatePenName = await this.authorProfileModel
+      .findOne({
+        penName: {
+          $regex: this.literalPattern(request.penName, true),
+        },
+        userId: { $ne: targetUser._id },
+      })
+      .session(session);
+    if (duplicatePenName)
+      throw new BadRequestException(ErrorCode.PEN_NAME_ALREADY_EXISTS);
+    const profile = await this.authorProfileModel
+      .findOne({ userId: targetUser._id })
+      .session(session);
+    const slug = await this.resolveApprovalSlug(
+      profile,
+      request.penName,
+      session,
+    );
+    await this.authorProfileModel.updateOne(
+      { userId: targetUser._id },
+      {
+        $set: {
+          slug,
+          penName: request.penName,
+          biography: request.biography,
+          website: request.website,
+          socialLinks: request.socialLinks,
+          bankName: request.bankName,
+          bankAccountNumber: request.bankAccountNumber,
+          bankAccountName: request.bankAccountName,
+          status: AuthorProfileStatus.ACTIVE,
+        },
+      },
+      { upsert: true, session },
+    );
+    const promoted = await this.userModel.updateOne(
+      { _id: targetUser._id, role: UserRole.USER },
+      { $set: { role: UserRole.AUTHOR }, $inc: { versionToken: 1 } },
+      { session },
+    );
+    if (promoted.matchedCount !== 1)
+      throw new ConflictException('Quyền tài khoản đã thay đổi.');
+  }
+
   async reviewRequest(
     requestId: string,
     reviewerId: string,
     dto: ReviewAuthorRequestDto,
   ) {
-    if (!Types.ObjectId.isValid(requestId) || !Types.ObjectId.isValid(reviewerId)) {
+    if (
+      !Types.ObjectId.isValid(requestId) ||
+      !Types.ObjectId.isValid(reviewerId)
+    ) {
       throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
     }
-    let outcome: { request: AuthorRequestDocument; targetUser: UserDocument } | undefined;
+    let outcome:
+      { request: AuthorRequestDocument; targetUser: UserDocument } | undefined;
     // Slug collisions must restart the transaction, never reuse an aborted session.
     for (let attempt = 0; attempt < 4; attempt++) {
       try {
-        outcome = await this.authorRequestModel.db.transaction(async (session) => {
-          const request = await this.authorRequestModel.findOneAndUpdate(
-            { _id: new Types.ObjectId(requestId), status: AuthorRequestStatus.PENDING },
-            { $set: {
-              status: dto.status,
-              processedBy: new Types.ObjectId(reviewerId),
-              processedAt: new Date(),
-              adminNote: dto.adminNote?.trim() || null,
-            } },
-            { returnDocument: 'after', session },
-          );
-          if (!request) {
-            const exists = await this.authorRequestModel.exists({ _id: requestId }).session(session);
-            if (!exists) throw new NotFoundException(ErrorCode.AUTHOR_REQUEST_NOT_FOUND);
-            throw new ConflictException(ErrorCode.AUTHOR_REQUEST_ALREADY_PROCESSED);
-          }
-          const targetUser = await this.userModel.findById(request.userId).session(session);
-          if (!targetUser) throw new NotFoundException(ErrorCode.USER_NOT_FOUND);
-          if (dto.status === ReviewAction.APPROVED) {
-            if (targetUser.role !== UserRole.USER) {
-              throw new ConflictException('Quyền tài khoản đã thay đổi. Vui lòng tải lại đơn đăng ký.');
-            }
-            const duplicatePenName = await this.authorProfileModel.findOne({
-              penName: { $regex: this.literalPattern(request.penName, true) },
-              userId: { $ne: targetUser._id },
-            }).session(session);
-            if (duplicatePenName) throw new BadRequestException(ErrorCode.PEN_NAME_ALREADY_EXISTS);
-            const profile = await this.authorProfileModel.findOne({ userId: targetUser._id }).session(session);
-            let slug = profile?.slug;
-            if (!slug) {
-              const base = authorSlugBase(request.penName);
-              for (let suffix = 1; suffix <= 10000; suffix++) {
-                const candidate = suffix === 1 ? base : `${base}-${suffix}`;
-                if (!await this.authorProfileModel.exists({ slug: candidate }).session(session)) {
-                  slug = candidate;
-                  break;
-                }
-              }
-              if (!slug) throw new ConflictException('Chưa thể tạo đường dẫn tác giả. Vui lòng thử lại.');
-            }
-            await this.authorProfileModel.updateOne(
-              { userId: targetUser._id },
-              { $set: {
-                slug,
-                penName: request.penName,
-                biography: request.biography,
-                website: request.website,
-                socialLinks: request.socialLinks,
-                bankName: request.bankName,
-                bankAccountNumber: request.bankAccountNumber,
-                bankAccountName: request.bankAccountName,
-                status: AuthorProfileStatus.ACTIVE,
-              } },
-              { upsert: true, session },
+        outcome = await this.authorRequestModel.db.transaction(
+          async (session) => {
+            const request = await this.authorRequestModel.findOneAndUpdate(
+              {
+                _id: new Types.ObjectId(requestId),
+                status: AuthorRequestStatus.PENDING,
+              },
+              {
+                $set: {
+                  status: dto.status,
+                  processedBy: new Types.ObjectId(reviewerId),
+                  processedAt: new Date(),
+                  adminNote: dto.adminNote?.trim() || null,
+                },
+              },
+              { returnDocument: 'after', session },
             );
-            const promoted = await this.userModel.updateOne(
-              { _id: targetUser._id, role: UserRole.USER },
-              { $set: { role: UserRole.AUTHOR }, $inc: { versionToken: 1 } },
-              { session },
-            );
-            if (promoted.matchedCount !== 1) throw new ConflictException('Quyền tài khoản đã thay đổi.');
-          }
-          return { request, targetUser };
-        });
+            if (!request) {
+              const exists = await this.authorRequestModel
+                .exists({ _id: requestId })
+                .session(session);
+              if (!exists)
+                throw new NotFoundException(ErrorCode.AUTHOR_REQUEST_NOT_FOUND);
+              throw new ConflictException(
+                ErrorCode.AUTHOR_REQUEST_ALREADY_PROCESSED,
+              );
+            }
+            const targetUser = await this.userModel
+              .findById(request.userId)
+              .session(session);
+            if (!targetUser)
+              throw new NotFoundException(ErrorCode.USER_NOT_FOUND);
+            if (dto.status === ReviewAction.APPROVED) {
+              await this.approveRequestProfile(request, targetUser, session);
+            }
+            return { request, targetUser };
+          },
+        );
         break;
       } catch (error) {
-        const duplicate = error as { code?: number; keyPattern?: Record<string, number> };
-        if (duplicate.code !== 11000 || (!duplicate.keyPattern?.slug && !duplicate.keyPattern?.userId)) throw error;
-        if (attempt === 3) throw new ConflictException('Hồ sơ tác giả vừa thay đổi. Vui lòng tải lại và thử lại.');
+        const duplicate = error as {
+          code?: number;
+          keyPattern?: Record<string, number>;
+        };
+        if (
+          duplicate.code !== 11000 ||
+          (!duplicate.keyPattern?.slug && !duplicate.keyPattern?.userId)
+        )
+          throw error;
+        if (attempt === 3)
+          throw new ConflictException(
+            'Hồ sơ tác giả vừa thay đổi. Vui lòng tải lại và thử lại.',
+          );
       }
     }
-    if (!outcome) throw new ConflictException('Không thể xử lý đơn. Vui lòng thử lại.');
+    if (!outcome)
+      throw new ConflictException('Không thể xử lý đơn. Vui lòng thử lại.');
     const { request, targetUser } = outcome;
     const approved = dto.status === ReviewAction.APPROVED;
     // External effects happen once, after commit (transaction callbacks may retry).
     const mail = approved
-      ? this.mailService.sendAuthorRequestApproved(targetUser.email, targetUser.displayName, request.penName)
-      : this.mailService.sendAuthorRequestRejected(targetUser.email, targetUser.displayName, request.penName, dto.adminNote?.trim());
-    mail.catch((err) => this.logger.error(`Gửi email kết quả đăng ký tác giả thất bại: ${err.message}`));
-    this.notificationsService.notifyAuthorRequestResult(
-      targetUser._id.toString(), approved, request.penName,
-      approved ? undefined : dto.adminNote?.trim(),
-    ).catch(() => {});
+      ? this.mailService.sendAuthorRequestApproved(
+          targetUser.email,
+          targetUser.displayName,
+          request.penName,
+        )
+      : this.mailService.sendAuthorRequestRejected(
+          targetUser.email,
+          targetUser.displayName,
+          request.penName,
+          dto.adminNote?.trim(),
+        );
+    mail.catch((err) =>
+      this.logger.error(
+        `Gửi email kết quả đăng ký tác giả thất bại: ${err.message}`,
+      ),
+    );
+    this.notificationsService
+      .notifyAuthorRequestResult(
+        targetUser._id.toString(),
+        approved,
+        request.penName,
+        approved ? undefined : dto.adminNote?.trim(),
+      )
+      .catch(() => {});
     return {
       message: approved
         ? 'Chấp thuận yêu cầu và đã nâng cấp quyền AUTHOR thành công'
@@ -506,7 +656,9 @@ export class AuthorRequestsService {
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      this.logger.error(`Lỗi gửi thông báo đơn tác giả tới Admin/Manager: ${msg}`);
+      this.logger.error(
+        `Lỗi gửi thông báo đơn tác giả tới Admin/Manager: ${msg}`,
+      );
     }
   }
 }

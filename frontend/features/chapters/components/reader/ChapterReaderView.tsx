@@ -49,6 +49,44 @@ interface ChapterReaderViewProps {
   initialChapter?: ChapterReadingData;
 }
 
+function readerDisplaySettings(savedFontSize: string | null, savedLineHeight: string | null, savedTheme: string | null, fontSizeOverride: number | null, lineHeightOverride: number | null, themeOverride: ReaderThemeMode | null) {
+  const fontSize = fontSizeOverride ?? (savedFontSize && Number(savedFontSize) >= 14 && Number(savedFontSize) <= 28 ? Number(savedFontSize) : 18);
+  const lineHeight = lineHeightOverride ?? (savedLineHeight && [1.6, 1.8, 2.2].includes(Number(savedLineHeight)) ? Number(savedLineHeight) : 1.8);
+  const theme: ReaderThemeMode = themeOverride ?? (savedTheme && ["vintage", "light", "dark"].includes(savedTheme) ? savedTheme as ReaderThemeMode : "vintage");
+  return { fontSize, lineHeight, theme };
+}
+
+function paidReadingChapterLocked(chapter: ChapterReadingData | undefined): boolean {
+  const isLocked = Boolean(
+    chapter &&
+      !chapter.isFree &&
+      (chapter.coinPrice ?? 0) > 0 &&
+      (chapter.isUnlocked === false || (!chapter.content && chapter.isUnlocked !== true))
+  );
+
+  return isLocked;
+}
+
+function readerCommentStyles(theme: ReaderThemeMode) {
+return { commentToggle: theme === "dark"
+                    ? "bg-zinc-900/60 border-zinc-800 hover:border-zinc-700 text-zinc-100 hover:bg-zinc-900"
+                    : theme === "vintage"
+                    ? "bg-[#f5f0e6]/60 border-[#ede7de] hover:border-[#ded5c7] text-[#2c2725] hover:bg-[#f5f0e6]"
+                    : "bg-zinc-50 border-zinc-200 hover:border-zinc-300 text-zinc-800 hover:bg-zinc-100/80", icon: theme === "dark"
+                        ? "bg-zinc-800 text-amber-400"
+                        : theme === "vintage"
+                        ? "bg-[#faedd9] text-[#8b1e17]"
+                        : "bg-sky-50 text-sky-600", count: theme === "dark"
+                              ? "bg-amber-500/20 text-amber-300"
+                              : theme === "vintage"
+                              ? "bg-[#8b1e17]/10 text-[#8b1e17]"
+                              : "bg-sky-100 text-sky-700", report: theme === "dark"
+                    ? "bg-zinc-900/60 border-zinc-800 text-rose-400 hover:bg-zinc-900 hover:border-rose-900/50"
+                    : theme === "vintage"
+                    ? "bg-[#f5f0e6]/60 border-[#ede7de] text-[#8b1e17] hover:bg-[#f5f0e6]"
+                    : "bg-white border-zinc-200 text-rose-600 hover:bg-rose-50 hover:border-rose-200" };
+}
+
 export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
   slug,
   chapterNumber,
@@ -70,9 +108,8 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
   const [fontSizeOverride, setFontSize] = useState<number | null>(null);
   const [lineHeightOverride, setLineHeight] = useState<number | null>(null);
   const [themeOverride, setTheme] = useState<ReaderThemeMode | null>(null);
-  const fontSize = fontSizeOverride ?? (savedFontSize && Number(savedFontSize) >= 14 && Number(savedFontSize) <= 28 ? Number(savedFontSize) : 18);
-  const lineHeight = lineHeightOverride ?? (savedLineHeight && [1.6, 1.8, 2.2].includes(Number(savedLineHeight)) ? Number(savedLineHeight) : 1.8);
-  const theme: ReaderThemeMode = themeOverride ?? (savedTheme && ["vintage", "light", "dark"].includes(savedTheme) ? savedTheme as ReaderThemeMode : "vintage");
+  const { fontSize, lineHeight, theme } = readerDisplaySettings(savedFontSize, savedLineHeight, savedTheme, fontSizeOverride, lineHeightOverride, themeOverride);
+  const commentStyles = readerCommentStyles(theme);
   const [showSettings, setShowSettings] = useState(false);
   const [showChapterModal, setShowChapterModal] = useState(false);
   const [chapterPage, setChapterPage] = useState(1);
@@ -161,12 +198,7 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
   const unlockChapterMutation = useUnlockChapter();
 
   // Trạng thái khóa chương được quyết định trực tiếp từ kết quả kiểm tra quyền sở hữu / mở khóa của Backend
-  const isLocked = Boolean(
-    chapter &&
-      !chapter.isFree &&
-      (chapter.coinPrice ?? 0) > 0 &&
-      (chapter.isUnlocked === false || (!chapter.content && chapter.isUnlocked !== true))
-  );
+  const isLocked = paidReadingChapterLocked(chapter);
 
   const { data: myWallet, isLoading: isLoadingWallet } = useMyWallet(
     Boolean(isAuthenticated && (isLocked || showUnlockModal))
@@ -448,21 +480,13 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
                 type="button"
                 onClick={() => setShowComments(true)}
                 className={`flex-1 p-4 sm:p-5 rounded-2xl border transition-all flex items-center justify-between group cursor-pointer ${
-                  theme === "dark"
-                    ? "bg-zinc-900/60 border-zinc-800 hover:border-zinc-700 text-zinc-100 hover:bg-zinc-900"
-                    : theme === "vintage"
-                    ? "bg-[#f5f0e6]/60 border-[#ede7de] hover:border-[#ded5c7] text-[#2c2725] hover:bg-[#f5f0e6]"
-                    : "bg-zinc-50 border-zinc-200 hover:border-zinc-300 text-zinc-800 hover:bg-zinc-100/80"
+                  commentStyles.commentToggle
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105 ${
-                      theme === "dark"
-                        ? "bg-zinc-800 text-amber-400"
-                        : theme === "vintage"
-                        ? "bg-[#faedd9] text-[#8b1e17]"
-                        : "bg-sky-50 text-sky-600"
+                      commentStyles.icon
                     }`}
                   >
                     <svg
@@ -485,11 +509,7 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
                       {commentCount > 0 && (
                         <span
                           className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
-                            theme === "dark"
-                              ? "bg-amber-500/20 text-amber-300"
-                              : theme === "vintage"
-                              ? "bg-[#8b1e17]/10 text-[#8b1e17]"
-                              : "bg-sky-100 text-sky-700"
+                            commentStyles.count
                           }`}
                         >
                           {commentCount}
@@ -523,11 +543,7 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
                 type="button"
                 onClick={() => setShowReportChapterModal(true)}
                 className={`px-4 py-3.5 rounded-2xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shrink-0 ${
-                  theme === "dark"
-                    ? "bg-zinc-900/60 border-zinc-800 text-rose-400 hover:bg-zinc-900 hover:border-rose-900/50"
-                    : theme === "vintage"
-                    ? "bg-[#f5f0e6]/60 border-[#ede7de] text-[#8b1e17] hover:bg-[#f5f0e6]"
-                    : "bg-white border-zinc-200 text-rose-600 hover:bg-rose-50 hover:border-rose-200"
+                  commentStyles.report
                 }`}
                 title="Báo cáo chương bị lỗi nội dung hoặc vi phạm"
               >

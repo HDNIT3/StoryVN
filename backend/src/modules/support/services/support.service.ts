@@ -391,20 +391,13 @@ export class SupportService {
     return ticket;
   }
 
-  async adminReply(
-    idOrCode: string,
+  private async sendAdminReplyEmail(
+    ticket: SupportTicketDocument,
     dto: AdminReplySupportTicketDto,
-    adminUser: { _id: Types.ObjectId; displayName?: string },
+    adminName: string,
+    nextStatus: SupportTicketStatus,
+    shouldSendEmail: boolean,
   ) {
-    const ticket = await this.tickets.findOne(this.resolveTicketFilter(idOrCode));
-    if (!ticket) {
-      throw new NotFoundException('Không tìm thấy phiếu hỗ trợ');
-    }
-
-    const adminName = adminUser.displayName || 'Ban quản trị StoryVN';
-    const nextStatus = dto.status ?? SupportTicketStatus.RESOLVED;
-    const shouldSendEmail = dto.sendEmail !== false;
-
     let emailSent = false;
     let emailError: string | null = null;
 
@@ -430,6 +423,25 @@ export class SupportService {
         );
       }
     }
+
+    return { emailSent, emailError };
+  }
+
+  async adminReply(
+    idOrCode: string,
+    dto: AdminReplySupportTicketDto,
+    adminUser: { _id: Types.ObjectId; displayName?: string },
+  ) {
+    const ticket = await this.tickets.findOne(this.resolveTicketFilter(idOrCode));
+    if (!ticket) {
+      throw new NotFoundException('Không tìm thấy phiếu hỗ trợ');
+    }
+
+    const adminName = adminUser.displayName || 'Ban quản trị StoryVN';
+    const nextStatus = dto.status ?? SupportTicketStatus.RESOLVED;
+    const shouldSendEmail = dto.sendEmail !== false;
+
+    const { emailSent, emailError } = await this.sendAdminReplyEmail(ticket, dto, adminName, nextStatus, shouldSendEmail);
 
     ticket.messages.push({
       senderRole: SupportSenderRole.ADMIN,

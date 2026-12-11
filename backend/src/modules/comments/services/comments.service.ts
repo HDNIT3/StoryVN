@@ -8,7 +8,10 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { buildPaginationMeta, PaginatedResult } from '../../../common/dto/pagination.dto.js';
+import {
+  buildPaginationMeta,
+  PaginatedResult,
+} from '../../../common/dto/pagination.dto.js';
 import { ErrorCode } from '../../../common/enums/error-code.enum.js';
 import {
   Chapter,
@@ -22,11 +25,26 @@ import {
 } from '../../forum/schemas/forum-post.schema.js';
 import { NotificationsService } from '../../notifications/notifications.service.js';
 import { NotificationType } from '../../notifications/schemas/notification.schema.js';
-import { Story, StoryDocument, StoryStatus, StoryVisibility } from '../../stories/schemas/story.schema.js';
-import { User, UserDocument, UserRole } from '../../users/schemas/user.schema.js';
-import { AdminCommentStatusFilter, AdminQueryCommentsDto } from '../dto/admin-query-comments.dto.js';
+import {
+  Story,
+  StoryDocument,
+  StoryStatus,
+  StoryVisibility,
+} from '../../stories/schemas/story.schema.js';
+import {
+  User,
+  UserDocument,
+  UserRole,
+} from '../../users/schemas/user.schema.js';
+import {
+  AdminCommentStatusFilter,
+  AdminQueryCommentsDto,
+} from '../dto/admin-query-comments.dto.js';
 import { CreateCommentDto } from '../dto/create-comment.dto.js';
-import { CommentSortOrder, QueryCommentsDto } from '../dto/query-comments.dto.js';
+import {
+  CommentSortOrder,
+  QueryCommentsDto,
+} from '../dto/query-comments.dto.js';
 import { QueryRepliesDto } from '../dto/query-replies.dto.js';
 import { UpdateCommentDto } from '../dto/update-comment.dto.js';
 import {
@@ -39,25 +57,43 @@ import {
 export class CommentsService {
   private readonly logger = new Logger(CommentsService.name);
 
-  private canModerate(ownerId: unknown, currentUser?: { _id: any; role?: UserRole }): boolean {
-    return Boolean(currentUser && (
-      currentUser.role === UserRole.ADMIN || currentUser.role === UserRole.MANAGER ||
-      String(ownerId) === String(currentUser._id)
-    ));
+  private canModerate(
+    ownerId: unknown,
+    currentUser?: { _id: any; role?: UserRole },
+  ): boolean {
+    return Boolean(
+      currentUser &&
+      (currentUser.role === UserRole.ADMIN ||
+        currentUser.role === UserRole.MANAGER ||
+        String(ownerId) === String(currentUser._id)),
+    );
   }
 
-  private assertStoryReadable(story: Story | null, currentUser?: { _id: any; role?: UserRole }) {
-    if (!story || (!this.canModerate(story.authorId, currentUser) && (
-      story.status !== StoryStatus.PUBLISHED || story.visibility !== StoryVisibility.PUBLIC || story.hiddenByModerator
-    ))) {
+  private assertStoryReadable(
+    story: Story | null,
+    currentUser?: { _id: any; role?: UserRole },
+  ) {
+    if (
+      !story ||
+      (!this.canModerate(story.authorId, currentUser) &&
+        (story.status !== StoryStatus.PUBLISHED ||
+          story.visibility !== StoryVisibility.PUBLIC ||
+          story.hiddenByModerator))
+    ) {
       throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
     }
   }
 
-  private assertForumPostReadable(post: ForumPost | null, currentUser?: { _id: any; role?: UserRole }) {
-    if (!post || post.status === ForumPostStatus.DELETED || (
-      post.status !== ForumPostStatus.VISIBLE && !this.canModerate(post.userId, currentUser)
-    )) {
+  private assertForumPostReadable(
+    post: ForumPost | null,
+    currentUser?: { _id: any; role?: UserRole },
+  ) {
+    if (
+      !post ||
+      post.status === ForumPostStatus.DELETED ||
+      (post.status !== ForumPostStatus.VISIBLE &&
+        !this.canModerate(post.userId, currentUser))
+    ) {
       throw new NotFoundException('Không tìm thấy bài viết');
     }
   }
@@ -76,16 +112,27 @@ export class CommentsService {
     private readonly forumPostModel?: Model<ForumPostDocument>,
   ) {}
 
-  /**
-   * Tạo bình luận mới (hỗ trợ bình luận truyện, bình luận chương, bài viết diễn đàn, hoặc reply)
-   * Mặc định bình luận hiện ra luôn (status: VISIBLE)
-   */
-  async createComment(
-    userId: string,
-    dto: CreateCommentDto,
-  ): Promise<CommentDocument> {
+  private async resolveCreationForum(forumPostId: string) {
+    let forumPost = null;
+    if (!Types.ObjectId.isValid(forumPostId)) {
+      throw new BadRequestException('ID bài viết không hợp lệ');
+    }
+    if (this.forumPostModel) {
+      forumPost = await this.forumPostModel.findById(forumPostId).lean();
+      if (!forumPost || forumPost.status !== ForumPostStatus.VISIBLE) {
+        throw new NotFoundException(
+          'Không tìm thấy bài viết hoặc bài viết chưa được duyệt',
+        );
+      }
+    }
+    return forumPost;
+  }
+
+  private async resolveCreationTarget(dto: CreateCommentDto) {
     if (!dto.storyId && !dto.forumPostId) {
-      throw new BadRequestException('Phải cung cấp ID tác phẩm hoặc ID bài viết');
+      throw new BadRequestException(
+        'Phải cung cấp ID tác phẩm hoặc ID bài viết',
+      );
     }
 
     let story: any = null;
@@ -106,22 +153,20 @@ export class CommentsService {
       }
       storyObjectId = new Types.ObjectId(dto.storyId);
     } else if (dto.forumPostId) {
-      if (!Types.ObjectId.isValid(dto.forumPostId)) {
-        throw new BadRequestException('ID bài viết không hợp lệ');
-      }
-      if (this.forumPostModel) {
-        forumPost = await this.forumPostModel.findById(dto.forumPostId).lean();
-        if (!forumPost || forumPost.status !== ForumPostStatus.VISIBLE) {
-          throw new NotFoundException('Không tìm thấy bài viết hoặc bài viết chưa được duyệt');
-        }
-      }
+      forumPost = await this.resolveCreationForum(dto.forumPostId);
       forumPostObjectId = new Types.ObjectId(dto.forumPostId);
     }
 
+    return { story, forumPost, storyObjectId, forumPostObjectId };
+  }
+
+  private async resolveCreationChapter(dto: CreateCommentDto) {
     let chapterObjectId: Types.ObjectId | null = null;
     if (dto.chapterId) {
       if (!dto.storyId) {
-        throw new BadRequestException('Bình luận chương phải thuộc một tác phẩm');
+        throw new BadRequestException(
+          'Bình luận chương phải thuộc một tác phẩm',
+        );
       }
       if (!Types.ObjectId.isValid(dto.chapterId)) {
         throw new BadRequestException('ID chương không hợp lệ');
@@ -131,39 +176,56 @@ export class CommentsService {
         throw new NotFoundException('Không tìm thấy chương trong tác phẩm này');
       }
       if (
-        chapter.status !== ChapterStatus.PUBLISHED ||
-        (chapter.scheduledAt && new Date(chapter.scheduledAt) > new Date())
+        chapter.status !== ChapterStatus.PUBLISHED
       ) {
         throw new BadRequestException(ErrorCode.CHAPTER_NOT_PUBLISHED);
       }
       chapterObjectId = new Types.ObjectId(dto.chapterId);
     }
 
+    return chapterObjectId;
+  }
+
+  private async findCreationParent(
+    dto: CreateCommentDto,
+    parentId: string,
+  ): Promise<CommentDocument> {
+    if (!Types.ObjectId.isValid(parentId)) {
+      throw new BadRequestException('ID bình luận cha không hợp lệ');
+    }
+    const parentComment = await this.commentModel.findById(parentId);
+    if (!parentComment || parentComment.status === CommentStatus.DELETED) {
+      throw new NotFoundException(ErrorCode.PARENT_COMMENT_NOT_FOUND);
+    }
+    if (dto.storyId && parentComment.storyId?.toString() !== dto.storyId) {
+      throw new BadRequestException(ErrorCode.INVALID_COMMENT_PARENT);
+    }
+    if (
+      dto.forumPostId &&
+      parentComment.forumPostId?.toString() !== dto.forumPostId
+    ) {
+      throw new BadRequestException(ErrorCode.INVALID_COMMENT_PARENT);
+    }
+
+    return parentComment;
+  }
+
+  private async resolveCreationReply(dto: CreateCommentDto) {
     let parentComment: CommentDocument | null = null;
     let effectiveParentId: Types.ObjectId | null = null;
     let effectiveReplyToUserId: Types.ObjectId | null = null;
 
     if (dto.replyToUserId) {
       if (!Types.ObjectId.isValid(dto.replyToUserId)) {
-        throw new BadRequestException('ID người dùng được trả lời không hợp lệ');
+        throw new BadRequestException(
+          'ID người dùng được trả lời không hợp lệ',
+        );
       }
       effectiveReplyToUserId = new Types.ObjectId(dto.replyToUserId);
     }
 
     if (dto.parentId) {
-      if (!Types.ObjectId.isValid(dto.parentId)) {
-        throw new BadRequestException('ID bình luận cha không hợp lệ');
-      }
-      parentComment = await this.commentModel.findById(dto.parentId);
-      if (!parentComment || parentComment.status === CommentStatus.DELETED) {
-        throw new NotFoundException(ErrorCode.PARENT_COMMENT_NOT_FOUND);
-      }
-      if (dto.storyId && parentComment.storyId?.toString() !== dto.storyId) {
-        throw new BadRequestException(ErrorCode.INVALID_COMMENT_PARENT);
-      }
-      if (dto.forumPostId && parentComment.forumPostId?.toString() !== dto.forumPostId) {
-        throw new BadRequestException(ErrorCode.INVALID_COMMENT_PARENT);
-      }
+      parentComment = await this.findCreationParent(dto, dto.parentId);
 
       // Chuẩn hóa cấu trúc 2 cấp: Nếu reply vào 1 comment con, gán parentId về comment gốc
       effectiveParentId = parentComment.parentId
@@ -175,6 +237,23 @@ export class CommentsService {
         effectiveReplyToUserId = parentComment.userId;
       }
     }
+
+    return { parentComment, effectiveParentId, effectiveReplyToUserId };
+  }
+
+  /**
+   * Tạo bình luận mới (hỗ trợ bình luận truyện, bình luận chương, bài viết diễn đàn, hoặc reply)
+   * Mặc định bình luận hiện ra luôn (status: VISIBLE)
+   */
+  async createComment(
+    userId: string,
+    dto: CreateCommentDto,
+  ): Promise<CommentDocument> {
+    const { story, forumPost, storyObjectId, forumPostObjectId } =
+      await this.resolveCreationTarget(dto);
+    const chapterObjectId = await this.resolveCreationChapter(dto);
+    const { parentComment, effectiveParentId, effectiveReplyToUserId } =
+      await this.resolveCreationReply(dto);
 
     const newComment = await this.commentModel.create({
       userId: new Types.ObjectId(userId),
@@ -215,7 +294,10 @@ export class CommentsService {
         parentComment,
         dto.chapterId,
       ).catch((err) => {
-        this.logger.error(`Lỗi gửi thông báo bình luận: ${err.message}`, err.stack);
+        this.logger.error(
+          `Lỗi gửi thông báo bình luận: ${err.message}`,
+          err.stack,
+        );
       });
     } else if (forumPost) {
       this.sendForumCommentNotification(
@@ -224,7 +306,10 @@ export class CommentsService {
         newComment,
         parentComment,
       ).catch((err) => {
-        this.logger.error(`Lỗi gửi thông báo bình luận bài viết: ${err.message}`, err.stack);
+        this.logger.error(
+          `Lỗi gửi thông báo bình luận bài viết: ${err.message}`,
+          err.stack,
+        );
       });
     }
 
@@ -274,7 +359,13 @@ export class CommentsService {
 
     if (canModerate) {
       // Người có quyền kiểm duyệt xem được cả VISIBLE và HIDDEN (và DELETED có replies)
-      filter.status = { $in: [CommentStatus.VISIBLE, CommentStatus.HIDDEN, CommentStatus.DELETED] };
+      filter.status = {
+        $in: [
+          CommentStatus.VISIBLE,
+          CommentStatus.HIDDEN,
+          CommentStatus.DELETED,
+        ],
+      };
     } else {
       // Độc giả thông thường: lấy VISIBLE hoặc DELETED mà có phản hồi con (để giữ cây)
       filter.$or = [
@@ -361,7 +452,13 @@ export class CommentsService {
     };
 
     if (canModerate) {
-      filter.status = { $in: [CommentStatus.VISIBLE, CommentStatus.HIDDEN, CommentStatus.DELETED] };
+      filter.status = {
+        $in: [
+          CommentStatus.VISIBLE,
+          CommentStatus.HIDDEN,
+          CommentStatus.DELETED,
+        ],
+      };
     } else {
       filter.$or = [
         { status: CommentStatus.VISIBLE },
@@ -587,8 +684,13 @@ export class CommentsService {
       throw new BadRequestException('ID bình luận không hợp lệ');
     }
 
-    if (newStatus !== CommentStatus.VISIBLE && newStatus !== CommentStatus.HIDDEN) {
-      throw new BadRequestException('Trạng thái chỉ có thể là VISIBLE hoặc HIDDEN');
+    if (
+      newStatus !== CommentStatus.VISIBLE &&
+      newStatus !== CommentStatus.HIDDEN
+    ) {
+      throw new BadRequestException(
+        'Trạng thái chỉ có thể là VISIBLE hoặc HIDDEN',
+      );
     }
 
     const comment = await this.commentModel.findById(commentId);
@@ -604,7 +706,9 @@ export class CommentsService {
       }
       isTargetOwner = story.authorId.toString() === userId;
     } else if (comment.forumPostId && this.forumPostModel) {
-      const post = await this.forumPostModel.findById(comment.forumPostId).lean();
+      const post = await this.forumPostModel
+        .findById(comment.forumPostId)
+        .lean();
       if (!post) {
         throw new NotFoundException('Không tìm thấy bài viết chứa bình luận');
       }
@@ -719,7 +823,10 @@ export class CommentsService {
   /**
    * Lấy chi tiết một bình luận theo ID (phục vụ điều hướng thông báo và xem chi tiết)
    */
-  async getCommentById(commentId: string, currentUser?: { _id: any; role?: UserRole }): Promise<any> {
+  async getCommentById(
+    commentId: string,
+    currentUser?: { _id: any; role?: UserRole },
+  ): Promise<any> {
     if (!Types.ObjectId.isValid(commentId)) {
       throw new BadRequestException('ID bình luận không hợp lệ');
     }
@@ -728,7 +835,10 @@ export class CommentsService {
       .findById(commentId)
       .populate('userId', 'displayName avatarUrl role')
       .populate('replyToUserId', 'displayName avatarUrl role')
-      .populate('storyId', 'title slug coverUrl authorId status visibility hiddenByModerator')
+      .populate(
+        'storyId',
+        'title slug coverUrl authorId status visibility hiddenByModerator',
+      )
       .populate('forumPostId', 'title slug userId status')
       .populate('chapterId', 'chapterNumber title')
       .lean();
@@ -741,21 +851,37 @@ export class CommentsService {
     const post = comment.forumPostId as unknown as ForumPost | null;
     if (story) this.assertStoryReadable(story, currentUser);
     else this.assertForumPostReadable(post, currentUser);
-    const canModerate = this.canModerate(story?.authorId ?? post?.userId, currentUser);
+    const canModerate = this.canModerate(
+      story?.authorId ?? post?.userId,
+      currentUser,
+    );
     if (comment.status === CommentStatus.HIDDEN && !canModerate) {
       throw new NotFoundException(ErrorCode.COMMENT_NOT_FOUND);
     }
     return {
       ...comment,
-      content: comment.status === CommentStatus.DELETED ? 'Bình luận này đã bị xóa' : comment.content,
+      content:
+        comment.status === CommentStatus.DELETED
+          ? 'Bình luận này đã bị xóa'
+          : comment.content,
     };
   }
 
   /**
    * [Admin/Manager] Lấy danh sách tất cả bình luận với bộ lọc và phân trang
    */
-  async adminGetComments(query: AdminQueryCommentsDto): Promise<PaginatedResult<any>> {
-    const { page = 1, limit = 20, status, search, storyId, forumPostId, sort } = query;
+  async adminGetComments(
+    query: AdminQueryCommentsDto,
+  ): Promise<PaginatedResult<any>> {
+    const {
+      page = 1,
+      limit = 20,
+      status,
+      search,
+      storyId,
+      forumPostId,
+      sort,
+    } = query;
     const filter: Record<string, any> = {};
 
     if (status && status !== AdminCommentStatusFilter.ALL) {
@@ -786,13 +912,11 @@ export class CommentsService {
         : [];
       const userIds = matchingUsers.map((u) => u._id);
 
-      filter.$or = [
-        { content: regex },
-        { userId: { $in: userIds } },
-      ];
+      filter.$or = [{ content: regex }, { userId: { $in: userIds } }];
     }
 
-    const sortOption: any = sort === CommentSortOrder.OLDEST ? { createdAt: 1 } : { createdAt: -1 };
+    const sortOption: any =
+      sort === CommentSortOrder.OLDEST ? { createdAt: 1 } : { createdAt: -1 };
     const skip = (page - 1) * limit;
 
     const [items, totalItems] = await Promise.all([
@@ -856,7 +980,10 @@ export class CommentsService {
     await comment.save();
 
     // Điều chỉnh commentCount của Story hoặc ForumPost nếu chuyển trạng thái liên quan đến DELETED
-    if (oldStatus !== CommentStatus.DELETED && status === CommentStatus.DELETED) {
+    if (
+      oldStatus !== CommentStatus.DELETED &&
+      status === CommentStatus.DELETED
+    ) {
       if (comment.storyId) {
         await this.storyModel.findByIdAndUpdate(comment.storyId, {
           $inc: { 'stats.commentCount': -1 },
@@ -866,7 +993,10 @@ export class CommentsService {
           $inc: { commentCount: -1 },
         });
       }
-    } else if (oldStatus === CommentStatus.DELETED && status !== CommentStatus.DELETED) {
+    } else if (
+      oldStatus === CommentStatus.DELETED &&
+      status !== CommentStatus.DELETED
+    ) {
       if (comment.storyId) {
         await this.storyModel.findByIdAndUpdate(comment.storyId, {
           $inc: { 'stats.commentCount': 1 },
@@ -925,4 +1055,3 @@ export class CommentsService {
     return true;
   }
 }
-
