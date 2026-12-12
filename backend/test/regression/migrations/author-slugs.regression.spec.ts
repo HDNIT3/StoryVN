@@ -23,8 +23,9 @@ async function migrationFixture(apply: boolean) {
     find: vi.fn(() => ({ sort: () => ({ toArray: async () => existing }) })),
     updateOne: vi.fn().mockResolvedValue({ modifiedCount: 1 }), createIndex: vi.fn().mockResolvedValue('slug_1'),
   };
+  const authorRows = ids.map((_id, index) => ({ _id, displayName: index === 4 ? 'Dang Son' : 'QA', username: index === 1 ? ' Legacy-Author ' : index === 2 ? 'me' : undefined, role: 'AUTHOR' }));
   const users = {
-    find: vi.fn(() => ({ sort: () => ({ toArray: async () => ids.map((_id, index) => ({ _id, displayName: index === 4 ? 'Dang Son' : 'QA', username: index === 1 ? ' Legacy-Author ' : index === 2 ? 'me' : undefined, role: 'AUTHOR' })) }) })),
+    find: vi.fn(() => ({ sort: () => ({ toArray: async () => authorRows }) })),
     countDocuments: vi.fn().mockResolvedValue(3),
     indexes: vi.fn().mockResolvedValue([{ name: '_id_', key: { _id: 1 } }, { name: 'username_1', key: { username: 1 } }, { name: 'compound_username', key: { username: 1, email: 1 } }, { name: 'email_1', key: { email: 1 } }]),
     dropIndex: vi.fn().mockResolvedValue(undefined), updateMany: vi.fn().mockResolvedValue({ modifiedCount: 3 }),

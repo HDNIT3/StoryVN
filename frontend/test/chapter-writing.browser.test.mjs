@@ -17,7 +17,7 @@ before(async()=>{
     {find:'react',replacement:path.join(root,'frontend/node_modules/react')},
   ]},define:{'process.env':'{}'},esbuild:{jsx:'automatic',jsxImportSource:'react'}});
   await server.listen();
-  browser=await chromium.launch({executablePath:'C:/Users/nguye/AppData/Local/ms-playwright/chromium-1255/chrome-win64/chrome.exe',headless:true});
+  browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || chromium.executablePath(),headless:true});
   page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',route=>new URL(route.request().url()).origin==='http://127.0.0.1:4337'?route.continue():route.abort());
   await page.goto('http://127.0.0.1:4337');await page.waitForFunction(()=>window.ready);
@@ -95,4 +95,80 @@ test('failed published revision withdrawal and discard preserve entered text wit
   assert.equal((await events()).some(e => e.type === 'toast'), false);
  }
 });
+test('AU-01: stale or empty story links never select another story', async () => {
+  for (const query of ['story=missing', 'story=']) {
+    await show({mode:'new', query});
+    assert.match(await page.getByRole('alert').innerText(), /Không tìm thấy tác phẩm/);
+    await title().fill('Không được lưu nhầm');
+    await editor().fill('Bản nháp');
+    for (const name of ['Lưu nháp và đóng','Lưu nháp và tạo chương tiếp','Gửi duyệt']) {
+      assert(await page.getByRole('button',{name,exact:true}).isDisabled());
+    }
+    assert.equal((await events()).length, 0);
+  }
+  await show({mode:'new',query:''});
+  assert.equal(await page.getByRole('alert').count(),0);
+  assert(await page.getByRole('button',{name:'Gửi duyệt',exact:true}).isEnabled());
+});
+test('AU-02: slow creation locks title, story and price until success', async () => {
+  await show({mode:'new',delay:1500});
+  await title().fill('Chapter A');
+  await editor().fill('Version A');
+  await page.getByRole('button',{name:'Lưu nháp và tạo chương tiếp',exact:true}).click();
+  await page.waitForFunction(()=>window.events.some(e=>e.type==='create'));
+  assert(await title().isDisabled());
+  assert(await page.getByRole('button',{name:/Truyện QA/}).isDisabled());
+  assert(await page.getByRole('button',{name:/Trả phí/}).isDisabled());
+  await page.waitForFunction(()=>document.querySelector('.tiptap')?.textContent==='');
+  assert(await title().isEnabled());
+  assert.equal((await events())[0].payload.title,'Chapter A');
+});
+for (const fail of [false, true]) {
+  test(`AU-07: lock edits during slow ${fail ? 'failed submission' : 'draft save'}`, async () => {
+    await show({mode:'edit', chapter, delay:1500, fail});
+    await title().fill('First title');
+    await editor().fill('New content');
+    const name = fail ? 'Gửi duyệt nội dung' : 'Lưu nháp và đóng';
+    await page.getByRole('button',{name,exact:true}).click();
+    await page.waitForFunction(()=>window.events.some(e=>e.type==='update'));
+    assert(await title().isDisabled());
+    assert(await page.getByRole('button',{name:'Trả phí bằng xu'}).isDisabled());
+    await page.locator('.tiptap[contenteditable=false]').waitFor();
+    await page.waitForFunction(()=>document.querySelector('input[type=text]').matches(':enabled'));
+    const recorded = await events();
+    const updates = recorded.filter(e=>e.type==='update');
+    assert.equal(updates.length,1);
+    assert.equal(updates[0].payload.payload.title,'First title');
+    assert.equal(updates[0].payload.payload.action,fail ? 'SUBMIT' : 'DRAFT');
+    assert.equal(recorded.some(e=>e.type==='navigate'),!fail);
+    if (fail) {
+      assert.equal(await title().inputValue(),'First title');
+      assert.match(await editor().innerText(),/New content/);
+      await title().fill('Retry title');
+      assert.equal(await title().inputValue(),'Retry title');
+    }
+  });
+}
+for (const mode of ['new','edit']) {
+  test(`AU-08: validate paid chapter price before saving (${mode})`, async () => {
+    await show({mode,chapter});
+    await title().fill('Price QA');
+    await editor().fill('Chapter text');
+    await page.getByRole('button',{name:'Trả phí bằng xu'}).click();
+    const price = page.getByLabel('Giá mở khóa',{exact:true});
+    const save = page.getByRole('button',{name:'Lưu nháp và đóng',exact:true});
+    for (const invalid of ['10001','1.5']) {
+      await price.fill(invalid);
+      await save.click();
+      assert.equal(await price.getAttribute('aria-invalid'),'true');
+      assert.deepEqual(await events(),[]);
+    }
+    await price.fill('10000');
+    assert.equal(await price.getAttribute('aria-invalid'),'false');
+    await save.click();
+    await page.waitForFunction(()=>window.events.some(e=>e.type==='navigate'));
+    const sent = (await events())[0].payload;
+    assert.equal((mode==='new' ? sent : sent.payload).coinPrice,10000);
+  });
+}
 test('browser has no uncaught errors',()=>assert.deepEqual(errors,[]));

@@ -11,7 +11,11 @@ import { ErrorCode } from '../../../../../src/common/enums/error-code.enum.js';
 it('preserves initial chapter pricing defaults, positive-price validation and previous-chapter rule', async () => {
   const storyId = new Types.ObjectId('000000000000000000000001');
   const actual: Record<string, unknown> = {};
-  for (const isFree of [undefined, true, false]) for (const coinPrice of [undefined, null, 0, -1, 1, 99]) for (const requirePreviousChapter of [undefined, true, false]) {
+  const cases = [undefined, true, false].flatMap(isFree =>
+    [undefined, null, 0, -1, 1, 99].flatMap(coinPrice =>
+      [undefined, true, false].map(requirePreviousChapter =>
+        ({ isFree, coinPrice, requirePreviousChapter }))));
+  for (const { isFree, coinPrice, requirePreviousChapter } of cases) {
     const writes: object[] = [];
     const model = Object.assign(class {
       _id = new Types.ObjectId('000000000000000000000002');

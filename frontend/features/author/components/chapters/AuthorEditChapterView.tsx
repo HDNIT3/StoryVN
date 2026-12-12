@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useChapterDetail, useUpdateChapter, UpdateChapterPayload } from "@/features/chapters";
 import { useMyStories } from "@/features/stories";
 import { ChapterRichTextEditor } from "./ChapterRichTextEditor";
-import { ChapterPricingFields } from "./ChapterPricingFields";
+import { ChapterPricingFields, chapterPriceError } from "./ChapterPricingFields";
 import { toast } from "@/lib/toast";
 
 interface AuthorEditChapterViewProps {
@@ -97,9 +97,8 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
     const contentError = chapterContentError(content);
     if (contentError) errs.content = contentError;
     if (pricingChanged && !isFree) {
-      if (!coinPrice || coinPrice <= 0) {
-        errs.coinPrice = "Giá xu phải lớn hơn 0 khi đặt chương trả phí";
-      }
+      const priceError = chapterPriceError(coinPrice);
+      if (priceError) errs.coinPrice = priceError;
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -323,7 +322,7 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
         )}
 
         {/* Vùng chỉnh sửa */}
-        <div className="space-y-6">
+        <fieldset disabled={updateChapterMutation.isPending} className="min-w-0 space-y-6">
           {/* Chapter Number & Title */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div className="sm:col-span-1">
@@ -407,10 +406,10 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
             setCoinPrice={setCoinPrice}
             requirePrevious={requirePrevious}
             setRequirePrevious={setRequirePrevious}
-            error={errors.coinPrice}
+            error={errors.coinPrice ? chapterPriceError(coinPrice) : undefined}
           />
 
-        </div>
+        </fieldset>
 
         {hasChanges && (
           <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">

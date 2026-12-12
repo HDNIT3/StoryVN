@@ -19,6 +19,67 @@ function formatNumber(num?: number): string {
   return num.toLocaleString("vi-VN");
 }
 
+const listHeadings = {
+  featured: "Tác giả nổi bật",
+  newest: "Tác giả mới tham gia",
+  updated: "Tác giả mới cập nhật",
+  stories: "Tác giả nhiều tác phẩm",
+};
+
+function AuthorPagination({ pagination, currentPage, setCurrentPage }: {
+  pagination: { totalPages: number; hasPrevPage?: boolean; hasNextPage?: boolean };
+  currentPage: number;
+  setCurrentPage: React.Dispatch<React.SetStateAction<number>>;
+}) {
+  const { totalPages } = pagination;
+  const visiblePages = totalPages <= 5
+    ? Array.from({ length: totalPages }, (_, i) => i + 1)
+    : [1, ...Array.from({ length: 3 }, (_, i) =>
+        Math.max(2, Math.min(currentPage - 1, totalPages - 3)) + i), totalPages];
+
+  return (
+    <div className="mt-10 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-center gap-0.5 sm:gap-2">
+      <button
+        type="button"
+        onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+        disabled={!pagination.hasPrevPage}
+        className="px-2 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors cursor-pointer"
+      >
+        Trước
+      </button>
+
+      {visiblePages.map((pageNum, index) => (
+        <React.Fragment key={pageNum}>
+          {index > 0 && pageNum > visiblePages[index - 1] + 1 && (
+            <span aria-hidden="true" className="text-xs text-slate-500">…</span>
+          )}
+          <button
+            aria-current={pageNum === currentPage ? "page" : undefined}
+            type="button"
+            onClick={() => setCurrentPage(pageNum)}
+            className={`min-w-7 px-1 h-8 sm:min-w-9 sm:h-9 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+              pageNum === currentPage
+                ? "bg-sky-600 text-white shadow-xs"
+                : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+            }`}
+          >
+            {pageNum}
+          </button>
+        </React.Fragment>
+      ))}
+
+      <button
+        type="button"
+        onClick={() => setCurrentPage((p) => Math.min(p + 1, pagination.totalPages))}
+        disabled={!pagination.hasNextPage}
+        className="px-2 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors cursor-pointer"
+      >
+        Sau
+      </button>
+    </div>
+  );
+}
+
 export function PublicAuthorsListView() {
   const [, startTransition] = useTransition();
 
@@ -57,6 +118,9 @@ export function PublicAuthorsListView() {
   const {
     data: authorsData,
     isLoading: isLoadingAuthors,
+    isError: authorsError,
+    refetch: reloadAuthors,
+    isFetching,
     isPlaceholderData,
   } = useQuery({
     queryKey: authorKeys.list(queryParams),
@@ -108,13 +172,13 @@ export function PublicAuthorsListView() {
           searchInput={searchInput}
           onSearchInputChange={setSearchInput}
           sortBy={sortBy}
-          onSortByChange={setSortBy}
+          onSortByChange={(value) => { setSortBy(value); setCurrentPage(1); }}
           selectedGenre={selectedGenre}
-          onSelectedGenreChange={setSelectedGenre}
+          onSelectedGenreChange={(value) => { setSelectedGenre(value); setCurrentPage(1); }}
           selectedProgress={selectedProgress}
-          onSelectedProgressChange={setSelectedProgress}
+          onSelectedProgressChange={(value) => { setSelectedProgress(value); setCurrentPage(1); }}
           selectedBio={selectedBio}
-          onSelectedBioChange={setSelectedBio}
+          onSelectedBioChange={(value) => { setSelectedBio(value); setCurrentPage(1); }}
           categories={categories}
           onApply={handleApplyFilters}
           onReset={handleResetFilters}
@@ -129,13 +193,7 @@ export function PublicAuthorsListView() {
                 GỢI Ý THEO DÕI
               </span>
               <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">
-                {sortBy === "featured"
-                  ? "Tác giả nổi bật"
-                  : sortBy === "newest"
-                  ? "Tác giả mới tham gia"
-                  : sortBy === "updated"
-                  ? "Tác giả mới cập nhật"
-                  : "Tác giả nhiều tác phẩm"}
+                {listHeadings[sortBy]}
               </h2>
             </div>
 
@@ -189,6 +247,14 @@ export function PublicAuthorsListView() {
                 />
               ))}
             </div>
+          ) : authorsError ? (
+            <div role="alert" className="mt-6 rounded-2xl border border-slate-200 p-8 text-center">
+              <p className="font-semibold text-slate-800">Không thể tải danh sách tác giả.</p>
+              <button type="button" disabled={isFetching} onClick={() => void reloadAuthors()}
+                className="mt-4 rounded-xl bg-sky-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                {isFetching ? "Đang tải…" : "Thử lại"}
+              </button>
+            </div>
           ) : authors.length === 0 ? (
             <div className="py-16 text-center bg-white rounded-2xl border border-slate-200 mt-6 p-8">
               <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-sky-50 flex items-center justify-center text-3xl">
@@ -221,41 +287,8 @@ export function PublicAuthorsListView() {
           )}
 
           {/* Phân Trang */}
-          {pagination && pagination.totalPages > 1 && (
-            <div className="mt-10 pt-6 border-t border-slate-200 flex items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-                disabled={!pagination.hasPrevPage}
-                className="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors cursor-pointer"
-              >
-                Trước
-              </button>
-
-              {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map((pageNum) => (
-                <button
-                  key={pageNum}
-                  type="button"
-                  onClick={() => setCurrentPage(pageNum)}
-                  className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                    pageNum === currentPage
-                      ? "bg-sky-600 text-white shadow-xs"
-                      : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
-                  }`}
-                >
-                  {pageNum}
-                </button>
-              ))}
-
-              <button
-                type="button"
-                onClick={() => setCurrentPage((p) => Math.min(p + 1, pagination.totalPages))}
-                disabled={!pagination.hasNextPage}
-                className="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-200 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors cursor-pointer"
-              >
-                Sau
-              </button>
-            </div>
+          {!authorsError && pagination && pagination.totalPages > 1 && (
+            <AuthorPagination pagination={pagination} currentPage={currentPage} setCurrentPage={setCurrentPage} />
           )}
         </section>
       </div>

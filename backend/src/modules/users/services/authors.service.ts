@@ -595,7 +595,10 @@ export class AuthorsService {
     };
   }
 
-  private async authorsForGenre(genreId: string): Promise<Types.ObjectId[]> {
+  private async authorsForGenre(
+    genreId: string,
+    progressState?: QueryAuthorsDto['progressState'],
+  ): Promise<Types.ObjectId[]> {
     let targetGenreId: Types.ObjectId | null = null;
     if (Types.ObjectId.isValid(genreId)) {
       targetGenreId = new Types.ObjectId(genreId);
@@ -610,6 +613,7 @@ export class AuthorsService {
     if (targetGenreId) {
       const ids = await this.storyModel.distinct('authorId', {
         genreIds: targetGenreId,
+        ...(progressState && { progressState }),
         status: StoryStatus.PUBLISHED,
         visibility: StoryVisibility.PUBLIC,
       });
@@ -731,25 +735,17 @@ export class AuthorsService {
     let authorIdFilter: Types.ObjectId[] | null = null;
 
     if (query.genreId) {
-      authorIdFilter = await this.authorsForGenre(query.genreId);
-    }
-
-    if (query.progressState) {
+      authorIdFilter = await this.authorsForGenre(
+        query.genreId,
+        query.progressState,
+      );
+    } else if (query.progressState) {
       const ids = await this.storyModel.distinct('authorId', {
         progressState: query.progressState,
         status: StoryStatus.PUBLISHED,
         visibility: StoryVisibility.PUBLIC,
       });
-      const progressObjectIds = ids.map((id: any) => new Types.ObjectId(id));
-
-      if (authorIdFilter !== null) {
-        const idSet = new Set(progressObjectIds.map((id) => id.toString()));
-        authorIdFilter = authorIdFilter.filter((id) =>
-          idSet.has(id.toString()),
-        );
-      } else {
-        authorIdFilter = progressObjectIds;
-      }
+      authorIdFilter = ids.map((id: any) => new Types.ObjectId(id));
     }
 
     // Nếu đã lọc theo thể loại / tiến độ mà không có tác giả nào phù hợp

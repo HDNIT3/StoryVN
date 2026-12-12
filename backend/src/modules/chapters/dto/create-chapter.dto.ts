@@ -8,8 +8,11 @@ import {
   IsOptional,
   IsString,
   Length,
+  Max,
   Min,
 } from 'class-validator';
+
+export const MAX_CHAPTER_PRICE = 10_000;
 
 export enum ChapterAction {
   DRAFT = 'DRAFT',
@@ -63,11 +66,14 @@ export class CreateChapterDto {
 
   @ApiPropertyOptional({
     example: 0,
+    minimum: 0,
+    maximum: MAX_CHAPTER_PRICE,
     description: 'Giá xu mở khóa chương (bằng 0 nếu miễn phí, > 0 nếu trả phí)',
   })
   @IsOptional()
   @IsInt({ message: 'coinPrice phải là số nguyên' })
   @Min(0, { message: 'coinPrice không được là số âm' })
+  @Max(MAX_CHAPTER_PRICE, { message: 'Giá mở khóa không được vượt quá 10.000 xu' })
   coinPrice?: number;
 
   @ApiPropertyOptional({

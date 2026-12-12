@@ -25,11 +25,11 @@ it.each(['author', 'admin'] as const)('%s list retains all stats and defaults fo
     expect(result.items).toHaveLength(3);
     expect(result.items.find(row => String(row._id) === String(ids[0])).stats).toEqual({ viewCount: 123, ratingCount: 9, customLegacyMetric: 88, ...period });
     for (const id of ids.slice(1)) expect(result.items.find(row => String(row._id) === String(id)).stats).toEqual({ viewCount: 0, viewsToday: 0, viewsWeek: 0, viewsMonth: 0, viewsYear: 0 });
-    for (const row of result.items) {
+    result.items.forEach(row => {
       expect(row).not.toHaveProperty('revisions');
       expect(row.pendingRevision).toBeNull();
       if (kind === 'admin') expect(row.isPendingReview).toBe(false);
       else expect(row).not.toHaveProperty('isPendingReview');
-    }
+    });
   }
 });

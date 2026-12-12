@@ -1,5 +1,13 @@
 import { useId } from "react";
 
+const MAX_CHAPTER_PRICE = 10_000;
+
+export function chapterPriceError(price: number) {
+  if (price <= 0) return "Giá xu phải lớn hơn 0 khi đặt chương trả phí";
+  if (!Number.isInteger(price)) return "Giá mở khóa phải là số nguyên";
+  if (price > MAX_CHAPTER_PRICE) return "Giá mở khóa không được vượt quá 10.000 xu";
+}
+
 interface ChapterPricingFieldsProps {
   chapterNumber: number;
   isFree: boolean;
@@ -82,11 +90,11 @@ export function ChapterPricingFields({
                 id={priceId}
                 type="number"
                 min={1}
-                max={10000}
+                max={MAX_CHAPTER_PRICE}
                 value={coinPrice || ""}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? `${priceId}-error` : undefined}
-                onChange={(e) => setCoinPrice(Math.max(0, parseInt(e.target.value) || 0))}
+                onChange={(e) => setCoinPrice(Math.max(0, e.target.valueAsNumber || 0))}
                 placeholder="Ví dụ: 10"
                 className={`w-full bg-white border rounded-md pl-3 pr-12 py-1.5 text-xs sm:text-sm text-zinc-900 focus:outline-hidden focus:ring-1 focus:ring-sky-500 transition-colors ${
                   error ? "border-rose-400 focus:border-rose-500" : "border-zinc-200 focus:border-sky-500"

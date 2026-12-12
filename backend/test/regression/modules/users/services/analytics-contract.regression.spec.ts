@@ -13,7 +13,10 @@ it('preserves full analytics output for period boundaries, missing dates, rating
   const storyId = oid(1), chapterId = oid(2), orphan = oid(3);
   const actual: Record<string, unknown> = {};
   const chain = (rows: unknown[]) => { const q = { select: vi.fn(), lean: vi.fn(), exec: vi.fn().mockResolvedValue(rows) }; q.select.mockReturnValue(q); q.lean.mockReturnValue(q); return q; };
-  for (const empty of [false, true]) for (const query of [{}, { startDate: '2026-12-09', endDate: '2026-12-10' }, { startDate: '2026-12-10', endDate: '2026-12-10' }]) {
+  const cases = [false, true].flatMap(empty =>
+    [{}, { startDate: '2026-12-09', endDate: '2026-12-10' }, { startDate: '2026-12-10', endDate: '2026-12-10' }].map(query =>
+      ({ empty, query })));
+  for (const { empty, query } of cases) {
     const stories = [{ _id: storyId, title: 'QA', slug: 'qa', status: 'PUBLISHED', stats: { viewCount: 321 }, createdAt: new Date('2026-12-08T17:00:00Z') }, { _id: orphan, title: 'No dates', slug: 'qa-no-date', status: 'DRAFT' }];
     const chapters = [{ _id: chapterId, storyId, chapterNumber: 2, title: 'QA chapter', status: 'PUBLISHED', isFree: false, wordCount: 1234, viewCount: 35, createdAt: new Date('2026-12-09T17:00:00Z') }, { _id: oid(4), storyId: orphan, chapterNumber: 1, title: 'Undated', status: 'DRAFT', isFree: true }];
     const aggregate = (rows: unknown[]) => ({ aggregate: vi.fn().mockResolvedValue(empty ? [] : rows) });

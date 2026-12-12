@@ -1,3 +1,4 @@
+import { combinations } from './fixtures/combinations.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -30,7 +31,13 @@ const api = vm.runInNewContext(code + '\n({ canExportDashboard, dashboardKpiRows
 test('dashboard export preserves freshness checks and nested KPI row ordering without creating files', () => {
   const actual = { eligibility: [], rows: [] };
   const range = { startDate: '2026-12-01', endDate: '2026-12-10' };
-  for (const isValid of [false, true]) for (const mode of ['all', 'range']) for (const isFetching of [false, true]) for (const isError of [false, true]) for (const data of [undefined, { range: { mode: 'all' } }, { range }, { range: { ...range, endDate: '2026-12-09' } }]) actual.eligibility.push(api.canExportDashboard(data, { isValid, mode, range }, isFetching, isError));
+  for (const [isValid, mode, isFetching, isError, data] of combinations(
+    [false, true],
+    ['all', 'range'],
+    [false, true],
+    [false, true],
+    [undefined, { range: { mode: 'all' } }, { range }, { range: { ...range, endDate: '2026-12-09' } }],
+  )) actual.eligibility.push(api.canExportDashboard(data, { isValid, mode, range }, isFetching, isError));
   for (const kpi of [{}, { users: { total: 0, today: 1 }, revenue: { total: 123, growth: { current: 2, previous: -1 } } }, { empty: {}, transactions: { zero: 0, negative: -2, fractional: 1.25 } }]) actual.rows.push(api.dashboardKpiRows(kpi));
   const plain = JSON.parse(JSON.stringify(actual));
   const fixture = new URL('./fixtures/dashboard-export.json', import.meta.url);
