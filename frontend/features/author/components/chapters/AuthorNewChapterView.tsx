@@ -7,14 +7,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMyStories, StoryItem } from "@/features/stories";
 import { useCreateChapter, useStoryChapters, ChapterAction } from "@/features/chapters";
 import { ChapterRichTextEditor } from "./ChapterRichTextEditor";
-import { StoryPickerDropdown } from "./StoryPickerDropdown";
-import { ChapterPricingFields } from "./ChapterPricingFields";
-
-function selectedChapterStory(stories: StoryItem[], storyParam: string | null) {
-  const currentStory = stories.find((story) => storyParam &&
-    (story.slug === storyParam || story._id === storyParam || story.id === storyParam)) ?? stories[0];
-  return currentStory;
-}
+import { selectedChapterStory, StoryPickerDropdown } from "./StoryPickerDropdown";
+import { ChapterPricingFields, chapterPriceError } from "./ChapterPricingFields";
 
 function useAuthorNewChapterViewState() {
   const router = useRouter();
@@ -88,9 +82,8 @@ function useAuthorNewChapterViewState() {
     const contentError = chapterContentError(content);
     if (contentError) errs.content = contentError;
     if (!isFree) {
-      if (!coinPrice || coinPrice <= 0) {
-        errs.coinPrice = "Giá xu phải lớn hơn 0 khi đặt chương trả phí";
-      }
+      const priceError = chapterPriceError(coinPrice);
+      if (priceError) errs.coinPrice = priceError;
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -164,7 +157,7 @@ export function AuthorNewChapterView() {
       </div>
 
       {/* Main Container */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7 space-y-6">
+      <fieldset disabled={createChapterMutation.isPending} className="min-w-0 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7 space-y-6">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <svg className="w-5 h-5 text-sky-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -313,7 +306,7 @@ export function AuthorNewChapterView() {
           setCoinPrice={setCoinPrice}
           requirePrevious={requirePrevious}
           setRequirePrevious={setRequirePrevious}
-          error={errors.coinPrice}
+          error={errors.coinPrice ? chapterPriceError(coinPrice) : undefined}
         />
 
         {/* Bottom Actions */}
@@ -328,7 +321,7 @@ export function AuthorNewChapterView() {
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              disabled={createChapterMutation.isPending || !chaptersData}
+              disabled={createChapterMutation.isPending || !selectedStoryId || !chaptersData}
               onClick={() => handleSubmit("DRAFT", false)}
               className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-xl transition disabled:opacity-50"
             >
@@ -336,7 +329,7 @@ export function AuthorNewChapterView() {
             </button>
             <button
               type="button"
-              disabled={createChapterMutation.isPending || !chaptersData}
+              disabled={createChapterMutation.isPending || !selectedStoryId || !chaptersData}
               onClick={() => handleSubmit("DRAFT", true)}
               className="px-4 py-2 text-xs sm:text-sm font-semibold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl transition disabled:opacity-50"
               title="Lưu chương hiện tại thành nháp và mở chương tiếp theo"
@@ -345,7 +338,7 @@ export function AuthorNewChapterView() {
             </button>
             <button
               type="button"
-              disabled={createChapterMutation.isPending || !chaptersData}
+              disabled={createChapterMutation.isPending || !selectedStoryId || !chaptersData}
               onClick={() => handleSubmit("SUBMIT", false)}
               className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-xl transition shadow-xs hover:shadow-md disabled:opacity-50"
             >
@@ -353,7 +346,7 @@ export function AuthorNewChapterView() {
             </button>
           </div>
         </div>
-      </div>
+      </fieldset>
     </div>
   );
 }

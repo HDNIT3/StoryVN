@@ -13,7 +13,7 @@ it('preserves public author filters, source scoping, sort pipeline and empty pag
   for (const sortBy of Object.values(AuthorSortOption)) for (const hasBio of [undefined, AuthorBioFilter.YES, AuthorBioFilter.NO]) for (const genreId of [undefined, String(id(10)), 'qa-genre', 'missing-genre']) {
     const users = { find: vi.fn().mockReturnValue(chain([{ _id: id(9) }])) };
     const profiles = { find: vi.fn((filter: { status?: string }) => chain(filter.status ? [{ _id: id(4), penName: 'QA tác giả' }] : [])), aggregate: vi.fn().mockResolvedValue([]), countDocuments: vi.fn().mockResolvedValue(0) };
-    const stories = { distinct: vi.fn(async (_key: string, filter: { progressState?: string }) => filter.progressState ? [id(2), id(3)] : [id(1), id(2)]), aggregate: vi.fn().mockResolvedValue([{ _id: id(2), latestStoryUpdate: new Date('2026-01-01') }]) };
+    const stories = { distinct: vi.fn(async (_key: string, filter: { progressState?: string; genreIds?: Types.ObjectId }) => filter.genreIds && filter.progressState ? [id(2)] : filter.progressState ? [id(2), id(3)] : [id(1), id(2)]), aggregate: vi.fn().mockResolvedValue([{ _id: id(2), latestStoryUpdate: new Date('2026-01-01') }]) };
     // UPDATED uses find instead of aggregate after the pen-name search query.
     profiles.find.mockImplementationOnce(() => chain([{ _id: id(4), penName: 'QA tác giả' }])).mockImplementation(() => chain([]));
     const genres = { findOne: vi.fn((filter: { slug: string }) => chain(filter.slug === 'missing-genre' ? null : { _id: id(10) })) };

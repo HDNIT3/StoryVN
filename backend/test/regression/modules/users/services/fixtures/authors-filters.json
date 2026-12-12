@@ -476,13 +476,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -725,13 +718,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -762,16 +748,7 @@
     "profiles": [],
     "aggregate": [],
     "counts": [],
-    "stories": [
-      [
-        "authorId",
-        {
-          "progressState": "COMPLETED",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ]
-    ],
+    "stories": [],
     "genres": [
       [
         {
@@ -1285,13 +1262,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -1548,13 +1518,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -1585,16 +1548,7 @@
     "profiles": [],
     "aggregate": [],
     "counts": [],
-    "stories": [
-      [
-        "authorId",
-        {
-          "progressState": "COMPLETED",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ]
-    ],
+    "stories": [],
     "genres": [
       [
         {
@@ -2156,13 +2110,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -2443,13 +2390,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -2480,16 +2420,7 @@
     "profiles": [],
     "aggregate": [],
     "counts": [],
-    "stories": [
-      [
-        "authorId",
-        {
-          "progressState": "COMPLETED",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ]
-    ],
+    "stories": [],
     "genres": [
       [
         {
@@ -2969,13 +2900,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -3215,13 +3139,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -3252,16 +3169,7 @@
     "profiles": [],
     "aggregate": [],
     "counts": [],
-    "stories": [
-      [
-        "authorId",
-        {
-          "progressState": "COMPLETED",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ]
-    ],
+    "stories": [],
     "genres": [
       [
         {
@@ -3769,13 +3677,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -4029,13 +3930,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -4066,16 +3960,7 @@
     "profiles": [],
     "aggregate": [],
     "counts": [],
-    "stories": [
-      [
-        "authorId",
-        {
-          "progressState": "COMPLETED",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ]
-    ],
+    "stories": [],
     "genres": [
       [
         {
@@ -4631,13 +4516,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -4915,13 +4793,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -4952,16 +4823,7 @@
     "profiles": [],
     "aggregate": [],
     "counts": [],
-    "stories": [
-      [
-        "authorId",
-        {
-          "progressState": "COMPLETED",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ]
-    ],
+    "stories": [],
     "genres": [
       [
         {
@@ -5178,13 +5040,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -5293,13 +5148,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -5330,16 +5178,7 @@
     "profiles": [],
     "aggregate": [],
     "counts": [],
-    "stories": [
-      [
-        "authorId",
-        {
-          "progressState": "COMPLETED",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ]
-    ],
+    "stories": [],
     "genres": [
       [
         {
@@ -5570,13 +5409,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -5692,13 +5524,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -5729,16 +5554,7 @@
     "profiles": [],
     "aggregate": [],
     "counts": [],
-    "stories": [
-      [
-        "authorId",
-        {
-          "progressState": "COMPLETED",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ]
-    ],
+    "stories": [],
     "genres": [
       [
         {
@@ -5993,13 +5809,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -6127,13 +5936,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -6164,16 +5966,7 @@
     "profiles": [],
     "aggregate": [],
     "counts": [],
-    "stories": [
-      [
-        "authorId",
-        {
-          "progressState": "COMPLETED",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ]
-    ],
+    "stories": [],
     "genres": [
       [
         {
@@ -6657,13 +6450,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -6905,13 +6691,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -6942,16 +6721,7 @@
     "profiles": [],
     "aggregate": [],
     "counts": [],
-    "stories": [
-      [
-        "authorId",
-        {
-          "progressState": "COMPLETED",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ]
-    ],
+    "stories": [],
     "genres": [
       [
         {
@@ -7463,13 +7233,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -7725,13 +7488,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -7762,16 +7518,7 @@
     "profiles": [],
     "aggregate": [],
     "counts": [],
-    "stories": [
-      [
-        "authorId",
-        {
-          "progressState": "COMPLETED",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ]
-    ],
+    "stories": [],
     "genres": [
       [
         {
@@ -8331,13 +8078,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -8617,13 +8357,6 @@
         "authorId",
         {
           "genreIds": "000000000000000000000010",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ],
-      [
-        "authorId",
-        {
           "progressState": "COMPLETED",
           "status": "PUBLISHED",
           "visibility": "PUBLIC"
@@ -8654,16 +8387,7 @@
     "profiles": [],
     "aggregate": [],
     "counts": [],
-    "stories": [
-      [
-        "authorId",
-        {
-          "progressState": "COMPLETED",
-          "status": "PUBLISHED",
-          "visibility": "PUBLIC"
-        }
-      ]
-    ],
+    "stories": [],
     "genres": [
       [
         {

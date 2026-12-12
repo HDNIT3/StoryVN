@@ -6,9 +6,10 @@ import {
   IsOptional,
   IsString,
   Length,
+  Max,
   Min,
 } from 'class-validator';
-import { ChapterAction } from './create-chapter.dto.js';
+import { ChapterAction, MAX_CHAPTER_PRICE } from './create-chapter.dto.js';
 
 export class UpdateChapterDto {
   @ApiPropertyOptional({
@@ -47,11 +48,14 @@ export class UpdateChapterDto {
 
   @ApiPropertyOptional({
     example: 10,
+    minimum: 0,
+    maximum: MAX_CHAPTER_PRICE,
     description: 'Giá xu mở khóa',
   })
   @IsOptional()
   @IsInt({ message: 'coinPrice phải là số nguyên' })
   @Min(0, { message: 'coinPrice không được là số âm' })
+  @Max(MAX_CHAPTER_PRICE, { message: 'Giá mở khóa không được vượt quá 10.000 xu' })
   coinPrice?: number;
 
   @ApiPropertyOptional({

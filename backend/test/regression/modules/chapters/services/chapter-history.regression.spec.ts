@@ -8,7 +8,11 @@ it('preserves history ownership filters, selector resolution, revision metadata,
   const id = (n: number) => new Types.ObjectId(n.toString(16).padStart(24, '0'));
   const queries = [{}, { storyId: String(id(1)) }, { storyId: String(id(9)) }, { storyId: ' qa-story ' }, { storyId: 'missing' }, { chapterId: String(id(2)) }, { chapterId: '2' }, { chapterId: '0' }, { chapterId: 'not-a-number' }, { search: '  MATCH  ' }, { search: 'absent' }, { status: 'REJECTED' }, { page: 2, limit: 1 }, { page: -1, limit: 999 }];
   const actual: Record<string, unknown> = {};
-  for (const role of ['AUTHOR', 'ADMIN', 'MANAGER']) for (const owned of [true, false]) for (const query of queries) {
+  const cases = ['AUTHOR', 'ADMIN', 'MANAGER'].flatMap(role =>
+    [true, false].flatMap(owned =>
+      queries.map(query =>
+        ({ role, owned, query }))));
+  for (const { role, owned, query } of cases) {
     const calls: unknown[] = [];
     const chain = (value: unknown) => ({ select() { return this; }, populate() { return this; }, lean: async () => value });
     const story = { _id: id(1), authorId: id(3), title: 'Story QA', slug: 'qa-story' };

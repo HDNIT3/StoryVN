@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StoryVN Frontend
 
-## Getting Started
+Giao diện Next.js sử dụng App Router, React và TypeScript. Xem [hướng dẫn cài đặt](../README.md) để cấu hình API và chạy backend.
 
-First, run the development server:
+Chạy trong thư mục `frontend` sau khi đã tạo file `.env` theo mẫu.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở [localhost:3000](http://localhost:3000). Với cấu hình mặc định, `NEXT_PUBLIC_API_URL` là `http://localhost:3001/api`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Lệnh | Chức năng |
+|---|---|
+| `npm run lint` | Kiểm tra mã bằng ESLint |
+| `npm run build` | Tạo bản production, cần kết nối Google Fonts |
+| `npm run start` | Chạy bản đã build |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Kiểm thử giao diện
 
-## Learn More
+Chạy từ **thư mục gốc** sau khi cài phụ thuộc của cả frontend và backend. Bộ test dùng Vite của backend và Chromium qua Playwright.
 
-To learn more about Next.js, take a look at the following resources:
+```powershell
+npm install --prefix .quality/tools --no-save playwright@1.61.1
+node .quality/tools/node_modules/playwright/cli.js install chromium
+node --test --test-concurrency=1 "frontend/test/*.test.mjs"
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Nếu đã có Chromium, có thể đặt `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` trỏ tới file thực thi thay cho bước tải trình duyệt.
