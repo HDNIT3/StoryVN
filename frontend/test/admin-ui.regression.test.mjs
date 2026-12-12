@@ -1,3 +1,4 @@
+import { combinations } from './fixtures/combinations.mjs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -32,7 +33,7 @@ before(async () => {
     esbuild: { jsx: 'automatic', jsxImportSource: 'react' },
   });
   await server.listen();
-  browser = await chromium.launch({ executablePath: 'C:/Users/nguye/AppData/Local/ms-playwright/chromium-1255/chrome-win64/chrome.exe', headless: true });
+  browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || chromium.executablePath(), headless: true });
   context = await browser.newContext();
   await context.route('**/*', route => new URL(route.request().url()).origin === uiOrigin ? route.continue() : route.abort());
   page = await context.newPage();
@@ -139,8 +140,15 @@ test('reader and story detail containers preserve loading/error, locked access a
   const story = { _id: 'qa-story', title: 'QA Story', slug: 'qa-story', author: { _id: 'qa-author', displayName: 'QA Author', slug: 'qa-author' }, genres: [], tags: [], stats: { chapterCount: 2, viewCount: 100, followCount: 1, ratingAverage: 4, ratingCount: 1 }, description: 'QA description', progressState: 'ONGOING', status: 'PUBLISHED', ageRating: 'ALL', sameGenreStories: [] };
   const actual = {};
   const scenarios = [];
-  for (const mode of ['chapter-reader', 'story-detail-view']) for (const screenState of [{}, { screenLoading: true }, { screenError: true }]) scenarios.push({ mode, ...screenState });
-  for (const locked of [false, true]) for (const role of [undefined, 'USER']) for (const theme of ['vintage', 'light', 'dark']) scenarios.push({ mode: 'chapter-reader', role, theme, reading: { _id: 'qa-chapter', chapterNumber: 2, title: 'QA Chapter', content: locked ? '' : '<p>Alpha beta</p>', isFree: false, coinPrice: 25, isUnlocked: !locked, story: { _id: 'qa-story', title: 'QA Story' }, chaptersList: [], prevChapter: { chapterNumber: 1 }, nextChapter: { chapterNumber: 3 } } });
+  for (const [mode, screenState] of combinations(
+    ['chapter-reader', 'story-detail-view'],
+    [{}, { screenLoading: true }, { screenError: true }],
+  )) scenarios.push({ mode, ...screenState });
+  for (const [locked, role, theme] of combinations(
+    [false, true],
+    [undefined, 'USER'],
+    ['vintage', 'light', 'dark'],
+  )) scenarios.push({ mode: 'chapter-reader', role, theme, reading: { _id: 'qa-chapter', chapterNumber: 2, title: 'QA Chapter', content: locked ? '' : '<p>Alpha beta</p>', isFree: false, coinPrice: 25, isUnlocked: !locked, story: { _id: 'qa-story', title: 'QA Story' }, chaptersList: [], prevChapter: { chapterNumber: 1 }, nextChapter: { chapterNumber: 3 } } });
   for (const tab of ['about', 'chapters', 'ratings', 'comments']) scenarios.push({ mode: 'story-detail-view', storyDetail: story, searchParams: 'tab=' + tab });
   for (const [index, scenario] of scenarios.entries()) {
     await page.evaluate(theme => { localStorage.setItem('reader_theme', theme || 'vintage'); localStorage.setItem('reader_fontSize', '20'); localStorage.setItem('reader_lineHeight', '2.2'); }, scenario.theme);
@@ -181,11 +189,21 @@ test('forum editor preparation preserves sanitized text, validation errors and u
 
 test('support, wallet, bookshelf, rating and comment screens preserve roles and empty/loading/error states', async () => {
   const scenarios = [];
-  for (const mode of ['support-center', 'wallet-view', 'follows-view', 'purchase-history', 'rating-box']) for (const role of [undefined, 'USER', 'AUTHOR', 'ADMIN']) for (const screenState of [{}, { screenLoading: true }, { screenError: true }]) scenarios.push({ mode, role, user: role ? { _id: 'qa-reader', role, email: 'qa@example.invalid', displayName: 'QA Reader' } : undefined, ...screenState });
-  for (const tab of ['help', 'inbox', 'report']) for (const role of [undefined, 'USER']) scenarios.push({ mode: 'support-center', role, searchParams: 'tab=' + tab });
+  for (const [mode, role, screenState] of combinations(
+    ['support-center', 'wallet-view', 'follows-view', 'purchase-history', 'rating-box'],
+    [undefined, 'USER', 'AUTHOR', 'ADMIN'],
+    [{}, { screenLoading: true }, { screenError: true }],
+  )) scenarios.push({ mode, role, user: role ? { _id: 'qa-reader', role, email: 'qa@example.invalid', displayName: 'QA Reader' } : undefined, ...screenState });
+  for (const [tab, role] of combinations(
+    ['help', 'inbox', 'report'],
+    [undefined, 'USER'],
+  )) scenarios.push({ mode: 'support-center', role, searchParams: 'tab=' + tab });
   for (const tab of ['nap', 'tieu']) scenarios.push({ mode: 'wallet-view', role: 'USER', searchParams: 'tab=' + tab, wallet: { balance: 100, totalSpent: 25 } });
   for (const tab of ['tac-gia', 'chuong-moi']) scenarios.push({ mode: 'follows-view', role: 'USER', searchParams: 'tab=' + tab });
-  for (const status of ['VISIBLE', 'HIDDEN', 'DELETED']) for (const role of [undefined, 'USER', 'AUTHOR', 'MANAGER']) scenarios.push({ mode: 'comment-item', role, user: role ? { _id: 'qa-reader', role } : undefined, authorId: role === 'AUTHOR' ? 'qa-reader' : 'qa-author', entity: { _id: 'qa-comment', userId: { _id: 'qa-user', displayName: 'QA Commenter' }, status, content: 'QA comment', replyCount: 0, createdAt: '2020-01-01T00:00:00Z', updatedAt: '2020-01-01T00:00:00Z' } });
+  for (const [status, role] of combinations(
+    ['VISIBLE', 'HIDDEN', 'DELETED'],
+    [undefined, 'USER', 'AUTHOR', 'MANAGER'],
+  )) scenarios.push({ mode: 'comment-item', role, user: role ? { _id: 'qa-reader', role } : undefined, authorId: role === 'AUTHOR' ? 'qa-reader' : 'qa-author', entity: { _id: 'qa-comment', userId: { _id: 'qa-user', displayName: 'QA Commenter' }, status, content: 'QA comment', replyCount: 0, createdAt: '2020-01-01T00:00:00Z', updatedAt: '2020-01-01T00:00:00Z' } });
   scenarios.push({ mode: 'rating-box', role: 'USER', user: { _id: 'qa-reader', role: 'USER' }, authorId: 'qa-reader' }, { mode: 'rating-box', role: 'USER', myRating: { _id: 'qa-rating', rating: 4, review: 'QA review' } });
   const actual = {};
   for (const [index, scenario] of scenarios.entries()) {
@@ -206,10 +224,19 @@ test('author forms/history retain fetched, loading/error/empty and pending-revis
   const story = { _id: 'qa-story', title: 'QA Story', slug: 'qa-story', status: 'PUBLISHED', visibility: 'PUBLIC', genreIds: [], tagIds: [], stats: {}, progressState: 'ONGOING', ageRating: 'ALL', description: 'QA description', authorNote: 'QA note' };
   const chapter = { _id: 'qa-chapter', storyId: 'qa-story', title: 'QA Chapter', content: '<p>Alpha beta</p>', chapterNumber: 2, isFree: true, coinPrice: 0, status: 'PUBLISHED', revisions: [] };
   const scenarios = [];
-  for (const mode of ['new-chapter', 'edit-chapter', 'chapter-history', 'story-history', 'story-form']) for (const state of [{}, { authorLoading: true }, { authorError: true }]) scenarios.push({ mode, role: 'AUTHOR', ...state });
-  for (const status of ['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'HIDDEN', 'REJECTED']) for (const pending of [false, true]) {
+  for (const [mode, state] of combinations(
+    ['new-chapter', 'edit-chapter', 'chapter-history', 'story-history', 'story-form'],
+    [{}, { authorLoading: true }, { authorError: true }],
+  )) scenarios.push({ mode, role: 'AUTHOR', ...state });
+  for (const [status, pending] of combinations(
+    ['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'HIDDEN', 'REJECTED'],
+    [false, true],
+  )) {
     const revision = { _id: 'qa-revision', title: 'Pending QA', content: '<p>Pending content</p>', status: 'PENDING_REVIEW', isActive: true, createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-01T00:00:00Z' };
-    for (const mode of ['new-chapter', 'edit-chapter', 'chapter-history', 'story-history', 'story-form']) scenarios.push({ mode, role: 'AUTHOR', myStories: { items: [story] }, chapters: { items: [chapter] }, chapter: { ...chapter, status, pendingRevision: pending ? revision : null }, searchParams: 'story=qa-story', edit: true, entity: { ...story, status, pendingRevision: pending ? revision : null }, revisions: pending ? [revision] : [], chapterHistory: { items: pending ? [{ ...revision, chapterId: { _id: 'qa-chapter', chapterNumber: 2 }, storyId: story }] : [], total: pending ? 1 : 0, totalPages: 1 } });
+    const values = authorFormData(story, chapter, status, pending, revision);
+    for (const mode of ['new-chapter', 'edit-chapter', 'chapter-history', 'story-history', 'story-form']) {
+      scenarios.push({ mode, ...values });
+    }
   }
   const actual = {};
   for (const [index, scenario] of scenarios.entries()) {
@@ -239,7 +266,12 @@ test('header search preserves loading/error/hint/result DOM and ARIA links', asy
   await page.evaluate(() => window.localStorage.clear());
   const actual = {};
   let index = 0;
-  for (const searchLoading of [false, true]) for (const searchError of [false, true]) for (const searchedQuery of ['', 'Truyện QA']) for (const populated of [false, true]) {
+  for (const [searchLoading, searchError, searchedQuery, populated] of combinations(
+    [false, true],
+    [false, true],
+    ['', 'Truyện QA'],
+    [false, true],
+  )) {
     const dom = await show({ mode: 'header-search', props: { open: true, defaultValue: 'Truyện QA' }, searchLoading, searchError, searchedQuery, suggestions: populated ? [{ _id: 'qa-story', slug: 'qa-story', title: 'QA Story', authorName: 'QA Author' }] : [] });
     const ids = new Map();
     const normalized = dom.replace(/_r_[a-z0-9]+_/g, id => { if (!ids.has(id)) ids.set(id, '_stable_id_' + ids.size); return ids.get(id); });
@@ -286,13 +318,21 @@ test('withdrawal buttons preserve action endpoints and prevent handling another 
 
 test('withdrawal views preserve amounts, statuses, assignment rules and loading/error/empty DOM', async () => {
   const scenarios = [];
-  for (const status of ['PENDING', 'PROCESSING', 'COMPLETED', 'REJECTED', 'CANCELLED']) for (const role of ['AUTHOR', 'MANAGER', 'ADMIN']) for (const handlerId of ['qa-viewer', 'qa-other']) for (const section of ['information', 'history', 'processing']) {
+  for (const [status, role, handlerId, section] of combinations(
+    ['PENDING', 'PROCESSING', 'COMPLETED', 'REJECTED', 'CANCELLED'],
+    ['AUTHOR', 'MANAGER', 'ADMIN'],
+    ['qa-viewer', 'qa-other'],
+    ['information', 'history', 'processing'],
+  )) {
     const request = { _id: 'qa-withdrawal', authorId: { _id: 'qa-author', displayName: 'QA Author', email: 'qa@example.invalid' }, status, coinAmount: 2000, exchangeRate: 100, payoutPercent: 70, amount: 140000, bankName: 'QA Bank', bankAccountNumber: '1234567890', bankAccountName: 'QA Author', note: 'QA note', createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-02T00:00:00Z', history: [{ status: 'PROCESSING', actorId: handlerId, at: '2026-12-02T00:00:00Z', note: 'QA processing' }] };
     const user = { _id: role === 'AUTHOR' ? 'qa-author' : 'qa-viewer', role };
     scenarios.push({ mode: 'withdrawal-detail', request, user, role, admin: role !== 'AUTHOR', section });
     if (section === 'information' && handlerId === 'qa-viewer') scenarios.push({ mode: 'withdrawal-list', withdrawals: [request], user, role, admin: role !== 'AUTHOR' }, { mode: 'admin-withdrawals', withdrawals: [request], user, role });
   }
-  for (const mode of ['withdrawal-list', 'admin-withdrawals', 'withdrawal-detail']) for (const state of [{}, { withdrawalLoading: true }, { withdrawalError: true }]) scenarios.push({ mode, user: { _id: 'qa-viewer', role: 'ADMIN' }, role: 'ADMIN', admin: true, ...state });
+  for (const [mode, state] of combinations(
+    ['withdrawal-list', 'admin-withdrawals', 'withdrawal-detail'],
+    [{}, { withdrawalLoading: true }, { withdrawalError: true }],
+  )) scenarios.push({ mode, user: { _id: 'qa-viewer', role: 'ADMIN' }, role: 'ADMIN', admin: true, ...state });
   const actual = {};
   for (const [index, scenario] of scenarios.entries()) {
     const dom = await show(scenario);
@@ -326,7 +366,11 @@ test('home offers and payment return preserve loading/error/success/empty DOM', 
 
 test('chapter moderation table preserves revision/status badges, pricing and conditional actions', async () => {
   const scenarios = [{ loading: true }, { items: [] }];
-  for (const status of ['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'REJECTED', 'HIDDEN']) for (const revisionStatus of [null, 'DRAFT', 'PENDING_REVIEW']) for (const populated of [false, true]) scenarios.push({ items: [{ _id: 'qa-chapter', chapterNumber: 2, title: 'QA Chapter', status, isFree: !populated, coinPrice: populated ? 25 : 0, wordCount: 100, viewCount: 10, createdAt: '2020-01-01T00:00:00Z', storyId: populated ? { title: 'QA Story', authorId: { displayName: 'QA Author', email: 'qa@example.invalid' } } : 'qa-story', pendingRevision: revisionStatus ? { status: revisionStatus } : null }] });
+  for (const [status, revisionStatus, populated] of combinations(
+    ['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'REJECTED', 'HIDDEN'],
+    [null, 'DRAFT', 'PENDING_REVIEW'],
+    [false, true],
+  )) scenarios.push({ items: [{ _id: 'qa-chapter', chapterNumber: 2, title: 'QA Chapter', status, isFree: !populated, coinPrice: populated ? 25 : 0, wordCount: 100, viewCount: 10, createdAt: '2020-01-01T00:00:00Z', storyId: populated ? { title: 'QA Story', authorId: { displayName: 'QA Author', email: 'qa@example.invalid' } } : 'qa-story', pendingRevision: revisionStatus ? { status: revisionStatus } : null }] });
   const actual = {};
   for (const [index, scenario] of scenarios.entries()) actual[index] = createHash('sha256').update(await show({ mode: 'chapter-table', ...scenario })).digest('hex');
   const fixture = path.join(root, 'frontend/test/fixtures/chapter-moderation-table.dom.json');
@@ -357,10 +401,23 @@ test('forum HTML sanitizer preserves allowed markup, URL handling and local blob
 
 test('reader widgets preserve locked/unlocked content, wallet boundaries, themes and toolbar states', async () => {
   const scenarios = [];
-  for (const walletBalance of [0, 24, 25, 26, 100]) for (const isPending of [false, true]) for (const isLoadingWallet of [false, true]) scenarios.push({ mode: 'reader-unlock', props: { walletBalance, isPending, isLoadingWallet, errorMessage: walletBalance === 0 ? 'QA error' : null } });
+  for (const [walletBalance, isPending, isLoadingWallet] of combinations(
+    [0, 24, 25, 26, 100],
+    [false, true],
+    [false, true],
+  )) scenarios.push({ mode: 'reader-unlock', props: { walletBalance, isPending, isLoadingWallet, errorMessage: walletBalance === 0 ? 'QA error' : null } });
   scenarios.push({ mode: 'reader-unlock', props: { isOpen: false } }, { mode: 'reader-unlock', props: { unlockResult: { unlock: { coinPrice: 25, unlockedAt: '2026-12-01T00:00:00Z' }, wallet: { balance: 75 } } } });
-  for (const theme of ['vintage', 'light', 'dark']) for (const shown of [false, true]) for (const commentCount of [0, 99, 100]) scenarios.push({ mode: 'reader-toolbar', props: { theme, showTts: shown, ttsActive: shown, showSettings: shown, showComments: shown, commentCount } });
-  for (const theme of ['vintage', 'light', 'dark']) for (const isLocked of [false, true]) for (const isAuthenticated of [false, true]) for (const content of ['', '<p>Alpha beta</p><p>Gamma delta</p>']) scenarios.push({ mode: 'reader-content', props: { theme, isLocked, isAuthenticated, content, coinPrice: 25 } });
+  for (const [theme, shown, commentCount] of combinations(
+    ['vintage', 'light', 'dark'],
+    [false, true],
+    [0, 99, 100],
+  )) scenarios.push({ mode: 'reader-toolbar', props: { theme, showTts: shown, ttsActive: shown, showSettings: shown, showComments: shown, commentCount } });
+  for (const [theme, isLocked, isAuthenticated, content] of combinations(
+    ['vintage', 'light', 'dark'],
+    [false, true],
+    [false, true],
+    ['', '<p>Alpha beta</p><p>Gamma delta</p>'],
+  )) scenarios.push({ mode: 'reader-content', props: { theme, isLocked, isAuthenticated, content, coinPrice: 25 } });
   const actual = {};
   for (const [index, scenario] of scenarios.entries()) actual[index] = createHash('sha256').update(await show(scenario)).digest('hex');
   const fixture = path.join(root, 'frontend/test/fixtures/reader-widgets.dom.json');
@@ -391,9 +448,21 @@ test('reader selection preserves paragraph indexes, selected-text suppression an
 
 test('upload, coin-package form and story-card refactors preserve initial DOM and policy/error states', async () => {
   const scenarios = [];
-  for (const aspectRatio of ['square', 'cover', 'any']) for (const value of ['', 'https://qa.invalid/image.png']) for (const disabled of [false, true]) scenarios.push({ mode: 'image-uploader', props: { aspectRatio, value, disabled, label: 'QA image' } });
-  for (const entity of [null, { _id: 'qa-package', name: 'QA Package', price: 20000, coinAmount: 200, bonusCoin: 20, isActive: true, isFeatured: true, sortOrder: 3 }]) for (const loading of [false, true]) for (const policyState of [{}, { policy: { exchangeRate: 100, payoutPercent: 70 } }, { policyPending: true }, { policyError: true }]) scenarios.push({ mode: 'coin-package-form', entity, loading, ...policyState });
-  for (const status of ['DRAFT', 'REJECTED', 'PENDING_REVIEW', 'PUBLISHED', 'HIDDEN']) for (const revisionStatus of [null, 'DRAFT', 'REJECTED', 'PENDING_REVIEW']) for (const loading of [false, true]) scenarios.push({ mode: 'story-card', loading, entity: { _id: 'qa-story', title: 'QA Story', status, genreIds: [], tagIds: [], stats: { viewCount: 1234, chapterCount: 2 }, pendingRevision: revisionStatus ? { status: revisionStatus } : null } });
+  for (const [aspectRatio, value, disabled] of combinations(
+    ['square', 'cover', 'any'],
+    ['', 'https://qa.invalid/image.png'],
+    [false, true],
+  )) scenarios.push({ mode: 'image-uploader', props: { aspectRatio, value, disabled, label: 'QA image' } });
+  for (const [entity, loading, policyState] of combinations(
+    [null, { _id: 'qa-package', name: 'QA Package', price: 20000, coinAmount: 200, bonusCoin: 20, isActive: true, isFeatured: true, sortOrder: 3 }],
+    [false, true],
+    [{}, { policy: { exchangeRate: 100, payoutPercent: 70 } }, { policyPending: true }, { policyError: true }],
+  )) scenarios.push({ mode: 'coin-package-form', entity, loading, ...policyState });
+  for (const [status, revisionStatus, loading] of combinations(
+    ['DRAFT', 'REJECTED', 'PENDING_REVIEW', 'PUBLISHED', 'HIDDEN'],
+    [null, 'DRAFT', 'REJECTED', 'PENDING_REVIEW'],
+    [false, true],
+  )) scenarios.push({ mode: 'story-card', loading, entity: { _id: 'qa-story', title: 'QA Story', status, genreIds: [], tagIds: [], stats: { viewCount: 1234, chapterCount: 2 }, pendingRevision: revisionStatus ? { status: revisionStatus } : null } });
   const actual = {};
   for (const [index, scenario] of scenarios.entries()) actual[index] = createHash('sha256').update(await show(scenario)).digest('hex');
   const fixture = path.join(root, 'frontend/test/fixtures/upload-package-story-card.dom.json');
@@ -419,11 +488,19 @@ test('image URL mode keeps trimming, empty-input rejection and remove callbacks'
 test('moderation detail refactors preserve comment/story/chapter DOM and conditional actions', async () => {
   const scenarios = [];
   const story = { _id: 'qa-story', title: 'QA Story', slug: 'qa-story', authorId: { _id: 'qa-author', displayName: 'QA Author' }, visibility: 'PUBLIC', status: 'PUBLISHED', description: 'QA description', authorNote: 'QA note', stats: {}, genreIds: [], tagIds: [] };
-  for (const status of ['VISIBLE', 'HIDDEN', 'DELETED']) for (const target of ['none', 'story', 'chapter', 'forum']) for (const updating of [false, true]) {
-    const comment = { _id: 'qa-comment', content: 'QA content', status, replyCount: target === 'none' ? 0 : 2, createdAt: '2026-12-01T00:00:00Z', userId: { _id: 'qa-user', displayName: 'QA User', role: 'USER' }, replyToUserId: target === 'none' ? null : { displayName: 'QA Reply' }, storyId: ['story', 'chapter'].includes(target) ? story : null, chapterId: target === 'chapter' ? { chapterNumber: 2, title: 'QA Chapter' } : null, forumPostId: target === 'forum' ? { _id: 'qa-forum', title: 'QA Forum', slug: 'qa-forum' } : null };
+  for (const [status, target, updating] of combinations(
+    ['VISIBLE', 'HIDDEN', 'DELETED'],
+    ['none', 'story', 'chapter', 'forum'],
+    [false, true],
+  )) {
+    const comment = moderationComment(status, target, story);
     scenarios.push({ mode: 'comment-detail', entity: comment, updating }, { mode: 'comment-table', items: [comment], updating });
   }
-  for (const status of ['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'HIDDEN', 'REJECTED']) for (const pending of [false, true]) for (const loading of [false, true]) {
+  for (const [status, pending, loading] of combinations(
+    ['DRAFT', 'PENDING_REVIEW', 'PUBLISHED', 'HIDDEN', 'REJECTED'],
+    [false, true],
+    [false, true],
+  )) {
     const chapter = { _id: 'qa-chapter', title: 'QA Chapter', chapterNumber: 2, content: '<p>QA chapter content</p>', status, storyId: story, isFree: !pending, coinPrice: pending ? 25 : 0, rejectReason: 'QA rejection', pendingRevision: pending ? { status: 'PENDING_REVIEW', title: 'QA Pending', content: '<p>QA pending content</p>' } : null };
     scenarios.push({ mode: 'admin-chapter-detail', entity: chapter, loading });
     scenarios.push({ mode: 'admin-story-detail', entity: { ...story, status, visibility: loading ? 'PRIVATE' : 'PUBLIC', isPendingReview: pending, pendingRevision: chapter.pendingRevision } });
@@ -454,13 +531,23 @@ test('comment moderation preserves status/delete callback order and cancel behav
 
 test('critical modal refactors preserve confirmation, preview and revision DOM across loading/error/empty states', async () => {
   const cases = [];
-  for (const action of ['ban', 'unban', 'changeRole']) for (const newRole of ['', 'ADMIN', 'AUTHOR', 'UNKNOWN']) for (const open of [false, true]) cases.push({ mode: 'confirm-action', modal: { open, action, newRole, displayName: 'QA Reader' } });
+  for (const [action, newRole, open] of combinations(
+    ['ban', 'unban', 'changeRole'],
+    ['', 'ADMIN', 'AUTHOR', 'UNKNOWN'],
+    [false, true],
+  )) cases.push({ mode: 'confirm-action', modal: { open, action, newRole, displayName: 'QA Reader' } });
   const chapter = { _id: 'qa-chapter', chapterNumber: 2, title: 'Official QA', content: '<p>Official content</p>', status: 'PUBLISHED', isFree: true, coinPrice: 0 };
   cases.push({ mode: 'chapter-preview', chapter: null });
-  for (const status of ['DRAFT', 'PENDING_REVIEW', 'REJECTED', 'APPROVED']) for (const content of ['', '<p></p>', '<p>Revision QA</p>']) {
+  for (const [status, content] of combinations(
+    ['DRAFT', 'PENDING_REVIEW', 'REJECTED', 'APPROVED'],
+    ['', '<p></p>', '<p>Revision QA</p>'],
+  )) {
     const revision = { _id: 'qa-revision', chapterId: 'qa-chapter', title: 'Revision QA', content, status, isFree: false, coinPrice: 25, createdAt: '2026-12-01T00:00:00Z', updatedAt: '2026-12-02T00:00:00Z', rejectReason: 'QA reason', reviewerId: { displayName: 'QA Reviewer' } };
     for (const state of [{}, { loading: true }, { error: true }]) cases.push({ mode: 'chapter-preview', chapter, detail: { ...chapter, pendingRevision: revision }, ...state });
-    for (const active of [false, true]) for (const mutating of [false, true]) cases.push({ mode: 'revision-detail', revision, active, mutating });
+    for (const [active, mutating] of combinations(
+      [false, true],
+      [false, true],
+    )) cases.push({ mode: 'revision-detail', revision, active, mutating });
   }
   cases.push({ mode: 'chapter-preview', chapter }, { mode: 'chapter-preview', chapter, detail: { ...chapter, content: '', isFree: false, coinPrice: 5 } }, { mode: 'revision-detail', revision: null });
   const actual = {};
@@ -577,9 +664,21 @@ test('empty bookshelf preserves reset precedence and show-all update callbacks',
 test('management filters and pagination preserve frozen DOM, selections and boundary states', async () => {
   const actual = {};
   const scenarios = [];
-  for (const mode of ['category-filter', 'tag-filter']) for (const status of ['ALL', 'ACTIVE', 'INACTIVE']) for (const loading of [false, true]) for (const search of ['', 'QA']) scenarios.push({ mode, status, loading, search, total: 123 });
-  for (const mode of ['comment-filter', 'rating-filter']) for (const tab of ['ALL', 'VISIBLE', 'HIDDEN', 'DELETED']) for (const populated of [false, true]) scenarios.push({ mode, tab, loading: populated, counts: populated ? { total: 1234, visible: 1000, hidden: 0, deleted: 8 } : undefined, search: populated ? 'QA' : '', sort: populated ? 'OLDEST' : 'NEWEST', star: populated ? 3 : undefined });
-  for (const mode of ['category-pagination', 'tag-pagination']) for (const [page, totalPages] of [[1, 0], [1, 1], [1, 2], [2, 2], [1, 10], [5, 10], [10, 10]]) scenarios.push({ mode, page, totalPages });
+  for (const [mode, status, loading, search] of combinations(
+    ['category-filter', 'tag-filter'],
+    ['ALL', 'ACTIVE', 'INACTIVE'],
+    [false, true],
+    ['', 'QA'],
+  )) scenarios.push({ mode, status, loading, search, total: 123 });
+  for (const [mode, tab, populated] of combinations(
+    ['comment-filter', 'rating-filter'],
+    ['ALL', 'VISIBLE', 'HIDDEN', 'DELETED'],
+    [false, true],
+  )) scenarios.push({ mode, tab, loading: populated, counts: populated ? { total: 1234, visible: 1000, hidden: 0, deleted: 8 } : undefined, search: populated ? 'QA' : '', sort: populated ? 'OLDEST' : 'NEWEST', star: populated ? 3 : undefined });
+  for (const [mode, [page, totalPages]] of combinations(
+    ['category-pagination', 'tag-pagination'],
+    [[1, 0], [1, 1], [1, 2], [2, 2], [1, 10], [5, 10], [10, 10]],
+  )) scenarios.push({ mode, page, totalPages });
   for (const scenario of scenarios) {
     const dom = await show(scenario);
     actual[JSON.stringify(scenario)] = { sha256: createHash('sha256').update(dom).digest('hex'), selects: await page.locator('select').evaluateAll(selects => selects.map(select => select.value)) };
@@ -749,3 +848,11 @@ for (const mode of ['category-form', 'tag-form']) {
 }
 
 test('the real components completed all interactions without browser errors', () => assert.deepEqual(failures, []));
+
+function authorFormData(story, chapter, status, pending, revision) {
+  return { role: 'AUTHOR', myStories: { items: [story] }, chapters: { items: [chapter] }, chapter: { ...chapter, status, pendingRevision: pending ? revision : null }, searchParams: 'story=qa-story', edit: true, entity: { ...story, status, pendingRevision: pending ? revision : null }, revisions: pending ? [revision] : [], chapterHistory: { items: pending ? [{ ...revision, chapterId: { _id: 'qa-chapter', chapterNumber: 2 }, storyId: story }] : [], total: pending ? 1 : 0, totalPages: 1 } };
+}
+
+function moderationComment(status, target, story) {
+  return { _id: 'qa-comment', content: 'QA content', status, replyCount: target === 'none' ? 0 : 2, createdAt: '2026-12-01T00:00:00Z', userId: { _id: 'qa-user', displayName: 'QA User', role: 'USER' }, replyToUserId: target === 'none' ? null : { displayName: 'QA Reply' }, storyId: ['story', 'chapter'].includes(target) ? story : null, chapterId: target === 'chapter' ? { chapterNumber: 2, title: 'QA Chapter' } : null, forumPostId: target === 'forum' ? { _id: 'qa-forum', title: 'QA Forum', slug: 'qa-forum' } : null };
+}

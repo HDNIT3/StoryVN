@@ -4,6 +4,14 @@ import React, { useState, useRef, useEffect, useMemo } from "react";
 import Image from "next/image";
 import { StoryItem } from "@/features/stories";
 
+export function selectedChapterStory(stories: StoryItem[], storyParam: string | null) {
+  if (storyParam === null) return stories[0];
+  if (!storyParam) return undefined;
+  return stories.find((story) =>
+    story.slug === storyParam || story._id === storyParam || story.id === storyParam
+  );
+}
+
 interface StoryPickerDropdownProps {
   stories: StoryItem[];
   selectedStoryId: string;
@@ -47,6 +55,11 @@ export function StoryPickerDropdown({
   return (
     <div className="relative w-full max-w-md" ref={dropdownRef}>
       {/* Selected Story Button */}
+      {!selectedStory && stories.length > 0 && (
+        <p role="alert" className="mb-2 text-sm text-rose-700">
+          Không tìm thấy tác phẩm trong danh sách. Vui lòng chọn lại tác phẩm.
+        </p>
+      )}
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
@@ -75,7 +88,7 @@ export function StoryPickerDropdown({
             <h4 className="text-sm font-bold text-zinc-900 group-hover:text-sky-600 transition truncate">
               {selectedStory?.title || "Chọn tác phẩm..."}
             </h4>
-            <div className="flex items-center gap-2 mt-0.5 text-xs text-zinc-500">
+            {selectedStory && <div className="flex items-center gap-2 mt-0.5 text-xs text-zinc-500">
               <span className="font-semibold text-sky-600">
                 {selectedStory?.stats?.chapterCount || 0} chương
               </span>
@@ -87,7 +100,7 @@ export function StoryPickerDropdown({
                   ? "Chờ duyệt"
                   : "Bản nháp"}
               </span>
-            </div>
+            </div>}
           </div>
         </div>
 

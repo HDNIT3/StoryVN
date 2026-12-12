@@ -11,7 +11,10 @@ it('preserves full Studio overview, revenue and interaction queries for empty/ra
   const id = (n: number) => new Types.ObjectId(String(n).padStart(24, '0'));
   const chain = (value: unknown) => { const q = { lean: vi.fn(), exec: vi.fn().mockResolvedValue(value), select: vi.fn(), sort: vi.fn(), limit: vi.fn(), populate: vi.fn() }; for (const key of ['lean', 'select', 'sort', 'limit', 'populate'] as const) q[key].mockReturnValue(q); return q; };
   const actual: Record<string, unknown> = {};
-  for (const empty of [true, false]) for (const query of [{}, { startDate: '2026-12-09', endDate: '2026-12-10' }]) {
+  const cases = [true, false].flatMap(empty =>
+    [{}, { startDate: '2026-12-09', endDate: '2026-12-10' }].map(query =>
+      ({ empty, query })));
+  for (const { empty, query } of cases) {
     const storyRows = empty ? [] : [{ _id: id(1), title: 'QA', createdAt: new Date('2026-12-09T00:00:00Z'), status: 'PUBLISHED', stats: { wordCount: 5000, followCount: 2, ratingCount: 2, ratingAverage: 4 } }, { _id: id(2), title: 'QA old', createdAt: new Date('2026-12-07'), status: 'DRAFT', stats: { wordCount: 2000, ratingCount: 1, ratingAverage: 2 } }];
     const chapters = empty ? [] : [{ _id: id(3), storyId: id(1), chapterNumber: 1, title: 'Chapter', status: 'PUBLISHED', wordCount: 700, createdAt: new Date('2026-12-10') }, { _id: id(4), storyId: id(2), chapterNumber: 1, title: 'Old', status: 'DRAFT', wordCount: 100, createdAt: new Date('2026-12-07') }];
     const count = (filter: { createdAt?: { $gte: Date } }) => Promise.resolve(filter.createdAt?.$gte.toISOString() === '2026-12-06T17:00:00.000Z' ? 2 : 5);

@@ -1,3 +1,4 @@
+import { combinations } from './fixtures/combinations.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -33,7 +34,10 @@ function setup({ access = 'A', refresh = 'refresh:A', expired = false, refreshSt
 }
 
 test('profile refresh preserves absent credentials, transient errors and silent/explicit unauthorized behavior', async () => {
-  for (const silent of [false, true]) for (const status of ['refreshed', 'unauthorized', 'transient_error']) {
+  for (const [silent, status] of combinations(
+    [false, true],
+    ['refreshed', 'unauthorized', 'transient_error'],
+  )) {
     const f = setup({ expired: true, refreshStatus: status });
     const result = await f.fetchProfile(0, { silentAuthFailure: silent });
     assert.equal(result?._id ?? null, status === 'refreshed' ? 'A' : null);

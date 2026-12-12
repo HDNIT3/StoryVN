@@ -5,11 +5,11 @@ import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { AuthorRequestsService } from './author-requests.service.js';
 import { AuthorsService } from './authors.service.js';
 import { ReviewAction } from '../dto/review-author-request.dto.js';
-import { AuthorSortOption } from '../dto/query-authors.dto.js';
+import { AuthorSortOption, QueryAuthorsDto } from '../dto/query-authors.dto.js';
 import { User, UserRole, UserSchema } from '../schemas/user.schema.js';
 import { AuthorProfile, AuthorProfileSchema } from '../schemas/author-profile.schema.js';
 import { AuthorRequest, AuthorRequestSchema } from '../schemas/author-request.schema.js';
-import { Story, StorySchema, StoryStatus, StoryVisibility } from '../../stories/schemas/story.schema.js';
+import { Story, StorySchema, StoryStatus, StoryProgressState, StoryVisibility } from '../../stories/schemas/story.schema.js';
 import { Chapter, ChapterSchema, ChapterStatus } from '../../chapters/schemas/chapter.schema.js';
 import { StoryRating, StoryRatingSchema } from '../../story-ratings/schemas/story-rating.schema.js';
 import { AdminStoriesService } from '../../stories/services/admin-stories.service.js';
@@ -65,6 +65,22 @@ describe('author quality: isolated real MongoDB regression', () => {
     await Promise.all([users.deleteMany({}), profiles.deleteMany({}), requests.deleteMany({}), stories.deleteMany({}), chapters.deleteMany({}), ratings.deleteMany({}), comments.deleteMany({})]);
   });
   afterAll(async () => { await db?.close(); await replica?.stop(); });
+
+  it('AU-06: genre and progress must match the same public story', async () => {
+    const author = await user(UserRole.AUTHOR);
+    await profiles.create({ userId: author._id, penName: 'QA genre', slug: 'qa-genre' });
+    const genreId = new Types.ObjectId();
+    const completed = StoryProgressState.COMPLETED;
+    await story(author._id, { genreIds: [genreId], progressState: StoryProgressState.ONGOING });
+    await story(author._id, { progressState: completed });
+    await story(author._id, { genreIds: [genreId], progressState: completed, visibility: StoryVisibility.PRIVATE });
+    const list = (filters: object) => publicAuthors.getAuthorsList(Object.assign(new QueryAuthorsDto(), filters));
+    const genre = { genreId: String(genreId) };
+    expect((await list(genre)).items).toHaveLength(1);
+    expect((await list({ progressState: completed })).items).toHaveLength(1);
+    expect((await list({ ...genre, progressState: completed })).items).toHaveLength(0);
+    expect((await list({ ...genre, progressState: StoryProgressState.ONGOING })).items).toHaveLength(1);
+  });
 
   it('010/019: public totals cover all pages, ignore filters and stale profile counters, and follow story updates', async () => {
     const author = await user(UserRole.AUTHOR);

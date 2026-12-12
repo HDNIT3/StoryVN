@@ -30,6 +30,24 @@ describe('chapter writing lifecycle — isolated HTTP/database', () => {
   afterAll(async () => { await fixture?.close(); });
   beforeEach(async () => { await fixture.db.collection('chapters').deleteMany({ storyId }); });
 
+  it('AU-08: rejects an excessive price on create without saving a draft', async () => {
+    const draft = { storyId: String(storyId), chapterNumber: 1, title: 'Price QA', content: '<p>Test</p>', action: 'DRAFT', isFree: false };
+    await api('post', '/chapters').send({ ...draft, coinPrice: 10001 }).expect(400);
+    expect(await stored()).toHaveLength(0);
+    await api('post', '/chapters').send({ ...draft, coinPrice: 10000 }).expect(201);
+    expect((await stored())[0].coinPrice).toBe(10000);
+  });
+
+  it('AU-08: preserves the saved price when an edit exceeds the limit', async () => {
+    const first = await create(1).expect(201);
+    const path = '/chapters/' + first.body.data._id;
+    await api('patch', path).send({ isFree: false, coinPrice: 10000 }).expect(200);
+    await api('patch', path).send({ coinPrice: 10001 }).expect(400);
+    expect((await stored())[0].coinPrice).toBe(10000);
+    await api('patch', path).send({ isFree: true, coinPrice: 0 }).expect(200);
+    expect((await stored())[0]).toMatchObject({ isFree: true, coinPrice: 0 });
+  });
+
   it.each(['DRAFT', 'SUBMIT'])('accepts exactly 3000 and rejects 3001 for %s without persisting invalid text', async action => {
     await create(1, '<p>' + Array(3001).fill('chữ').join(' ') + '</p>', action).expect(400);
     expect(await stored()).toHaveLength(0);
@@ -58,6 +76,7 @@ describe('chapter writing lifecycle — isolated HTTP/database', () => {
     await api('post', '/chapters/bulk-submit').send({ chapterIds: [two.body.data._id, one.body.data._id] }).expect(200);
     await approve(two.body.data._id).expect(400);
     await approve(one.body.data._id).expect(200); await approve(two.body.data._id).expect(200);
+    expect((await stored()).map(row => row.status)).toEqual(['PUBLISHED', 'PUBLISHED']);
   });
   it('submits five, withdraws the middle, retains successors and resumes after resubmission', async () => {
     const chapterIds: string[] = [];
@@ -104,6 +123,7 @@ describe('chapter writing lifecycle — isolated HTTP/database', () => {
     await approve(chapterIds[2]).expect(400);
     await api('patch', '/chapters/' + chapterIds[1]).send({ content: 'Đã chỉnh sửa', action: 'SUBMIT' }).expect(200);
     await approve(chapterIds[1]).expect(200); await approve(chapterIds[2]).expect(200);
+    expect((await stored()).map(row => row.status)).toEqual(['PUBLISHED', 'PUBLISHED', 'PUBLISHED']);
   });
   it('published edits preserve the public original until approved; withdrawing edits does not block successors', async () => {
     const one = await create(1, 'Bản chính', 'SUBMIT').expect(201); await approve(one.body.data._id).expect(200);

@@ -127,7 +127,7 @@ describe('QA regressions: real HTTP guards, queries and persistence', () => {
     await get('ADMIN', url).expect(200);
     await get('MANAGER', url).expect(403);
   });
-  it('preserves Manager content statistics access', async () => { await get('MANAGER', '/admin/dashboard/content').expect(200); });
+  it('preserves Manager content statistics access', async () => { expect((await get('MANAGER', '/admin/dashboard/content').expect(200)).body.data).toBeDefined(); });
   it('counts each chapter needing review once, including pending edits of published chapters', async () => {
     const author = await db.model('User').create({ email: 'qa_test_pending_edits@example.invalid',
       displayName: 'QA_TEST_PENDING_EDITS', role: 'AUTHOR', status: 'ACTIVE' });
@@ -231,7 +231,8 @@ describe('QA regressions: real HTTP guards, queries and persistence', () => {
       await get('ADMIN', prefix + 'invalid').expect(400);
       await get('ADMIN', prefix + '507f1f77bcf86cd799439077').expect(404);
     }
-    await get('ADMIN', '/coin-packages/admin/economics').expect(200);
+    const economics = await get('ADMIN', '/coin-packages/admin/economics').expect(200);
+    expect(economics.body.data).toBeDefined();
   });
   it.each(['MANAGER', 'USER', 'AUTHOR'])('denies global wallets and adjustments to %s without changing balance', async role => {
     const wallet = { userId: users.OTHER._id };
@@ -275,7 +276,7 @@ describe('QA regressions: real HTTP guards, queries and persistence', () => {
       await request(app.getHttpServer()).post('/api/upload/image').expect(401);
     } finally { upload.mockRestore(); }
   });
-  it('preserves Manager withdrawal list access', async () => { await get('MANAGER', '/admin/withdrawals').expect(200); });
+  it('preserves Manager withdrawal list access', async () => { expect((await get('MANAGER', '/admin/withdrawals').expect(200)).body.data).toBeDefined(); });
   it('requires authentication and transaction ownership (Admin may inspect)', async () => {
     const url = '/payments/transactions/QA_TEST_PRIVATE_ORDER';
     await request(app.getHttpServer()).get('/api' + url).expect(401);

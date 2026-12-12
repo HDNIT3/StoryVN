@@ -1,3 +1,4 @@
+import { combinations } from './fixtures/combinations.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,9 +35,16 @@ test('notification navigation preserves every type/role/target/reference route a
   const stories = [undefined, null, 'qa-story', { _id: 'qa-id', slug: 'đường dẫn ? QA' }, { _id: 'qa-id' }];
   const chapters = [undefined, 'chapter-id', { chapterNumber: 0 }, { chapterNumber: 12 }];
   const references = [undefined, 'qa-comment', 'withdrawal:qa', 'support-admin:qa', 'support-user:QA /?', 'post:comment:extra'];
-  for (const type of ['SYSTEM', 'MODERATION', 'NEW_CHAPTER', 'FORUM', 'COMMENT', 'REPLY', 'FOLLOW', 'UNKNOWN']) for (const role of [undefined, 'ADMIN', 'MANAGER', 'AUTHOR', 'USER']) {
+  for (const [type, role] of combinations(
+    ['SYSTEM', 'MODERATION', 'NEW_CHAPTER', 'FORUM', 'COMMENT', 'REPLY', 'FOLLOW', 'UNKNOWN'],
+    [undefined, 'ADMIN', 'MANAGER', 'AUTHOR', 'USER'],
+  )) {
     const f = setup(role, { data: undefined });
-    for (const [storyIndex, storyId] of stories.entries()) for (const [chapterIndex, chapterId] of chapters.entries()) for (const [referenceIndex, referenceId] of references.entries()) {
+    for (const [[storyIndex, storyId], [chapterIndex, chapterId], [referenceIndex, referenceId]] of combinations(
+      stories.entries(),
+      chapters.entries(),
+      references.entries(),
+    )) {
       f.events.length = 0;
       const notification = { type, storyId, chapterId, referenceId };
       await f.navigate(notification);

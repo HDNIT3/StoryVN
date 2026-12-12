@@ -15,7 +15,7 @@ import {
   ChapterItem,
   ChapterStatus,
 } from "@/features/chapters";
-import { StoryPickerDropdown } from "./StoryPickerDropdown";
+import { selectedChapterStory, StoryPickerDropdown } from "./StoryPickerDropdown";
 import { AuthorChapterFilterBar } from "./AuthorChapterFilterBar";
 import { AuthorChapterTable } from "./AuthorChapterTable";
 import { AuthorChapterPreviewModal } from "./AuthorChapterPreviewModal";
@@ -34,8 +34,7 @@ function useAuthorChaptersListViewState() {
   });
   const stories = useMemo(() => storiesData?.items || [], [storiesData]);
 
-  const currentStory = stories.find((story) => storyParam &&
-    (story.slug === storyParam || story._id === storyParam || story.id === storyParam)) ?? stories[0];
+  const currentStory = selectedChapterStory(stories, storyParam);
   const selectedStoryId = currentStory?._id || currentStory?.id || "";
 
   // Filters
