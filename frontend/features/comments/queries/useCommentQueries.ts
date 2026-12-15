@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { commentService } from "../services/comment.service";
@@ -65,7 +66,7 @@ export function useCreateComment(storyId?: string) {
       queryClient.invalidateQueries({ queryKey: ["forum"] });
     },
     onError: (err: { message?: string }) => {
-      toast.error(err?.message || "Đăng bình luận thất bại");
+      toast.error(getApiErrorMessage(err, "Đăng bình luận thất bại"));
     },
   });
 }
@@ -86,7 +87,7 @@ export function useUpdateComment() {
       queryClient.invalidateQueries({ queryKey: commentKeys.all });
     },
     onError: (err: { message?: string }) => {
-      toast.error(err?.message || "Cập nhật bình luận thất bại");
+      toast.error(getApiErrorMessage(err, "Cập nhật bình luận thất bại"));
     },
   });
 }
@@ -103,7 +104,7 @@ export function useDeleteComment() {
       queryClient.invalidateQueries({ queryKey: ["forum"] });
     },
     onError: (err: { message?: string }) => {
-      toast.error(err?.message || "Xóa bình luận thất bại");
+      toast.error(getApiErrorMessage(err, "Xóa bình luận thất bại"));
     },
   });
 }
@@ -128,7 +129,7 @@ export function useToggleCommentVisibility() {
       queryClient.invalidateQueries({ queryKey: commentKeys.all });
     },
     onError: (err: { message?: string }) => {
-      toast.error(err?.message || "Thao tác ẩn/hiện bình luận thất bại");
+      toast.error(getApiErrorMessage(err, "Thao tác ẩn/hiện bình luận thất bại"));
     },
   });
 }

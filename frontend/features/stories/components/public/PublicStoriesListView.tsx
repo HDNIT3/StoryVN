@@ -32,7 +32,6 @@ export const PublicStoriesListView: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // Đọc params từ URL
   const urlSearch = searchParams.get("search") || "";
   const urlGenre = searchParams.get("genre") || "";
   const selectedTag = searchParams.get("tag") || "";
@@ -41,7 +40,6 @@ export const PublicStoriesListView: React.FC = () => {
   const urlTimeFrame = (searchParams.get("timeFrame") as StoryViewTimeFrame) || "all";
   const urlPage = parseInt(searchParams.get("page") || "1", 10) || 1;
 
-  // State điều khiển
   const [searchInput, setSearchInput] = useState(urlSearch);
   const [selectedGenre, setSelectedGenre] = useState<string>(urlGenre);
   const [selectedProgress, setSelectedProgress] = useState<string>(urlProgress);
@@ -50,7 +48,6 @@ export const PublicStoriesListView: React.FC = () => {
   const [widgetTimeFrame, setWidgetTimeFrame] = useState<StoryViewTimeFrame>("week");
   const [currentPage, setCurrentPage] = useState<number>(urlPage);
 
-  // Đồng bộ state khi searchParams trên URL thay đổi (ví dụ: click thể loại từ Header)
   const filterKey = JSON.stringify([urlSearch, urlGenre, urlProgress, urlSort, urlTimeFrame, urlPage]);
   const [previousFilterKey, setPreviousFilterKey] = useState(filterKey);
   if (previousFilterKey !== filterKey) {
@@ -63,10 +60,8 @@ export const PublicStoriesListView: React.FC = () => {
     setCurrentPage(urlPage);
   }
 
-  // Popover state
   const [openDropdown, setOpenDropdown] = useState<"genre" | "tag" | "progress" | "sort" | null>(null);
 
-  // Lấy danh sách thể loại từ API
   const { data: genresData = [] } = useAllCategories();
   const { data: tagsData, isLoading: isLoadingTags } = useTags({
     all: true,
@@ -75,7 +70,6 @@ export const PublicStoriesListView: React.FC = () => {
     sortOrder: "asc",
   });
 
-  // Lấy danh sách truyện chính với bộ lọc
   const {
     data: storiesResponse,
     isLoading: isLoadingStories,
@@ -105,7 +99,6 @@ export const PublicStoriesListView: React.FC = () => {
     },
   });
 
-  // Lấy Top 6 Truyện nổi bật cho cột bên phải theo chu kỳ
   const { data: topViewsData, isLoading: isLoadingTopViews } = useQuery({
     queryKey: storyKeys.topViews(6, widgetTimeFrame),
     queryFn: async () => {
@@ -115,7 +108,6 @@ export const PublicStoriesListView: React.FC = () => {
     staleTime: 5 * 60 * 1000,
   });
 
-  // Áp dụng tìm kiếm
   const handleApplyFilter = (overrideParams?: {
     search?: string;
     genre?: string;
@@ -157,7 +149,6 @@ export const PublicStoriesListView: React.FC = () => {
   const totalItems = pagination?.totalItems ?? 0;
   const totalPages = pagination?.totalPages ?? 1;
 
-  // Trạng thái lưu truyện (tủ truyện) cho từng card trong danh sách
   const { isAuthenticated } = useAuth();
   const loginHref = useLoginHref();
   const storyIds = useMemo(
@@ -176,7 +167,6 @@ export const PublicStoriesListView: React.FC = () => {
     toggleFollow({ targetType: "STORY", targetId: story._id });
   };
 
-  // Lấy tên nhãn của bộ lọc hiện tại
   const currentProgressName = useMemo(() => {
     if (!selectedProgress) return "Trạng thái";
     const found = PROGRESS_OPTIONS.find((p) => p.value === selectedProgress);
@@ -196,7 +186,6 @@ export const PublicStoriesListView: React.FC = () => {
   return (
     <div className="min-h-screen bg-paper py-5 sm:py-8">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-xs sm:text-sm text-zinc-500 mb-4 sm:mb-6 select-none">
           <Link href="/" className="hover:text-emerald-700 transition-colors">
             Trang chủ
@@ -209,7 +198,6 @@ export const PublicStoriesListView: React.FC = () => {
           <span className="text-zinc-800 font-medium">Danh sách truyện</span>
         </nav>
 
-        {/* Filter Bar */}
         <StoryFilterBar
           searchInput={searchInput}
           setSearchInput={setSearchInput}
@@ -232,7 +220,6 @@ export const PublicStoriesListView: React.FC = () => {
           onApplyFilter={handleApplyFilter}
         />
 
-        {/* Thanh đếm tổng số lượng và chip sắp xếp */}
         <div className="flex items-center justify-between gap-3 mb-5 px-1">
           <div className="text-xs sm:text-sm text-zinc-600">
             Tổng cộng{" "}
@@ -249,9 +236,7 @@ export const PublicStoriesListView: React.FC = () => {
           </div>
         </div>
 
-        {/* Layout 2 cột: Cột trái (Danh sách truyện) - Cột phải (Truyện nổi bật) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* CỘT TRÁI */}
           <div className="lg:col-span-8 xl:col-span-8 space-y-4">
             {isLoadingStories ? (
               <div className="space-y-4">
@@ -310,7 +295,6 @@ export const PublicStoriesListView: React.FC = () => {
               ))
             )}
 
-            {/* Phân trang */}
             {totalPages > 1 && (
               <div className="flex items-center justify-center gap-1.5 pt-6 pb-4">
                 <button
@@ -367,7 +351,6 @@ export const PublicStoriesListView: React.FC = () => {
             )}
           </div>
 
-          {/* CỘT PHẢI */}
           <div className="lg:col-span-4 xl:col-span-4">
             <TopViewsWidget
               items={topViewsData}

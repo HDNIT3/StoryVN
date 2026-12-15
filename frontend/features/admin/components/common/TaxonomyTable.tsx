@@ -130,22 +130,18 @@ function TaxonomyRow<T extends TaxonomyItem>({
 }) {
   return (
     <tr className="hover:bg-gray-50/70 transition-colors group">
-      {/* Cột STT */}
       <td className="py-4 px-5 text-center font-medium text-sm text-gray-400">
         {stt}
       </td>
 
-      {/* Tên thể loại */}
       <td className="py-4 px-5 font-semibold text-gray-900">{cat.name}</td>
 
-      {/* Slug */}
       <td className="py-4 px-5 font-mono text-sm text-gray-500">
         <span className="bg-gray-100 text-gray-600 px-2.5 py-1 rounded-md border border-gray-200">
           {cat.slug}
         </span>
       </td>
 
-      {/* Mô tả */}
       {config.description && (
         <td
           className="py-4 px-5 text-sm text-gray-500 max-w-xs truncate"
@@ -157,7 +153,6 @@ function TaxonomyRow<T extends TaxonomyItem>({
         </td>
       )}
 
-      {/* Trạng thái */}
       <td className="py-4 px-5 text-center">
         {cat.isActive ? (
           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
@@ -172,12 +167,10 @@ function TaxonomyRow<T extends TaxonomyItem>({
         )}
       </td>
 
-      {/* Ngày tạo */}
       <td className="py-4 px-5 text-sm text-gray-500">
         {formatDate(cat.createdAt)}
       </td>
 
-      {/* Thao tác */}
       <td className="py-4 px-5 text-right">
         <div className="flex items-center justify-end gap-1.5">
           <button

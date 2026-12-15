@@ -1,4 +1,5 @@
-export const SEARCH_QUERY_HINT = "Nhập ít nhất 2 từ và 10 ký tự để tìm kiếm.";
+export const MIN_SEARCH_WORDS = 2;
+export const MIN_SEARCH_CHARACTERS = 10;
 
 const RECENT_SEARCH_KEY = "storyvn:recent-smart-searches";
 const RECENT_SEARCH_LIMIT = 5;
@@ -7,10 +8,15 @@ export function normalizeSearchQuery(query: string): string {
   return query.normalize("NFC").replace(/\s+/g, " ").trim();
 }
 
-export function isSearchQueryValid(query: string): boolean {
+export function getSearchProgress(query: string) {
   const normalized = normalizeSearchQuery(query);
-  return [...normalized].length >= 10 &&
-    normalized.split(" ").filter((word) => /[\p{L}\p{N}]/u.test(word)).length >= 2;
+  const characters = [...normalized].length;
+  const words = normalized.split(" ").filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+  return { words, characters, valid: words >= MIN_SEARCH_WORDS && characters >= MIN_SEARCH_CHARACTERS };
+}
+
+export function isSearchQueryValid(query: string): boolean {
+  return getSearchProgress(query).valid;
 }
 
 export function readRecentSearches(): string[] {

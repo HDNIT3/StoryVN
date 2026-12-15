@@ -15,11 +15,9 @@ export class Wallet {
   })
   userId: Types.ObjectId;
 
-  /** Tổng số Xu hiện có trong ví */
   @Prop({ required: true, type: Number, default: 0, min: 0 })
   balance: number;
 
-  /** Tổng số Xu đã sử dụng (mua chương, mở khóa nội dung...) */
   @Prop({ required: true, type: Number, default: 0, min: 0 })
   totalSpent: number;
 

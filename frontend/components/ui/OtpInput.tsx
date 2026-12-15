@@ -21,7 +21,6 @@ export const OtpInput: React.FC<OtpInputProps> = ({
 }) => {
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  // Initialize input refs array
   useEffect(() => {
     inputRefs.current = inputRefs.current.slice(0, length);
     if (autoFocus && inputRefs.current[0]) {
@@ -33,7 +32,6 @@ export const OtpInput: React.FC<OtpInputProps> = ({
 
   const handleChange = (index: number, e: React.ChangeEvent<HTMLInputElement>) => {
     const rawChar = e.target.value;
-    // Keep only the last character entered, ensuring it's a digit
     const char = rawChar.replace(/\D/g, "").slice(-1);
 
     const newDigits = [...Array(length)].map((_, i) => digits[i] || "");
@@ -41,7 +39,6 @@ export const OtpInput: React.FC<OtpInputProps> = ({
     const newOtp = newDigits.join("");
     onChange(newOtp);
 
-    // If a digit was entered, auto-focus next input
     if (char && index < length - 1) {
       inputRefs.current[index + 1]?.focus();
     }
@@ -50,7 +47,6 @@ export const OtpInput: React.FC<OtpInputProps> = ({
   const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Backspace") {
       if (!digits[index] && index > 0) {
-        // Current box is empty, focus previous and clear it
         inputRefs.current[index - 1]?.focus();
         const newDigits = [...Array(length)].map((_, i) => digits[i] || "");
         newDigits[index - 1] = "";

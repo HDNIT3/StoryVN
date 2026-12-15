@@ -186,10 +186,8 @@ export function StoryTable({
                   key={story._id}
                   className="hover:bg-gray-50/70 transition-colors group"
                 >
-                  {/* Cột Tác phẩm */}
                   <td className="py-4 px-5">
                     <div className="flex items-center gap-3">
-                      {/* Bìa truyện an toàn */}
                       <div className="w-12 h-16 rounded-lg overflow-hidden bg-gray-100 shrink-0 border border-gray-200 relative">
                         <StoryCoverThumb src={story.coverUrl} alt={story.title} />
                       </div>
@@ -207,7 +205,6 @@ export function StoryTable({
                           /{story.slug}
                         </p>
 
-                        {/* Thể loại tags tóm tắt */}
                         <div className="flex items-center gap-1 mt-0.5">
                           {story.genreIds?.[0] && (
                             <span className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.2 rounded font-medium truncate max-w-[90px]">
@@ -224,7 +221,6 @@ export function StoryTable({
                     </div>
                   </td>
 
-                  {/* Cột Tác giả */}
                   <td className="py-4 px-5">
                     <div className="flex items-center gap-2">
                       <AuthorAvatarThumb src={author?.avatarUrl} name={authorName} />
@@ -241,7 +237,6 @@ export function StoryTable({
                     </div>
                   </td>
 
-                  {/* Cột Thống kê */}
                   <td className="py-4 px-5 text-center whitespace-nowrap">
                     <a
                       href={`/quan-ly/chuong?storyId=${story._id}`}
@@ -278,7 +273,6 @@ export function StoryTable({
                     </div>
                   </td>
 
-                  {/* Cột Trạng thái & Hiển thị kết hợp */}
                   <td className="py-4 px-5 whitespace-nowrap">
                     <div className="flex flex-col gap-1 items-start">
                       <div className="flex items-center gap-1.5 flex-wrap">
@@ -326,7 +320,6 @@ export function StoryTable({
                     </div>
                   </td>
 
-                  {/* Cột Ngày tạo */}
                   <td className="py-4 px-5 whitespace-nowrap text-sm text-gray-500">
                     {story.createdAt
                       ? new Date(story.createdAt).toLocaleDateString("vi-VN", {
@@ -337,10 +330,8 @@ export function StoryTable({
                       : "—"}
                   </td>
 
-                  {/* Cột Thao tác */}
                   <td className="py-4 px-5 text-right whitespace-nowrap">
                     <div className="flex items-center justify-end gap-2">
-                      {/* Xem chi tiết */}
                       <button
                         type="button"
                         onClick={() => onViewDetail(story)}
@@ -353,7 +344,6 @@ export function StoryTable({
                         </svg>
                       </button>
 
-                      {/* Khi đang PENDING_REVIEW hoặc có bản sửa chờ duyệt: Nút Phê duyệt và Từ chối */}
                       {canModerate && (
                         <>
                           <button
@@ -387,7 +377,6 @@ export function StoryTable({
                         </>
                       )}
 
-                      {/* Khi đã PUBLISHED: Nút Gỡ duyệt */}
                       {isPublished && (
                         <button
                           type="button"
@@ -401,7 +390,6 @@ export function StoryTable({
                         </button>
                       )}
 
-                      {/* Nút Ẩn / Mở lại công khai */}
                       {isPrivate ? (
                         <button
                           type="button"

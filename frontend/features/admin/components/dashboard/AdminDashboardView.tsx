@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import React, { useState } from "react";
 import { useAuth } from "@/lib/context/AuthContext";
 import { ManagerOverviewView } from "./ManagerOverviewView";
@@ -56,7 +57,7 @@ function AdminFinancialDashboardView() {
         { name: "Top truyện đã tải", columns: ["Truyện", "Lượt đọc", "Theo dõi hiện tại", "Chương hiện tại", "Điểm hiện tại"], rows: data.topStories.map((item) => [item.title, item.views, item.likes, item.chapterCount, item.ratingAverage]) },
         { name: "Giao dịch gần nhất", columns: ["Mã", "Ngày", "Số tiền VND", "Xu", "Trạng thái"], rows: data.recentTransactions.map((item) => [item.orderCode, item.createdAt, item.amount, item.totalCoin, item.status]) },
       ] }, format);
-    } catch { toast.error("Không thể xuất Excel. Vui lòng thử lại."); } finally { setExporting(false); }
+    } catch (err) { toast.error(getApiErrorMessage(err, "Không thể xuất Excel. Vui lòng thử lại.")); } finally { setExporting(false); }
   };
 
   const kpi = data?.kpi;
@@ -64,7 +65,6 @@ function AdminFinancialDashboardView() {
   const topStories = data?.topStories || [];
   const recentTransactions = data?.recentTransactions || [];
 
-  // Dữ liệu cho biểu đồ Doanh thu (Area Chart)
   const revenueChartData: AreaChartDataPoint[] = (charts?.timeline || []).map((t) => {
     let val = t.revenue;
     let sec = t.transactions;
@@ -83,20 +83,17 @@ function AdminFinancialDashboardView() {
     };
   });
 
-  // Sparkline arrays cho các metric cards
   const revenueSparkline = (charts?.timeline || []).map((t) => t.revenue);
   const userSparkline = (charts?.timeline || []).map((t) => t.newUsers);
   const viewsSparkline = (charts?.timeline || []).map((t) => t.views);
   const txSparkline = (charts?.timeline || []).map((t) => t.transactions);
 
-  // Dữ liệu cho biểu đồ người dùng mới theo ngày (Bar Chart)
   const userGrowthChartData: BarChartItem[] = (charts?.timeline || []).map((t) => ({
     label: t.label,
     value: t.newUsers,
     tooltipTitle: `Ngày ${t.date}`,
   }));
 
-  // Dữ liệu cho biểu đồ thể loại (Donut Chart)
   const categorySegments: DonutSegment[] = (charts?.categories || []).map((c) => ({
     id: c.id,
     name: c.name,
@@ -104,7 +101,6 @@ function AdminFinancialDashboardView() {
     percentage: c.percentage,
   }));
 
-  // Dữ liệu cho phân bố kiểm duyệt truyện
   const storyModerationSegments: DonutSegment[] = [
     {
       id: "published",
@@ -132,7 +128,6 @@ function AdminFinancialDashboardView() {
     },
   ];
 
-  // Helper format VND
   const formatCurrency = (val: number) => {
     return new Intl.NumberFormat("vi-VN", {
       style: "currency",
@@ -146,9 +141,7 @@ function AdminFinancialDashboardView() {
         <h1 className="admin-page-title text-2xl font-semibold text-gray-900 tracking-tight">Tổng quan</h1>
         <p className="mt-1 text-sm text-gray-500">Theo dõi số liệu, doanh thu và hoạt động của hệ thống.</p>
       </div>
-      {/* ─── 3. 4 THẺ METRICS KPI MASTER ─────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Doanh thu VNPay */}
         <AdminMetricCard
           label="Doanh Thu Giao Dịch"
           value={formatCurrency(kpi?.revenue.total || 0)}
@@ -167,7 +160,6 @@ function AdminFinancialDashboardView() {
           }
         />
 
-        {/* Người dùng & Cộng đồng */}
         <AdminMetricCard
           label="Tổng Người Dùng"
           value={kpi?.users.total || 0}
@@ -186,7 +178,6 @@ function AdminFinancialDashboardView() {
           }
         />
 
-        {/* Kho Tác Phẩm & Lượt đọc */}
         <AdminMetricCard
           label="Kho Tác Phẩm & Lượt Đọc"
           value={kpi?.stories.total || 0}
@@ -200,7 +191,6 @@ function AdminFinancialDashboardView() {
           }
         />
 
-        {/* Nạp Xu & Giao dịch */}
         <AdminMetricCard
           label="Tổng Xu Nạp & Giao Dịch"
           value={`${kpi?.revenue.coins.total.toLocaleString("vi-VN") || 0} Xu`}
@@ -219,9 +209,7 @@ function AdminFinancialDashboardView() {
       {isError && <p role="alert" className="text-sm text-red-600">Không thể tải thống kê. <button type="button" onClick={() => refetch()} className="underline">Thử lại</button></p>}
       {isLoading && <p role="status" className="text-sm text-gray-500">Đang tải thống kê...</p>}
 
-      {/* ─── 4. BIỂU ĐỒ DIỆN TÍCH DOANH THU & BIỂU ĐỒ CỘT NGƯỜI DÙNG ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Biểu đồ Doanh thu (Area Chart - chiếm 2 cột) */}
         <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-gray-100 gap-3">
             <div>
@@ -233,7 +221,6 @@ function AdminFinancialDashboardView() {
               </p>
             </div>
 
-            {/* Switch tabs */}
             <div className="inline-flex p-1 bg-gray-100 rounded-xl text-xs font-semibold self-start sm:self-auto">
               <button
                 type="button"
@@ -291,7 +278,6 @@ function AdminFinancialDashboardView() {
           </div>
         </div>
 
-        {/* Biểu đồ Cột: Tăng trưởng người dùng mới */}
         <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card flex flex-col justify-between">
           <div>
             <div className="pb-4 border-b border-gray-100">
@@ -317,9 +303,7 @@ function AdminFinancialDashboardView() {
         </div>
       </div>
 
-      {/* ─── 5. PHÂN BỐ THỂ LOẠI & TRẠNG THÁI KIỂM DUYỆT ─────────── */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Phân bố thể loại truyện */}
         <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card">
           <div className="pb-3 border-b border-gray-100 mb-4">
             <h2 className="text-base font-semibold text-gray-900">Cơ Cấu Thể Loại Truyện</h2>
@@ -335,7 +319,6 @@ function AdminFinancialDashboardView() {
           />
         </div>
 
-        {/* Trạng thái duyệt tác phẩm */}
         <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card">
           <div className="pb-3 border-b border-gray-100 mb-4">
             <h2 className="text-base font-semibold text-gray-900">Trạng Thái Nội Dung Truyện</h2>
@@ -352,9 +335,7 @@ function AdminFinancialDashboardView() {
         </div>
       </div>
 
-      {/* ─── 6. TOP TRUYỆN THỊNH HÀNH & GIAO DỊCH GẦN ĐÂY ──────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Top truyện lượt xem cao nhất */}
         <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card">
           <div className="flex items-center justify-between pb-3 border-b border-gray-100 mb-3">
             <div>
@@ -415,7 +396,6 @@ function AdminFinancialDashboardView() {
           )}
         </div>
 
-        {/* Giao dịch gần đây */}
         <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card">
           <div className="flex items-center justify-between pb-3 border-b border-gray-100 mb-3">
             <div>

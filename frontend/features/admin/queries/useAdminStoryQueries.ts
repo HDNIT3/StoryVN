@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import {
   useQuery,
   useMutation,
@@ -58,7 +59,7 @@ export function useApproveStory() {
       queryClient.invalidateQueries({ queryKey: adminKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Phê duyệt tác phẩm thất bại";
+      const msg = getApiErrorMessage(err, "Phê duyệt tác phẩm thất bại");
       toast.error(msg);
     },
   });
@@ -77,7 +78,7 @@ export function useRejectStory() {
       queryClient.invalidateQueries({ queryKey: adminKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Từ chối tác phẩm thất bại";
+      const msg = getApiErrorMessage(err, "Từ chối tác phẩm thất bại");
       toast.error(msg);
     },
   });
@@ -98,7 +99,7 @@ export function useUnpublishStory() {
       queryClient.invalidateQueries({ queryKey: adminKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Gỡ xuất bản thất bại";
+      const msg = getApiErrorMessage(err, "Gỡ xuất bản thất bại");
       toast.error(msg);
     },
   });
@@ -119,7 +120,7 @@ export function useHideStory() {
       queryClient.invalidateQueries({ queryKey: adminKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Ẩn tác phẩm thất bại";
+      const msg = getApiErrorMessage(err, "Ẩn tác phẩm thất bại");
       toast.error(msg);
     },
   });
@@ -138,7 +139,7 @@ export function useUnhideStory() {
       queryClient.invalidateQueries({ queryKey: adminKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Mở lại tác phẩm thất bại";
+      const msg = getApiErrorMessage(err, "Mở lại tác phẩm thất bại");
       toast.error(msg);
     },
   });

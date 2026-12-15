@@ -80,7 +80,6 @@ export function ForumShareModal({
         className="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-6 sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div className="min-w-0 pr-4">
             <h3 className="text-lg font-bold text-slate-900 truncate">Chia sẻ bài viết</h3>
@@ -95,9 +94,7 @@ export function ForumShareModal({
           </button>
         </div>
 
-        {/* Social Share Buttons */}
         <div className="grid grid-cols-3 gap-3">
-          {/* Facebook */}
           <button
             type="button"
             onClick={handleShareFacebook}
@@ -111,7 +108,6 @@ export function ForumShareModal({
             <span className="text-xs font-semibold text-slate-700">Facebook</span>
           </button>
 
-          {/* Zalo */}
           <button
             type="button"
             onClick={handleShareZalo}
@@ -123,7 +119,6 @@ export function ForumShareModal({
             <span className="text-xs font-semibold text-slate-700">Zalo</span>
           </button>
 
-          {/* X (Twitter) */}
           <button
             type="button"
             onClick={handleShareX}
@@ -138,7 +133,6 @@ export function ForumShareModal({
           </button>
         </div>
 
-        {/* Copy Link Input Section */}
         <div className="space-y-2">
           <label className="block text-xs font-semibold text-slate-600">Hoặc sao chép liên kết</label>
           <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-1.5 focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-100 transition">

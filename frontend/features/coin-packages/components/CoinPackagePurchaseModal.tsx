@@ -55,7 +55,6 @@ export function CoinPackagePurchaseModal({
         className="bg-white rounded-lg shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-hidden animate-in zoom-in-95 duration-150 flex flex-col my-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* ─── Modal Header ────────────────────────────────────────── */}
         <div className="shrink-0 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-md bg-amber-100/80 border border-amber-200/80 flex items-center justify-center p-1.5 shrink-0">
@@ -82,10 +81,8 @@ export function CoinPackagePurchaseModal({
           </button>
         </div>
 
-        {/* ─── Modal Body: 1 page, 2 cột (Trái: Thông tin gói, Phải: Danh sách thanh toán) ── */}
         <div className="min-h-0 overflow-y-auto overscroll-contain p-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-            {/* CỘT BÊN TRÁI: THÔNG TIN GÓI NẠP (Đã bỏ toàn bộ mô tả và text thừa) */}
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
@@ -99,10 +96,8 @@ export function CoinPackagePurchaseModal({
               </div>
 
               <div className="bg-slate-50/80 border border-slate-200 rounded-md p-4 space-y-3">
-                {/* Tên gói */}
                 <h4 className="text-base font-bold text-slate-900">{pkg.name}</h4>
 
-                {/* Tổng Xu nhận được */}
                 <div className="p-3 bg-linear-to-r from-amber-100/70 via-amber-50 to-orange-50/50 border border-amber-200 rounded-md text-center">
                   <span className="text-[11px] font-semibold text-amber-800 uppercase tracking-wide block">
                     Tổng Xu nhận được
@@ -124,7 +119,6 @@ export function CoinPackagePurchaseModal({
                   </div>
                 </div>
 
-                {/* Chi tiết phân rã số Xu */}
                 <div className="space-y-2 text-xs border-t border-slate-200/80 pt-3">
                   <div className="flex items-center justify-between text-slate-600">
                     <span>Xu gốc:</span>
@@ -154,7 +148,6 @@ export function CoinPackagePurchaseModal({
               </div>
             </div>
 
-            {/* CỘT BÊN PHẢI: PHƯƠNG THỨC THANH TOÁN (Chỉ hiện logo & tên phương thức) */}
             <div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
@@ -162,10 +155,8 @@ export function CoinPackagePurchaseModal({
                 </span>
               </div>
 
-              {/* Card VNPAY gọn gàng: chỉ logo + tên */}
               <div className="rounded-md p-4 border-2 border-blue-600 bg-blue-50/30 flex items-center justify-between gap-3 select-none">
                 <div className="flex items-center gap-3">
-                  {/* VNPAY Brand Logo */}
                   <div className="h-9 px-3 rounded-md bg-white border border-slate-200 shadow-2xs flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#ED1C24]" />
                     <div className="flex items-baseline font-black text-base tracking-tight leading-none">
@@ -179,7 +170,6 @@ export function CoinPackagePurchaseModal({
                   </div>
                 </div>
 
-                {/* Checked Icon */}
                 <div className="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
                   <svg className="w-3 h-3 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -187,7 +177,6 @@ export function CoinPackagePurchaseModal({
                 </div>
               </div>
 
-              {/* Alert Sandbox thu nhỏ trong modal */}
               <div className="mt-3.5 p-3 rounded-lg border border-amber-300 bg-amber-50 text-[11px] sm:text-xs text-amber-800 flex items-start gap-2">
                 <span className="text-base shrink-0 leading-none">⚠️</span>
                 <span>
@@ -197,7 +186,6 @@ export function CoinPackagePurchaseModal({
             </div>
           </div>
 
-          {/* Ô Checkbox Điều khoản bắt buộc */}
           <div className="mt-5 pt-4 border-t border-slate-200">
             <label className="flex items-start gap-2.5 cursor-pointer select-none text-xs sm:text-sm text-slate-700">
               <input
@@ -237,7 +225,6 @@ export function CoinPackagePurchaseModal({
           </div>
         </div>
 
-        {/* ─── Modal Footer: Hủy hoặc Đồng ý ───────────────────────── */}
         <div className="shrink-0 px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-600 w-full sm:w-auto justify-between sm:justify-start">
             <span>Tổng thanh toán:</span>

@@ -122,7 +122,6 @@ function chapterActions({ currentChapter, isPending, isPublished, onClose, onApp
           </button>
 
           <div className="flex flex-wrap items-center justify-end gap-2">
-            {/* Phê duyệt & Từ chối nếu PENDING */}
             {isPending && (
               <>
                 <button
@@ -148,7 +147,6 @@ function chapterActions({ currentChapter, isPending, isPublished, onClose, onApp
               </>
             )}
 
-            {/* Nếu PUBLISHED: Có nút Ẩn chương và Gỡ duyệt */}
             {isPublished && (
               <>
                 {onHide && (
@@ -176,7 +174,6 @@ function chapterActions({ currentChapter, isPending, isPublished, onClose, onApp
               </>
             )}
 
-            {/* Nếu đang HIDDEN: Nút Mở lại hiển thị */}
             {currentChapter.status === "HIDDEN" && onUnhide && (
               <button
                 type="button"
@@ -191,7 +188,6 @@ function chapterActions({ currentChapter, isPending, isPublished, onClose, onApp
               </button>
             )}
 
-            {/* Nếu đang REJECTED: Nút Chuyển về chờ duyệt */}
             {currentChapter.status === "REJECTED" && onResetPending && (
               <button
                 type="button"
@@ -256,7 +252,6 @@ export function ChapterDetailModal({
 }: Props) {
   const [fontSize, setFontSize] = useState<"sm" | "base" | "lg">("base");
 
-  // Gọi API lấy đầy đủ chi tiết bao gồm nội dung content dài
   const { data: fullChapter, isLoading } = useAdminChapterDetail(
     isOpen && chapter ? chapter._id : null
   );
@@ -277,7 +272,6 @@ export function ChapterDetailModal({
   return (
     <div className="admin-dialog-overlay fixed inset-0 z-[70] flex items-center justify-center p-3 md:p-6 bg-gray-950/50 animate-in fade-in duration-200">
       <div role="dialog" aria-modal="true" aria-labelledby="admin-chapter-title" className="admin-dialog bg-white rounded-2xl max-w-5xl w-full max-h-[calc(100dvh-3rem)] flex flex-col border border-gray-200 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-        {/* Header Modal */}
         <div className="admin-dialog-header p-5 md:px-6 md:py-4 border-b border-gray-100 flex items-center justify-between gap-3 shrink-0 bg-gray-50/50">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -305,7 +299,6 @@ export function ChapterDetailModal({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {/* Tùy chỉnh cỡ chữ xem trước */}
             <div className="hidden sm:flex items-center bg-white border border-gray-200 rounded-xl p-1 gap-1">
               <button
                 type="button"
@@ -351,7 +344,6 @@ export function ChapterDetailModal({
 
         {chapterMetadata(currentChapter, wordCount)}
 
-        {/* Banner thông báo nếu đang duyệt bản sửa đổi của chương PUBLISHED */}
         {isPendingRevisionReview && (
           <div className="admin-dialog-alert mx-6 mt-4 p-3.5 bg-admin-brand-50 border border-admin-brand-200 rounded-2xl flex items-start gap-2.5 text-xs text-admin-brand-900 shrink-0">
             <svg className="w-5 h-5 text-admin-brand-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -364,10 +356,8 @@ export function ChapterDetailModal({
           </div>
         )}
 
-        {/* Thông báo lý do theo trạng thái nếu có */}
         {chapterReviewAlert(currentChapter)}
 
-        {/* Nội dung chương (Scrollable) */}
         <div className="admin-dialog-body admin-chapter-reader min-h-0 flex-1 overflow-y-auto p-5 sm:p-8 font-serif text-gray-800 select-text">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-16 text-gray-400">
@@ -388,7 +378,6 @@ export function ChapterDetailModal({
           )}
         </div>
 
-        {/* Footer Thao tác */}
         {chapterActions({ currentChapter, isPending, isPublished, onClose, onApprove, onReject, onUnpublish, onHide, onUnhide, onResetPending })}
       </div>
     </div>

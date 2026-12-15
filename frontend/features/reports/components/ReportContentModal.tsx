@@ -115,7 +115,6 @@ const ReportContentForm: React.FC<ReportContentModalProps> = ({
         className="w-full max-w-lg max-h-[90dvh] flex flex-col rounded-3xl border border-slate-200 bg-white shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="flex shrink-0 items-center justify-between border-b border-slate-100 bg-rose-50/50 px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
@@ -152,7 +151,6 @@ const ReportContentForm: React.FC<ReportContentModalProps> = ({
           </button>
         </div>
 
-        {/* Body */}
         {!isAuthenticated ? (
           <div className="p-6 text-center space-y-4">
             <p className="text-sm text-slate-600">

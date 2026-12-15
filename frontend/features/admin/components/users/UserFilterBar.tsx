@@ -26,7 +26,6 @@ export const UserFilterBar: React.FC<UserFilterBarProps> = ({
 }) => {
   return (
     <div className="admin-filter-bar bg-white rounded-2xl border border-gray-200 p-3.5 sm:p-4 shadow-admin-card flex flex-col md:flex-row gap-3 items-stretch md:items-center">
-      {/* Search */}
       <form onSubmit={onSearchSubmit} className="flex-1 flex items-center gap-2">
         <div className="relative flex-1">
           <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -59,7 +58,6 @@ export const UserFilterBar: React.FC<UserFilterBarProps> = ({
       </form>
 
       <div className="flex gap-2 flex-wrap sm:flex-nowrap">
-        {/* Role filter */}
         <select
           id="filter-role"
           value={roleFilter}
@@ -73,7 +71,6 @@ export const UserFilterBar: React.FC<UserFilterBarProps> = ({
           <option value="ADMIN">Admin</option>
         </select>
 
-        {/* Status filter */}
         <select
           id="filter-status"
           value={statusFilter}

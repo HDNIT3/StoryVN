@@ -52,7 +52,6 @@ export function NotificationDropdown({
         overflow-hidden
         animate-in fade-in zoom-in-95 duration-150`}
     >
-      {/* Header */}
       <div className="flex items-center justify-between px-4 py-3.5 border-b border-zinc-100">
         <div className="flex items-center gap-2">
           <svg className="w-4 h-4 text-zinc-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -71,7 +70,6 @@ export function NotificationDropdown({
           )}
         </div>
 
-        {/* Actions */}
         <div className="flex items-center gap-1.5">
           {unreadCount > 0 && (
             <button
@@ -122,7 +120,6 @@ export function NotificationDropdown({
         </div>
       </div>
 
-      {/* List */}
       <div className="max-h-[420px] overflow-y-auto overscroll-contain divide-y divide-zinc-50">
         {isLoading ? (
           <div className="divide-y divide-zinc-50">
@@ -170,7 +167,6 @@ export function NotificationDropdown({
         )}
       </div>
 
-      {/* Footer */}
       <div className="px-4 py-2.5 border-t border-zinc-100 bg-zinc-50/70 flex items-center justify-between gap-2">
         <span className="text-[11px] text-zinc-400">
           {notifications.length > 0

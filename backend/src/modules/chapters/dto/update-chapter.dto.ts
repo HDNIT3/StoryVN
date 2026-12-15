@@ -1,6 +1,9 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsBoolean,
+  IsISO8601,
+  IsIn,
+  Matches,
   IsEnum,
   IsInt,
   IsOptional,
@@ -65,6 +68,20 @@ export class UpdateChapterDto {
   @IsOptional()
   @IsBoolean({ message: 'requirePreviousChapter phải là kiểu boolean' })
   requirePreviousChapter?: boolean;
+
+  @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
+  @IsOptional()
+  @IsISO8601({ strict: true, strictSeparator: true })
+  @Matches(/(?:Z|[+-]\d{2}:\d{2})$/)
+  publishAt?: string | null;
+
+  @IsOptional()
+  @IsISO8601()
+  expectedUpdatedAt?: string;
+
+  @IsOptional()
+  @IsIn(['RESCHEDULE', 'CANCEL_TO_DRAFT', 'PUBLISH_NOW'])
+  scheduleAction?: 'RESCHEDULE' | 'CANCEL_TO_DRAFT' | 'PUBLISH_NOW';
 
   @ApiPropertyOptional({
     enum: ChapterAction,

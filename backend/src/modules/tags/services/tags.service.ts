@@ -32,7 +32,6 @@ export class TagsService {
     const trimmedName = dto.name.trim();
     const slug = dto.slug?.trim() ? toSlug(dto.slug) : toSlug(trimmedName);
 
-    // Kiểm tra trùng tên tag (không phân biệt hoa thường)
     const existingName = await this.tagModel.findOne({
       name: { $regex: new RegExp(`^${escapeRegex(trimmedName)}$`, 'i') },
     });
@@ -40,7 +39,6 @@ export class TagsService {
       throw new ConflictException(ErrorCode.TAG_NAME_EXISTS);
     }
 
-    // Kiểm tra trùng slug
     const existingSlug = await this.tagModel.findOne({ slug });
     if (existingSlug) {
       throw new ConflictException(ErrorCode.TAG_SLUG_EXISTS);

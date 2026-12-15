@@ -18,17 +18,16 @@ export enum StoryVisibility {
 }
 
 export enum StoryAgeRating {
-  ALL = 'ALL',           // Mọi lứa tuổi
-  TEEN_13 = '13+',       // Phù hợp từ 13 tuổi trở lên
-  MATURE_16 = '16+',     // 16+ (nội dung có đánh nhau/yêu đương)
-  ADULT_18 = '18+',      // 18+ (bạo lực mạnh, cảnh nhạy cảm)
+  ALL = 'ALL',
+  TEEN_13 = '13+',
+  MATURE_16 = '16+',
+  ADULT_18 = '18+',
 }
 
-// Tiến độ sáng tác (khác với StoryStatus là trạng thái kiểm duyệt)
 export enum StoryProgressState {
-  ONGOING = 'ONGOING',     // Đang ra
-  COMPLETED = 'COMPLETED', // Đã hoàn thành
-  ON_HOLD = 'ON_HOLD',     // Tạm ngưng
+  ONGOING = 'ONGOING',
+  COMPLETED = 'COMPLETED',
+  ON_HOLD = 'ON_HOLD',
 }
 
 @Schema({ _id: false })
@@ -57,10 +56,6 @@ export class StoryStats {
 
 export const StoryStatsSchema = SchemaFactory.createForClass(StoryStats);
 
-/**
- * Ảnh chụp các field nội dung được kiểm duyệt.
- * Không chứa slug, visibility, progressState — các field vận hành áp dụng ngay.
- */
 @Schema({ _id: false })
 export class StoryRevisionSnapshot {
   @Prop({ type: String, required: true, trim: true })
@@ -206,11 +201,6 @@ export class Story {
   @Prop({ type: Date, default: null })
   publishedAt?: Date | null;
 
-  /**
-   * Lịch sử các bản chỉnh sửa nội dung (kiểm duyệt).
-   * Bản chính thức luôn là các field top-level; chỉ APPROVE mới ghi đè.
-   * `select: false` để API công khai không bao giờ trả về nội dung đang chờ duyệt.
-   */
   @Prop({ type: [StoryRevisionSchema], default: [], select: false })
   revisions: StoryRevision[];
 

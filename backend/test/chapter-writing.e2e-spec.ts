@@ -6,6 +6,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { ChapterReleaseService } from '../src/modules/chapters/services/chapter-release.service.js';
 import { isolatedApp } from './helpers/isolated-app.js';
 
 describe('chapter writing lifecycle — isolated HTTP/database', () => {
@@ -29,6 +30,154 @@ describe('chapter writing lifecycle — isolated HTTP/database', () => {
   }, 180000);
   afterAll(async () => { await fixture?.close(); });
   beforeEach(async () => { await fixture.db.collection('chapters').deleteMany({ storyId }); });
+
+  const later = '2099-02-02T13:00:00.000Z';
+  const earlier = '2099-02-01T13:00:00.000Z';
+  const schedule = (n: number, publishAt: string) => api('post', '/chapters').send({
+    storyId: String(storyId), chapterNumber: n, title: 'Secret ' + n, content: 'Private text', action: 'SUBMIT', publishAt,
+  });
+  const tick = () => fixture.app.get(ChapterReleaseService).processPendingReleases();
+  const due = async (id: string) => fixture.db.collection('chapters').updateOne(
+    { _id: new Types.ObjectId(id) }, { $set: { publishAt: new Date(0) } },
+  );
+  it('keeps an approved future chapter private on all reader entry points and releases the due prefix once', async () => {
+    const first = (await schedule(1, later).expect(201)).body.data._id;
+    await approve(first).expect(200);
+    const second = (await schedule(2, earlier).expect(201)).body.data._id;
+    await approve(second).expect(200);
+    await due(second);
+    await tick();
+    expect((await stored()).map(row => row.status)).toEqual(['SCHEDULED', 'SCHEDULED']);
+    for (const path of ['/chapters/' + first, '/chapters/' + first + '/unlock-status', '/chapters/story/chapter-writing-qa/chapter/2']) {
+      await api('get', path, 'reader').expect(403);
+      await request(fixture.app.getHttpServer()).get('/api' + path).expect(403);
+    }
+    await api('post', '/chapters/' + first + '/unlock', 'reader').send({}).expect(404);
+    await api('patch', '/admin/chapters/' + first + '/unhide', 'admin').send({}).expect(409);
+    for (const path of ['/chapters?storyId=' + storyId, '/chapters/story/chapter-writing-qa']) {
+      const list = await api('get', path, 'reader').expect(200);
+      expect(list.body.data.items).toEqual([]);
+    }
+    await due(first);
+    await tick();
+    const rows = await stored();
+    expect(rows.map(row => row.status)).toEqual(['PUBLISHED', 'PUBLISHED']);
+    expect(rows.map(row => row.revisions.length)).toEqual([1, 1]);
+    await tick();
+    expect((await stored())[0].releasedAt).toEqual(rows[0].releasedAt);
+    await api('get', '/chapters/story/chapter-writing-qa/chapter/2', 'reader').expect(200);
+  });
+  it('keeps scheduled edits private and preserves current pricing and release time', async () => {
+    const id = (await create(1, 'Original', 'SUBMIT').expect(201)).body.data._id;
+    await approve(id).expect(200);
+    const path = '/chapters/' + id;
+    const original = (await stored())[0];
+    await api('patch', path).send({ content: 'Replacement', publishAt: later, action: 'SUBMIT' }).expect(200);
+    await approve(id).expect(200);
+    const detail = await api('get', path, 'reader').expect(200);
+    expect(detail.body.data.content).toBe('Original');
+    expect(detail.body.data).not.toHaveProperty('publishAt');
+    expect(JSON.stringify(detail.body)).not.toContain('Replacement');
+    await api('patch', path).send({ content: 'Bypass' }).expect(409);
+    await api('patch', path).send({ isFree: false, coinPrice: 25 }).expect(200);
+    await due(id);
+    await tick();
+    expect((await stored())[0]).toMatchObject({ content: 'Replacement', coinPrice: 25, releasedAt: original.releasedAt, publishAt: null });
+  });
+  it('validates schedules and protects against stale writes, cancellation and unauthorized edits', async () => {
+    await schedule(1, '2020-01-01T00:00:00Z').expect(400);
+    await schedule(1, '2099-01-01T00:00:00').expect(400);
+    const id = (await schedule(1, later).expect(201)).body.data._id;
+    await approve(id).expect(200);
+    const path = '/chapters/' + id;
+    const change = { scheduleAction: 'RESCHEDULE', publishAt: earlier, expectedUpdatedAt: (await stored())[0].updatedAt };
+    await api('patch', path, 'other').send(change).expect(403);
+    await api('patch', path).send(change).expect(200);
+    await api('patch', path).send(change).expect(409);
+    await api('patch', path).send({ scheduleAction: 'CANCEL_TO_DRAFT', expectedUpdatedAt: (await stored())[0].updatedAt }).expect(200);
+    await tick();
+    expect((await stored())[0]).toMatchObject({ status: 'DRAFT', publishAt: null });
+  });
+
+  it('keeps drafts and pending chapters private, and releases a waiting successor without a date', async () => {
+    const first = (await create(1).expect(201)).body.data._id;
+    const path = '/chapters/' + first;
+    await api('patch', path).send({ publishAt: later }).expect(200);
+    const list = await api('get', '/chapters?storyId=' + storyId).expect(200);
+    expect(list.body.data.items[0].publishAt).toBe(later);
+    await due(first);
+    await tick();
+    await api('post', '/chapters/bulk-submit').send({ chapterIds: [first] }).expect(400);
+    await api('patch', path).send({ action: 'SUBMIT', publishAt: later }).expect(200);
+    await due(first);
+    await tick();
+    await api('get', path, 'reader').expect(403);
+    await api('patch', path).send({ publishAt: later }).expect(200);
+    await approve(first).expect(200);
+    const second = (await create(2, 'Two', 'SUBMIT').expect(201)).body.data._id;
+    await approve(second).expect(200);
+    expect((await stored())[1]).toMatchObject({ status: 'SCHEDULED', publishAt: null });
+    await api('patch', path).send({ scheduleAction: 'PUBLISH_NOW', expectedUpdatedAt: (await stored())[0].updatedAt }).expect(200);
+    expect((await stored()).map(row => row.status)).toEqual(['PUBLISHED', 'PUBLISHED']);
+  });
+  it('holds due dates while moderated, then recovers once across two competing releases', async () => {
+    const id = (await schedule(1, later).expect(201)).body.data._id;
+    await approve(id).expect(200);
+    await due(id);
+    const stories = fixture.db.collection('stories');
+    await stories.updateOne({ _id: storyId }, { $set: { hiddenByModerator: true } });
+    try {
+      await tick();
+      expect((await stored())[0].status).toBe('SCHEDULED');
+    } finally {
+      await stories.updateOne({ _id: storyId }, { $unset: { hiddenByModerator: '' } });
+    }
+    const release = fixture.app.get(ChapterReleaseService);
+    await Promise.all([release.releaseAndNotifyStoryChapters(storyId), release.releaseAndNotifyStoryChapters(storyId)]);
+    const row = (await stored())[0];
+    expect(row.status).toBe('PUBLISHED');
+    expect(row.revisions).toHaveLength(1);
+    expect((await stories.findOne({ _id: storyId }))?.stats.chapterCount).toBe(1);
+  });
+  it('keeps a scheduled edit out of reader URLs and cancels it to a fresh draft', async () => {
+    const id = (await create(1, 'Visible', 'SUBMIT').expect(201)).body.data._id;
+    await approve(id).expect(200);
+    const path = '/chapters/' + id;
+    await api('patch', path).send({ content: 'Later', publishAt: later, action: 'SUBMIT' }).expect(200);
+    await approve(id).expect(200);
+    const slug = await api('get', '/chapters/story/chapter-writing-qa/chapter/1', 'reader').expect(200);
+    expect(slug.body.data.content).toBe('Visible');
+    expect(JSON.stringify(slug.body)).not.toContain('Later');
+    await api('get', path + '/history', 'other').expect(403);
+    const detail = await api('get', path).expect(200);
+    expect(detail.body.data.pendingRevision.status).toBe('SCHEDULED');
+    await api('patch', path).send({ scheduleAction: 'CANCEL_TO_DRAFT', expectedUpdatedAt: detail.body.data.updatedAt }).expect(200);
+    await tick();
+    const row = (await stored())[0];
+    expect(row).toMatchObject({ status: 'PUBLISHED', publishAt: null, content: 'Visible' });
+    expect(row.revisions.at(-1).status).toBe('DRAFT');
+  });
+
+  it('excludes scheduled chapters from navigation, paid unlocks, and public filters until due', async () => {
+    const first = (await create(1, 'Visible', 'SUBMIT').expect(201)).body.data._id;
+    await approve(first).expect(200);
+    const id = (await schedule(2, later).expect(201)).body.data._id;
+    await api('patch', '/chapters/' + id).send({ isFree: false, coinPrice: 15 }).expect(200);
+    await approve(id).expect(200);
+    const list = await api('get', '/chapters?storyId=' + storyId + '&status=SCHEDULED', 'reader').expect(200);
+    expect(list.body.data.items.map((row: { _id: string }) => row._id)).toEqual([first]);
+    const nav = await api('get', '/chapters/story/chapter-writing-qa/chapter/1', 'reader').expect(200);
+    expect(nav.body.data.nextChapter).toBeNull();
+    expect(nav.body.data.chaptersList).toHaveLength(1);
+    expect(JSON.stringify(nav.body)).not.toContain('Secret 2');
+    await api('post', '/chapters/' + id + '/unlock', 'reader').send({}).expect(404);
+    await api('get', '/chapters/story/chapter-writing-qa/chapter/2').expect(403);
+    await api('get', '/chapters/' + id).expect(200);
+    await due(id);
+    await tick();
+    const paid = await api('get', '/chapters/story/chapter-writing-qa/chapter/2', 'reader').expect(200);
+    expect(paid.body.data).toMatchObject({ isUnlocked: false, coinPrice: 15, content: '' });
+  });
 
   it('AU-08: rejects an excessive price on create without saving a draft', async () => {
     const draft = { storyId: String(storyId), chapterNumber: 1, title: 'Price QA', content: '<p>Test</p>', action: 'DRAFT', isFree: false };

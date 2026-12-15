@@ -7,9 +7,6 @@ import type {
 import type { ApiResponse } from "@/lib/api";
 
 export const notificationService = {
-  /**
-   * Lấy danh sách thông báo của tôi (có phân trang, filter)
-   */
   getMyNotifications(params?: QueryNotificationsParams) {
     const searchParams = new URLSearchParams();
     if (params?.type) searchParams.set("type", params.type);
@@ -22,37 +19,22 @@ export const notificationService = {
     );
   },
 
-  /**
-   * Đếm số thông báo chưa đọc
-   */
   getUnreadCount() {
     return api.get<ApiResponse<UnreadCountResponse>>("/notifications/unread-count");
   },
 
-  /**
-   * Đánh dấu 1 thông báo là đã đọc
-   */
   markOneAsRead(id: string) {
     return api.patch<ApiResponse>(`/notifications/${id}/read`);
   },
 
-  /**
-   * Đánh dấu tất cả là đã đọc
-   */
   markAllAsRead() {
     return api.patch<ApiResponse<{ modifiedCount: number }>>("/notifications/read-all");
   },
 
-  /**
-   * Xóa 1 thông báo
-   */
   deleteOne(id: string) {
     return api.delete<ApiResponse>(`/notifications/${id}`);
   },
 
-  /**
-   * Xóa tất cả thông báo đã đọc
-   */
   deleteAllRead() {
     return api.delete<ApiResponse<{ deletedCount: number }>>("/notifications/clear-read");
   },

@@ -4,24 +4,25 @@ import type {
   AdminTransactionsResponse,
   CreatePaymentResponse,
   PaymentHistoryResponse,
+  ResumePaymentResult,
   QueryMyTransactionsParams,
   QueryTransactionsParams,
   TransactionDetail,
 } from "../types";
 
 export const paymentService = {
-  /**
-   * Tạo giao dịch và lấy paymentUrl chuyển hướng sang VNPay Sandbox
-   */
   async createVnpayPayment(packageId: string): Promise<ApiResponse<CreatePaymentResponse>> {
     return api.post<ApiResponse<CreatePaymentResponse>>("/payments/vnpay-create", {
       packageId,
     });
   },
 
-  /**
-   * Lấy chi tiết thông tin giao dịch theo mã đơn hàng kèm query tham số xác thực nếu có
-   */
+  async resumePayment(orderCode: string) {
+    return api.post<ApiResponse<ResumePaymentResult>>(
+      `/payments/transactions/${encodeURIComponent(orderCode)}/resume`, {}
+    );
+  },
+
   async getTransactionByOrderCode(
     orderCode: string,
     queryParams?: Record<string, string>
@@ -34,9 +35,6 @@ export const paymentService = {
     return api.get<ApiResponse<TransactionDetail>>(endpoint);
   },
 
-  /**
-   * Lấy lịch sử thanh toán của chính người dùng đang đăng nhập
-   */
   async getMyTransactions(
     params?: QueryMyTransactionsParams
   ): Promise<ApiResponse<PaymentHistoryResponse>> {
@@ -52,9 +50,6 @@ export const paymentService = {
     return api.get<ApiResponse<PaymentHistoryResponse>>(endpoint);
   },
 
-  /**
-   * Admin: Lấy danh sách giao dịch phân trang, lọc, tìm kiếm và thống kê
-   */
   async adminGetTransactions(
     params?: QueryTransactionsParams
   ): Promise<ApiResponse<AdminTransactionsResponse>> {

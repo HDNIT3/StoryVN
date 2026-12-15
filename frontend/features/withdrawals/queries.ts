@@ -1,6 +1,6 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api";
+import { api, getApiErrorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/context/AuthContext";
 import { toast } from "@/lib/toast";
 import { adminFinancialSummaryQueryKey } from "@/features/admin/queries/useAdminDashboardQueries";
@@ -77,6 +77,6 @@ export function useWithdrawalAction() {
       toast.success("Đã cập nhật yêu cầu rút tiền");
     },
     onError: (error: { message?: string }) =>
-      toast.error(error.message || "Không thể xử lý yêu cầu"),
+      toast.error(getApiErrorMessage(error, "Không thể cập nhật yêu cầu rút tiền. Vui lòng tải lại và thử lại.")),
   });
 }

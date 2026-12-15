@@ -83,7 +83,6 @@ function AuthorPagination({ pagination, currentPage, setCurrentPage }: {
 export function PublicAuthorsListView() {
   const [, startTransition] = useTransition();
 
-  // Filters & Search
   const [searchInput, setSearchInput] = useState<string>("");
   const [appliedSearch, setAppliedSearch] = useState<string>("");
 
@@ -94,17 +93,14 @@ export function PublicAuthorsListView() {
 
   const [currentPage, setCurrentPage] = useState<number>(1);
 
-  // React Query: Community Stats
   const { data: statsData, isLoading: isLoadingStats } = useQuery({
     queryKey: authorKeys.communityStats,
     queryFn: () => authorService.getCommunityStats(),
   });
   const stats = statsData?.data;
 
-  // Categories Dropdown
   const { data: categories = [] } = useAllCategories();
 
-  // Authors List Query
   const queryParams = {
     page: currentPage,
     limit: 12,
@@ -160,14 +156,12 @@ export function PublicAuthorsListView() {
   return (
     <div className="min-h-screen bg-white pb-20 pt-4 sm:pt-6">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Banner Hero */}
         <AuthorStatsBanner
           stats={stats}
           isLoading={isLoadingStats}
           formatNumber={formatNumber}
         />
 
-        {/* Filter Bar */}
         <AuthorListFilterBar
           searchInput={searchInput}
           onSearchInputChange={setSearchInput}
@@ -184,9 +178,7 @@ export function PublicAuthorsListView() {
           onReset={handleResetFilters}
         />
 
-        {/* Suggestion Section & Cards Grid (Đã xóa nền boxed) */}
         <section className="space-y-6 pt-2">
-          {/* Header Section: Title & Pill Tabs */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div>
               <span className="text-xs font-bold tracking-widest text-sky-600 uppercase">
@@ -197,7 +189,6 @@ export function PublicAuthorsListView() {
               </h2>
             </div>
 
-            {/* Pill Tabs */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
               <button
                 type="button"
@@ -237,7 +228,6 @@ export function PublicAuthorsListView() {
             </div>
           </div>
 
-          {/* Grid Thẻ Tác Giả: CỐ ĐỊNH 3 TÁC GIẢ MỖI HÀNG TRÊN DESKTOP */}
           {isLoadingAuthors && !isPlaceholderData ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 mt-6">
               {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -286,7 +276,6 @@ export function PublicAuthorsListView() {
             </div>
           )}
 
-          {/* Phân Trang */}
           {!authorsError && pagination && pagination.totalPages > 1 && (
             <AuthorPagination pagination={pagination} currentPage={currentPage} setCurrentPage={setCurrentPage} />
           )}

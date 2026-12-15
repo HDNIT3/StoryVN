@@ -14,7 +14,6 @@ function useChapterPurchaseHistoryViewState() {
   const debouncedSearch = useDebounce(searchInput, 400);
   const [page, setPage] = useState(1);
 
-  // Reset về page 1 khi search thay đổi
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchInput(e.target.value);
     setPage(1);
@@ -84,7 +83,6 @@ return (items.length === 0 ? (
             <ChapterPurchaseHistoryCard key={item._id} item={item} />
           ))}
 
-          {/* Phân trang */}
           {totalPages > 1 && (
             <div className="pt-4 flex items-center justify-between text-xs select-none">
               <button
@@ -155,7 +153,6 @@ export function ChapterPurchaseHistoryView() {
  const { searchInput, setSearchInput, setPage, handleSearchChange, walletData, summary } = view;
  return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
         className="flex select-none items-center gap-2 text-xs font-medium text-zinc-500"
@@ -172,7 +169,6 @@ export function ChapterPurchaseHistoryView() {
         <span className="font-semibold text-zinc-900">Lịch sử mua chương</span>
       </nav>
 
-      {/* Tiêu đề & Nút nạp Xu */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-zinc-200">
         <div>
           <span className="text-[11px] font-bold tracking-widest text-amber-700 uppercase block mb-1">
@@ -209,7 +205,6 @@ export function ChapterPurchaseHistoryView() {
         </div>
       </div>
 
-      {/* Thẻ thống kê tổng quan */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-4 sm:p-5 rounded-2xl border border-zinc-200 bg-white shadow-2xs">
           <div className="flex items-center gap-2.5 text-zinc-500">
@@ -257,7 +252,6 @@ export function ChapterPurchaseHistoryView() {
         </div>
       </div>
 
-      {/* Thanh tìm kiếm */}
       <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-2xs">
         <div className="relative">
           <svg
@@ -295,7 +289,6 @@ export function ChapterPurchaseHistoryView() {
         </div>
       </div>
 
-      {/* Danh sách kết quả */}
       {chapterPurchasesContent(view)}
     </div>
   );

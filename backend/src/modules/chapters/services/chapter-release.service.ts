@@ -5,7 +5,8 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { type ClientSession, Model, Types } from 'mongoose';
+import { dueSchedules, publishDueChapters } from './scheduled-publication.js';
 import { countChapterWords as countWords } from '../chapter-writing.js';
 import {
   Follow,
@@ -36,7 +37,6 @@ export async function updateStoryChapterStats(
   storyModel: Model<StoryDocument>,
   storyId: Types.ObjectId,
 ): Promise<{ chapterCount: number; wordCount: number }> {
-  // Tìm chương đầu tiên chưa được phát hành tới độc giả (để đảm bảo không đếm nhảy cóc)
   const firstUnreleased = await chapterModel
     .findOne({
       storyId,
@@ -148,10 +148,6 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  /**
-   * Quét định kỳ các chương đã được duyệt và đủ điều kiện phát hành
-   * nhưng chưa từng gửi thông báo chương mới cho người theo dõi truyện.
-   */
   async processPendingReleases(): Promise<number> {
     if (this.isProcessingReleases) {
       return 0;
@@ -161,9 +157,10 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
     try {
       const now = new Date();
       const storyIds = await this.chapterModel.distinct('storyId', {
-        status: ChapterStatus.PUBLISHED,
-        notifyFollowersPending: true,
-        followerNotifiedAt: null,
+        $or: [
+          ...dueSchedules(now),
+          { status: ChapterStatus.PUBLISHED, notifyFollowersPending: true, followerNotifiedAt: null },
+        ],
       });
 
       if (!storyIds || storyIds.length === 0) {
@@ -186,133 +183,91 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
       }
 
       return totalNotifications;
+    } catch (error) {
+      this.logger.error('Không thể tải lịch phát hành chương', error);
+      return 0;
     } finally {
       this.isProcessingReleases = false;
     }
   }
 
-  /**
-   * Kiểm tra các chương đủ điều kiện phát hành liên tục của một truyện, đánh dấu releasedAt/followerNotifiedAt
-   * một cách atomic (chống gửi trùng) rồi gửi thông báo NEW_CHAPTER tới tất cả độc giả đang theo dõi truyện.
-   */
   async releaseAndNotifyStoryChapters(
     storyIdInput: string | Types.ObjectId,
     options: { bumpStoryUpdatedAt?: boolean; now?: Date } = {},
   ): Promise<number> {
-    const storyIdStr = String(storyIdInput);
-    if (!Types.ObjectId.isValid(storyIdStr)) {
-      return 0;
-    }
-
-    const storyId = new Types.ObjectId(storyIdStr);
-    const story = await this.storyModel
-      .findById(storyId)
-      .select('_id title slug coverUrl authorId status visibility')
-      .lean()
-      .exec();
-
-    if (
-      !story ||
-      story.status !== StoryStatus.PUBLISHED ||
-      story.visibility !== StoryVisibility.PUBLIC
-    ) {
-      return 0;
-    }
-
+    if (!Types.ObjectId.isValid(String(storyIdInput))) return 0;
+    const storyId = new Types.ObjectId(String(storyIdInput));
     const now = options.now ?? new Date();
+    await publishDueChapters(this.chapterModel, this.storyModel, storyId, now);
 
-    // Chỉ xét chuỗi chương liên tục đã đến hạn hiển thị tới độc giả
-    const firstUnreleased = await this.chapterModel
-      .findOne({
-        storyId,
-        $or: [
-          { status: { $ne: ChapterStatus.PUBLISHED } },
-        ],
-      })
-      .sort({ chapterNumber: 1 })
-      .select('chapterNumber')
-      .lean()
-      .exec();
-
-    const releaseFilter: Record<string, any> = {
-      storyId,
-      status: ChapterStatus.PUBLISHED,
-      notifyFollowersPending: true,
-      followerNotifiedAt: null,
-    };
-
-    if (firstUnreleased) {
-      releaseFilter.chapterNumber = { $lt: firstUnreleased.chapterNumber };
-    }
-
-    const candidates = await this.chapterModel
-      .find(releaseFilter)
-      .sort({ chapterNumber: 1 })
-      .select('_id chapterNumber title releasedAt updatedAt')
-      .lean()
-      .exec();
-
-    if (!candidates || candidates.length === 0) {
-      return 0;
-    }
-
-    const claimedChapters: Array<{
-      _id: Types.ObjectId;
-      chapterNumber: number;
-      title: string;
-    }> = [];
-
-    for (const candidate of candidates) {
-      const effectiveReleasedAt = this.resolveReleasedAt(candidate, now);
-
-      const claimed = await this.chapterModel
-        .findOneAndUpdate(
-          {
-            _id: candidate._id,
-            status: ChapterStatus.PUBLISHED,
-            followerNotifiedAt: null,
-          },
-          {
-            $set: {
-              followerNotifiedAt: now,
-              notifyFollowersPending: false,
-              releasedAt: effectiveReleasedAt,
-            },
-          },
-          { returnDocument: 'after' },
-        )
-        .select('_id chapterNumber title')
-        .lean()
-        .exec();
-
-      if (claimed) {
-        claimedChapters.push({
-          _id: claimed._id,
-          chapterNumber: claimed.chapterNumber,
-          title: claimed.title,
-        });
+    let sent = 0;
+    let synced = false;
+    while (true) {
+      // Each retry must re-read the first pending chapter, including after a write conflict.
+      const count = await this.chapterModel.db.transaction(
+        session => this.notifyNextChapter(storyId, now, session),
+        { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' } },
+      ).catch((error: unknown) => {
+        // Publication already committed. Stop this story here, then retry the pending head on the next tick.
+        this.logger.error(`Chưa lưu được thông báo truyện ${String(storyId)}. Sẽ thử lại ở lượt tiếp theo.`, error);
+        return null;
+      });
+      if (count === null) return sent;
+      sent += count;
+      if (!synced) {
+        await this.syncStoryReleasedStats(storyId, now, { bumpUpdatedAt: options.bumpStoryUpdatedAt !== false });
+        synced = true;
       }
     }
+  }
 
-    if (claimedChapters.length === 0) {
-      return 0;
-    }
+  private async notifyNextChapter(storyId: Types.ObjectId, now: Date, session: ClientSession) {
+    const story = await this.storyModel.findById(storyId)
+      .select('_id title slug coverUrl authorId status visibility hiddenByModerator')
+      .session(session).lean().exec();
+    if (!story || story.status !== StoryStatus.PUBLISHED ||
+      story.visibility !== StoryVisibility.PUBLIC || story.hiddenByModerator) return null;
 
-    await this.syncStoryReleasedStats(storyId, now, {
-      bumpUpdatedAt: options.bumpStoryUpdatedAt !== false,
-    });
+    const pending = {
+      storyId, status: ChapterStatus.PUBLISHED, notifyFollowersPending: true, followerNotifiedAt: null,
+    };
+    const next = await this.chapterModel.findOne(pending)
+      .sort({ chapterNumber: 1 }).select('_id chapterNumber releasedAt').session(session).lean().exec();
+    if (!next) return null;
 
+    const publishedBefore = await this.chapterModel.countDocuments({
+      storyId, chapterNumber: { $lt: next.chapterNumber }, status: ChapterStatus.PUBLISHED,
+    }).session(session);
+    if (publishedBefore !== next.chapterNumber - 1) return null;
+
+    // The claim and every recipient batch commit together. A failed insert leaves this chapter pending.
+    const chapter = await this.chapterModel.findOneAndUpdate(
+      { ...pending, _id: next._id },
+      { $set: { followerNotifiedAt: now, notifyFollowersPending: false, releasedAt: next.releasedAt ?? now } },
+      { session, returnDocument: 'after' },
+    ).select('_id chapterNumber title').lean().exec();
+    if (!chapter) return null;
+
+    const followerIds = await this.activeFollowerIds(story, session);
+    if (!followerIds.length) return 0;
+    return this.notificationsService.notifyFollowersNewChapter({ followerIds, story, chapter }, session);
+  }
+
+  private async activeFollowerIds(
+    story: { _id: Types.ObjectId; authorId: Types.ObjectId }, session: ClientSession,
+  ): Promise<string[]> {
     const follows = await this.followModel
       .find({
         targetType: FollowTargetType.STORY,
         targetId: story._id,
       })
       .select('userId')
+      .session(session)
       .lean()
       .exec();
 
     if (!follows || follows.length === 0) {
-      return 0;
+      return [];
     }
 
     const authorIdStr = story.authorId ? String(story.authorId) : null;
@@ -325,7 +280,7 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
     );
 
     if (candidateFollowerIds.length === 0) {
-      return 0;
+      return [];
     }
 
     const activeFollowers = await this.userModel
@@ -336,45 +291,10 @@ export class ChapterReleaseService implements OnModuleInit, OnModuleDestroy {
         status: { $ne: UserStatus.BANNED },
       })
       .select('_id')
+      .session(session)
       .lean()
       .exec();
-
-    const activeFollowerIds = activeFollowers.map((u) => String(u._id));
-    if (activeFollowerIds.length === 0) {
-      return 0;
-    }
-
-    let sentCount = 0;
-    for (const chapter of claimedChapters) {
-      sentCount += await this.notificationsService.notifyFollowersNewChapter({
-        followerIds: activeFollowerIds,
-        story: {
-          _id: story._id,
-          title: story.title,
-          slug: story.slug,
-          coverUrl: story.coverUrl ?? null,
-          authorId: story.authorId ?? null,
-        },
-        chapter,
-      });
-    }
-
-    return sentCount;
-  }
-
-  private resolveReleasedAt(
-    chapter: {
-      releasedAt?: Date | null;
-
-      updatedAt?: Date | null;
-    },
-    now: Date,
-  ): Date {
-    if (chapter.releasedAt) {
-      return new Date(chapter.releasedAt);
-    }
-
-    return now;
+    return activeFollowers.map(user => String(user._id));
   }
 
   private async syncStoryReleasedStats(

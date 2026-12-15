@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import {
   useQuery,
   useMutation,
@@ -61,7 +62,7 @@ export function useCreateCategory() {
       queryClient.invalidateQueries({ queryKey: categoryKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Không thể tạo thể loại";
+      const msg = getApiErrorMessage(err, "Không thể tạo thể loại");
       toast.error(msg);
     },
   });
@@ -86,7 +87,7 @@ export function useUpdateCategory() {
       queryClient.invalidateQueries({ queryKey: categoryKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Không thể cập nhật thể loại";
+      const msg = getApiErrorMessage(err, "Không thể cập nhật thể loại");
       toast.error(msg);
     },
   });
@@ -105,7 +106,7 @@ export function useDeleteCategory() {
       queryClient.invalidateQueries({ queryKey: categoryKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Không thể xóa thể loại";
+      const msg = getApiErrorMessage(err, "Không thể xóa thể loại");
       toast.error(msg);
     },
   });
@@ -127,7 +128,7 @@ export function useSeedCategories() {
       queryClient.invalidateQueries({ queryKey: categoryKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Khởi tạo dữ liệu thể loại thất bại";
+      const msg = getApiErrorMessage(err, "Khởi tạo dữ liệu thể loại thất bại");
       toast.error(msg);
     },
   });

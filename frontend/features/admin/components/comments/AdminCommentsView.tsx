@@ -103,7 +103,6 @@ export function AdminCommentsView() {
 
   return (
     <div className="space-y-6">
-      {/* Page Title */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="admin-page-title text-2xl sm:text-2xl font-semibold text-gray-900 tracking-tight">
@@ -126,10 +125,8 @@ export function AdminCommentsView() {
         </button>
       </div>
 
-      {/* Stats Cards */}
       <CommentStatsCards counts={counts} isLoading={isLoadingCounts} />
 
-      {/* Khối biểu đồ phân tích bình luận */}
       {showCharts && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 animate-in fade-in duration-300">
           <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card">
@@ -164,7 +161,6 @@ export function AdminCommentsView() {
         </div>
       )}
 
-      {/* Filter Bar */}
       <CommentFilterBar
         currentTab={tab}
         onTabChange={handleTabChange}
@@ -177,7 +173,6 @@ export function AdminCommentsView() {
         isRefreshing={isRefetching}
       />
 
-      {/* Table */}
       <CommentTable
         comments={comments}
         isLoading={isLoading}
@@ -187,7 +182,6 @@ export function AdminCommentsView() {
         isUpdating={updateStatusMutation.isPending || deleteMutation.isPending}
       />
 
-      {/* Pagination */}
       {pagination && totalPages > 1 && (
         <div className="flex items-center justify-between flex-wrap gap-3 pt-2 text-xs sm:text-sm text-gray-500">
           <p>
@@ -217,7 +211,6 @@ export function AdminCommentsView() {
         </div>
       )}
 
-      {/* Detail Modal */}
       <CommentDetailModal
         comment={selectedComment}
         isOpen={Boolean(selectedComment)}

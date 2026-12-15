@@ -105,7 +105,6 @@ export function StoryCardItem({
 
   return (
     <div className="bg-white rounded-lg border border-zinc-200 shadow-2xs hover:border-zinc-300 transition-colors p-4 sm:p-5 flex flex-col md:flex-row gap-4 sm:gap-5">
-      {/* Cover Image (Chuẩn tỉ lệ 2:3) */}
       <div className="w-28 sm:w-32 aspect-[2/3] shrink-0 rounded-md overflow-hidden relative border border-zinc-200/80 bg-zinc-100 flex items-center justify-center shadow-2xs mx-auto sm:mx-0">
         {story.coverUrl ? (
           <img
@@ -129,10 +128,8 @@ export function StoryCardItem({
         )}
       </div>
 
-      {/* Main Info */}
       <div className="flex-1 flex flex-col justify-between min-w-0">
         <div>
-          {/* Top Status & Meta Badges */}
           <div className="flex flex-wrap items-center gap-1.5 mb-2">
             {story.status !== "DRAFT" && (
               <span
@@ -182,7 +179,6 @@ export function StoryCardItem({
               {story.visibility === "PUBLIC" ? "Công khai" : "Riêng tư"}
             </span>
 
-            {/* Progress Badge */}
             {story.progressState && (
               <span
                 className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium border ${
@@ -200,7 +196,6 @@ export function StoryCardItem({
             )}
           </div>
 
-          {/* Title & Slug */}
           <h3
             onClick={() => onEdit(story)}
             className="text-base sm:text-lg font-bold text-zinc-900 hover:text-sky-600 cursor-pointer transition-colors line-clamp-1"
@@ -211,7 +206,6 @@ export function StoryCardItem({
             /truyen/{story.slug}
           </p>
 
-          {/* Description */}
           {story.description ? (
             <p className="text-xs sm:text-sm text-zinc-600 mt-2 line-clamp-2 leading-relaxed">
               {story.description}
@@ -220,7 +214,6 @@ export function StoryCardItem({
             <p className="text-xs text-zinc-400 italic mt-2">Chưa có phần tóm tắt nội dung.</p>
           )}
 
-          {/* Rejection notice if REJECTED */}
           {story.status === "REJECTED" && story.rejectReason && (
             <div className="mt-2.5 p-2.5 rounded bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-start gap-2">
               <svg className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -232,7 +225,6 @@ export function StoryCardItem({
             </div>
           )}
 
-          {/* Genres & Tags */}
           <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
             {displayGenres.map((g, idx) => (
               <span
@@ -253,7 +245,6 @@ export function StoryCardItem({
           </div>
         </div>
 
-        {/* Bottom Row: Stats & Actions */}
         <div className="mt-4 pt-3 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-zinc-500">
             <span>

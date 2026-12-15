@@ -17,13 +17,10 @@ function RevisionMetadata({ revision }: { revision: ChapterRevisionItem }) {
           <div>
             <span className="text-zinc-400 block text-[11px]">Trạng thái:</span>
             <span className="font-semibold text-zinc-800">
-              {revision.status === "APPROVED"
-                ? "Đã duyệt"
-                : revision.status === "PENDING_REVIEW"
-                ? "Chờ duyệt"
-                : revision.status === "REJECTED"
-                ? "Bị từ chối"
-                : "Bản nháp"}
+              {{
+                APPROVED: "Đã duyệt", SCHEDULED: "Đã hẹn giờ", PENDING_REVIEW: "Chờ duyệt",
+                REJECTED: "Bị từ chối", DRAFT: "Bản nháp",
+              }[revision.status]}
             </span>
           </div>
 
@@ -88,7 +85,6 @@ export function RevisionDetailViewer({
 
   return (
     <div className="flex flex-col h-[750px]">
-      {/* Header of Detail */}
       <div className="p-4 sm:p-5 border-b border-zinc-200 bg-zinc-50/50">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -107,7 +103,6 @@ export function RevisionDetailViewer({
             </h2>
           </div>
 
-          {/* Hành động theo trạng thái bản sửa */}
           <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
             {selectedRevision.isActive &&
               selectedRevision.status === "PENDING_REVIEW" && (
@@ -168,7 +163,6 @@ export function RevisionDetailViewer({
 
         <RevisionMetadata revision={selectedRevision} />
 
-        {/* Rejection Note */}
         {selectedRevision.rejectReason && selectedRevision.status === "REJECTED" && (
           <div className="mt-3 bg-rose-50 border border-rose-200 rounded-md p-2.5 text-xs text-rose-800">
             <strong>Lý do từ chối:</strong> {selectedRevision.rejectReason}
@@ -176,7 +170,6 @@ export function RevisionDetailViewer({
         )}
       </div>
 
-      {/* HTML Content Body */}
       <div
         className="p-5 sm:p-6 overflow-y-auto flex-1 font-serif text-zinc-800 text-sm leading-relaxed prose max-w-none [&_p]:mb-3.5 [&_h2]:text-base [&_h2]:font-bold [&_h2]:mb-2 [&_h3]:text-sm [&_h3]:font-bold [&_h3]:mb-2"
         dangerouslySetInnerHTML={{
@@ -187,7 +180,6 @@ export function RevisionDetailViewer({
         }}
       />
 
-      {/* Footer bar */}
       <div className="p-3 border-t border-zinc-200 bg-zinc-50/50 flex items-center justify-between text-xs text-zinc-500">
         <span>
           Độ dài nội dung: ~

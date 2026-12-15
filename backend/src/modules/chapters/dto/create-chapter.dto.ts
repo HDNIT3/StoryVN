@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsBoolean,
+  IsISO8601,
+  Matches,
   IsEnum,
   IsInt,
   IsMongoId,
@@ -83,6 +85,12 @@ export class CreateChapterDto {
   @IsOptional()
   @IsBoolean({ message: 'requirePreviousChapter phải là kiểu boolean' })
   requirePreviousChapter?: boolean;
+
+  @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
+  @IsOptional()
+  @IsISO8601({ strict: true, strictSeparator: true })
+  @Matches(/(?:Z|[+-]\d{2}:\d{2})$/)
+  publishAt?: string | null;
 
   @ApiPropertyOptional({
     enum: ChapterAction,

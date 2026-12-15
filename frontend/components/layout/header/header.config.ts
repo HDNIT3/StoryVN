@@ -1,9 +1,3 @@
-/**
- * Kiểu dữ liệu & cấu hình dùng chung cho Header.
- * Gom types + defaults + config menu tài khoản về một chỗ để tránh trùng lặp.
- */
-
-// ─── Types ────────────────────────────────────────────────────────
 export interface NavItem {
   id: string;
   label: string;
@@ -82,7 +76,6 @@ export interface HeaderProps {
   className?: string;
 }
 
-// ─── Defaults ─────────────────────────────────────────────────────
 export const DEFAULT_LOGO: LogoProps = {
   title: "Story",
   suffix: "VN",
@@ -126,7 +119,6 @@ export const DEFAULT_USER: UserProfile = {
   role: "Độc giả VIP",
 };
 
-// ─── Role & Menu tài khoản (dùng chung Desktop dropdown + Mobile drawer) ──
 export const ROLE_LABEL: Record<string, string> = {
   USER: "Người dùng",
   AUTHOR: "Tác giả",
@@ -149,7 +141,6 @@ export interface AccountMenuItem {
   iconPath: string;
   /** Điều kiện hiển thị theo role (đã uppercase). */
   visibleFor: (roleKey: string) => boolean;
-  /** Dùng tông màu xanh dương thay vì xanh sky. */
   isAdmin?: boolean;
 }
 

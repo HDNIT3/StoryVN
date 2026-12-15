@@ -63,7 +63,6 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
   }
   const [chapterOrder, setChapterOrder] = useState<"asc" | "desc">("asc");
 
-  // Query thông tin chi tiết truyện
   const {
     data: storyRes,
     isLoading,
@@ -89,7 +88,6 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
   const { data: recommendations } = useRecommendations(story?._id, Boolean(story?._id));
   const sameGenreStories: SameGenreStoryItem[] = recommendations?.items.length ? recommendations.items : story?.sameGenreStories || [];
 
-  // Query danh sách chương
   const {
     data: chaptersRes,
     isLoading: isLoadingChapters,
@@ -117,7 +115,6 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
       ? chapters[0]
       : firstChapterRes?.data?.items?.[0];
 
-  // Handler chia sẻ liên kết truyện
   const handleShare = async () => {
     if (typeof window === "undefined" || !story) return;
 
@@ -155,7 +152,6 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
   const router = useRouter();
   const { isAuthenticated, user: currentUser } = useAuth();
 
-  // Kiểm tra & thao tác follow truyện
   const { data: followStoryStatus, isLoading: isLoadingFollowStory } = useFollowStatus(
     "STORY",
     story?._id || "",
@@ -178,7 +174,6 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
     });
   };
 
-  // Kiểm tra & thao tác follow tác giả
   const authorUserId = story?.author?._id;
   const { data: followAuthorStatus, isLoading: isLoadingFollowAuthor } = useFollowStatus(
     "AUTHOR",
@@ -208,7 +203,6 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
     toast.info(`Chức năng "${featureName}" đang được hoàn thiện trong các giai đoạn kế tiếp.`);
   };
 
-  // Skeleton
   if (isLoading) {
     return (
       <div className="min-h-screen bg-paper py-8">
@@ -254,7 +248,6 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
     );
   }
 
-  // Not found
   if (isError || !story) {
     return (
       <div className="min-h-screen bg-paper py-16 flex items-center justify-center px-4">
@@ -290,7 +283,6 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
   return (
     <div className="min-h-screen bg-paper pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
-        {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-zinc-500 mb-6 overflow-hidden">
           <Link href="/" className="hover:text-emerald-700 transition-colors shrink-0">
             Trang chủ
@@ -303,9 +295,7 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
           <span className="text-zinc-800 font-medium truncate">{story.title}</span>
         </nav>
 
-        {/* 2-column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* CỘT TRÁI */}
           <div className="lg:col-span-8 space-y-6">
             <StoryDetailHeader
               story={story}
@@ -339,7 +329,6 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
             </StoryDetailTabs>
           </div>
 
-          {/* CỘT PHẢI */}
           <div className="lg:col-span-4 space-y-6">
             <AuthorSidebarCard
               author={story.author}

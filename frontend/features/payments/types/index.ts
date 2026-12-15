@@ -80,7 +80,13 @@ export interface QueryTransactionsParams {
   sortOrder?: "asc" | "desc";
 }
 
+export type ResumePaymentResult =
+  | { state: "RESUME"; paymentUrl: string }
+  | { state: "SUCCESS" | "FAILED" | "EXPIRED" | "VERIFYING" | "UNAVAILABLE" };
+
 export interface PaymentHistoryItem {
+  expiresAt?: string;
+  linkExpired?: boolean;
   _id: string;
   orderCode: string;
   packageName: string;

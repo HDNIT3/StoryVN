@@ -29,7 +29,6 @@ import {
 export const AdminChaptersView: React.FC = () => {
   const searchParams = useSearchParams();
 
-  // Nhận storyId từ URL query param nếu có
   const initialStoryId = searchParams.get("storyId") || "";
   const initialTab = (searchParams.get("tab") as ChapterFilterTab) || "PENDING_REVIEW";
 
@@ -41,10 +40,8 @@ export const AdminChaptersView: React.FC = () => {
   const [page, setPage] = useState(1);
   const [showCharts, setShowCharts] = useState(false);
 
-  // Modal Chi tiết chương
   const [detailChapter, setDetailChapter] = useState<AdminChapterItem | null>(null);
 
-  // Modal Xử lý lý do (Từ chối, Gỡ duyệt)
   const [actionModal, setActionModal] = useState<{
     isOpen: boolean;
     actionType: ChapterActionType | null;
@@ -55,12 +52,10 @@ export const AdminChaptersView: React.FC = () => {
     chapter: null,
   });
 
-  // Query thống kê đếm số lượng Tab badge
   const { data: counts, refetch: refetchCounts } = useAdminChapterCounts(
     selectedStoryId || undefined
   );
 
-  // Query danh sách truyện để nạp dropdown bộ lọc
   const { data: storiesData } = useAdminStories({
     page: 1,
     limit: 100,
@@ -73,11 +68,9 @@ export const AdminChaptersView: React.FC = () => {
       title: s.title,
     })) || [];
 
-  // Xác định query filter theo tab
   const statusFilter: ChapterStatus | undefined =
     tab === "ALL" ? undefined : (tab as ChapterStatus);
 
-  // Query danh sách chương
   const {
     data: chaptersData,
     isLoading,
@@ -93,7 +86,6 @@ export const AdminChaptersView: React.FC = () => {
     sortOrder,
   });
 
-  // Các mutations hành động
   const approveMutation = useApproveChapter();
   const rejectMutation = useRejectChapter();
   const unpublishMutation = useUnpublishChapter();
@@ -105,25 +97,21 @@ export const AdminChaptersView: React.FC = () => {
   const pagination = chaptersData?.pagination;
   const totalPages = pagination?.totalPages ?? 1;
 
-  // Xử lý đổi Tab
   const handleTabChange = (newTab: ChapterFilterTab) => {
     setTab(newTab);
     setPage(1);
   };
 
-  // Xử lý đổi tìm kiếm
   const handleSearchChange = (newSearch: string) => {
     setSearch(newSearch);
     setPage(1);
   };
 
-  // Xử lý chọn truyện
   const handleStoryChange = (storyId: string) => {
     setSelectedStoryId(storyId);
     setPage(1);
   };
 
-  // Xử lý sắp xếp
   const handleSortByChange = (newSortBy: string) => {
     setSortBy(newSortBy);
     setPage(1);
@@ -134,13 +122,11 @@ export const AdminChaptersView: React.FC = () => {
     setPage(1);
   };
 
-  // Làm mới dữ liệu
   const handleRefresh = () => {
     refetchChapters();
     refetchCounts();
   };
 
-  // Thao tác phê duyệt ngay
   const handleApprove = async (chapter: AdminChapterItem) => {
     await approveMutation.mutateAsync(chapter._id);
     if (detailChapter?._id === chapter._id) {
@@ -148,7 +134,6 @@ export const AdminChaptersView: React.FC = () => {
     }
   };
 
-  // Thao tác chuyển chương bị từ chối quay lại chờ duyệt
   const handleResetPending = async (chapter: AdminChapterItem) => {
     await resetPendingMutation.mutateAsync(chapter._id);
     if (detailChapter?._id === chapter._id) {
@@ -156,7 +141,6 @@ export const AdminChaptersView: React.FC = () => {
     }
   };
 
-  // Thao tác mở modal từ chối
   const handleOpenReject = (chapter: AdminChapterItem) => {
     setActionModal({
       isOpen: true,
@@ -165,7 +149,6 @@ export const AdminChaptersView: React.FC = () => {
     });
   };
 
-  // Thao tác mở modal gỡ duyệt
   const handleOpenUnpublish = (chapter: AdminChapterItem) => {
     setActionModal({
       isOpen: true,
@@ -174,7 +157,6 @@ export const AdminChaptersView: React.FC = () => {
     });
   };
 
-  // Thao tác mở modal ẩn chương
   const handleOpenHide = (chapter: AdminChapterItem) => {
     setActionModal({
       isOpen: true,
@@ -183,7 +165,6 @@ export const AdminChaptersView: React.FC = () => {
     });
   };
 
-  // Thao tác mở lại chương bị ẩn
   const handleUnhide = async (chapter: AdminChapterItem) => {
     await unhideMutation.mutateAsync(chapter._id);
     if (detailChapter?._id === chapter._id) {
@@ -191,7 +172,6 @@ export const AdminChaptersView: React.FC = () => {
     }
   };
 
-  // Xác nhận xử lý từ modal
   const handleActionSubmit = async (reason: string) => {
     if (!actionModal.chapter || !actionModal.actionType) return;
     const { actionType, chapter } = actionModal;
@@ -212,7 +192,6 @@ export const AdminChaptersView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header trang */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="admin-page-title text-2xl md:text-2xl font-semibold text-gray-900 tracking-tight flex items-center gap-2.5">
@@ -235,14 +214,12 @@ export const AdminChaptersView: React.FC = () => {
         </button>
       </div>
 
-      {/* Thống kê theo Tab trạng thái */}
       <ChapterStats
         currentFilter={tab}
         onFilterChange={handleTabChange}
         counts={counts}
       />
 
-      {/* Khối biểu đồ phân tích chương */}
       {showCharts && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 animate-in fade-in duration-300">
           <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card">
@@ -279,7 +256,6 @@ export const AdminChaptersView: React.FC = () => {
         </div>
       )}
 
-      {/* Thanh lọc, tìm kiếm, sắp xếp */}
       <ChapterFilterBar
         search={search}
         onSearchChange={handleSearchChange}
@@ -294,7 +270,6 @@ export const AdminChaptersView: React.FC = () => {
         isRefreshing={isRefetching}
       />
 
-      {/* Bảng danh sách chương */}
       <ChapterTable
         chapters={chapters}
         isLoading={isLoading}
@@ -307,14 +282,12 @@ export const AdminChaptersView: React.FC = () => {
         onResetPending={handleResetPending}
       />
 
-      {/* Phân trang */}
       <StoryPagination
         page={page}
         totalPages={totalPages}
         onPageChange={(p) => setPage(p)}
       />
 
-      {/* Modal Xem nội dung chi tiết & Đọc thử chương */}
       <ChapterDetailModal
         chapter={detailChapter}
         isOpen={Boolean(detailChapter)}
@@ -327,7 +300,6 @@ export const AdminChaptersView: React.FC = () => {
         onResetPending={handleResetPending}
       />
 
-      {/* Modal Nhập lý do (Từ chối, Gỡ duyệt) */}
       <ChapterActionModal
         isOpen={actionModal.isOpen}
         actionType={actionModal.actionType}

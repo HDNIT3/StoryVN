@@ -179,7 +179,6 @@ export const CommentRepliesList: React.FC<CommentRepliesListProps> = ({
                     {displayName}
                   </span>
 
-                  {/* Hiển thị "đã trả lời @Ai" */}
                   {replyToDisplayName && (
                     <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
                       <svg className="w-3 h-3 text-zinc-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -191,13 +190,11 @@ export const CommentRepliesList: React.FC<CommentRepliesListProps> = ({
                       </span>
                     </span>
                   )}
-                  {/* Chỉ tác giả chính của truyện mới hiện badge Tác giả */}
                   {(reply.isStoryAuthor || (storyAuthorId && commenter?._id === storyAuthorId)) && (
                     <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                       Tác giả
                     </span>
                   )}
-                  {/* Quản trị viên / Quản lý (nếu không phải tác giả chính) */}
                   {!(reply.isStoryAuthor || (storyAuthorId && commenter?._id === storyAuthorId)) &&
                     commenter?.role &&
                     (commenter.role === "ADMIN" || commenter.role === "MANAGER") && (
@@ -211,7 +208,6 @@ export const CommentRepliesList: React.FC<CommentRepliesListProps> = ({
                 </div>
               </div>
 
-              {/* Status Badge */}
               {isHidden && (
                 <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
                   Đã bị ẩn
@@ -219,7 +215,6 @@ export const CommentRepliesList: React.FC<CommentRepliesListProps> = ({
               )}
             </div>
 
-            {/* Content or Edit Form */}
             {editingId === reply._id ? (
               <div className="mt-2 space-y-2">
                 <textarea
@@ -252,7 +247,6 @@ export const CommentRepliesList: React.FC<CommentRepliesListProps> = ({
               </p>
             )}
 
-            {/* Actions */}
             {editingId !== reply._id && (
               <div className="flex flex-wrap items-center gap-3 mt-2 sm:pl-9 text-[11px]">
                 <button

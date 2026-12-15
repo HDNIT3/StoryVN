@@ -48,7 +48,6 @@ export const StoryChapterList: React.FC<StoryChapterListProps> = ({
 }) => {
   return (
     <div className="space-y-4">
-      {/* Header Mục Lục */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
           <span className="text-[11px] font-extrabold tracking-widest text-emerald-700 uppercase block mb-1">
@@ -64,7 +63,6 @@ export const StoryChapterList: React.FC<StoryChapterListProps> = ({
             {publicChapterCount} chương
           </span>
 
-          {/* Nút đảo thứ tự */}
           <button
             type="button"
             onClick={onToggleOrder}
@@ -79,7 +77,6 @@ export const StoryChapterList: React.FC<StoryChapterListProps> = ({
         </div>
       </div>
 
-      {/* Loading state */}
       {isLoading && (
         <div className="py-12 text-center text-zinc-500 text-sm">
           <div className="w-6 h-6 border-2 border-zinc-400 border-t-zinc-800 rounded-full animate-spin mx-auto mb-2" />
@@ -87,14 +84,12 @@ export const StoryChapterList: React.FC<StoryChapterListProps> = ({
         </div>
       )}
 
-      {/* Error state */}
       {isError && (
         <div className="py-8 text-center text-rose-600 text-sm">
           Không thể tải danh sách chương. Vui lòng thử lại sau.
         </div>
       )}
 
-      {/* Empty state */}
       {!isLoading && !isError && chapters.length === 0 && (
         <div className="py-10 text-center">
           <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-zinc-100 text-zinc-400 flex items-center justify-center">
@@ -109,7 +104,6 @@ export const StoryChapterList: React.FC<StoryChapterListProps> = ({
         </div>
       )}
 
-      {/* Chapter list */}
       {!isLoading && !isError && chapters.length > 0 && (
         <div className="border border-slate-200/90 rounded-2xl overflow-hidden divide-y divide-slate-100 bg-white shadow-2xs">
           {chapters.map((chapter) => {
@@ -131,7 +125,6 @@ export const StoryChapterList: React.FC<StoryChapterListProps> = ({
                       {chapter.title}
                     </span>
                   )}
-                  {/* Badge trạng thái chương: Miễn phí / Đã mở khóa / Trả phí */}
                   <span className="shrink-0">
                     {isFree ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">

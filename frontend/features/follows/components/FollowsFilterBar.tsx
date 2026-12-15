@@ -49,7 +49,6 @@ export function FollowsFilterBar({
 
   return (
     <div className="space-y-4">
-      {/* ─── TIÊU ĐỀ TRANG LIỀN TRONG PAGE ───────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
           <h1 className="font-serif text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">
@@ -61,11 +60,8 @@ export function FollowsFilterBar({
         </div>
       </div>
 
-      {/* ─── THANH TABS & BỘ LỌC LIỀN MẠCH (KHÔNG CONTAINER NỀN) ─── */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-zinc-200 pb-2">
-        {/* TABS LIỀN KHÔNG CÓ KHỐI NỀN */}
         <div className="flex items-center gap-5 sm:gap-7 -mb-[9px] overflow-x-auto">
-          {/* TAB 1: TỦ TRUYỆN */}
           <button
             type="button"
             onClick={() => onTabChange("STORY")}
@@ -100,7 +96,6 @@ export function FollowsFilterBar({
             </span>
           </button>
 
-          {/* TAB 2: CHƯƠNG MỚI */}
           <button
             type="button"
             onClick={() => onTabChange("UPDATES")}
@@ -132,7 +127,6 @@ export function FollowsFilterBar({
             )}
           </button>
 
-          {/* TAB 3: TÁC GIẢ THEO DÕI */}
           <button
             type="button"
             onClick={() => onTabChange("AUTHOR")}
@@ -170,9 +164,7 @@ export function FollowsFilterBar({
           </button>
         </div>
 
-        {/* CỘT PHẢI: TÌM KIẾM & BỘ LỌC */}
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full lg:w-auto">
-          {/* Ô tìm kiếm */}
           <div className="relative flex-1 sm:w-64 lg:w-72">
             <svg
               className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -216,7 +208,6 @@ export function FollowsFilterBar({
             )}
           </div>
 
-          {/* Sắp xếp (Tab Tủ truyện) */}
           {activeTab === "STORY" && (
             <div className="relative shrink-0">
               <select
@@ -244,7 +235,6 @@ export function FollowsFilterBar({
             </div>
           )}
 
-          {/* Nút Xóa lọc nếu đang tìm kiếm */}
           {isFiltering && (
             <button
               type="button"
@@ -257,7 +247,6 @@ export function FollowsFilterBar({
         </div>
       </div>
 
-      {/* ─── THANH HÀNH ĐỘNG RIÊNG CHO TAB CHƯƠNG MỚI ───────────────── */}
       {activeTab === "UPDATES" && (
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="inline-flex items-center p-1 rounded-xl bg-zinc-100/80 border border-zinc-200/70">

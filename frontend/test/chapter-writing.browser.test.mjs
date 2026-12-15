@@ -51,7 +51,7 @@ test('3000-word counter and both save/submit paths reject 3001 without losing te
  await editor().fill(Array(3000).fill('chữ').join(' '));await page.getByRole('button',{name:'Lưu nháp và đóng',exact:true}).click();await page.waitForFunction(()=>window.events.some(e=>e.type==='navigate'));
  assert.equal((await events()).find(e=>e.type==='create').payload.action,'DRAFT');
 });
-test('save and next clears the saved chapter, advances number, and has no scheduling UI',async()=>{
+test('save and next clears the saved chapter, advances number, and defaults to immediate publishing',async()=>{
  await show({mode:'new'});assert.equal(await page.locator('input[type=datetime-local]').count(),0);
  await title().fill('Chương một');await editor().fill('Nội dung một');await page.getByRole('button',{name:'Lưu nháp và tạo chương tiếp',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.tiptap')?.textContent==='');
  assert.equal((await events()).find(e=>e.type==='create').payload.chapterNumber,1);assert.equal((await events()).some(e=>e.type==='navigate'),false);
@@ -171,4 +171,44 @@ for (const mode of ['new','edit']) {
     assert.equal((mode==='new' ? sent : sent.payload).coinPrice,10000);
   });
 }
+test('new chapter offers the latest earlier chapter time including drafts and resets after save', async () => {
+  await show({ mode: 'new', chapters: [
+    { ...chapter, chapterNumber: 1, status: 'SCHEDULED', publishAt: '2099-01-02T13:00:00Z' },
+    { ...chapter, chapterNumber: 2, publishAt: '2099-01-03T13:00:00Z' },
+  ] });
+  await title().fill('Chương ba');
+  await editor().fill('Nội dung ba');
+  await page.getByLabel('Hẹn giờ đăng').check();
+  const time = page.locator('input[type=datetime-local]');
+  await time.fill('2099-01-01T20:00');
+  assert.match(await page.getByRole('alert').innerText(), /Chương 2 .*bản nháp/);
+  await page.getByRole('button', { name: 'Dùng giờ của chương 2' }).click();
+  assert.equal(await time.inputValue(), '2099-01-03T20:00');
+  assert.equal(await page.getByRole('alert').count(), 0);
+  await page.getByRole('button', { name: 'Lưu nháp và tạo chương tiếp' }).click();
+  await time.waitFor({ state: 'detached' });
+  assert.equal((await events()).find(e => e.type === 'create').payload.publishAt, '2099-01-03T13:00:00.000Z');
+});
+test('editing can keep an earlier time despite a scheduled predecessor and ignores later chapters', async () => {
+  await show({ mode: 'edit', chapter: { ...chapter, chapterNumber: 2 }, chapters: [
+    { ...chapter, status: 'SCHEDULED', publishAt: '2099-01-02T13:00:00Z' },
+    { ...chapter, chapterNumber: 3, publishAt: '2099-01-05T13:00:00Z' },
+  ] });
+  await page.getByLabel('Hẹn giờ đăng').check();
+  await page.locator('input[type=datetime-local]').fill('2099-01-01T20:00');
+  assert.match(await page.getByRole('alert').innerText(), /Chương 1/);
+  await page.getByRole('button', { name: 'Cập nhật', exact: true }).click();
+  await page.waitForFunction(() => window.events.some(e => e.type === 'navigate'));
+  assert.equal((await events()).find(e => e.type === 'update').payload.payload.publishAt, '2099-01-01T13:00:00.000Z');
+});
+test('approved edits lock content while allowing rescheduling', async () => {
+  await show({ mode: 'edit', chapter: { ...chapter, status: 'PUBLISHED', publishAt: '2099-01-02T13:00:00Z',
+    pendingRevision: { ...chapter, status: 'SCHEDULED' } } });
+  assert.equal(await title().isDisabled(), true);
+  assert.equal(await editor().getAttribute('contenteditable'), 'false');
+  await page.locator('input[type=datetime-local]').fill('2099-01-03T20:00');
+  await page.getByRole('button', { name: 'Cập nhật', exact: true }).click();
+  await page.waitForFunction(() => window.events.some(e => e.type === 'navigate'));
+  assert.equal((await events()).find(e => e.type === 'update').payload.payload.scheduleAction, 'RESCHEDULE');
+});
 test('browser has no uncaught errors',()=>assert.deepEqual(errors,[]));

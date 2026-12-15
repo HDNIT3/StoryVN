@@ -4,9 +4,10 @@ import React, { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
 import { chapterContentError } from "@/lib/utils/chapterWriting";
 import { useRouter } from "next/navigation";
-import { useChapterDetail, useUpdateChapter, UpdateChapterPayload } from "@/features/chapters";
+import { useStoryChapters, useChapterDetail, useUpdateChapter, UpdateChapterPayload } from "@/features/chapters";
 import { useMyStories } from "@/features/stories";
 import { ChapterRichTextEditor } from "./ChapterRichTextEditor";
+import { ChapterScheduleFields, useChapterSchedule } from "./ChapterScheduleFields";
 import { ChapterPricingFields, chapterPriceError } from "./ChapterPricingFields";
 import { toast } from "@/lib/toast";
 
@@ -25,6 +26,7 @@ function chapterFormChanges(title: string, content: string, savedContent: string
 }
 
 function chapterRevisionLabels(pendingRevision: { status?: string } | null) {
+  if (pendingRevision?.status === "SCHEDULED") return { pendingRevisionLabel: "Bản sửa đã hẹn giờ", pendingRevisionChipClass: "border-sky-200 bg-sky-50 text-sky-700" };
   const pendingRevisionLabel =
     pendingRevision?.status === "PENDING_REVIEW"
       ? "Bản sửa chờ duyệt"
@@ -44,18 +46,15 @@ function chapterRevisionLabels(pendingRevision: { status?: string } | null) {
 export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps) {
   const router = useRouter();
 
-  // Fetch chapter detail
   const { data: chapter, isLoading, isError } = useChapterDetail(chapterId);
   const hasOfficialVersion = chapter?.status === "PUBLISHED" || chapter?.status === "HIDDEN" || !!chapter?.pendingRevision;
 
-  // Fetch stories to find current story info
   const { data: storiesData } = useMyStories({ limit: 100 });
   const story = useMemo(
     () => storiesData?.items.find((s) => (s._id || s.id) === chapter?.storyId),
     [storiesData, chapter?.storyId]
   );
 
-  // Form states
   const [titleChoice, setTitle] = useState<string>();
   const [contentChoice, setContent] = useState<string>();
   const [, setWordCount] = useState(0);
@@ -73,7 +72,10 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
   const coinPrice = priceChoice ?? chapter?.coinPrice ?? 0;
   const requirePrevious = previousChoice ?? chapter?.requirePreviousChapter ?? false;
   const { titleChanged, textChanged, contentChanged, pricingChanged } = chapterFormChanges(title, content, savedContent, currentContent, chapter, isFree, coinPrice, requirePrevious);
-  const hasChanges = contentChanged || pricingChanged;
+  const schedule = useChapterSchedule(chapter?.publishAt);
+  const approved = chapter?.status === "SCHEDULED" || chapter?.pendingRevision?.status === "SCHEDULED";
+  const { data: siblings, isError: listError } = useStoryChapters({ storyId: chapter?.storyId ?? "" }, schedule.value !== null || approved);
+  const hasChanges = contentChanged || pricingChanged || schedule.changed;
 
   const savedRef = useRef(false);
   useEffect(() => {
@@ -89,6 +91,20 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
   }, [hasChanges]);
   const updateChapterMutation = useUpdateChapter();
 
+  const manageSchedule = async (scheduleAction: "PUBLISH_NOW" | "CANCEL_TO_DRAFT") => {
+    const prompt = scheduleAction === "PUBLISH_NOW"
+      ? "Đăng ngay khi đủ điều kiện, không chờ giờ đã chọn?"
+      : "Hủy lịch và đưa nội dung về nháp để chỉnh sửa và duyệt lại?";
+    if (!chapter || !window.confirm(prompt)) return;
+    try {
+      await updateChapterMutation.mutateAsync({ id: chapterId, payload: { scheduleAction, expectedUpdatedAt: chapter.updatedAt } });
+      savedRef.current = true;
+      router.push(`/tac-gia/chuong-truyen?story=${story?.slug || chapter.storyId}`);
+    } catch {
+      // Mutation displays the server error.
+    }
+  };
+
   const validateForm = () => {
     const errs: Record<string, string> = {};
     if (contentChanged && !title.trim()) {
@@ -100,6 +116,11 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
       const priceError = chapterPriceError(coinPrice);
       if (priceError) errs.coinPrice = priceError;
     }
+    const scheduleError = schedule.changed && schedule.validate();
+    if (scheduleError) errs.schedule = scheduleError;
+    if (schedule.changed && hasOfficialVersion && !chapter?.pendingRevision && !contentChanged && schedule.publishAt) {
+      errs.schedule = "Hãy sửa tiêu đề hoặc nội dung để hẹn giờ cập nhật.";
+    }
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -107,7 +128,11 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
   const handleSubmit = async (action: "DRAFT" | "SUBMIT" = "SUBMIT") => {
     if (!chapterId || !hasChanges || !validateForm()) return;
 
-    const payload: UpdateChapterPayload = {};
+    const payload: UpdateChapterPayload = { expectedUpdatedAt: chapter?.updatedAt };
+    if (schedule.changed) {
+      payload.publishAt = schedule.publishAt;
+      if (approved) payload.scheduleAction = "RESCHEDULE";
+    }
     if (titleChanged) payload.title = title.trim();
     if (textChanged) payload.content = content;
     if (contentChanged) payload.action = action;
@@ -189,13 +214,11 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
     );
   }
 
-  // Bản sửa đang mở được nạp thẳng vào biểu mẫu để chỉnh tiếp.
   const pendingRevision = chapter.pendingRevision ?? null;
   const { pendingRevisionLabel, pendingRevisionChipClass } = chapterRevisionLabels(pendingRevision);
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 max-w-5xl mx-auto space-y-5">
-      {/* Top Navigation Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/tac-gia/chuong-truyen${story?.slug ? `?story=${story.slug}` : ""}`}
@@ -220,7 +243,6 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
         </div>
       </div>
 
-      {/* Main Form Container */}
       <div className="bg-white rounded-lg border border-slate-200 shadow-xs p-5 sm:p-7 space-y-6">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -235,7 +257,6 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
           </h1>
         </div>
 
-        {/* Thông báo trạng thái xuất bản & bản sửa đang mở */}
         {chapter.status === "PUBLISHED" && (
           <div className="rounded-lg border border-zinc-200 bg-white p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -290,6 +311,7 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
                   )}
                   <button
                     type="button"
+                    hidden={approved}
                     onClick={handleDiscardUpdate}
                     disabled={updateChapterMutation.isPending}
                     className="rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
@@ -321,9 +343,7 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
           </div>
         )}
 
-        {/* Vùng chỉnh sửa */}
         <fieldset disabled={updateChapterMutation.isPending} className="min-w-0 space-y-6">
-          {/* Chapter Number & Title */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div className="sm:col-span-1">
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
@@ -361,6 +381,7 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
               <input
                 type="text"
                 placeholder="Nhập tiêu đề chương..."
+                disabled={approved}
                 value={title}
                 onChange={(e) => {
                   setTitle(e.target.value);
@@ -378,14 +399,13 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
             </div>
           </div>
 
-          {/* Rich Text Editor for Content */}
           <div className="space-y-1.5">
             <label className="block text-xs font-bold text-slate-700">
               Nội dung chương truyện <span className="text-rose-500">*</span>
             </label>
             <ChapterRichTextEditor
               content={content}
-              disabled={updateChapterMutation.isPending}
+              disabled={approved || updateChapterMutation.isPending}
               onChange={(html, count) => {
                 setContent(html);
                 setWordCount(count);
@@ -397,7 +417,12 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
             )}
           </div>
 
-          {/* Pricing Fields */}
+          {chapter.status !== "HIDDEN" && <ChapterScheduleFields schedule={schedule} number={chapterNumber}
+            chapters={siblings?.items} unavailable={listError || !siblings} revision={hasOfficialVersion} approved={approved} error={errors.schedule} />}
+          {approved && <div className="flex flex-wrap gap-3 text-sm">
+            <button type="button" disabled={hasChanges} className="rounded-lg border px-3 py-2 disabled:opacity-50" onClick={() => manageSchedule("PUBLISH_NOW")}>Đăng ngay</button>
+            <button type="button" disabled={hasChanges} className="rounded-lg border px-3 py-2 text-rose-700 disabled:opacity-50" onClick={() => manageSchedule("CANCEL_TO_DRAFT")}>Hủy lịch về nháp</button>
+          </div>}
           <ChapterPricingFields
             chapterNumber={chapterNumber}
             isFree={isFree}

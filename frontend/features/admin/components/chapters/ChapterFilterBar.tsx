@@ -50,7 +50,6 @@ export function ChapterFilterBar({
 
   return (
     <div className="admin-filter-bar bg-white rounded-2xl border border-gray-200 shadow-admin-card p-2.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-      {/* Tìm kiếm */}
       <div className="relative flex-1 min-w-0">
         <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -80,9 +79,7 @@ export function ChapterFilterBar({
         )}
       </div>
 
-      {/* Lọc & Sắp xếp */}
       <div className="flex flex-wrap items-center gap-2">
-        {/* Lọc theo Tác phẩm */}
         {storyOptions.length > 0 && (
           <div className="relative">
             <select
@@ -105,7 +102,6 @@ export function ChapterFilterBar({
           </div>
         )}
 
-        {/* Tiêu chí sắp xếp */}
         <div className="relative">
           <select
             value={sortBy}
@@ -125,7 +121,6 @@ export function ChapterFilterBar({
           </div>
         </div>
 
-        {/* Nút Đổi Chiều Sắp xếp */}
         <button
           type="button"
           onClick={onSortOrderToggle}
@@ -143,7 +138,6 @@ export function ChapterFilterBar({
           )}
         </button>
 
-        {/* Nút Làm mới */}
         <button
           type="button"
           onClick={onRefresh}

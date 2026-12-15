@@ -11,9 +11,6 @@ function matchesRoutePrefix(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
-/**
- * Giải mã JWT payload an toàn ở Edge Runtime mà không cần external library
- */
 function decodeJwtPayload(
   token: string,
 ): { sub?: string; role?: string; exp?: number } | null {
@@ -88,7 +85,6 @@ export function middleware(request: NextRequest) {
   const hasRefreshableSession =
     isAccessTokenValid || hasRefreshTokenCookie || Boolean(payload?.sub);
 
-  // ─── 1. BẢO VỆ PHÂN HỆ QUẢN LÝ (/quan-ly/*) ──────────────────────
   if (matchesRoutePrefix(pathname, "/quan-ly")) {
     const response = managementRouteResponse(
       request,
@@ -98,7 +94,6 @@ export function middleware(request: NextRequest) {
     if (response) return response;
   }
 
-  // ─── 2. BẢO VỆ PHÂN HỆ STUDIO TÁC GIẢ ───────────────────────────
   // Không chặn các route công khai (/tac-gia, /tac-gia/[slug]) hay trang /tac-gia/dang-ky
   const isAuthorStudioRoute = AUTHOR_STUDIO_PREFIXES.some((prefix) =>
     matchesRoutePrefix(pathname, prefix),
@@ -113,7 +108,6 @@ export function middleware(request: NextRequest) {
     if (response) return response;
   }
 
-  // ─── 3. TRANG XÁC THỰC (/dang-nhap, /dang-ky) ───────────────────
   // Chỉ redirect về "/" khi accessToken còn hạn thực sự để tránh loop khi token hết hạn
   if (pathname === "/dang-nhap" || pathname === "/dang-ky") {
     if (isAccessTokenValid) {

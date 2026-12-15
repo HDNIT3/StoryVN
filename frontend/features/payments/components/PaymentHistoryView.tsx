@@ -56,7 +56,6 @@ export function PaymentHistoryView() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
         className="flex select-none items-center gap-2 text-xs font-medium text-zinc-500"

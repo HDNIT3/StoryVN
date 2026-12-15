@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { authorService } from "../services/author.service";
 import { authorRequestService } from "../services/author-request.service";
@@ -117,7 +118,7 @@ export function useCreateAuthorRequest() {
       queryClient.invalidateQueries({ queryKey: authorRequestKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Gửi yêu cầu thất bại, vui lòng thử lại";
+      const msg = getApiErrorMessage(err, "Gửi yêu cầu thất bại, vui lòng thử lại");
       toast.error(msg);
     },
   });
@@ -136,7 +137,7 @@ export function useUpdateAuthorRequest() {
       queryClient.invalidateQueries({ queryKey: authorRequestKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Cập nhật thất bại, vui lòng thử lại";
+      const msg = getApiErrorMessage(err, "Cập nhật thất bại, vui lòng thử lại");
       toast.error(msg);
     },
   });

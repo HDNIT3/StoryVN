@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import React, { useState, useRef } from "react";
 import { DateRangeToolbar, useDateRange, exportStatisticsData } from "@/components/statistics";
 import { adminStoryService } from "../../services/admin-story.service";
@@ -43,10 +44,8 @@ export const AdminStoriesView: React.FC = () => {
   const exportLock = useRef(false);
   const [showCharts, setShowCharts] = useState(false);
 
-  // Modal Chi tiết tác phẩm
   const [detailStory, setDetailStory] = useState<AdminStoryItem | null>(null);
 
-  // Modal Xử lý lý do (Từ chối, Gỡ duyệt, Ẩn public)
   const [actionModal, setActionModal] = useState<{
     isOpen: boolean;
     actionType: StoryActionType | null;
@@ -57,19 +56,16 @@ export const AdminStoriesView: React.FC = () => {
     story: null,
   });
 
-  // Query thống kê đếm số lượng Tab badge
   const countsQuery = useAdminStoryCounts(dateRange.range);
   const { data: counts, refetch: refetchCounts } = countsQuery;
   const dashboardQuery = useAdminContentStatistics(dateRange.range);
   const { data: dashboardData } = dashboardQuery;
 
-  // Xác định query filter theo tab
   const statusFilter: StoryStatus | undefined =
     tab === "ALL" || tab === "HIDDEN" ? undefined : (tab as StoryStatus);
   const visibilityFilter: StoryVisibility | undefined =
     tab === "HIDDEN" ? "PRIVATE" : undefined;
 
-  // Query danh sách tác phẩm
   const {
     data: storiesData,
     isLoading,
@@ -89,7 +85,6 @@ export const AdminStoriesView: React.FC = () => {
     sortOrder: "desc",
   });
 
-  // Các mutations hành động
   const approveMutation = useApproveStory();
   const rejectMutation = useRejectStory();
   const unpublishMutation = useUnpublishStory();
@@ -115,34 +110,29 @@ export const AdminStoriesView: React.FC = () => {
         { name: "Stories", columns: ["ID", "Title", "Status", "Visibility", "Created at", "Current views", "Current chapters"], rows: items.map(s => [s._id, s.title, s.status, s.visibility, s.createdAt, s.stats?.viewCount ?? 0, s.stats?.chapterCount ?? 0]) },
         { name: "Categories", columns: ["Category", "Count", "Percentage"], rows: (dashboardData?.categories ?? []).map(c => [c.name, c.count, c.percentage]) },
       ] }, format);
-    } catch (error) { toast.error(error instanceof Error ? error.message : "Không thể xuất Excel"); }
+    } catch (error) { toast.error(getApiErrorMessage(error, "Không thể xuất Excel")); }
     finally { exportLock.current = false; setExporting(false); }
   }
 
-  // Đổi tab
   const handleTabChange = (newTab: StoryFilterTab) => {
     setTab(newTab);
     setPaginationState({ key: filterKey, page: 1 });
   };
 
-  // Đổi tìm kiếm
   const handleSearchChange = (newSearch: string) => {
     setSearch(newSearch);
     setPaginationState({ key: filterKey, page: 1 });
   };
 
-  // Đổi thể loại
   const handleGenreChange = (newGenreId: string) => {
     setGenreId(newGenreId);
     setPaginationState({ key: filterKey, page: 1 });
   };
 
-  // Làm mới dữ liệu
   const handleRefresh = async () => {
     await Promise.all([refetchStories(), refetchCounts()]);
   };
 
-  // Mở modal hành động (REJECT, UNPUBLISH, HIDE)
   const handleOpenActionModal = (
     actionType: StoryActionType,
     story: AdminStoryItem
@@ -154,7 +144,6 @@ export const AdminStoriesView: React.FC = () => {
     });
   };
 
-  // Thực thi hành động từ chối / gỡ duyệt / ẩn
   const handleSubmitAction = async (reason: string) => {
     if (!actionModal.story || !actionModal.actionType) return;
     const storyId = actionModal.story._id;
@@ -172,7 +161,6 @@ export const AdminStoriesView: React.FC = () => {
     }
   };
 
-  // Phê duyệt tác phẩm
   const handleApprove = async (story: AdminStoryItem) => {
     await approveMutation.mutateAsync(story._id);
     if (detailStory?._id === story._id) {
@@ -180,7 +168,6 @@ export const AdminStoriesView: React.FC = () => {
     }
   };
 
-  // Mở lại hiển thị công khai tác phẩm
   const handleUnhide = async (story: AdminStoryItem) => {
     await unhideMutation.mutateAsync(story._id);
     if (detailStory?._id === story._id) {
@@ -195,7 +182,6 @@ export const AdminStoriesView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Tiêu đề trang */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="admin-page-title text-2xl md:text-2xl font-semibold text-gray-900 tracking-tight flex items-center gap-2.5">
@@ -227,7 +213,6 @@ export const AdminStoriesView: React.FC = () => {
       <DateRangeToolbar dateRange={dateRange} onExport={(format) => void exportAll(format)} exporting={exporting} exportDisabled={isFetching || countsQuery.isFetching || dashboardQuery.isFetching || isError || countsQuery.isError || dashboardQuery.isError || !counts} />
       <fieldset disabled={exporting} className="min-w-0 space-y-6">
       <p className="text-xs text-gray-500">Theo ngày tạo truyện; thống kê và biểu đồ thể hiện trạng thái hiện tại của toàn bộ nhóm truyện trong kỳ.</p>
-      {/* Tabs thống kê tương tác */}
       {countsQuery.isPending && <p role="status">Đang tải thống kê...</p>}
       {countsQuery.isError && <p role="alert">Không thể tải thống kê.</p>}
       {!countsQuery.isPending && !countsQuery.isError && <StoryStats
@@ -236,7 +221,6 @@ export const AdminStoriesView: React.FC = () => {
         counts={counts}
       />}
 
-      {/* Khối biểu đồ phân tích khi mở */}
       {showCharts && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 animate-in fade-in duration-300">
           <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card">
@@ -274,7 +258,6 @@ export const AdminStoriesView: React.FC = () => {
         </div>
       )}
 
-      {/* Thanh tìm kiếm & Lọc thể loại & Sắp xếp */}
       <StoryFilterBar
         search={search}
         onSearchChange={handleSearchChange}
@@ -286,7 +269,6 @@ export const AdminStoriesView: React.FC = () => {
         isRefreshing={isRefetching}
       />
 
-      {/* Bảng danh sách truyện */}
       <StoryTable
         stories={stories}
         isLoading={isLoading || isFetching}
@@ -298,14 +280,12 @@ export const AdminStoriesView: React.FC = () => {
         onUnhide={handleUnhide}
       />
 
-      {/* Phân trang */}
       <StoryPagination
         page={currentPage}
         totalPages={totalPages}
         onPageChange={(next) => setPaginationState({ key: filterKey, page: next })}
       />
 
-      {/* Modal chi tiết tác phẩm */}
       <StoryDetailModal
         story={detailStory}
         isOpen={!!detailStory}
@@ -317,7 +297,6 @@ export const AdminStoriesView: React.FC = () => {
         onUnhide={handleUnhide}
       />
 
-      {/* Modal nhập lý do Từ chối / Gỡ duyệt / Ẩn */}
       <StoryActionModal
         isOpen={actionModal.isOpen}
         actionType={actionModal.actionType}

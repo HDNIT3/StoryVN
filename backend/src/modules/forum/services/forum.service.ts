@@ -34,7 +34,6 @@ export class ForumService implements OnModuleInit {
         await this.posts.updateOne({ _id: item._id }, { $set: { slug } });
       }
     } catch {
-      // Non-fatal on startup
     }
   }
 

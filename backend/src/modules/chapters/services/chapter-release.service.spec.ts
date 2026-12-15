@@ -6,6 +6,7 @@ import { ChapterReleaseService } from './chapter-release.service.js';
 
 function createChainQuery(result: any) {
   const q: any = {};
+  q.session = vi.fn().mockReturnValue(q);
   q.select = vi.fn().mockReturnValue(q);
   q.sort = vi.fn().mockReturnValue(q);
   q.lean = vi.fn().mockReturnValue(q);
@@ -30,7 +31,10 @@ describe('ChapterReleaseService', () => {
 
   beforeEach(() => {
     mockChapterModel = {
+      db: { transaction: vi.fn(callback => callback({})) },
+      countDocuments: vi.fn().mockReturnValue({ session: vi.fn().mockResolvedValue(0) }),
       distinct: vi.fn(),
+      exists: vi.fn().mockResolvedValue(null),
       findOne: vi.fn(),
       find: vi.fn(),
       findOneAndUpdate: vi.fn(),
@@ -78,29 +82,15 @@ describe('ChapterReleaseService', () => {
       }),
     );
 
-    // Không có chương chưa phát hành -> tất cả chương đều thông suốt
+    // First pending chapter, stats boundary, then no work left.
     mockChapterModel.findOne
+      .mockReturnValueOnce(createChainQuery({ _id: chapter1Id, chapterNumber: 1 }))
       .mockReturnValueOnce(createChainQuery(null))
       .mockReturnValueOnce(createChainQuery(null));
 
-    // Candidate chapters cần thông báo
-    mockChapterModel.find
-      .mockReturnValueOnce(
-        createChainQuery([
-          {
-            _id: chapter1Id,
-            chapterNumber: 1,
-            title: 'Khởi đầu',
-            scheduledAt: null,
-            releasedAt: null,
-            updatedAt: now,
-          },
-        ]),
-      )
-      // Sync stats
-      .mockReturnValueOnce(
-        createChainQuery([{ _id: chapter1Id, wordCount: 1200 }]),
-      );
+    mockChapterModel.find.mockReturnValueOnce(
+      createChainQuery([{ _id: chapter1Id, wordCount: 1200 }]),
+    );
 
     mockChapterModel.findOneAndUpdate.mockReturnValue(
       createChainQuery({
@@ -142,7 +132,7 @@ describe('ChapterReleaseService', () => {
           releasedAt: now,
         }),
       }),
-      { returnDocument: 'after' },
+      { session: {}, returnDocument: 'after' },
     );
 
     expect(
@@ -159,6 +149,7 @@ describe('ChapterReleaseService', () => {
           title: 'Khởi đầu',
         }),
       }),
+      {},
     );
   });
 
@@ -194,20 +185,14 @@ describe('ChapterReleaseService', () => {
       }),
     );
 
-    // firstUnreleased = Chương 1
     mockChapterModel.findOne.mockReturnValueOnce(
-      createChainQuery({ chapterNumber: 1 }),
+      createChainQuery({ _id: chapter2Id, chapterNumber: 2 }),
     );
-    mockChapterModel.find.mockReturnValueOnce(createChainQuery([]));
-
-    const count = await service.releaseAndNotifyStoryChapters(storyId, { now });
-
-    expect(count).toBe(0);
-    expect(mockChapterModel.find).toHaveBeenCalledWith(
-      expect.objectContaining({
-        chapterNumber: { $lt: 1 },
-      }),
-    );
+    expect(await service.releaseAndNotifyStoryChapters(storyId, { now })).toBe(0);
+    expect(mockChapterModel.countDocuments).toHaveBeenCalledWith({
+      storyId, chapterNumber: { $lt: 2 }, status: ChapterStatus.PUBLISHED,
+    });
+    expect(mockChapterModel.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
   it('không gửi thông báo trùng nếu atomic claim trả về null', async () => {
@@ -224,19 +209,7 @@ describe('ChapterReleaseService', () => {
       }),
     );
 
-    mockChapterModel.findOne.mockReturnValueOnce(createChainQuery(null));
-    mockChapterModel.find.mockReturnValueOnce(
-      createChainQuery([
-        {
-          _id: chapter2Id,
-          chapterNumber: 2,
-          title: 'Chương 2',
-          scheduledAt: null,
-          releasedAt: null,
-          updatedAt: now,
-        },
-      ]),
-    );
+    mockChapterModel.findOne.mockReturnValueOnce(createChainQuery({ _id: chapter1Id, chapterNumber: 1 }));
     // Đã bị process khác claim trước
     mockChapterModel.findOneAndUpdate.mockReturnValue(createChainQuery(null));
 

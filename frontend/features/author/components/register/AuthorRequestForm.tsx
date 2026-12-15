@@ -45,7 +45,6 @@ export function AuthorRequestForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Thông tin cơ bản */}
       <div className="bg-white rounded-2xl border border-zinc-200 shadow-xs p-4 sm:p-6 space-y-4">
         <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
           <span className="w-6 h-6 bg-sky-100 text-sky-600 rounded-lg flex items-center justify-center text-xs font-bold">
@@ -95,7 +94,6 @@ export function AuthorRequestForm({
         </div>
       </div>
 
-      {/* Thông tin ngân hàng */}
       <div className="bg-white rounded-2xl border border-zinc-200 shadow-xs p-4 sm:p-6 space-y-4">
         <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
           <span className="w-6 h-6 bg-sky-100 text-sky-600 rounded-lg flex items-center justify-center text-xs font-bold">
@@ -144,7 +142,6 @@ export function AuthorRequestForm({
         </div>
       </div>
 
-      {/* Lý do */}
       <div className="bg-white rounded-2xl border border-zinc-200 shadow-xs p-4 sm:p-6 space-y-4">
         <h3 className="text-sm font-bold text-zinc-900 flex items-center gap-2">
           <span className="w-6 h-6 bg-sky-100 text-sky-600 rounded-lg flex items-center justify-center text-xs font-bold">

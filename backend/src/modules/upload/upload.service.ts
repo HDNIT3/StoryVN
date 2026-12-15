@@ -137,27 +137,20 @@ export class UploadService {
     });
   }
 
-  /**
-   * Lưu file vào thư mục cục bộ /uploads/<subfolder>/
-   */
   private async uploadToLocal(
     file: Express.Multer.File,
     subfolder: string,
   ): Promise<UploadResult> {
     const targetDir = path.join(process.cwd(), 'uploads', subfolder);
 
-    // Tạo thư mục nếu chưa tồn tại
     await fs.mkdir(targetDir, { recursive: true });
 
-    // Đặt tên file ngẫu nhiên để tránh trùng lặp
     const ext = path.extname(file.originalname) || '.jpg';
     const uniqueName = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
     const filePath = path.join(targetDir, uniqueName);
 
-    // Ghi buffer vào file
     await fs.writeFile(filePath, file.buffer);
 
-    // Xây dựng đường dẫn URL
     const appUrl = (
       this.configService.get<string>('APP_URL') || ''
     ).replace(/\/$/, '');
@@ -175,9 +168,6 @@ export class UploadService {
     };
   }
 
-  /**
-   * Lấy danh sách tất cả hình ảnh (Cloudinary & Local) với phân trang
-   */
   async getAllMedia(
     page: number = 1,
     limit: number = 40,
@@ -195,7 +185,6 @@ export class UploadService {
     const results = await Promise.all(promises);
     const allImages = results.flat();
 
-    // Sắp xếp ảnh mới nhất lên đầu
     allImages.sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
     );

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { NavItem, DEFAULT_NAV_ITEMS } from "./header.config";
 import { useAllCategories } from "@/features/categories";
 
-// ─── Icons ────────────────────────────────────────────────────────
 function ChevronDownIcon({
   open = false,
   className = "h-4 w-4",
@@ -46,7 +45,6 @@ function ArrowUpRightIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-// ─── Shared nav item styles ───────────────────────────────────────
 function getNavItemClasses(isActive: boolean, className = "") {
   const activeClasses = isActive
     ? "story-nav-active bg-sky-600 text-white font-semibold shadow-sm"
@@ -55,7 +53,6 @@ function getNavItemClasses(isActive: boolean, className = "") {
   return `inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-full px-2.5 xl:px-3 py-2 text-sm transition-colors select-none ${activeClasses} ${className}`;
 }
 
-// ─── Single nav item ──────────────────────────────────────────────
 function HeaderNavItem({
   item,
   isActive = false,
@@ -78,7 +75,6 @@ function HeaderNavItem({
   );
 }
 
-// ─── "Truyện" item with genre dropdown ────────────────────────────
 function HeaderGenreNavItem({
   item,
   isActive = false,
@@ -143,7 +139,6 @@ function HeaderGenreNavItem({
       {isOpen && (
         <div className="absolute left-0 top-full z-50 pt-3">
           <div className="w-[min(640px,calc(100vw-3rem))] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-100 bg-white/95 shadow-[0_28px_70px_-30px_rgba(14,165,233,0.45)] backdrop-blur-xl">
-            {/* Dropdown header */}
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3">
               <div>
                 <p className="text-sm font-bold text-slate-900">Khám phá thể loại</p>
@@ -164,7 +159,6 @@ function HeaderGenreNavItem({
               </Link>
             </div>
 
-            {/* Genre list */}
             <div className="max-h-[55vh] overflow-y-auto p-3">
               {isLoading ? (
                 <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
@@ -208,7 +202,6 @@ function HeaderGenreNavItem({
   );
 }
 
-// ─── Desktop navigation ───────────────────────────────────────────
 interface HeaderNavProps {
   items?: NavItem[];
   activeNavId?: string;

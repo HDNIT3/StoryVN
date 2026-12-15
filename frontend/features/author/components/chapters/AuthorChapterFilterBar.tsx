@@ -9,6 +9,7 @@ interface AuthorChapterFilterBarProps {
 
 const STATUS_TABS = [
   { key: "ALL", label: "Tất cả" },
+  { key: "SCHEDULED", label: "Chờ đăng" },
   { key: "PUBLISHED", label: "Xuất bản" },
   { key: "PENDING_REVIEW", label: "Chờ duyệt" },
   { key: "DRAFT", label: "Bản nháp" },
@@ -23,7 +24,6 @@ export function AuthorChapterFilterBar({
 }: AuthorChapterFilterBarProps) {
   return (
     <div className="p-3.5 sm:p-4 border-b border-zinc-200 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-zinc-50/50">
-      {/* Search Input */}
       <div className="relative flex-1 max-w-sm">
         <svg
           className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -47,7 +47,6 @@ export function AuthorChapterFilterBar({
         />
       </div>
 
-      {/* Status Filter Tabs */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
         {STATUS_TABS.map((tab) => (
           <button

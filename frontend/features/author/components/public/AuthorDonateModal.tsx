@@ -23,7 +23,6 @@ export function AuthorDonateModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="relative w-full max-w-md rounded-2xl bg-white border border-[#EDE7DF] shadow-2xl p-6 sm:p-7 overflow-hidden text-center">
-        {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
@@ -35,7 +34,6 @@ export function AuthorDonateModal({
           </svg>
         </button>
 
-        {/* Modal Header */}
         <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center text-2xl border border-amber-200">
           ☕
         </div>
@@ -46,7 +44,6 @@ export function AuthorDonateModal({
           Tiếp thêm một cốc cà phê động viên tác giả sáng tác chương mới
         </p>
 
-        {/* VietQR */}
         {vietQrUrl && (
           <div className="mt-4 flex flex-col items-center p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE7DF]">
             <div className="w-48 h-48 rounded-xl overflow-hidden bg-white p-1.5 border border-[#EDE7DF]">
@@ -63,7 +60,6 @@ export function AuthorDonateModal({
           </div>
         )}
 
-        {/* Bank info */}
         <div className="mt-4 space-y-2 text-xs sm:text-sm text-left bg-[#FAF7F2] p-3 rounded-xl border border-[#EDE7DF]">
           <div className="flex justify-between py-0.5">
             <span className="text-stone-500">Ngân hàng:</span>

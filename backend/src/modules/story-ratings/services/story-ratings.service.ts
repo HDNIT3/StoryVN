@@ -34,9 +34,6 @@ export class StoryRatingsService {
     private readonly userModel: Model<UserDocument>,
   ) {}
 
-  /**
-   * Tạo mới hoặc cập nhật đánh giá truyện của người dùng (Upsert)
-   */
   async rateStory(
     userId: string,
     storyId: string,
@@ -51,12 +48,10 @@ export class StoryRatingsService {
       throw new NotFoundException('Không tìm thấy tác phẩm');
     }
 
-    // Không cho phép tác giả tự đánh giá truyện của chính mình
     if (story.authorId.toString() === userId) {
       throw new BadRequestException(ErrorCode.CANNOT_RATE_OWN_STORY);
     }
 
-    // Chỉ cho phép đánh giá truyện đã được phát hành (PUBLISHED)
     if (story.status !== StoryStatus.PUBLISHED) {
       throw new BadRequestException(ErrorCode.STORY_NOT_PUBLISHED);
     }
@@ -76,15 +71,11 @@ export class StoryRatingsService {
       { new: true, upsert: true, setDefaultsOnInsert: true },
     );
 
-    // Tính toán lại thống kê điểm số và số lượng đánh giá của truyện
     await this.recalculateStoryRating(storyId);
 
     return rating;
   }
 
-  /**
-   * Tính toán lại điểm số trung bình và số lượng đánh giá của truyện
-   */
   async recalculateStoryRating(storyId: string): Promise<void> {
     const storyObjectId = new Types.ObjectId(storyId);
 
@@ -116,9 +107,6 @@ export class StoryRatingsService {
     });
   }
 
-  /**
-   * Lấy danh sách đánh giá của truyện (phân trang, lọc theo sao, sắp xếp)
-   */
   async getStoryRatings(
     storyId: string,
     query: QueryRatingsDto,
@@ -170,9 +158,6 @@ export class StoryRatingsService {
     };
   }
 
-  /**
-   * Lấy đánh giá của chính người dùng hiện tại đối với truyện
-   */
   async getMyRating(
     userId: string,
     storyId: string,
@@ -190,9 +175,6 @@ export class StoryRatingsService {
       .lean();
   }
 
-  /**
-   * Thống kê tổng hợp số sao (tổng số lượt, trung bình, phân bổ 1-5 sao)
-   */
   async getRatingSummary(storyId: string) {
     if (!Types.ObjectId.isValid(storyId)) {
       throw new BadRequestException('ID truyện không hợp lệ');
@@ -247,9 +229,6 @@ export class StoryRatingsService {
     };
   }
 
-  /**
-   * Người dùng xóa đánh giá của chính mình
-   */
   async deleteMyRating(userId: string, storyId: string): Promise<boolean> {
     if (!Types.ObjectId.isValid(storyId)) {
       throw new BadRequestException('ID truyện không hợp lệ');
@@ -274,9 +253,6 @@ export class StoryRatingsService {
     return true;
   }
 
-  /**
-   * Admin / Quản lý thay đổi trạng thái đánh giá (VISIBLE, HIDDEN, DELETED)
-   */
   async adminUpdateStatus(
     ratingId: string,
     status: StoryRatingStatus,
@@ -299,9 +275,6 @@ export class StoryRatingsService {
     return rating;
   }
 
-  /**
-   * [Admin/Manager] Lấy danh sách đánh giá toàn hệ thống
-   */
   async adminGetRatings(query: AdminQueryRatingsDto): Promise<PaginatedResult<any>> {
     const { page = 1, limit = 20, status, rating, search, storyId, sort } = query;
     const filter: Record<string, any> = {};
@@ -364,9 +337,6 @@ export class StoryRatingsService {
     };
   }
 
-  /**
-   * [Admin/Manager] Thống kê số lượng đánh giá theo trạng thái và điểm trung bình
-   */
   async adminGetRatingCounts(): Promise<{
     total: number;
     visible: number;
@@ -396,9 +366,6 @@ export class StoryRatingsService {
     return { total, visible, hidden, deleted, avgRating };
   }
 
-  /**
-   * [Admin/Manager] Xóa vĩnh viễn đánh giá
-   */
   async adminDeleteRating(ratingId: string): Promise<boolean> {
     if (!Types.ObjectId.isValid(ratingId)) {
       throw new BadRequestException('ID đánh giá không hợp lệ');

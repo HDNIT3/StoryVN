@@ -80,7 +80,6 @@ export function RatingTable({
                   key={item._id}
                   className="hover:bg-gray-50/60 transition-colors"
                 >
-                  {/* Người đánh giá */}
                   <td className="py-4 px-5 align-top">
                     <div className="flex items-center gap-2.5">
                       <div className="relative w-8 h-8 rounded-full overflow-hidden bg-gray-200 border border-gray-300 shrink-0">
@@ -108,7 +107,6 @@ export function RatingTable({
                     </div>
                   </td>
 
-                  {/* Tác phẩm */}
                   <td className="py-4 px-5 align-top max-w-[160px]">
                     {story ? (
                       <Link
@@ -124,7 +122,6 @@ export function RatingTable({
                     )}
                   </td>
 
-                  {/* Số sao */}
                   <td className="py-4 px-5 align-top whitespace-nowrap">
                     <div className="flex items-center gap-1">
                       <span className="font-semibold text-amber-600 text-sm">{item.rating}</span>
@@ -132,19 +129,16 @@ export function RatingTable({
                     </div>
                   </td>
 
-                  {/* Nhận xét */}
                   <td className="py-4 px-5 align-top">
                     <p className="line-clamp-2 text-xs leading-relaxed text-gray-800">
                       {item.review ? item.review : <span className="text-gray-400 italic">Không có nhận xét văn bản</span>}
                     </p>
                   </td>
 
-                  {/* Ngày gửi */}
                   <td className="py-4 px-5 align-top whitespace-nowrap text-sm text-gray-500">
                     {new Date(item.createdAt).toLocaleDateString("vi-VN")}
                   </td>
 
-                  {/* Trạng thái */}
                   <td className="py-4 px-5 align-top whitespace-nowrap">
                     <span
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${
@@ -172,7 +166,6 @@ export function RatingTable({
                     </span>
                   </td>
 
-                  {/* Thao tác */}
                   <td className="py-4 px-5 align-top whitespace-nowrap text-right">
                     <div className="flex items-center justify-end gap-1">
                       <button
@@ -187,7 +180,6 @@ export function RatingTable({
                         </svg>
                       </button>
 
-                      {/* Nút Ẩn / Hiện */}
                       {item.status === "VISIBLE" ? (
                         <button
                           type="button"
@@ -215,7 +207,6 @@ export function RatingTable({
                         </button>
                       )}
 
-                      {/* Xóa vĩnh viễn */}
                       <button
                         type="button"
                         disabled={isUpdating}

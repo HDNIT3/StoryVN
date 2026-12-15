@@ -359,7 +359,6 @@ export class AuthService {
     };
   }
 
-  // ==================== LÀM MỚI TOKEN ====================
   async refreshToken(dto: RefreshTokenDto) {
     if (!dto.refreshToken) {
       throw new BadRequestException(ErrorCode.INVALID_REFRESH_TOKEN);
@@ -404,11 +403,9 @@ export class AuthService {
       throw new ForbiddenException(ErrorCode.ACCOUNT_BANNED);
     }
 
-    // Thu hồi refresh token cũ (Token rotation)
     tokenDoc.revokedAt = new Date();
     await tokenDoc.save();
 
-    // Cấp cặp token mới
     const tokens = await this.generateTokens(user);
 
     return {
@@ -421,40 +418,34 @@ export class AuthService {
     };
   }
 
-  // ==================== ĐĂNG XUẤT (1 API DUY NHẤT) ====================
   async logout(
     user: any,
     accessToken: string,
     dto?: LogoutDto,
   ) {
-    // 1. Blacklist accessToken vào Redis
     const decoded: any = this.jwtService.decode(accessToken);
-    let ttl = 900; // 15 phút mặc định
+    let ttl = 900;
     if (decoded && decoded.exp) {
       const remainingSeconds = decoded.exp - Math.floor(Date.now() / 1000);
       ttl = remainingSeconds > 0 ? remainingSeconds : 60;
     }
     await this.redisService.set(`blacklist:token:${accessToken}`, '1', ttl);
 
-    // 2. Kiểm tra logout toàn bộ thiết bị hay chỉ thiết bị hiện tại
     if (dto?.allDevices) {
       // Tăng versionToken để vô hiệu hóa toàn bộ accessToken hiện có của user
       await this.usersService.incrementVersionToken(user._id);
 
-      // Thu hồi toàn bộ refreshToken trong DB của user này
       await this.refreshTokenModel.updateMany(
         { userId: user._id, revokedAt: null },
         { revokedAt: new Date() },
       );
     } else {
-      // Logout thiết bị hiện tại: nếu có gửi refreshToken thì thu hồi nó trong DB
       if (dto?.refreshToken) {
         let jti: string | undefined;
         try {
           const decoded: any = this.jwtService.decode(dto.refreshToken);
           jti = decoded?.jti;
         } catch {
-          // ignore
         }
 
         if (jti) {
@@ -496,7 +487,7 @@ export class AuthService {
         email: dto.email.toLowerCase(),
         userId: user._id.toString(),
       },
-      300, // 5 phút
+      300,
     );
     await this.redisService.del(
       `forgot-password:otp:attempts:${dto.email.toLowerCase()}`,
@@ -564,16 +555,13 @@ export class AuthService {
 
     const passwordHash = await hashPassword(dto.newPassword);
 
-    // Cập nhật mật khẩu và tăng versionToken để vô hiệu hóa tất cả phiên đăng nhập cũ
     await this.usersService.updatePasswordHash(user._id, passwordHash);
 
-    // Thu hồi toàn bộ refresh token trong database
     await this.refreshTokenModel.updateMany(
       { userId: user._id, revokedAt: null },
       { revokedAt: new Date() },
     );
 
-    // Xóa OTP và bộ đếm nhập sai khỏi Redis
     await this.redisService.del([redisKey, attemptsKey]);
 
     return {

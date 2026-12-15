@@ -58,7 +58,6 @@ export const ReaderChapterModal: React.FC<ReaderChapterModalProps> = ({
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header Modal */}
         <div className="flex items-center justify-between pb-3 border-b border-inherit/40">
           <div>
             <h3 className="text-base sm:text-lg font-bold">Mục lục chương</h3>
@@ -76,7 +75,6 @@ export const ReaderChapterModal: React.FC<ReaderChapterModalProps> = ({
           </button>
         </div>
 
-        {/* Danh sách 10 chương của trang hiện tại */}
         <div className="flex-1 overflow-y-auto py-3 space-y-1.5 min-h-0">
           {pagedChapters.map((ch) => {
             const isCurrent = Number(ch.chapterNumber) === Number(currentChapterNumber);
@@ -123,7 +121,6 @@ export const ReaderChapterModal: React.FC<ReaderChapterModalProps> = ({
           })}
         </div>
 
-        {/* Phân trang modal mục lục */}
         {totalChapterPages > 1 && (
           <div className="pt-3 border-t border-inherit/40 flex items-center justify-between text-xs select-none">
             <button

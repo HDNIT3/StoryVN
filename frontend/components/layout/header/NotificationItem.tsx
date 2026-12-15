@@ -147,14 +147,12 @@ export function NotificationItem({
         onNavigate(notification);
       }}
     >
-      {/* Icon */}
       <div
         className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center mt-0.5 ${config.bg} ${config.color}`}
       >
         {config.icon}
       </div>
 
-      {/* Content */}
       <div className="flex-1 min-w-0">
         <p
           className={`text-sm font-semibold leading-snug truncate ${
@@ -175,12 +173,10 @@ export function NotificationItem({
         </p>
       </div>
 
-      {/* Unread dot */}
       {!notification.isRead && (
         <div className="flex-shrink-0 w-2 h-2 rounded-full bg-sky-500 mt-2 shadow-sm shadow-sky-300" />
       )}
 
-      {/* Delete button (shown on hover) */}
       <button
         type="button"
         onClick={(e) => {

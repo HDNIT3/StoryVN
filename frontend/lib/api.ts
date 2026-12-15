@@ -25,10 +25,21 @@ export interface ApiError {
   error?: string;
 }
 
+function isServerError(error: object): boolean {
+  return "statusCode" in error && typeof error.statusCode === "number" && error.statusCode >= 500;
+}
+
 /** ApiClient throws plain response objects as well as native errors. */
 export function getApiErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof TypeError || error instanceof SyntaxError || error instanceof ReferenceError) {
+    return fallback;
+  }
   if (typeof error === "object" && error !== null && "message" in error) {
+    if (isServerError(error)) {
+      return "Máy chủ đang gặp sự cố. Vui lòng thử lại sau.";
+    }
     const message = error.message;
+    if (message === "Failed to fetch") return fallback;
     if (typeof message === "string" && message.trim()) return message;
     if (Array.isArray(message)) {
       const details = message.filter((item): item is string => typeof item === "string" && !!item.trim());
@@ -236,7 +247,6 @@ async function readApiResponse<T>(response: Response): Promise<T> {
     return data as T;
 }
 
-// ─── ApiClient ────────────────────────────────────────────────────
 class ApiClient {
   private baseUrl: string;
 

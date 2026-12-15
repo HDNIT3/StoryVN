@@ -27,7 +27,6 @@ export const RatingItemCard: React.FC<RatingItemCardProps> = ({ rating }) => {
   return (
     <div className="p-4 sm:p-5 rounded-2xl bg-white border border-zinc-200/80 shadow-2xs space-y-3">
       <div className="flex items-start justify-between gap-3">
-        {/* User Info */}
         <div className="flex items-center gap-3">
           <div className="relative w-10 h-10 rounded-full overflow-hidden bg-zinc-100 border border-zinc-200 shrink-0">
             {avatarUrl ? (
@@ -61,7 +60,6 @@ export const RatingItemCard: React.FC<RatingItemCardProps> = ({ rating }) => {
           </div>
         </div>
 
-        {/* Số sao */}
         <div className="flex items-center gap-1 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200/70">
           <span className="text-amber-500 font-black text-xs">
             {rating.rating}
@@ -74,7 +72,6 @@ export const RatingItemCard: React.FC<RatingItemCardProps> = ({ rating }) => {
         </div>
       </div>
 
-      {/* Review content */}
       {rating.review ? (
         <p className="text-sm text-zinc-700 leading-relaxed whitespace-pre-line pl-13">
           {rating.review}

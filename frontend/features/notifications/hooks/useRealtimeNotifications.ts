@@ -35,7 +35,6 @@ export function useRealtimeNotifications() {
     const token = getStoredAccessToken();
     if (!token) return;
 
-    // Thiết lập kết nối EventSource SSE tới Backend (tự kết nối lại khi token được refresh)
     const streamUrl = `${API_BASE_URL}/notifications/stream?token=${encodeURIComponent(token)}`;
     const es = new EventSource(streamUrl);
     eventSourceRef.current = es;

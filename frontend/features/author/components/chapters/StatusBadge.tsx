@@ -14,6 +14,7 @@ export function StatusBadge({
 }: StatusBadgeProps) {
   return (
     <div className="flex flex-col gap-1 items-start">
+      {status === "SCHEDULED" && <span className="rounded border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs text-sky-800">Đã duyệt · Chờ đăng</span>}
       {status === "PUBLISHED" && (
         <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
@@ -59,11 +60,10 @@ export function StatusBadge({
           title={pendingRevision.rejectReason ? `Lý do từ chối bản sửa: ${pendingRevision.rejectReason}` : undefined}
         >
           <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-          {pendingRevision.status === "PENDING_REVIEW"
-            ? "Bản sửa chờ duyệt"
-            : pendingRevision.status === "REJECTED"
-            ? "Bản sửa bị từ chối"
-            : "Có bản sửa nháp"}
+          {{
+            PENDING_REVIEW: "Bản sửa chờ duyệt", REJECTED: "Bản sửa bị từ chối",
+            SCHEDULED: "Bản sửa đã hẹn giờ", DRAFT: "Có bản sửa nháp", APPROVED: "Đã duyệt",
+          }[pendingRevision.status]}
         </span>
       )}
     </div>

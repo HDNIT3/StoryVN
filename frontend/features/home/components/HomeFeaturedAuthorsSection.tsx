@@ -6,10 +6,6 @@ import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { authorService, authorKeys, type AuthorListItem } from "@/features/author";
 
-/* ─────────────────────────────────────────────────────────────
-   Helpers & Icons
-   ───────────────────────────────────────────────────────────── */
-
 function formatCompactNumber(num?: number): string {
   if (!num || num <= 0) return "0";
   if (num >= 1_000_000) {
@@ -65,7 +61,6 @@ function ArrowRightIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
-// Bảng màu badge tick xác minh xoay vòng giống ảnh mẫu
 const VERIFIED_BADGE_COLORS = [
   "bg-amber-500",
   "bg-sky-500",
@@ -113,7 +108,6 @@ export function HomeFeaturedAuthorsSection({
       aria-labelledby="featured-authors-heading"
       className="space-y-6 scroll-mt-28"
     >
-      {/* ─── Header: Tiêu đề 3 tầng chuẩn mực + Xem tất cả ───────────────── */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1.5">
           <p className="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-600">
@@ -139,7 +133,6 @@ export function HomeFeaturedAuthorsSection({
         </Link>
       </div>
 
-      {/* ─── Loading Skeleton ─────────────────────────────────────────── */}
       {isLoading && (
         <div className="flex items-center justify-between gap-4 overflow-x-auto pb-4 pt-2">
           {Array.from({ length: 8 }).map((_, i) => (
@@ -152,7 +145,6 @@ export function HomeFeaturedAuthorsSection({
         </div>
       )}
 
-      {/* ─── Danh sách Avatar tròn + Tên + Lượt đọc (theo ảnh mẫu) ─────── */}
       {!isLoading && authors.length > 0 && (
         <div className="relative">
           <div className="flex items-start justify-between gap-3 overflow-x-auto px-2 pb-3 pt-3 sm:gap-6 scrollbar-none">
@@ -167,7 +159,6 @@ export function HomeFeaturedAuthorsSection({
                   href={`/tac-gia/${encodeURIComponent(author.slug)}`}
                   className="group flex flex-col items-center gap-2 text-center shrink-0 w-24 sm:w-28 focus:outline-hidden transition-transform duration-200 hover:-translate-y-1"
                 >
-                  {/* Avatar hình tròn có badge tích xác minh */}
                   <div className="relative">
                     <div className="relative h-20 w-20 sm:h-24 sm:w-24 overflow-hidden rounded-full border-2 border-white shadow-md shadow-slate-900/10 ring-2 ring-slate-100 group-hover:ring-sky-400 group-hover:shadow-lg group-hover:shadow-sky-500/15 transition-all">
                       {author.avatarUrl ? (
@@ -185,7 +176,6 @@ export function HomeFeaturedAuthorsSection({
                       )}
                     </div>
 
-                    {/* Huy hiệu tích xanh / vàng góc dưới avatar */}
                     <span
                       aria-label="Tác giả được xác minh"
                       className={`absolute bottom-0.5 right-0.5 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full text-white shadow-xs ring-2 ring-white text-[10px] sm:text-xs font-black ${badgeBg}`}
@@ -194,12 +184,10 @@ export function HomeFeaturedAuthorsSection({
                     </span>
                   </div>
 
-                  {/* Tên tác giả */}
                   <span className="line-clamp-1 w-full py-0.5 text-sm font-bold leading-normal text-slate-800 transition-colors group-hover:text-sky-600 sm:text-base">
                     {name}
                   </span>
 
-                  {/* Tổng lượt đọc */}
                   <span className="inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-slate-500 sm:text-sm">
                     <UserIcon className="h-3.5 w-3.5 text-slate-400" />
                     <span>{formatCompactNumber(totalViews)}</span>
@@ -211,7 +199,6 @@ export function HomeFeaturedAuthorsSection({
         </div>
       )}
 
-      {/* Fallback khi không có dữ liệu */}
       {!isLoading && authors.length === 0 && (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 py-10 text-center text-slate-400">
           <PenIcon className="mb-2 h-8 w-8 text-slate-300" />

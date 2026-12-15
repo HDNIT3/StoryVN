@@ -29,7 +29,6 @@ export function TransactionFilterBar({
 
   return (
     <div className="admin-filter-bar bg-white rounded-2xl border border-gray-200 p-4 shadow-admin-card flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-      {/* Search Input */}
       <div className="relative flex-1 max-w-md">
         <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -59,7 +58,6 @@ export function TransactionFilterBar({
         )}
       </div>
 
-      {/* Status Filter Tabs */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
         {STATUS_TABS.map((tab) => {
           const isSelected = status === tab.value;

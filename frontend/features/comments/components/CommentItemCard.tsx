@@ -238,7 +238,6 @@ export function CommentItemCard({
           : "border-zinc-200/80 shadow-2xs"
       }`}
     >
-      {/* Header Info */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <div className="relative w-10 h-10 rounded-full overflow-hidden bg-zinc-100 border border-zinc-200 shrink-0">
@@ -275,14 +274,12 @@ export function CommentItemCard({
                 </span>
               )}
 
-              {/* Chỉ tác giả chính của truyện mới hiện badge Tác giả */}
               {(comment.isStoryAuthor || (storyAuthorId && commenter?._id === storyAuthorId)) && (
                 <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                   Tác giả
                 </span>
               )}
 
-              {/* Quản trị viên / Quản lý (nếu không phải tác giả chính) */}
               {!(comment.isStoryAuthor || (storyAuthorId && commenter?._id === storyAuthorId)) &&
                 commenter?.role &&
                 (commenter.role === "ADMIN" || commenter.role === "MANAGER") && (
@@ -291,7 +288,6 @@ export function CommentItemCard({
                   </span>
                 )}
 
-              {/* Chapter Tag nếu bình luận trong chương */}
               {comment.chapterId && (
                 <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-600 border border-zinc-200/80">
                   {storySlug ? (
@@ -314,7 +310,6 @@ export function CommentItemCard({
           </div>
         </div>
 
-        {/* Trạng thái Ẩn badge */}
         {isHidden && (
           <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
             Đã bị ẩn
@@ -322,11 +317,9 @@ export function CommentItemCard({
         )}
       </div>
 
-      {/* Nội dung bình luận */}
       <div className="mt-3 sm:pl-13">
         {commentTextEditor(view)}
 
-        {/* Action bar */}
         {!isEditing && !isDeleted && (
           <div className="flex items-center gap-4 mt-3 text-xs flex-wrap">
             <button
@@ -360,7 +353,6 @@ export function CommentItemCard({
               </>
             )}
 
-            {/* Quyền ẨN / HIỆN LẠI dành cho Admin, Quản lý, và Tác giả truyện */}
             {canModerate && (
               <button
                 type="button"
@@ -406,7 +398,6 @@ export function CommentItemCard({
           </div>
         )}
 
-        {/* Input trả lời */}
         {showReplyInput && (
           <div className="mt-3 pt-3 border-t border-zinc-100">
             <CommentInputBox
@@ -432,7 +423,6 @@ export function CommentItemCard({
           </div>
         )}
 
-        {/* Danh sách câu trả lời con */}
         {showReplies && (
           <CommentRepliesList
             parentId={comment._id}

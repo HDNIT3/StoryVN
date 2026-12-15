@@ -46,17 +46,14 @@ export const StoryRatingsSection: React.FC<StoryRatingsSectionProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Box tổng hợp điểm & phân bổ sao */}
       <RatingSummaryWidget
         summary={summary}
         selectedStar={selectedStar}
         onSelectStar={handleSelectStar}
       />
 
-      {/* Box người dùng hiện tại đánh giá */}
       <UserRatingBox storyId={storyId} authorId={authorId} />
 
-      {/* Header danh sách & Sắp xếp */}
       <div className="flex items-center justify-between flex-wrap gap-3 pt-2">
         <h3 className="text-base font-bold text-zinc-900">
           Nhận xét từ độc giả {pagination?.totalItems ? `(${pagination.totalItems})` : ""}
@@ -77,7 +74,6 @@ export const StoryRatingsSection: React.FC<StoryRatingsSectionProps> = ({
         </div>
       </div>
 
-      {/* Danh sách đánh giá */}
       {isLoading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
@@ -113,7 +109,6 @@ export const StoryRatingsSection: React.FC<StoryRatingsSectionProps> = ({
         </div>
       )}
 
-      {/* Phân trang */}
       {pagination && pagination.totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 pt-4">
           <button

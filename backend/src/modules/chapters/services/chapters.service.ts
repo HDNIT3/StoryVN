@@ -29,7 +29,8 @@ import {
   StoryDailyView,
   StoryDailyViewDocument,
 } from '../../stories/schemas/story-daily-view.schema.js';
-import { updateStoryChapterStats } from './chapter-release.service.js';
+import { checkRevisionSchedule, prepareSchedule, checkSubmissionDate, futureDate } from '../chapter-schedule.js';
+import { ChapterReleaseService, updateStoryChapterStats } from './chapter-release.service.js';
 import { WalletService } from '../../wallet/services/wallet.service.js';
 import {
   Chapter,
@@ -115,11 +116,9 @@ export class ChaptersService {
     private readonly chapterUnlockModel?: Model<ChapterUnlockDocument>,
     @Optional()
     private readonly walletService?: WalletService,
+    @Optional() private readonly releaseService?: ChapterReleaseService,
   ) {}
 
-  /**
-   * Lấy ngày hiện tại theo giờ Việt Nam, định dạng YYYY-MM-DD
-   */
   private getTodayDateKey(): string {
     return new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Asia/Ho_Chi_Minh',
@@ -129,9 +128,6 @@ export class ChaptersService {
     }).format(new Date());
   }
 
-  /**
-   * Helper kiểm tra quyền sở hữu truyện của tác giả
-   */
   private async verifyStoryOwnership(
     userId: string | Types.ObjectId,
     storyId: string | Types.ObjectId,
@@ -173,12 +169,6 @@ export class ChaptersService {
     );
   }
 
-  /**
-   * Helper cập nhật thống kê hiển thị cho độc giả trong Story:
-   * - stats.chapterCount: số chương PUBLISHED đã được duyệt.
-   * - stats.wordCount: tổng số từ của các chương đang hiển thị cho độc giả.
-   * Đồng thời điền wordCount cho các chương cũ chưa từng được tính.
-   */
   private async updateStoryStats(
     storyId: Types.ObjectId,
   ): Promise<{ chapterCount: number; wordCount: number }> {
@@ -242,9 +232,6 @@ export class ChaptersService {
     return merged;
   }
 
-  /**
-   * Chuyển revision nhúng thành object phẳng cho API (tương thích payload cũ).
-   */
   private mapChapterRevision(revision: any, chapter: any): any {
     if (!revision) return null;
     const snapshot = revision.snapshot || {};
@@ -279,9 +266,6 @@ export class ChaptersService {
     };
   }
 
-  /**
-   * UC-14 & UC-15: Tạo chương mới
-   */
   async createChapter(
     userId: string | Types.ObjectId,
     dto: CreateChapterDto,
@@ -295,10 +279,8 @@ export class ChaptersService {
 
     this.assertWritingContent(dto.title, dto.content);
 
-    // Nội dung đã được kiểm tra chung cho mọi thao tác lưu/gửi.
     const wordCount = this.countChapterWords(dto.content);
 
-    // Xác định số thứ tự chương (chapterNumber) — bắt buộc liên tục, không nhảy cóc
     const highest = await this.chapterModel
       .findOne({ storyId: story._id })
       .sort({ chapterNumber: -1 })
@@ -317,11 +299,9 @@ export class ChaptersService {
       }
     }
 
-    // Cấu hình xu (UC-15)
     const { isFree, coinPrice, requirePreviousChapter } =
       initialChapterPricing(dto);
 
-    // Xác định trạng thái (UC-14)
     const action = dto.action || ChapterAction.DRAFT;
     const status =
       action === ChapterAction.SUBMIT
@@ -341,13 +321,13 @@ export class ChaptersService {
       isFree,
       coinPrice,
       requirePreviousChapter,
+      ...(dto.publishAt === undefined ? {} : { publishAt: futureDate(dto.publishAt) }),
       viewCount: 0,
 
     });
 
     const saved = await chapter.save();
 
-    // Cập nhật stats.chapterCount + stats.wordCount trên truyện
     await this.updateStoryStats(story._id);
 
     if (status === ChapterStatus.PENDING_REVIEW) {
@@ -357,16 +337,12 @@ export class ChaptersService {
     return saved;
   }
 
-  /**
-   * UC-16: Lấy danh sách chương của một truyện
-   */
   private async applyChapterListFilter(
     filter: Record<string, any>,
     storyId: Types.ObjectId,
     status: ChapterStatus | undefined,
     canManage: boolean,
   ): Promise<void> {
-    // Nếu không phải tác giả truyện và không phải Quản lý, chỉ cho xem chương PUBLISHED và đã đến giờ phát hành liên tục
     if (!canManage) {
       const firstUnreleased = await this.chapterModel
         .findOne({
@@ -386,10 +362,10 @@ export class ChaptersService {
     } else if (status) {
       // Với tác giả/quản lý: gộp cả bản sửa đang chờ duyệt / bị từ chối của
       // chương đã xuất bản để khớp với số liệu thống kê.
-      if (status === ChapterStatus.PENDING_REVIEW) {
+      if (status === ChapterStatus.PENDING_REVIEW || status === ChapterStatus.SCHEDULED) {
         filter.$or = [
-          { status: ChapterStatus.PENDING_REVIEW },
-          { 'revisions.status': RevisionStatus.PENDING_REVIEW },
+          { status },
+          { 'revisions.status': status },
         ];
       } else if (status === ChapterStatus.REJECTED) {
         filter.$or = [
@@ -436,15 +412,13 @@ export class ChaptersService {
     const sortOrder = query.order === 'desc' ? -1 : 1;
     const sortObj: Record<string, any> = { [sortBy]: sortOrder };
 
-    // Tổng số chương khớp filter
     const total = await this.chapterModel.countDocuments(filter);
 
     const canManage = isOwner || isAdminOrManager;
 
     let queryBuilder = this.chapterModel
       .find(filter)
-      // Trừ nội dung khi lấy danh sách để tối ưu băng thông
-      .select(canManage ? '-content +revisions' : '-content')
+      .select(canManage ? '-content +revisions' : '-content -publishAt')
       .sort(sortObj);
 
     if (query.page && query.limit) {
@@ -455,7 +429,6 @@ export class ChaptersService {
     const rawItems = await queryBuilder.lean().exec();
     let items: any[] = rawItems;
 
-    // Thống kê nhanh cho tác giả nếu là chủ truyện
     let stats = null;
     if (canManage) {
       items = rawItems.map((item: any) => {
@@ -511,7 +484,6 @@ export class ChaptersService {
       };
     }
 
-    // Kiểm tra trạng thái mở khóa cho các chương trả phí
     let unlockedChapterIdSet = new Set<string>();
     if (this.chapterUnlockModel && userId && Types.ObjectId.isValid(userId)) {
       const chapterIds = items.map((c: any) => c._id);
@@ -551,16 +523,12 @@ export class ChaptersService {
     };
   }
 
-  /**
-   * UC-16: Lấy chi tiết một chương truyện
-   */
   private async assertChapterReleased(
     chapter: ChapterDocument,
     storyId: Types.ObjectId,
     canManage: boolean,
     chapterNumber: number,
   ): Promise<void> {
-    // Nếu chương không phải PUBLISHED, cần quyền sở hữu hoặc Manager/Admin
     if (chapter.status !== ChapterStatus.PUBLISHED) {
       if (!canManage) {
         throw new ForbiddenException(ErrorCode.CHAPTER_FORBIDDEN);
@@ -620,9 +588,9 @@ export class ChaptersService {
     );
 
     const chapterObj: any = chapter.toObject();
+    if (!isOwner && !isAdminOrManager) delete chapterObj.publishAt;
     chapterObj.wordCount = this.countChapterWords(chapterObj.content);
 
-    // Kiểm tra trạng thái mở khóa đối với chương trả phí
     if (
       !chapter.isFree &&
       chapter.coinPrice > 0 &&
@@ -638,7 +606,6 @@ export class ChaptersService {
       chapterObj.isUnlocked = true;
     }
 
-    // Nếu là tác giả hoặc quản trị viên, đính kèm bản chỉnh sửa đang mở (nếu có)
     if (isOwner || isAdminOrManager) {
       const withRevisions: any = await this.chapterModel
         .findById(chapter._id)
@@ -654,9 +621,6 @@ export class ChaptersService {
     return chapterObj;
   }
 
-  /**
-   * UC-15 & UC-16: Chỉnh sửa chương truyện
-   */
   async updateChapter(
     userId: string | Types.ObjectId,
     chapterId: string,
@@ -681,7 +645,16 @@ export class ChaptersService {
       userRole,
     );
 
-    // Chương chưa từng có bản chính thức: chỉnh sửa trực tiếp như bản nháp
+    prepareSchedule(chapter, dto);
+    if (dto.scheduleAction) {
+      this.updateDraftPricing(chapter, dto);
+      await this.saveChapterEdit(chapter);
+      if (dto.scheduleAction === 'PUBLISH_NOW') {
+        await this.releaseService?.releaseAndNotifyStoryChapters(chapter.storyId);
+      }
+      return this.buildChapterResponse(chapter._id);
+    }
+
     if (!this.chapterHasOfficialVersion(chapter)) {
       return this.updateDraftChapter(chapter, dto, story, userId);
     }
@@ -689,14 +662,10 @@ export class ChaptersService {
     return this.updateOfficialChapter(chapter, dto, story, userId);
   }
 
-  /**
-   * Chỉnh sửa trực tiếp chương chưa từng xuất bản (DRAFT/REJECTED/PENDING lần đầu).
-   */
   private updateDraftPricing(
     chapter: ChapterDocument,
     dto: UpdateChapterDto,
   ): void {
-    // Cấu hình xu (UC-15)
     if (dto.isFree !== undefined) {
       chapter.isFree = dto.isFree;
     }
@@ -724,7 +693,6 @@ export class ChaptersService {
     chapter: ChapterDocument,
     dto: UpdateChapterDto,
   ): void {
-    // Không cho phép đổi số thứ tự chương trực tiếp trong form chỉnh sửa
     if (
       dto.chapterNumber !== undefined &&
       dto.chapterNumber !== chapter.chapterNumber
@@ -771,7 +739,6 @@ export class ChaptersService {
     }
     this.updateDraftContent(chapter, dto);
 
-    // Luồng cập nhật trạng thái (UC-14, UC-16)
     if (dto.action === ChapterAction.SUBMIT) {
       chapter.status = ChapterStatus.PENDING_REVIEW;
       chapter.rejectReason = null;
@@ -793,15 +760,10 @@ export class ChaptersService {
     return updated;
   }
 
-  /**
-   * Chỉnh sửa chương đã có bản chính thức: giữ nguyên bản chính cho độc giả,
-   * mọi thay đổi nội dung được lưu vào bản chỉnh sửa (revision) chờ duyệt.
-   */
   private assertOfficialChapterIdentity(
     chapter: ChapterDocument,
     dto: UpdateChapterDto,
   ): void {
-    // Không cho đổi số thứ tự / lịch phát hành sau khi đã xuất bản
     if (
       dto.chapterNumber !== undefined &&
       dto.chapterNumber !== chapter.chapterNumber
@@ -921,7 +883,6 @@ export class ChaptersService {
     const revisions = (chapter.revisions || []) as any[];
     const activeRevision = getActiveRevision(revisions);
 
-    // Hủy bản đang chỉnh sửa
     if (dto.action === ChapterAction.DISCARD_UPDATE) {
       if (activeRevision) {
         const index = revisions.findIndex(
@@ -950,8 +911,8 @@ export class ChaptersService {
 
     const contentChanged =
       merged.title !== base.title || merged.content !== base.content;
+    checkRevisionSchedule(chapter, contentChanged);
 
-    // Keep the active revision in sync with the settings shown to readers.
     chapter.isFree = merged.isFree;
     chapter.coinPrice = merged.coinPrice;
     chapter.requirePreviousChapter = merged.requirePreviousChapter;
@@ -962,7 +923,6 @@ export class ChaptersService {
         merged.requirePreviousChapter;
     }
     const now = new Date();
-    // Rút bản đang chờ duyệt (có thể kèm chỉnh sửa)
     if (dto.action === ChapterAction.WITHDRAW) {
       if (activeRevision?.status !== RevisionStatus.PENDING_REVIEW) throw new ConflictException("Bản sửa không còn chờ duyệt. Vui lòng tải lại.");
       this.withdrawChapterRevision(
@@ -1018,9 +978,6 @@ export class ChaptersService {
     }
   }
 
-  /**
-   * Gửi duyệt hàng loạt các chương truyện (Tác giả)
-   */
   private async assertBulkChapterContinuity(
     sId: string,
     chapters: ChapterDocument[],
@@ -1037,12 +994,11 @@ export class ChaptersService {
 
     if (submittingChapters.length === 0) return;
 
-    // Lấy tất cả chương đã PUBLISHED hoặc PENDING_REVIEW của truyện này
     const existingApprovedNumbers = await this.chapterModel
       .find({
         storyId: storyObjectId,
         status: {
-          $in: [ChapterStatus.PUBLISHED, ChapterStatus.PENDING_REVIEW],
+          $in: [ChapterStatus.PUBLISHED, ChapterStatus.SCHEDULED, ChapterStatus.PENDING_REVIEW],
         },
       })
       .select('chapterNumber')
@@ -1051,7 +1007,6 @@ export class ChaptersService {
       existingApprovedNumbers.map((c) => c.chapterNumber),
     );
 
-    // Thêm các chương đang gửi vào tập hợp để kiểm tra liên tục
     const submittingSet = new Set(
       submittingChapters.map((c) => c.chapterNumber),
     );
@@ -1107,7 +1062,6 @@ export class ChaptersService {
   private stageBulkChapter(chapter: ChapterDocument, now: Date): boolean {
     let changed = false;
 
-    // 1. Chương chưa xuất bản: gửi duyệt trực tiếp
     if (
       chapter.status === ChapterStatus.DRAFT ||
       chapter.status === ChapterStatus.REJECTED
@@ -1116,7 +1070,6 @@ export class ChaptersService {
       chapter.rejectReason = null;
       changed = true;
     } else {
-      // 2. Chương đã xuất bản: gửi duyệt bản chỉnh sửa đang nháp/bị từ chối
       const activeRevision = getActiveRevision(chapter.revisions);
       if (
         activeRevision &&
@@ -1135,6 +1088,7 @@ export class ChaptersService {
 
   private assertBulkSubmissionContent(chapters: ChapterDocument[]) {
     for (const chapter of chapters) {
+      checkSubmissionDate(chapter);
       const revision = getActiveRevision(chapter.revisions);
       const snapshot = this.chapterHasOfficialVersion(chapter) ? revision?.snapshot : chapter;
       if (!snapshot || (this.chapterHasOfficialVersion(chapter) && ![RevisionStatus.DRAFT, RevisionStatus.REJECTED].includes(revision!.status))) {
@@ -1173,7 +1127,6 @@ export class ChaptersService {
       throw new NotFoundException('Không tìm thấy chương truyện nào hợp lệ');
     }
 
-    // Xác thực quyền sở hữu cho từng câu chuyện
     const storyIds = [...new Set(chapters.map((c) => c.storyId.toString()))];
     const storyMap = new Map<string, StoryDocument>();
     for (const sId of storyIds) {
@@ -1184,8 +1137,6 @@ export class ChaptersService {
       throw new BadRequestException("Danh sách chương không hợp lệ hoặc có chương không tồn tại");
     }
     this.assertBulkSubmissionContent(chapters);
-    // Kiểm tra thứ tự liên tục: đối với mỗi truyện, các chương gửi duyệt phải liên tục
-    // và các chương trước đó phải đã PUBLISHED/PENDING_REVIEW hoặc nằm trong mẻ gửi
     for (const sId of storyIds) {
       await this.assertBulkChapterContinuity(sId, chapters);
     }
@@ -1224,9 +1175,6 @@ export class ChaptersService {
     };
   }
 
-  /**
-   * UC-16: Xóa chương truyện theo điều kiện nghiệp vụ
-   */
   async deleteChapter(
     userId: string | Types.ObjectId,
     chapterId: string,
@@ -1243,26 +1191,27 @@ export class ChaptersService {
 
     await this.verifyStoryOwnership(userId, chapter.storyId, userRole);
 
-    // 1. Ràng buộc: Chương đã PUBLISHED tuyệt đối không được xóa
+    if (chapter.status === ChapterStatus.SCHEDULED) {
+      throw new BadRequestException('Hãy hủy lịch trước khi xóa chương.');
+    }
     if (chapter.status === ChapterStatus.PUBLISHED) {
       throw new BadRequestException(
         'Không thể xóa chương đã xuất bản. Bạn chỉ có thể gỡ duyệt hoặc tạm ẩn chương.',
       );
     }
 
-    // 2. Ràng buộc: Nếu có chương phía sau đã xuất bản thì không được xóa chương trước
     const publishedLaterChapter = await this.chapterModel
       .findOne({
         storyId: chapter.storyId,
         chapterNumber: { $gt: chapter.chapterNumber },
-        status: ChapterStatus.PUBLISHED,
+        status: { $in: [ChapterStatus.PUBLISHED, ChapterStatus.SCHEDULED] },
       })
       .sort({ chapterNumber: 1 })
       .lean();
 
     if (publishedLaterChapter) {
       throw new BadRequestException(
-        `Không thể xóa Chương ${chapter.chapterNumber} vì Chương ${publishedLaterChapter.chapterNumber} phía sau đã được xuất bản. Vui lòng gỡ duyệt các chương sau trước.`,
+        `Không thể xóa Chương ${chapter.chapterNumber} vì Chương ${publishedLaterChapter.chapterNumber} phía sau đã đăng hoặc đang chờ đăng. Hãy gỡ duyệt hoặc hủy lịch chương đó trước.`,
       );
     }
 
@@ -1278,10 +1227,11 @@ export class ChaptersService {
       );
     }
 
-    // 3. Xóa chương (lịch sử chỉnh sửa nhúng đi kèm)
-    await this.chapterModel.deleteOne({ _id: chapter._id });
+    const result = await this.chapterModel.deleteOne({
+      _id: chapter._id, status: chapter.status, updatedAt: chapter.updatedAt,
+    });
+    if (!result.deletedCount) throw new ConflictException('Chương đã thay đổi. Vui lòng tải lại trước khi xóa.');
 
-    // 4. Tự động dồn thứ tự các chương phía sau lên 1 bậc (dồn lên)
     const laterChapters = await this.chapterModel
       .find({
         storyId,
@@ -1296,7 +1246,6 @@ export class ChaptersService {
       );
     }
 
-    // 5. Cập nhật lại stats.chapterCount + stats.wordCount trên Story
     await this.updateStoryStats(storyId);
 
     const message =
@@ -1310,15 +1259,11 @@ export class ChaptersService {
     };
   }
 
-  /**
-   * UC-16: Sắp xếp lại thứ tự chương
-   */
   private lockedChapterBoundary(existingChapters: ChapterDocument[]): number {
-    // Xác định ranh giới khóa: vị trí chương cuối cùng đã từng xuất bản
     let maxLockedChapterNumber = 0;
     for (const ch of existingChapters) {
       if (
-        this.chapterHasOfficialVersion(ch) &&
+        (ch.status === ChapterStatus.SCHEDULED || this.chapterHasOfficialVersion(ch)) &&
         ch.chapterNumber > maxLockedChapterNumber
       ) {
         maxLockedChapterNumber = ch.chapterNumber;
@@ -1362,7 +1307,6 @@ export class ChaptersService {
       seenIds.add(item.chapterId);
       seenNumbers.add(item.chapterNumber);
 
-      // Các chương nằm trong vùng đã xuất bản (<= maxLockedChapterNumber) phải giữ nguyên vị trí
       const isLocked =
         this.chapterHasOfficialVersion(ch) ||
         ch.chapterNumber <= maxLockedChapterNumber;
@@ -1414,7 +1358,6 @@ export class ChaptersService {
       maxLockedChapterNumber,
     );
 
-    // Chỉ cập nhật các chương thực sự thay đổi số thứ tự
     const changedOrders = dto.orders.filter((item) => {
       const ch = chapterMap.get(item.chapterId)!;
       return ch.chapterNumber !== item.chapterNumber;
@@ -1437,7 +1380,6 @@ export class ChaptersService {
 
     await this.chapterModel.bulkWrite(bulkTempOps);
 
-    // Gán lại số thứ tự mới chính thức
     const bulkFinalOps = changedOrders.map((item) => ({
       updateOne: {
         filter: { _id: new Types.ObjectId(item.chapterId), storyId: story._id },
@@ -1447,7 +1389,6 @@ export class ChaptersService {
 
     await this.chapterModel.bulkWrite(bulkFinalOps);
 
-    // Cập nhật lại thống kê hiển thị (số chương + số từ) sau khi đổi thứ tự
     await this.updateStoryStats(story._id);
 
     return {
@@ -1456,9 +1397,6 @@ export class ChaptersService {
     };
   }
 
-  /**
-   * UC-16: Thống kê chi tiết các chương trong truyện
-   */
   async getStoryChaptersStats(
     userId: string | Types.ObjectId,
     storyId: string,
@@ -1513,10 +1451,6 @@ export class ChaptersService {
     };
   }
 
-  /**
-   * Lấy danh sách chương theo slug truyện (công khai, mọi role).
-   * Trả về TẤT CẢ chương kể cả chưa được duyệt.
-   */
   async getChaptersBySlug(
     slug: string,
     options?: { page?: number; limit?: number; order?: 'asc' | 'desc' },
@@ -1529,7 +1463,6 @@ export class ChaptersService {
     }
     this.assertStoryReadable(story, userId, userRole);
 
-    // Chỉ hiển thị chương PUBLISHED đã được duyệt cho độc giả
     // BẢO VỆ TÍNH LIÊN TỤC: Tìm chương đầu tiên chưa phát hành tới độc giả (để không bị miss chương)
     const firstUnreleased = await this.chapterModel
       .findOne({
@@ -1613,10 +1546,6 @@ export class ChaptersService {
     };
   }
 
-  /**
-   * Lấy chi tiết một chương truyện để đọc (Công khai)
-   * Kèm tăng view, tính số từ, lấy thông tin chương trước / chương sau
-   */
   private async chapterNavigationFilter(
     storyId: Types.ObjectId,
     canManage: boolean,
@@ -1627,7 +1556,6 @@ export class ChaptersService {
 
     };
 
-    // Tìm chương đầu tiên chưa phát hành tới độc giả để chặn nav nhảy cóc
     if (!canManage) {
       const firstUnreleasedForNav = await this.chapterModel
         .findOne({
@@ -1646,7 +1574,7 @@ export class ChaptersService {
       }
     }
 
-    return canManage ? { storyId } : readerNavFilter;
+    return canManage ? { storyId, status: { $ne: ChapterStatus.SCHEDULED } } : readerNavFilter;
   }
 
   async getChapterByStorySlugAndNumber(
@@ -1682,6 +1610,7 @@ export class ChaptersService {
     const isAdminOrManager =
       userRole === UserRole.ADMIN || userRole === UserRole.MANAGER;
 
+    if (chapter.status === ChapterStatus.SCHEDULED) throw new ForbiddenException(ErrorCode.CHAPTER_FORBIDDEN);
     await this.assertChapterReleased(
       chapter,
       story._id,
@@ -1689,7 +1618,6 @@ export class ChaptersService {
       chapterNumber,
     );
 
-    // Kiểm tra quyền đọc nội dung chương trả phí (UC-15)
     let isUnlocked = true;
     if (
       !chapter.isFree &&
@@ -1813,9 +1741,6 @@ export class ChaptersService {
     };
   }
 
-  /**
-   * Kiểm tra một người dùng đã mở khóa chương trả phí này hay chưa
-   */
   private async isChapterUnlockedByUser(
     chapterId: Types.ObjectId | string,
     userId?: Types.ObjectId | string,
@@ -1836,16 +1761,11 @@ export class ChaptersService {
     return Boolean(found);
   }
 
-  /**
-   * Task 1: Xử lý mua / mở khóa chương bằng Xu.
-   * Đảm bảo mỗi chương chỉ bị tính phí 1 lần cho mỗi người dùng và an toàn trước giao dịch đồng thời.
-   */
   private async assertPreviousChapterUnlocked(
     chapter: ChapterDocument,
     storyId: Types.ObjectId,
     userObjectId: Types.ObjectId,
   ): Promise<void> {
-    // Kiểm tra ràng buộc phải mua chương trả phí liền trước (UC-15: requirePreviousChapter)
     if (chapter.requirePreviousChapter && chapter.chapterNumber > 1) {
       const prevChapter = await this.chapterModel
         .findOne({
@@ -1918,7 +1838,6 @@ export class ChaptersService {
       throw new NotFoundException(ErrorCode.CHAPTER_NOT_FOUND);
     }
 
-    // Kiểm tra chương trước chưa phát hành tới độc giả
     const unreleasedPrev = await this.chapterModel
       .findOne({
         storyId: story._id,
@@ -1962,7 +1881,6 @@ export class ChaptersService {
         throw new ConflictException(ErrorCode.CHAPTER_ALREADY_UNLOCKED);
       }
 
-      // Kiểm tra số dư ví trước khi ghi khóa
       const currentWallet = await this.walletService.getMyWallet(
         userObjectId.toString(),
       );
@@ -2004,7 +1922,6 @@ export class ChaptersService {
       );
       const { createdUnlock, updatedWallet } = purchase;
 
-      // Bước 3: Tăng lượt đọc khi mở khóa thành công
       await this.chapterModel
         .updateOne(
           { _id: chapter._id },
@@ -2059,9 +1976,6 @@ export class ChaptersService {
     }
   }
 
-  /**
-   * Lấy danh sách ID các chương mà người dùng đã mua / mở khóa
-   */
   async getPurchasedChapterIds(
     userId: string | Types.ObjectId,
     storyId?: string,
@@ -2102,9 +2016,6 @@ export class ChaptersService {
     };
   }
 
-  /**
-   * Kiểm tra trạng thái mở khóa của một chương truyện
-   */
   async checkChapterUnlockStatus(
     chapterId: string,
     userId?: string | Types.ObjectId,
@@ -2130,6 +2041,8 @@ export class ChaptersService {
     if (!story) throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
     this.assertStoryReadable(story, userId, userRole);
 
+    const canManage = String(story.authorId) === String(userId) || userRole === UserRole.ADMIN || userRole === UserRole.MANAGER;
+    await this.assertChapterReleased(chapter as ChapterDocument, story._id, canManage, chapter.chapterNumber);
     if (chapter.isFree || chapter.coinPrice === 0) {
       return {
         chapterId: chapter._id.toString(),
@@ -2198,9 +2111,6 @@ export class ChaptersService {
     };
   }
 
-  /**
-   * Lấy lịch sử mua / mở khóa chương truyện của người dùng (kèm phân trang, tìm kiếm)
-   */
   async getChapterPurchaseHistory(
     userId: string | Types.ObjectId,
     options?: {
@@ -2330,7 +2240,6 @@ export class ChaptersService {
         };
       });
 
-    // Thống kê tổng số chương đã mua và tổng xu đã tiêu của user
     const stats = await this.chapterUnlockModel.aggregate([
       { $match: { userId: userObjectId } },
       {
@@ -2402,9 +2311,6 @@ export class ChaptersService {
     };
   }
 
-  /**
-   * Xem toàn bộ lịch sử các bản sửa đổi của chương (UC-15 & UC-16)
-   */
   async getChapterUpdatesHistory(
     chapterId: string,
     userId: string | Types.ObjectId,
@@ -2445,10 +2351,6 @@ export class ChaptersService {
       );
   }
 
-  /**
-   * Xem danh sách tất cả lịch sử sửa đổi của các chương (UC-15 & UC-16)
-   * Tác giả xem tất cả các bản chỉnh sửa thuộc truyện của mình, có thể lọc theo storyId, chapterId, status, search
-   */
   private chapterRevisionHistory(
     chapter: any,
     status: string | undefined,
@@ -2620,9 +2522,6 @@ export class ChaptersService {
     };
   }
 
-  /**
-   * Khôi phục một bản chỉnh sửa cũ thành bản nháp mới (phải qua duyệt lại).
-   */
   async restoreChapterRevision(
     userId: string | Types.ObjectId,
     chapterId: string,
@@ -2646,6 +2545,7 @@ export class ChaptersService {
     await this.verifyStoryOwnership(userId, chapter.storyId, userRole);
 
     const revisions = (chapter.revisions || []) as any[];
+    if (chapter.status === ChapterStatus.SCHEDULED) throw new ConflictException('Vui lòng hủy lịch trước khi khôi phục.');
     const target = revisions.find(
       (revision) => revision._id?.toString() === revisionId,
     );

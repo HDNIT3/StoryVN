@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import {
   useQuery,
   useMutation,
@@ -50,7 +51,7 @@ export function useCreateTag() {
       queryClient.invalidateQueries({ queryKey: tagKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Không thể tạo thẻ tag";
+      const msg = getApiErrorMessage(err, "Không thể tạo thẻ tag");
       toast.error(msg);
     },
   });
@@ -75,7 +76,7 @@ export function useUpdateTag() {
       queryClient.invalidateQueries({ queryKey: tagKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Không thể cập nhật thẻ tag";
+      const msg = getApiErrorMessage(err, "Không thể cập nhật thẻ tag");
       toast.error(msg);
     },
   });
@@ -94,7 +95,7 @@ export function useDeleteTag() {
       queryClient.invalidateQueries({ queryKey: tagKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Không thể xóa thẻ tag";
+      const msg = getApiErrorMessage(err, "Không thể xóa thẻ tag");
       toast.error(msg);
     },
   });
@@ -116,7 +117,7 @@ export function useSeedTags() {
       queryClient.invalidateQueries({ queryKey: tagKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Khởi tạo dữ liệu tag thất bại";
+      const msg = getApiErrorMessage(err, "Khởi tạo dữ liệu tag thất bại");
       toast.error(msg);
     },
   });

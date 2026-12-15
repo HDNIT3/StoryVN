@@ -64,7 +64,6 @@ export function ReadStatsChart({ readsChartData, stats, allTime = false }: ReadS
     const rawMax = data.reduce((max, d) => Math.max(max, d.value), 0);
     const maxVal = rawMax > 0 ? rawMax : 5;
 
-    // Y grid
     ctx.fillStyle = "#94a3b8";
     ctx.font = "11px Inter,system-ui,sans-serif";
     ctx.textAlign = "right";
@@ -85,7 +84,6 @@ export function ReadStatsChart({ readsChartData, stats, allTime = false }: ReadS
       y: pT + cH - (d.value / maxVal) * cH,
     }));
 
-    // Fill
     const grad = ctx.createLinearGradient(0, pT, 0, pT + cH);
     grad.addColorStop(0, "rgba(59,130,246,0.16)");
     grad.addColorStop(1, "rgba(59,130,246,0.02)");
@@ -97,7 +95,6 @@ export function ReadStatsChart({ readsChartData, stats, allTime = false }: ReadS
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Line
     ctx.beginPath();
     ctx.strokeStyle = "#3b82f6";
     ctx.lineWidth = 2.5;
@@ -112,7 +109,6 @@ export function ReadStatsChart({ readsChartData, stats, allTime = false }: ReadS
     });
     ctx.stroke();
 
-    // Dots
     if (data.length <= 31) {
       pts.forEach((p) => {
         ctx.beginPath();
@@ -125,7 +121,6 @@ export function ReadStatsChart({ readsChartData, stats, allTime = false }: ReadS
       });
     }
 
-    // X labels
     ctx.fillStyle = "#94a3b8";
     ctx.font = "10px Inter,system-ui,sans-serif";
     ctx.textAlign = "center";
@@ -187,7 +182,6 @@ export function ReadStatsChart({ readsChartData, stats, allTime = false }: ReadS
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 min-w-0">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h3 className="text-[15px] font-bold text-zinc-900 truncate">
@@ -200,7 +194,6 @@ export function ReadStatsChart({ readsChartData, stats, allTime = false }: ReadS
         <span className="text-xs text-zinc-500">Theo khoảng thời gian đã chọn</span>
       </div>
 
-      {/* Period View Breakdown Pills */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
         <div className="rounded-lg bg-sky-50/70 border border-sky-100 px-3 py-2">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-sky-600 block">
@@ -274,12 +267,10 @@ export function ReadStatsChart({ readsChartData, stats, allTime = false }: ReadS
         </div>
       </div>
 
-      {/* Canvas */}
       <div className="w-full h-[200px] mb-4">
         <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 
-      {/* Summary */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 pt-3.5 border-t border-zinc-100">
         {summaryItems.map((s, i) => (
           <div key={i} className="flex items-center gap-2 min-w-0">

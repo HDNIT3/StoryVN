@@ -41,7 +41,6 @@ export function ChapterPurchaseHistoryCard({ item }: ChapterPurchaseHistoryCardP
   return (
     <div className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl border border-zinc-200/90 bg-white hover:border-zinc-300 hover:shadow-xs transition-all">
       <div className="flex items-start gap-4 min-w-0 flex-1">
-        {/* Ảnh bìa truyện */}
         <Link
           href={story?.slug ? `/truyen/${story.slug}` : "#"}
           className="relative w-14 h-20 sm:w-16 sm:h-22 rounded-xl overflow-hidden bg-zinc-100 shrink-0 border border-zinc-200/60 shadow-2xs group-hover:opacity-95 transition-opacity"
@@ -69,7 +68,6 @@ export function ChapterPurchaseHistoryCard({ item }: ChapterPurchaseHistoryCardP
           )}
         </Link>
 
-        {/* Thông tin truyện & chương */}
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <Link
@@ -108,7 +106,6 @@ export function ChapterPurchaseHistoryCard({ item }: ChapterPurchaseHistoryCardP
         </div>
       </div>
 
-      {/* Giá Xu & Nút Đọc chương */}
       <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-zinc-100">
         <div className="text-left sm:text-right">
           <p className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">

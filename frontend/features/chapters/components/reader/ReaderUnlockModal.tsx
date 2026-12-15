@@ -81,10 +81,8 @@ export const ReaderUnlockModal: React.FC<ReaderUnlockModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/65 backdrop-blur-xs">
       <div className="w-full max-w-md rounded-2xl bg-white border border-zinc-200 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
         {readerUnlockHeader({ unlockResult, isPending, onClose })}
 
-        {/* Body */}
         {unlockResult ? (
           <div className="p-6 space-y-5">
             <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-center space-y-1.5">
@@ -133,7 +131,6 @@ export const ReaderUnlockModal: React.FC<ReaderUnlockModalProps> = ({
           </div>
         ) : (
           <div className="p-6 space-y-5">
-            {/* Thông tin chương */}
             <div className="rounded-xl bg-zinc-50 border border-zinc-200 p-4 space-y-1">
               {storyTitle && (
                 <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 truncate">
@@ -145,7 +142,6 @@ export const ReaderUnlockModal: React.FC<ReaderUnlockModalProps> = ({
               </p>
             </div>
 
-            {/* Chi tiết thanh toán Xu */}
             <div className="rounded-xl border border-zinc-200 p-4 space-y-3 text-xs sm:text-sm">
               <div className="flex items-center justify-between">
                 <span className="text-zinc-600">Giá mở khóa chương:</span>
@@ -212,7 +208,6 @@ export const ReaderUnlockModal: React.FC<ReaderUnlockModalProps> = ({
               Mỗi chương trả phí chỉ tính Xu một lần duy nhất. Sau khi mở khóa, bạn có thể đọc lại bất kỳ lúc nào.
             </p>
 
-            {/* Nút hành động */}
             <div className="flex items-center justify-end gap-2.5 pt-1">
               <button
                 type="button"

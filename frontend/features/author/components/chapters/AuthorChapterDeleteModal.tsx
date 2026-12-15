@@ -22,7 +22,7 @@ export function AuthorChapterDeleteModal({
     (c) => c.chapterNumber > chapterToDelete.chapterNumber
   );
   const hasPublishedLaterChapter = subsequentChapters.some(
-    (c) => c.status === "PUBLISHED"
+    (c) => c.status === "PUBLISHED" || c.status === "SCHEDULED"
   );
 
   return (
@@ -42,14 +42,12 @@ export function AuthorChapterDeleteModal({
           ? Thao tác này không thể hoàn tác.
         </p>
 
-        {/* Warning if subsequent chapter is published */}
         {hasPublishedLaterChapter ? (
           <div className="mb-4 p-2.5 bg-rose-50 border border-rose-200 rounded-md text-left text-xs text-rose-800">
             <span className="font-semibold block mb-0.5">Không thể xóa:</span>
-            Đã có chương phía sau được xuất bản. Vui lòng gỡ duyệt các chương sau trước khi xóa chương này.
+            Có chương phía sau đã đăng hoặc đã duyệt chờ đăng. Hãy gỡ duyệt hoặc hủy lịch các chương đó trước.
           </div>
         ) : subsequentChapters.length > 0 ? (
-          /* Notice about auto shift-up (dồn lên) */
           <div className="mb-4 p-2.5 bg-amber-50 border border-amber-200 rounded-md text-left text-xs text-amber-900">
             <span className="font-semibold block mb-0.5">Tự động dồn thứ tự:</span>
             Đang có <strong>{subsequentChapters.length}</strong> chương phía sau. Sau khi xóa, hệ thống sẽ tự động dồn số thứ tự các chương sau lên 1 bậc để đảm bảo mạch truyện liên tục.

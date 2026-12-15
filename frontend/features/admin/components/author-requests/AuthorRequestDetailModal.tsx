@@ -42,7 +42,6 @@ export function AuthorRequestDetailModal({
   return (
     <div className="admin-dialog-overlay fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-gray-950/50 animate-in fade-in duration-200">
       <div className="admin-dialog bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-        {/* Modal Header */}
         <div className="admin-dialog-header flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 border-b border-gray-100 bg-gray-50/50">
           <div>
             <h3 className="admin-dialog-title text-xl font-semibold text-gray-900">Chi tiết đơn đăng ký tác giả</h3>
@@ -58,9 +57,7 @@ export function AuthorRequestDetailModal({
           </button>
         </div>
 
-        {/* Modal Body */}
         <div className="admin-dialog-body p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-6 text-sm text-gray-700">
-          {/* Thông tin tài khoản người dùng */}
           <div className="bg-gray-50 rounded-xl p-3.5 sm:p-4 border border-gray-100 flex items-center gap-3 sm:gap-4">
             <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-admin-brand-100 text-admin-brand-700 font-medium flex items-center justify-center shrink-0 text-sm sm:text-base overflow-hidden border border-admin-brand-200">
               {userInfo?.avatarUrl ? (
@@ -86,7 +83,6 @@ export function AuthorRequestDetailModal({
             </div>
           </div>
 
-          {/* Thông tin tác giả đăng ký */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div className="space-y-1">
               <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Bút danh đăng ký</span>
@@ -128,7 +124,6 @@ export function AuthorRequestDetailModal({
             )}
           </div>
 
-          {/* Thông tin ngân hàng nhận thù lao */}
           {canViewBank && <div className="border-t border-gray-100 pt-4">
             <h4 className="text-xs font-semibold text-gray-800 uppercase tracking-wider mb-3">
               Thông tin thanh toán / Ngân hàng
@@ -149,7 +144,6 @@ export function AuthorRequestDetailModal({
             </div>
           </div>}
 
-          {/* Thông tin xét duyệt (nếu đã xử lý) */}
           {request.status !== "PENDING" && (
             <div className="border-t border-gray-100 pt-4 space-y-2">
               <h4 className="text-xs font-semibold text-gray-800 uppercase tracking-wider">
@@ -173,7 +167,6 @@ export function AuthorRequestDetailModal({
           )}
         </div>
 
-        {/* Modal Footer */}
         <div className="admin-dialog-footer px-4 sm:px-6 py-3.5 sm:py-4 border-t border-gray-100 bg-gray-50/50 flex flex-wrap items-center justify-between gap-2">
           <button
             onClick={onClose}

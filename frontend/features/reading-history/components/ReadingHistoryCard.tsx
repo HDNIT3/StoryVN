@@ -5,7 +5,6 @@ import Image from "next/image";
 import { formatRelativeTime } from "@/lib/utils/format";
 import type { ReadingHistoryStoryItem } from "../types";
 
-/** Lịch sử đọc chỉ hiển thị tối đa 3 chương gần đây cho mỗi bộ truyện từ BE */
 const RECENT_CHAPTERS_DISPLAY = 3;
 
 export function ReadingHistoryCard({ item }: { item: ReadingHistoryStoryItem }) {
@@ -43,10 +42,8 @@ export function ReadingHistoryCard({ item }: { item: ReadingHistoryStoryItem }) 
 
   return (
     <article className="group relative flex flex-col justify-between bg-white rounded-2xl border border-zinc-200 shadow-2xs hover:border-zinc-300 hover:shadow-xs transition-all duration-200 p-4 sm:p-5">
-      {/* Thân thẻ chính */}
       <div className="flex flex-col gap-3.5">
         <div className="flex gap-4 items-start">
-          {/* Bìa truyện dạng sách thanh lịch */}
           <Link
             href={`/truyen/${story.slug}`}
             className="relative w-20 h-28 sm:w-22 sm:h-32 shrink-0 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200 shadow-2xs group-hover:opacity-95 transition-opacity"
@@ -67,7 +64,6 @@ export function ReadingHistoryCard({ item }: { item: ReadingHistoryStoryItem }) 
               </span>
             )}
 
-            {/* Nhãn tiến độ gắn ở đáy ảnh bìa */}
             <span
               className={`absolute bottom-0 inset-x-0 py-1 text-center text-[10px] font-bold tracking-wider uppercase text-white ${
                 isCompleted ? "bg-emerald-600" : "bg-zinc-900/85 backdrop-blur-xs"
@@ -77,10 +73,8 @@ export function ReadingHistoryCard({ item }: { item: ReadingHistoryStoryItem }) 
             </span>
           </Link>
 
-          {/* Thông tin truyện */}
           <div className="min-w-0 flex-1 flex flex-col justify-between">
             <div>
-              {/* Tên truyện */}
               <Link
                 href={`/truyen/${story.slug}`}
                 className="font-serif text-base sm:text-lg font-bold text-zinc-900 group-hover:text-sky-600 transition-colors line-clamp-2 leading-snug tracking-tight"
@@ -88,7 +82,6 @@ export function ReadingHistoryCard({ item }: { item: ReadingHistoryStoryItem }) 
                 {story.title}
               </Link>
 
-              {/* Thông số đọc */}
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-500 mt-1.5">
                 <span className="tabular-nums font-medium">
                   Đã đọc{" "}
@@ -109,7 +102,6 @@ export function ReadingHistoryCard({ item }: { item: ReadingHistoryStoryItem }) 
               </div>
             </div>
 
-            {/* Điểm neo đọc: Chương đang dừng */}
             <div className="mt-3 px-3 py-2 rounded-xl bg-zinc-50 border border-zinc-200/70 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0 text-xs text-zinc-700 font-medium">
                 <svg
@@ -146,7 +138,6 @@ export function ReadingHistoryCard({ item }: { item: ReadingHistoryStoryItem }) 
           </div>
         </div>
 
-        {/* Thanh tiến độ */}
         <div className="space-y-1.5 pt-1">
           <div className="flex items-center justify-between text-xs">
             <span className="text-zinc-500 font-medium">Tiến độ bộ truyện</span>
@@ -168,7 +159,6 @@ export function ReadingHistoryCard({ item }: { item: ReadingHistoryStoryItem }) 
           </div>
         </div>
 
-        {/* Cố định 3 chương gần nhất */}
         {recentChapters && recentChapters.length > 0 && (
           <div className="space-y-1.5">
             <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
@@ -203,7 +193,6 @@ export function ReadingHistoryCard({ item }: { item: ReadingHistoryStoryItem }) 
         )}
       </div>
 
-      {/* Chân thẻ */}
       <div className="flex items-center justify-between gap-3 mt-4 pt-3.5 border-t border-zinc-100">
         <Link
           href={`/truyen/${story.slug}`}

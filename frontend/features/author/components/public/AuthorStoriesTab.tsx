@@ -38,7 +38,6 @@ export function AuthorStoriesTab({
 }: AuthorStoriesTabProps) {
   return (
     <div className="bg-white rounded-2xl border border-[#EDE7DF] p-5 sm:p-7 shadow-xs space-y-6">
-      {/* Search, Filter & Sort */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#EDE7DF]">
         <div className="relative w-full lg:w-72">
           <svg
@@ -71,7 +70,6 @@ export function AuthorStoriesTab({
         </div>
 
         <div className="flex flex-wrap sm:flex-nowrap items-center justify-between lg:justify-end gap-3 w-full lg:w-auto">
-          {/* Progress Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
             <button
               type="button"
@@ -110,7 +108,6 @@ export function AuthorStoriesTab({
             </button>
           </div>
 
-          {/* Sort Select */}
           <div className="flex items-center gap-1.5 shrink-0">
             <label htmlFor="sort-select" className="text-xs text-stone-500 font-medium whitespace-nowrap hidden sm:inline">
               Sắp xếp:
@@ -130,7 +127,6 @@ export function AuthorStoriesTab({
         </div>
       </div>
 
-      {/* Stories Grid */}
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
           {[1, 2, 3, 4].map((i) => (
@@ -172,7 +168,6 @@ export function AuthorStoriesTab({
               key={story._id}
               className="group flex gap-4 p-3.5 sm:p-4 rounded-xl bg-[#FAF7F2]/60 hover:bg-[#FAF7F2] border border-[#EDE7DF] hover:border-[#8B1E2D]/30 transition-colors shadow-2xs"
             >
-              {/* Cover */}
               <Link
                 href={`/truyen/${story.slug}`}
                 className="relative w-24 sm:w-28 md:w-32 aspect-[3/4] shrink-0 rounded-xl overflow-hidden shadow-2xs border border-[#EDE7DF] bg-stone-100 block group"
@@ -194,7 +189,6 @@ export function AuthorStoriesTab({
                   </div>
                 )}
 
-                {/* Progress badge */}
                 <div className="absolute top-1.5 left-1.5">
                   {story.progressState === "COMPLETED" ? (
                     <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-stone-900/85 text-white backdrop-blur-xs">
@@ -211,13 +205,11 @@ export function AuthorStoriesTab({
                   )}
                 </div>
 
-                {/* Chapter count */}
                 <div className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-black/70 text-white backdrop-blur-xs">
                   {story.stats?.chapterCount || 0} ch
                 </div>
               </Link>
 
-              {/* Story info */}
               <div className="flex-1 min-w-0 flex flex-col justify-between">
                 <div className="space-y-1.5">
                   {story.genres && story.genres.length > 0 && (
@@ -271,7 +263,6 @@ export function AuthorStoriesTab({
         </div>
       )}
 
-      {/* Pagination */}
       {pagination && pagination.totalPages > 1 && (
         <div className="pt-4 flex items-center justify-center gap-1.5 border-t border-[#EDE7DF]">
           <button

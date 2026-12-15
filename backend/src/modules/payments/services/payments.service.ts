@@ -8,6 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { royaltyPolicy, validatePackageEconomics } from '../../../common/utils/royalty-policy.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import { queryPayment, sandboxPaymentUrl } from '../utils/vnpay-query.js';
 import qs from 'qs';
 import { buildPaginationMeta } from '../../../common/dto/pagination.dto.js';
 import { CoinPackage, CoinPackageDocument } from '../../coin-packages/schemas/coin-package.schema.js';
@@ -47,66 +48,79 @@ export class PaymentsService {
     private readonly configService: ConfigService,
   ) {}
 
-  /**
-   * Xác nhận thanh toán thành công và cộng Xu vào ví đúng một lần.
-   * Dùng findOneAndUpdate có điều kiện status = PENDING để tránh cộng trùng
-   * khi cả Return URL và IPN của VNPay cùng gọi về.
-   */
-  private async confirmPaymentSuccess(
-    transaction: TransactionDocument,
-    query: Record<string, any>,
-  ): Promise<void> {
-    const claimed = await this.transactionModel
-      .findOneAndUpdate(
-        { _id: transaction._id, status: TransactionStatus.PENDING },
-        {
-          $set: {
-            status: TransactionStatus.SUCCESS,
-            transactionNo: query['vnp_TransactionNo'] || null,
-            bankCode: query['vnp_BankCode'] || null,
-            cardType: query['vnp_CardType'] || null,
-            payDate: query['vnp_PayDate'] || null,
-            vnpResponseCode: query['vnp_ResponseCode'],
-          },
-        },
-        { new: true },
-      )
-      .exec();
-
-    if (!claimed) {
-      return;
-    }
-
-    try {
-      await this.walletService.creditFromPayment({
-        userId: String(claimed.userId),
-        totalCoin: claimed.totalCoin,
-        orderCode: claimed.orderCode,
-      });
-    } catch (error) {
-      // Cộng Xu thất bại -> đưa giao dịch về PENDING để VNPay có thể gọi lại
-      await this.transactionModel
-        .updateOne(
-          { _id: claimed._id, status: TransactionStatus.SUCCESS },
-          { $set: { status: TransactionStatus.PENDING } },
-        )
-        .exec();
-      throw error;
-    }
-
-    transaction.status = claimed.status;
-    transaction.transactionNo = claimed.transactionNo ?? null;
-    transaction.bankCode = claimed.bankCode ?? null;
-    transaction.cardType = claimed.cardType ?? null;
-    transaction.payDate = claimed.payDate ?? null;
-    transaction.vnpResponseCode = claimed.vnpResponseCode ?? null;
+  private isUnconfirmed(order: TransactionDocument) {
+    return order.status === TransactionStatus.PENDING ||
+      (order.status === TransactionStatus.FAILED && order.vnpResponseCode === 'EXPIRED');
   }
 
-  /**
-   * Tạo đơn hàng và sinh URL thanh toán VNPay Sandbox
-   */
+  private async applyResult(order: TransactionDocument, query: Record<string, any>) {
+    if (!/^\d{2}$/.test(query.vnp_ResponseCode) ||
+        (query.vnp_TmnCode && query.vnp_TmnCode !== this.configService.get('VNPAY_TMN_CODE'))) return false;
+    const paid = query.vnp_ResponseCode === '00' &&
+      (query.vnp_TransactionStatus === undefined || query.vnp_TransactionStatus === '00');
+    if (!paid && query.vnp_TransactionStatus && query.vnp_TransactionStatus !== '02') return false;
+
+    const updated = await this.transactionModel.db.transaction(async (session) => {
+      const claimed = await this.transactionModel.findOneAndUpdate(
+        {
+          _id: order._id,
+          $or: [
+            { status: TransactionStatus.PENDING },
+            { status: TransactionStatus.FAILED, vnpResponseCode: 'EXPIRED' },
+          ],
+        },
+        { $set: {
+          status: paid ? TransactionStatus.SUCCESS : TransactionStatus.FAILED,
+          transactionNo: query.vnp_TransactionNo || null,
+          bankCode: query.vnp_BankCode || null,
+          cardType: query.vnp_CardType || null,
+          payDate: query.vnp_PayDate || null,
+          vnpResponseCode: paid ? '00' : query.vnp_ResponseCode === '00' ? '02' : query.vnp_ResponseCode,
+        } },
+        { returnDocument: 'after', session },
+      ).exec();
+      if (claimed && paid) {
+        await this.walletService.creditFromPayment({
+          userId: String(claimed.userId),
+          totalCoin: claimed.totalCoin,
+          orderCode: claimed.orderCode,
+        }, session);
+      }
+      return claimed;
+    });
+    if (!updated) return false;
+    order.status = updated.status;
+    order.transactionNo = updated.transactionNo;
+    order.bankCode = updated.bankCode;
+    order.payDate = updated.payDate;
+    order.vnpResponseCode = updated.vnpResponseCode;
+    return true;
+  }
+
+  async resumePayment(userId: string, orderCode: string) {
+    const filter = { orderCode, userId: new Types.ObjectId(userId) };
+    const order = await this.transactionModel.findOne(filter).select('+paymentUrl').exec();
+    if (!order) throw new NotFoundException('Không tìm thấy giao dịch');
+    if (!this.isUnconfirmed(order)) return { state: order.status };
+    const result = await queryPayment(order, {
+      merchant: this.configService.get<string>('VNPAY_TMN_CODE') || '',
+      secret: this.configService.get<string>('VNPAY_HASH_SECRET') || '',
+      paymentUrl: this.configService.get<string>('VNPAY_PAYMENT_URL') || sandboxPaymentUrl,
+      serverIp: this.configService.get<string>('VNPAY_SERVER_IP') || '127.0.0.1',
+    });
+    if (result.state === 'PAID' || result.state === 'FAILED') {
+      await this.applyResult(order, result.data);
+    }
+    // IPN có thể về trong lúc chờ QueryDR.
+    const latest = await this.transactionModel.findOne(filter).exec();
+    if (!latest) throw new NotFoundException('Không tìm thấy giao dịch');
+    if (!this.isUnconfirmed(latest)) return { state: latest.status };
+    if (result.state !== 'OPEN') return { state: result.state === 'UNAVAILABLE' ? 'UNAVAILABLE' : 'VERIFYING' };
+    if (!latest.expiresAt || latest.expiresAt.getTime() <= Date.now()) return { state: 'EXPIRED' };
+    return { state: 'RESUME', paymentUrl: order.paymentUrl };
+  }
+
   async createVnpayPayment(userId: string, dto: CreatePaymentDto, clientIp: string) {
-    // 1. Kiểm tra gói Xu tồn tại và đang hoạt động
     if (!Types.ObjectId.isValid(dto.packageId)) {
       throw new BadRequestException('ID gói nạp Xu không hợp lệ');
     }
@@ -121,12 +135,11 @@ export class PaymentsService {
     }
     validatePackageEconomics(pkg.price, pkg.totalCoin, royaltyPolicy());
 
-    // 2. Đọc cấu hình VNPay từ ConfigService
     const tmnCode = this.configService.get<string>('VNPAY_TMN_CODE');
     const hashSecret = this.configService.get<string>('VNPAY_HASH_SECRET');
     const vnpPaymentUrl =
       this.configService.get<string>('VNPAY_PAYMENT_URL') ||
-      'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html';
+      sandboxPaymentUrl;
     const returnUrl =
       this.configService.get<string>('VNPAY_RETURN_URL') ||
       'http://localhost:3001/api/payments/vnpay-return';
@@ -137,10 +150,8 @@ export class PaymentsService {
       );
     }
 
-    // 3. Tạo mã đơn hàng duy nhất: SVN + timestamp + 4 số ngẫu nhiên
     const orderCode = `SVN${Date.now()}${Math.floor(1000 + Math.random() * 9000)}`;
 
-    // 4. Tạo Transaction trạng thái PENDING với snapshot giá tiền và số Xu từ Database
     const transaction = new this.transactionModel({
       userId: new Types.ObjectId(userId),
       packageId: pkg._id,
@@ -151,12 +162,11 @@ export class PaymentsService {
       totalCoin: pkg.totalCoin,
       status: TransactionStatus.PENDING,
     });
-    await transaction.save();
 
-    // 5. Chuẩn bị tham số cho VNPay (Hết hạn sau 15 phút)
     const now = new Date();
     const createDate = formatVnpayDate(now);
-    const expireDate = formatVnpayDate(new Date(now.getTime() + 15 * 60 * 1000));
+    const expiresAt = new Date(Math.floor(now.getTime() / 1000) * 1000 + 15 * 60 * 1000);
+    const expireDate = formatVnpayDate(expiresAt);
     const orderInfo = `Thanh toan goi ${pkg.name} ma don ${orderCode}`;
 
     const vnp_Params: Record<string, any> = {
@@ -175,12 +185,15 @@ export class PaymentsService {
       vnp_ExpireDate: expireDate,
     };
 
-    // 6. Ký dữ liệu với HMAC-SHA512
     const sortedParams = sortObject(vnp_Params);
     const secureHash = createVnpaySignature(vnp_Params, hashSecret);
     sortedParams['vnp_SecureHash'] = secureHash;
 
     const paymentUrl = `${vnpPaymentUrl}?${qs.stringify(sortedParams, { encode: false })}`;
+
+    transaction.paymentUrl = paymentUrl;
+    transaction.expiresAt = expiresAt;
+    await transaction.save();
 
     return {
       paymentUrl,
@@ -207,17 +220,7 @@ export class PaymentsService {
 
     if (transaction && isValidSignature) {
       this.assertPaymentMatches(transaction, query);
-      const responseCode = query['vnp_ResponseCode'];
-      if (transaction.status === TransactionStatus.PENDING) {
-        if (responseCode === '00') {
-          await this.confirmPaymentSuccess(transaction, query);
-        } else {
-          transaction.status = TransactionStatus.FAILED;
-          transaction.transactionNo = query['vnp_TransactionNo'] || null;
-          transaction.vnpResponseCode = responseCode;
-          await transaction.save();
-        }
-      }
+      if (this.isUnconfirmed(transaction)) await this.applyResult(transaction, query);
     }
 
     return {
@@ -236,59 +239,54 @@ export class PaymentsService {
   async handleVnpayIpn(query: Record<string, any>): Promise<{ RspCode: string; Message: string }> {
     const hashSecret = this.configService.get<string>('VNPAY_HASH_SECRET') || '';
 
-    // 1. Kiểm tra chữ ký
     const isValidSignature = verifyVnpaySignature(query, hashSecret);
     if (!isValidSignature) {
       return { RspCode: '97', Message: 'Invalid Checksum' };
     }
 
-    // 2. Kiểm tra mã đơn hàng
     const orderCode = query['vnp_TxnRef'];
     const transaction = await this.transactionModel.findOne({ orderCode }).exec();
     if (!transaction) {
       return { RspCode: '01', Message: 'Order not found' };
     }
 
-    // 3. Đối chiếu số tiền thanh toán (VNPay gửi amount * 100)
     const vnpAmount = Number(query['vnp_Amount']) / 100;
     if (vnpAmount !== transaction.amount) {
       return { RspCode: '04', Message: 'Invalid amount' };
     }
 
-    // 4. Kiểm tra trạng thái giao dịch (chống xử lý callback trùng lặp)
-    if (transaction.status !== TransactionStatus.PENDING) {
+    if (!this.isUnconfirmed(transaction)) {
       return { RspCode: '02', Message: 'Order already confirmed' };
     }
-
-    // 5. Cập nhật kết quả thanh toán
-    const responseCode = query['vnp_ResponseCode'];
-    if (responseCode === '00') {
-      await this.confirmPaymentSuccess(transaction, query);
-
-      return { RspCode: '00', Message: 'Confirm Success' };
-    } else {
-      transaction.status = TransactionStatus.FAILED;
-      transaction.transactionNo = query['vnp_TransactionNo'] || null;
-      transaction.vnpResponseCode = responseCode;
-      await transaction.save();
-
-      return { RspCode: '00', Message: 'Confirm Success' };
-    }
+    const confirmed = await this.applyResult(transaction, query);
+    return confirmed ? { RspCode: '00', Message: 'Confirm Success' }
+      : { RspCode: '99', Message: 'Check transaction status' };
   }
 
-  /**
-   * Lấy chi tiết thông tin giao dịch theo mã orderCode (dành cho Frontend hiển thị)
-   */
+  private async expireLinks(scope: { userId?: Types.ObjectId; orderCode?: string }) {
+    const now = new Date(Date.now());
+    await this.transactionModel.updateMany({
+      ...scope,
+      status: TransactionStatus.PENDING,
+      $or: [
+        { expiresAt: { $lte: now } },
+        { expiresAt: null, createdAt: { $lt: new Date(now.getTime() - 15 * 60 * 1000) } },
+      ],
+    }, { $set: { status: TransactionStatus.FAILED, vnpResponseCode: 'EXPIRED' } });
+  }
+
   async getTransactionByOrderCode(
     orderCode: string,
     queryParams: Record<string, any> | undefined,
     actor: { userId: string; role: UserRole },
   ) {
+    const filter = {
+      orderCode,
+      ...(actor.role === UserRole.ADMIN ? {} : { userId: new Types.ObjectId(actor.userId) }),
+    };
+    await this.expireLinks(filter);
     const transaction = await this.transactionModel
-      .findOne({
-        orderCode,
-        ...(actor.role === UserRole.ADMIN ? {} : { userId: new Types.ObjectId(actor.userId) }),
-      })
+      .findOne(filter)
       .populate('packageId', 'name')
       .exec();
 
@@ -296,32 +294,10 @@ export class PaymentsService {
       throw new NotFoundException('Không tìm thấy giao dịch với mã này');
     }
 
-    // Nếu giao dịch đang PENDING và người dùng chuyển đến có kèm tham số VNPay hợp lệ
-    if (transaction.status === TransactionStatus.PENDING && queryParams && queryParams.vnp_SecureHash) {
-      const hashSecret = this.configService.get<string>('VNPAY_HASH_SECRET') || '';
-      const isValid = verifyVnpaySignature(queryParams, hashSecret);
-      if (isValid) {
-        this.assertPaymentMatches(transaction, queryParams);
-        const responseCode = queryParams.vnp_ResponseCode;
-        if (responseCode === '00') {
-          await this.confirmPaymentSuccess(transaction, queryParams);
-        } else {
-          transaction.status = TransactionStatus.FAILED;
-          transaction.transactionNo = queryParams.vnp_TransactionNo || null;
-          transaction.vnpResponseCode = responseCode;
-          await transaction.save();
-        }
-      }
-    }
-
-    // Nếu giao dịch đang PENDING và đã quá 15 phút mà không có xác nhận từ VNPay -> tự động đánh dấu hết hạn (FAILED)
-    if (transaction.status === TransactionStatus.PENDING && transaction.createdAt) {
-      const isExpired = Date.now() - new Date(transaction.createdAt).getTime() > 15 * 60 * 1000;
-      if (isExpired) {
-        transaction.status = TransactionStatus.FAILED;
-        transaction.vnpResponseCode = 'EXPIRED';
-        await transaction.save();
-      }
+    if (this.isUnconfirmed(transaction) && queryParams?.vnp_SecureHash &&
+        verifyVnpaySignature(queryParams, this.configService.get<string>('VNPAY_HASH_SECRET') || '')) {
+      this.assertPaymentMatches(transaction, queryParams);
+      await this.applyResult(transaction, queryParams);
     }
 
     const pkg = transaction.packageId as unknown as CoinPackageDocument;
@@ -342,29 +318,12 @@ export class PaymentsService {
     };
   }
 
-  /**
-   * Lấy lịch sử thanh toán của chính người dùng đang đăng nhập
-   */
   async getMyTransactions(userId: string, dto: QueryMyTransactionsDto) {
     const page = Math.max(1, dto.page || 1);
     const limit = Math.max(1, Math.min(100, dto.limit || 10));
     const userObjectId = new Types.ObjectId(userId);
 
-    // Đồng bộ trạng thái các đơn PENDING quá 15 phút thành FAILED (hết hạn phiên thanh toán)
-    await this.transactionModel.updateMany(
-      {
-        userId: userObjectId,
-        status: TransactionStatus.PENDING,
-        createdAt: { $lt: new Date(Date.now() - 15 * 60 * 1000) },
-      },
-      {
-        $set: {
-          status: TransactionStatus.FAILED,
-          vnpResponseCode: 'EXPIRED',
-        },
-      },
-    );
-
+    await this.expireLinks({ userId: userObjectId });
     const filter: Record<string, any> = { userId: userObjectId };
 
     if (dto.status) {
@@ -400,6 +359,8 @@ export class PaymentsService {
           bonusCoin: item.bonusCoin,
           totalCoin: item.totalCoin,
           status: item.status,
+          expiresAt: item.expiresAt,
+          linkExpired: item.vnpResponseCode === 'EXPIRED',
           transactionNo: item.transactionNo ?? null,
           bankCode: item.bankCode ?? null,
           cardType: item.cardType ?? null,
@@ -412,24 +373,8 @@ export class PaymentsService {
     };
   }
 
-  /**
-   * Lấy danh sách giao dịch cho Admin (phân trang, lọc theo trạng thái, tìm kiếm, thống kê)
-   */
   async adminGetTransactions(dto: QueryTransactionsDto) {
-    // Tự động chuyển các đơn PENDING quá 15 phút thành FAILED (Hết hạn phiên thanh toán)
-    await this.transactionModel.updateMany(
-      {
-        status: TransactionStatus.PENDING,
-        createdAt: { $lt: new Date(Date.now() - 15 * 60 * 1000) },
-      },
-      {
-        $set: {
-          status: TransactionStatus.FAILED,
-          vnpResponseCode: 'EXPIRED',
-        },
-      },
-    );
-
+    await this.expireLinks({});
     const page = Math.max(1, dto.page || 1);
     const limit = Math.max(1, Math.min(100, dto.limit || 10));
     const skip = (page - 1) * limit;
@@ -477,7 +422,6 @@ export class PaymentsService {
       this.transactionModel.countDocuments(filter).exec(),
     ]);
 
-    // Thống kê nhanh toàn bộ hệ thống
     const statsAgg = await this.transactionModel.aggregate([
       {
         $group: {

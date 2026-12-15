@@ -30,7 +30,6 @@ const PUBLIC = {
   status: StoryStatus.PUBLISHED,
   visibility: StoryVisibility.PUBLIC,
 };
-// Escape ký tự đặc biệt để MongoDB tìm đúng cụm từ người dùng nhập.
 const escapeRegex = (q: string) => q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 @Injectable()
@@ -40,7 +39,6 @@ export class SearchService implements OnModuleInit {
   private draining = false;
   private readonly lastWarning = { search: 0, indexing: 0 };
 
-  // Inject các model MongoDB và Gemini dùng cho cả tìm kiếm lẫn cập nhật vector.
   constructor(
     @InjectModel(Story.name) private readonly stories: Model<Story>,
     @InjectModel(Genre.name) private readonly genres: Model<Genre>,
@@ -48,7 +46,6 @@ export class SearchService implements OnModuleInit {
     private readonly gemini: GeminiEmbeddingService,
   ) {}
 
-  // Kiểm tra trạng thái cấu hình Gemini và yêu cầu MongoDB tạo vector index nếu thiếu.
   async onModuleInit(): Promise<void> {
     if (!this.gemini.enabled) return;
     try {
@@ -87,7 +84,6 @@ export class SearchService implements OnModuleInit {
     }
   }
 
-  // Giới hạn log cảnh báo riêng cho luồng tìm kiếm và luồng cập nhật vector.
   private warn(message: string, source: keyof typeof this.lastWarning): void {
     if (Date.now() - this.lastWarning[source] > 60_000) {
       this.logger.warn(message);
@@ -95,7 +91,6 @@ export class SearchService implements OnModuleInit {
     }
   }
 
-  // Tìm truyện công khai theo cả cụm từ và xác định những tên khớp chính xác.
   private async keyword(q: string, normalized: string) {
     const phrase = escapeRegex(q);
     const text = { $regex: phrase, $options: 'i' };
@@ -179,11 +174,9 @@ export class SearchService implements OnModuleInit {
     }
   }
 
-  // Điều phối tìm kiếm ở header và trả tối đa 8 truyện còn công khai.
   async suggest(input: string) {
     const q = input.normalize('NFC').replace(/\s+/g, ' ').trim();
     const normalized = normalizeSearch(q);
-    // Chặn chuỗi dài chỉ gồm một hoặc hai dãy ký tự lặp trước khi gọi Gemini.
     const repeated =
       normalized.length >= 8 && /^(?:(.)\1{2,}){1,2}$/u.test(normalized);
     if (q.length < 2 || !normalized || repeated)
@@ -192,7 +185,6 @@ export class SearchService implements OnModuleInit {
       this.keyword(q, normalized),
       this.semantic(q),
     ]);
-    // Hợp hạng hai nguồn và đưa tên truyện khớp chính xác lên trước.
     const ids = mergeSearchRanks(keyword.ids, semantic || [], keyword.exact);
     const mode = semantic === null ? 'keyword' : 'hybrid';
     if (!ids.length) return { mode, items: [] };
@@ -224,17 +216,14 @@ export class SearchService implements OnModuleInit {
     };
   }
 
-  // Xếp truyện vào hàng đợi cập nhật vector sau khi bản chính thức được lưu.
   storyChanged(id: string): void {
     this.enqueue({ storyId: id });
   }
 
-  // Xếp đợt cập nhật vector cho các truyện dùng thể loại hoặc tag vừa thay đổi.
   taxonomyChanged(field: 'genreIds' | 'tagIds', id: string): void {
     this.enqueue({ field, id });
   }
 
-  // Giới hạn hàng đợi RAM và bắt đầu xử lý nền khi chưa có lượt nào đang chạy.
   private enqueue(change: EmbeddingChange): void {
     if (!this.gemini.enabled) return;
     if (this.changes.length >= 64) {
@@ -283,7 +272,6 @@ export class SearchService implements OnModuleInit {
     }
   }
 
-  // Ghép tên, giới thiệu và thể loại/tag đang hoạt động từ bản truyện đã xuất bản.
   private async readEmbeddingSource(id: string) {
     const story = await this.stories
       .findOne({ _id: id, status: StoryStatus.PUBLISHED })
@@ -309,7 +297,6 @@ export class SearchService implements OnModuleInit {
     return { story, text };
   }
 
-  // Tạo vector rồi đối chiếu lại nội dung để tránh ghi kết quả từ bản đã cũ.
   private async updateEmbedding(id: string): Promise<void> {
     try {
       const before = await this.readEmbeddingSource(id);

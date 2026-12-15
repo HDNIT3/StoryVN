@@ -32,7 +32,6 @@ export function StoryPickerDropdown({
     [stories, selectedStoryId]
   );
 
-  // Close when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -54,7 +53,6 @@ export function StoryPickerDropdown({
 
   return (
     <div className="relative w-full max-w-md" ref={dropdownRef}>
-      {/* Selected Story Button */}
       {!selectedStory && stories.length > 0 && (
         <p role="alert" className="mb-2 text-sm text-rose-700">
           Không tìm thấy tác phẩm trong danh sách. Vui lòng chọn lại tác phẩm.
@@ -66,7 +64,6 @@ export function StoryPickerDropdown({
         className="w-full flex items-center justify-between gap-3 p-2.5 sm:p-3 bg-white hover:bg-zinc-50 border border-zinc-200 rounded-lg shadow-2xs transition text-left group"
       >
         <div className="flex items-center gap-3 min-w-0">
-          {/* Cover Thumbnail */}
           <div className="w-10 h-14 rounded-md overflow-hidden bg-zinc-100 shrink-0 border border-zinc-200/80 shadow-2xs relative">
             {selectedStory?.coverUrl ? (
               <img
@@ -83,7 +80,6 @@ export function StoryPickerDropdown({
             )}
           </div>
 
-          {/* Info */}
           <div className="min-w-0">
             <h4 className="text-sm font-bold text-zinc-900 group-hover:text-sky-600 transition truncate">
               {selectedStory?.title || "Chọn tác phẩm..."}
@@ -104,7 +100,6 @@ export function StoryPickerDropdown({
           </div>
         </div>
 
-        {/* Chevron Icon */}
         <div className="p-1 rounded text-zinc-400 group-hover:text-zinc-700 transition shrink-0">
           <svg
             className={`w-5 h-5 transition-transform duration-200 ${
@@ -120,10 +115,8 @@ export function StoryPickerDropdown({
         </div>
       </button>
 
-      {/* Dropdown Menu */}
       {isOpen && (
         <div className="absolute left-0 top-full mt-2 w-full bg-white rounded-lg border border-zinc-200 shadow-xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-          {/* Search Bar */}
           <div className="p-3 border-b border-zinc-200 bg-zinc-50/70">
             <div className="relative">
               <svg
@@ -150,7 +143,6 @@ export function StoryPickerDropdown({
             </div>
           </div>
 
-          {/* Stories List */}
           <div className="max-h-72 overflow-y-auto divide-y divide-zinc-100 p-1">
             {filteredStories.length === 0 ? (
               <div className="p-6 text-center text-xs text-zinc-400">
@@ -175,7 +167,6 @@ export function StoryPickerDropdown({
                         : "hover:bg-zinc-50"
                     }`}
                   >
-                    {/* Cover Thumbnail with Image */}
                     <div className="w-10 h-14 rounded-md overflow-hidden bg-zinc-100 shrink-0 border border-zinc-200 relative">
                       {story.coverUrl ? (
                         <img
@@ -192,7 +183,6 @@ export function StoryPickerDropdown({
                       )}
                     </div>
 
-                    {/* Story Details */}
                     <div className="min-w-0 flex-1">
                       <h5
                         className={`text-xs sm:text-sm font-bold truncate ${

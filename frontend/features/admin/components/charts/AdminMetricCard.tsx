@@ -8,8 +8,8 @@ interface AdminMetricCardProps {
   value: string | number;
   subValue?: string;
   trend?: {
-    value: number; // e.g. +12 or -5
-    label?: string; // e.g. "so với tháng trước"
+    value: number;
+    label?: string;
     isPositive?: boolean;
   };
   icon: React.ReactNode;

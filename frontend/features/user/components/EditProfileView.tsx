@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import React, { useState } from "react";
 import Link from "next/link";
 import { Button, ImageUploader } from "@/components/ui";
@@ -113,7 +114,6 @@ function SectionCard({
   );
 }
 
-// ─── Khối thông tin tài khoản ──────────────────────────────────
 function AccountSection({ user, onSaved }: { user: UserProfile; onSaved: () => Promise<void> }) {
   const [displayName, setDisplayName] = useState(user.displayName);
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl || "");
@@ -152,9 +152,7 @@ function AccountSection({ user, onSaved }: { user: UserProfile; onSaved: () => P
       await onSaved();
     } catch (err: unknown) {
       const msg =
-        err instanceof Error && !err.message.includes("Failed to fetch")
-          ? err.message
-          : "Cập nhật hồ sơ thất bại, vui lòng thử lại";
+        getApiErrorMessage(err, "Cập nhật hồ sơ thất bại, vui lòng thử lại");
       setError(msg);
     }
   };
@@ -213,7 +211,6 @@ function AccountSection({ user, onSaved }: { user: UserProfile; onSaved: () => P
   );
 }
 
-// ─── Khối đổi mật khẩu ─────────────────────────────────────────
 function PasswordSection() {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -253,9 +250,7 @@ function PasswordSection() {
       setConfirmPassword("");
     } catch (err: unknown) {
       const msg =
-        err instanceof Error && !err.message.includes("Failed to fetch")
-          ? err.message
-          : "Đổi mật khẩu thất bại, vui lòng thử lại";
+        getApiErrorMessage(err, "Đổi mật khẩu thất bại, vui lòng thử lại");
       setError(msg);
     }
   };
@@ -312,7 +307,6 @@ function PasswordSection() {
   );
 }
 
-// ─── Khối hồ sơ tác giả ────────────────────────────────────────
 function AuthorProfileForm({ authorProfile }: { authorProfile: AuthorProfileItem }) {
   const [coverUrl, setCoverUrl] = useState(authorProfile.coverUrl || "");
   const [biography, setBiography] = useState(authorProfile.biography || "");
@@ -360,9 +354,7 @@ function AuthorProfileForm({ authorProfile }: { authorProfile: AuthorProfileItem
       });
     } catch (err: unknown) {
       const msg =
-        err instanceof Error && !err.message.includes("Failed to fetch")
-          ? err.message
-          : "Cập nhật hồ sơ tác giả thất bại, vui lòng thử lại";
+        getApiErrorMessage(err, "Cập nhật hồ sơ tác giả thất bại, vui lòng thử lại");
       setError(msg);
     }
   };

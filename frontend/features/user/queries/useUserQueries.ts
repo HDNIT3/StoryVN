@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   userService,
@@ -57,7 +58,7 @@ export function useUpdateProfile() {
       queryClient.invalidateQueries({ queryKey: authKeys.me });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Cập nhật hồ sơ thất bại";
+      const msg = getApiErrorMessage(err, "Cập nhật hồ sơ thất bại");
       toast.error(msg);
     },
   });
@@ -78,7 +79,7 @@ export function useUpdateAvatar() {
       queryClient.invalidateQueries({ queryKey: authKeys.me });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Cập nhật ảnh đại diện thất bại";
+      const msg = getApiErrorMessage(err, "Cập nhật ảnh đại diện thất bại");
       toast.error(msg);
     },
   });
@@ -99,7 +100,7 @@ export function useUpdateAuthorProfile() {
       queryClient.invalidateQueries({ queryKey: authorKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Cập nhật hồ sơ tác giả thất bại";
+      const msg = getApiErrorMessage(err, "Cập nhật hồ sơ tác giả thất bại");
       toast.error(msg);
     },
   });
@@ -121,7 +122,7 @@ export function useChangePassword() {
       router.refresh();
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Đổi mật khẩu thất bại";
+      const msg = getApiErrorMessage(err, "Đổi mật khẩu thất bại");
       toast.error(msg);
     },
   });

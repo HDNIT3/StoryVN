@@ -6,9 +6,6 @@ import type {
 } from "../types";
 
 export const uploadService = {
-  /**
-   * Tải ảnh lên hệ thống qua API backend (/upload/image)
-   */
   async uploadImage(
     file: File,
     folder: string = "images"
@@ -26,7 +23,7 @@ export const uploadService = {
       );
     }
 
-    const maxSize = 5 * 1024 * 1024; // 5MB
+    const maxSize = 5 * 1024 * 1024;
     if (file.size > maxSize) {
       throw new Error("Kích thước file vượt quá giới hạn 5MB");
     }
@@ -38,9 +35,6 @@ export const uploadService = {
     return api.upload<UploadApiResponse>(`/upload/image${query}`, formData);
   },
 
-  /**
-   * Lấy danh sách tất cả hình ảnh (Cloud & Local) có phân trang
-   */
   async getAllMedia(
     params?: QueryMediaParams
   ): Promise<MediaApiResponse> {

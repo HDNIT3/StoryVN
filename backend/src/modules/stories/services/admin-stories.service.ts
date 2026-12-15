@@ -103,9 +103,6 @@ export class AdminStoriesService {
     }
   }
 
-  /**
-   * Lấy danh sách truyện trong admin (lọc theo trạng thái, hiển thị công khai/riêng tư, thể loại, từ khóa, sắp xếp, phân trang)
-   */
   async findAll(query: AdminQueryStoriesDto): Promise<PaginatedResult<any>> {
     const filter: Record<string, any> = query.startDate !== undefined || query.endDate !== undefined
       ? dateRangeMatch('createdAt', resolveDateRange(query)) : {};
@@ -263,9 +260,6 @@ export class AdminStoriesService {
     };
   }
 
-  /**
-   * Lấy số lượng thống kê truyện theo từng tab (Tất cả, Chờ duyệt, Đã duyệt, Từ chối, Bản nháp, Bị ẩn/riêng tư)
-   */
   async getCounts(query: DateRangeQueryDto = {}): Promise<{
     all: number;
     pending: number;
@@ -307,9 +301,6 @@ export class AdminStoriesService {
     return { all, pending, published, rejected, draft, hidden };
   }
 
-  /**
-   * Lấy chi tiết tác phẩm theo ID (kèm thông tin tác giả, author profile, thể loại, thẻ)
-   */
   async findById(id: string): Promise<any> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
@@ -364,9 +355,6 @@ export class AdminStoriesService {
     };
   }
 
-  /**
-   * Phê duyệt tác phẩm (chuyển sang PUBLISHED và gửi thông báo)
-   */
   async approveStory(id: string, reviewerId: string): Promise<any> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
@@ -383,7 +371,6 @@ export class AdminStoriesService {
     ]);
 
     if (pendingRevision) {
-      // Duyệt bản chỉnh sửa: ghi đè bản chính thức bằng snapshot
       const snapshot = pendingRevision.snapshot as any;
       if (snapshot.title?.trim()) story.title = snapshot.title.trim();
       story.description = snapshot.description ?? '';
@@ -397,7 +384,6 @@ export class AdminStoriesService {
       pendingRevision.rejectReason = null;
       pendingRevision.updatedAt = new Date();
     } else if (!hasRevisionWithStatus(revisions, RevisionStatus.APPROVED)) {
-      // Duyệt lần đầu: tạo mốc bản chính thức
       const now = new Date();
       revisions.push({
         snapshot: {
@@ -438,11 +424,9 @@ export class AdminStoriesService {
           { bumpStoryUpdatedAt: true },
         );
       } catch {
-        // bỏ qua lỗi phát hành chương chờ thông báo
       }
     }
 
-    // Gửi thông báo tới tác giả bằng hàm create có sẵn của NotificationsService
     try {
       await this.notificationsService.create({
         userId: story.authorId.toString(),
@@ -453,7 +437,6 @@ export class AdminStoriesService {
         actorId: reviewerId,
       });
     } catch {
-      // bỏ qua nếu lỗi gửi thông báo
     }
 
     return {
@@ -462,9 +445,6 @@ export class AdminStoriesService {
     };
   }
 
-  /**
-   * Từ chối duyệt tác phẩm kèm lý do (chuyển sang REJECTED và gửi thông báo)
-   */
   async rejectStory(
     id: string,
     reviewerId: string,
@@ -494,7 +474,6 @@ export class AdminStoriesService {
 
     await this.saveModeration(story);
 
-    // Gửi thông báo từ chối kèm lý do
     try {
       await this.notificationsService.create({
         userId: story.authorId.toString(),
@@ -505,7 +484,6 @@ export class AdminStoriesService {
         actorId: reviewerId,
       });
     } catch {
-      // bỏ qua
     }
 
     return {
@@ -514,9 +492,6 @@ export class AdminStoriesService {
     };
   }
 
-  /**
-   * Gỡ duyệt tác phẩm (chuyển trạng thái từ PUBLISHED về DRAFT và gửi thông báo)
-   */
   async unpublishStory(
     id: string,
     reviewerId: string,
@@ -548,7 +523,6 @@ export class AdminStoriesService {
 
     await story.save();
 
-    // Gửi thông báo gỡ duyệt
     try {
       await this.notificationsService.create({
         userId: story.authorId.toString(),
@@ -560,7 +534,6 @@ export class AdminStoriesService {
         actorId: reviewerId,
       });
     } catch {
-      // bỏ qua
     }
 
     return {
@@ -569,9 +542,6 @@ export class AdminStoriesService {
     };
   }
 
-  /**
-   * Cấm / Ẩn tác phẩm khỏi chế độ công khai (chuyển visibility sang PRIVATE và gửi thông báo)
-   */
   async hideStory(
     id: string,
     reviewerId: string,
@@ -594,7 +564,6 @@ export class AdminStoriesService {
       story.rejectReason = reason;
     }
 
-    // Đóng bản chỉnh sửa đang chờ duyệt khi truyện bị ẩn
     for (const revision of (story.revisions || []) as any[]) {
       if (revision.status === RevisionStatus.PENDING_REVIEW) {
         revision.status = RevisionStatus.DRAFT;
@@ -604,7 +573,6 @@ export class AdminStoriesService {
 
     await story.save();
 
-    // Gửi thông báo ẩn công khai
     try {
       await this.notificationsService.create({
         userId: story.authorId.toString(),
@@ -616,7 +584,6 @@ export class AdminStoriesService {
         actorId: reviewerId,
       });
     } catch {
-      // bỏ qua
     }
 
     return {
@@ -625,9 +592,6 @@ export class AdminStoriesService {
     };
   }
 
-  /**
-   * Mở lại hiển thị công khai cho tác phẩm (chuyển visibility sang PUBLIC và gửi thông báo)
-   */
   async unhideStory(id: string, reviewerId: string): Promise<any> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
@@ -651,11 +615,9 @@ export class AdminStoriesService {
           { bumpStoryUpdatedAt: true },
         );
       } catch {
-        // bỏ qua lỗi phát hành chương chờ thông báo
       }
     }
 
-    // Gửi thông báo mở lại công khai
     try {
       await this.notificationsService.create({
         userId: story.authorId.toString(),
@@ -666,7 +628,6 @@ export class AdminStoriesService {
         actorId: reviewerId,
       });
     } catch {
-      // bỏ qua
     }
 
     return {

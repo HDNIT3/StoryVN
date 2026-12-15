@@ -48,7 +48,6 @@ export function TransactionDetailModal({
   return (
     <div className="admin-dialog-overlay fixed inset-0 z-[70] flex items-center justify-center p-4 bg-gray-950/50 animate-in fade-in duration-150">
       <div className="admin-dialog bg-white rounded-2xl border border-gray-200 shadow-2xl max-w-lg w-full overflow-hidden transition-all">
-        {/* Modal Header */}
         <div className="admin-dialog-header p-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
           <div>
             <span className="text-xs font-medium text-gray-500 block">
@@ -82,9 +81,7 @@ export function TransactionDetailModal({
           </button>
         </div>
 
-        {/* Modal Body */}
         <div className="admin-dialog-body p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
-          {/* Thông tin người dùng */}
           <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
             <span className="text-xs font-medium text-gray-500 block mb-2">
               Người thực hiện
@@ -114,7 +111,6 @@ export function TransactionDetailModal({
             </div>
           </div>
 
-          {/* Snapshot gói nạp & số xu */}
           <div className="grid grid-cols-2 gap-3">
             <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
               <span className="text-xs font-medium text-gray-400 uppercase block mb-1">
@@ -145,7 +141,6 @@ export function TransactionDetailModal({
             </div>
           </div>
 
-          {/* Chi tiết VNPay */}
           <div>
             <span className="text-xs font-medium text-gray-500 block mb-2">
               Thông tin cổng thanh toán VNPay
@@ -185,7 +180,6 @@ export function TransactionDetailModal({
           </div>
         </div>
 
-        {/* Modal Footer */}
         <div className="admin-dialog-footer p-4 border-t border-gray-100 bg-gray-50 flex justify-end">
           <button
             type="button"

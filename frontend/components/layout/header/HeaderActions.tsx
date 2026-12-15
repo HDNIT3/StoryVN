@@ -16,7 +16,6 @@ import {
 } from "./header.config";
 import { NotificationBell } from "./NotificationBell";
 
-// ─── Wallet ───────────────────────────────────────────────────────
 function HeaderWallet({
   wallet = DEFAULT_WALLET,
   onRechargeClick,
@@ -47,7 +46,6 @@ function HeaderWallet({
       className={`inline-flex shrink-0 select-none items-center gap-1 rounded-full border border-amber-200/80 bg-gradient-to-r from-amber-100 to-yellow-50 px-1.5 py-0.5 shadow-[0_6px_18px_-12px_rgba(245,158,11,0.9)] transition-colors hover:from-amber-100 hover:to-amber-50 sm:gap-1.5 sm:px-2.5 sm:py-1 cursor-pointer ${className}`}
       title={`Số dư: ${coins.toLocaleString("vi-VN")} ${unit} - Bấm để nạp thêm Xu`}
     >
-      {/* Coin Icon from public/icon */}
       <div className="relative h-4 w-4 shrink-0 sm:h-5 sm:w-5">
         <Image
           src={iconSrc}
@@ -58,13 +56,11 @@ function HeaderWallet({
         />
       </div>
 
-      {/* Balance Text */}
       <span className="whitespace-nowrap text-xs font-bold text-amber-600 sm:text-sm">
         {coins.toLocaleString("vi-VN")}{" "}
         <span className="hidden sm:inline">{unit}</span>
       </span>
 
-      {/* Plus Recharge Button */}
       {showRechargeButton && (
         <span
           onClick={handleRecharge}
@@ -87,7 +83,6 @@ function HeaderWallet({
   );
 }
 
-// ─── User avatar + account dropdown ───────────────────────────────
 function HeaderUserAvatar({
   user = DEFAULT_USER,
   isLoggedIn = true,
@@ -147,7 +142,6 @@ function HeaderUserAvatar({
 
   return (
     <div ref={menuRef} className={`relative inline-block shrink-0 ${className}`}>
-      {/* Avatar Button */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
@@ -178,10 +172,8 @@ function HeaderUserAvatar({
         </svg>
       </button>
 
-      {/* Dropdown Menu */}
       {isOpen && (
         <div className="absolute right-0 z-50 mt-2 w-60 max-w-[calc(100vw-20px)] rounded-2xl border border-slate-100 bg-white/95 p-1.5 shadow-[0_24px_60px_-24px_rgba(14,165,233,0.35)] backdrop-blur-xl sm:w-64">
-          {/* User Info Header */}
           <div className="mb-1 border-b border-slate-100 px-3 py-2.5">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-sky-500 to-indigo-500 text-sm font-bold text-white">
@@ -208,7 +200,6 @@ function HeaderUserAvatar({
             </div>
           </div>
 
-          {/* Menu Items */}
           <div className="space-y-0.5">
             {visibleItems.map((item) => (
               <Link
@@ -234,7 +225,6 @@ function HeaderUserAvatar({
             ))}
           </div>
 
-          {/* Logout */}
           <div className="border-t border-zinc-100 mt-1.5 pt-1">
             <button
               type="button"
@@ -261,7 +251,6 @@ function HeaderUserAvatar({
   );
 }
 
-// ─── Actions cluster ──────────────────────────────────────────────
 export function HeaderActions({
   isLoggedIn = true,
   user = DEFAULT_USER,
@@ -273,17 +262,14 @@ export function HeaderActions({
 }: HeaderActionsProps) {
   return (
     <div className={`flex items-center gap-1 sm:gap-2 md:gap-2.5 shrink-0 ${className}`}>
-      {/* Notification Bell */}
       {isLoggedIn && <NotificationBell size="md" />}
 
-      {/* Wallet coin pill */}
       {isLoggedIn && (
         <div className="hidden sm:flex">
           <HeaderWallet wallet={wallet} onRechargeClick={onRechargeClick} />
         </div>
       )}
 
-      {/* User profile avatar or login button */}
       <HeaderUserAvatar
         user={user}
         isLoggedIn={isLoggedIn}

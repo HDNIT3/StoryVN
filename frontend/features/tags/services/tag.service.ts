@@ -10,9 +10,6 @@ import type {
 } from "../types";
 
 export const tagService = {
-  /**
-   * Lấy danh sách tag (có phân trang, tìm kiếm, lọc isActive, sắp xếp)
-   */
   findAll(params?: QueryTagParams) {
     const searchParams = new URLSearchParams();
     if (params?.page) searchParams.append("page", params.page.toString());
@@ -31,37 +28,22 @@ export const tagService = {
     return api.get<TagApiResponse<PaginatedTags>>(endpoint);
   },
 
-  /**
-   * Lấy chi tiết tag theo ID
-   */
   findById(id: string) {
     return api.get<TagApiResponse<TagItem>>(`/tags/${id}`);
   },
 
-  /**
-   * Tạo mới tag
-   */
   create(payload: CreateTagPayload) {
     return api.post<TagApiResponse<TagItem>>("/tags", payload);
   },
 
-  /**
-   * Cập nhật thông tin tag
-   */
   update(id: string, payload: UpdateTagPayload) {
     return api.patch<TagApiResponse<TagItem>>(`/tags/${id}`, payload);
   },
 
-  /**
-   * Xóa tag
-   */
   delete(id: string) {
     return api.delete<TagApiResponse<null>>(`/tags/${id}`);
   },
 
-  /**
-   * Nạp danh sách tag mẫu ban đầu (Seed data)
-   */
   seed() {
     return api.post<TagApiResponse<SeedTagResult>>("/tags/seed");
   },

@@ -8,9 +8,6 @@ import type {
 } from "../types/comment.types";
 
 export const adminCommentService = {
-  /**
-   * Lấy danh sách bình luận (phân trang, lọc, tìm kiếm)
-   */
   async getComments(
     params?: QueryAdminCommentsParams
   ): Promise<ApiResponse<AdminCommentsListResponse>> {
@@ -29,16 +26,10 @@ export const adminCommentService = {
     return api.get<ApiResponse<AdminCommentsListResponse>>(endpoint);
   },
 
-  /**
-   * Thống kê số lượng bình luận theo trạng thái
-   */
   async getCounts(): Promise<ApiResponse<AdminCommentCounts>> {
     return api.get<ApiResponse<AdminCommentCounts>>("/admin/comments/counts");
   },
 
-  /**
-   * Cập nhật trạng thái bình luận (VISIBLE, HIDDEN, DELETED)
-   */
   async updateStatus(
     commentId: string,
     status: AdminCommentStatus
@@ -49,9 +40,6 @@ export const adminCommentService = {
     );
   },
 
-  /**
-   * Xóa vĩnh viễn bình luận
-   */
   async deletePermanent(commentId: string): Promise<ApiResponse<void>> {
     return api.delete<ApiResponse<void>>(`/admin/comments/${commentId}/permanent`);
   },

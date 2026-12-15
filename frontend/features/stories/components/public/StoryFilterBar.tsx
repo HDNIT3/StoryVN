@@ -114,7 +114,6 @@ export const StoryFilterBar: React.FC<StoryFilterBarProps> = ({
           Một kệ sách gọn để bạn lướt nhanh các tác phẩm đang được đăng tải trên StoryVN.
         </p>
 
-        {/* Filters */}
         <div className="flex flex-col lg:flex-row lg:flex-wrap items-stretch lg:items-center gap-2.5 sm:gap-3">
           <SearchableStoryFilter
             label="Thể loại"
@@ -140,7 +139,6 @@ export const StoryFilterBar: React.FC<StoryFilterBarProps> = ({
             onChange={(tag) => onApplyFilter({ tag })}
           />
 
-          {/* Dropdown Trạng thái */}
           <div className="relative shrink-0">
             <button
               type="button"
@@ -181,7 +179,6 @@ export const StoryFilterBar: React.FC<StoryFilterBarProps> = ({
             )}
           </div>
 
-          {/* Dropdown Sắp xếp */}
           <div className="relative shrink-0">
             <button
               type="button"
@@ -219,7 +216,6 @@ export const StoryFilterBar: React.FC<StoryFilterBarProps> = ({
             )}
           </div>
 
-          {/* Ô tìm kiếm */}
           <div className="relative flex-1 min-w-0 lg:min-w-48">
             <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
             <input
@@ -236,7 +232,6 @@ export const StoryFilterBar: React.FC<StoryFilterBarProps> = ({
             />
           </div>
 
-          {/* Nút Tìm kiếm */}
           <button
             type="button"
             onClick={() => onApplyFilter()}
@@ -246,7 +241,6 @@ export const StoryFilterBar: React.FC<StoryFilterBarProps> = ({
           </button>
         </div>
 
-        {/* Bộ lọc chu kỳ lượt đọc (Ngày / Tuần / Tháng / Năm / Tất cả) */}
         <div className="mt-4 pt-3.5 border-t border-zinc-100 flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-zinc-500 mr-1 flex items-center gap-1.5">
             <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

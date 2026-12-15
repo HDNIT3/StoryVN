@@ -90,9 +90,7 @@ export const ReaderTtsBar: React.FC<ReaderTtsBarProps> = ({
         ))}
       </div>
 
-      {/* Điều khiển phát: Lùi đoạn - Phát/Dừng - Tiến đoạn - Dừng hẳn */}
       <div className="flex items-center gap-2">
-        {/* Nút lùi lại đoạn trước */}
         <button
           type="button"
           onClick={prev}
@@ -105,7 +103,6 @@ export const ReaderTtsBar: React.FC<ReaderTtsBarProps> = ({
           </svg>
         </button>
 
-        {/* Nút chính Phát / Tạm dừng */}
         {isPlaying ? (
           <button
             type="button"
@@ -131,7 +128,6 @@ export const ReaderTtsBar: React.FC<ReaderTtsBarProps> = ({
           </button>
         )}
 
-        {/* Nút chuyển sang đoạn sau */}
         <button
           type="button"
           onClick={next}
@@ -144,7 +140,6 @@ export const ReaderTtsBar: React.FC<ReaderTtsBarProps> = ({
           </svg>
         </button>
 
-        {/* Nút dừng hẳn */}
         {(isPlaying || isPaused) && (
           <button
             type="button"

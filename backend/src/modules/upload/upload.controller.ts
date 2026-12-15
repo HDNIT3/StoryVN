@@ -54,7 +54,7 @@ export class UploadController {
       },
     },
   })
-  @RateLimit(3, 60) // 3 lần/phút - chống flood upload ảnh
+  @RateLimit(3, 60)
   @Post('image')
   @HttpCode(HttpStatus.CREATED)
   @UseInterceptors(FileInterceptor('file'))

@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -242,7 +243,6 @@ function selectSupportTicket(activeTab: SupportMainTab, ticketList: SupportTicke
 }
 
 function supportReportTargetId(reportTargetType: ReportTargetType, pickedStory: { _id: string } | null, pickedChapterId: string, pickedForumPost: { _id: string } | null, pickedComment: { _id: string } | null): string | null {
-    // Picker mode
     let resolvedTargetId = "";
     if (reportTargetType === "STORY") {
       if (!pickedStory?._id) {
@@ -359,7 +359,6 @@ function useSupportCenterViewState() {
   const [faqSearch, setFaqSearch] = useState("");
   const [openFaqId, setOpenFaqId] = useState<string | null>("acc-1");
 
-  // ================= TAB 1: GỬI YÊU CẦU TRỢ GIÚP =================
   const [supportTopic, setSupportTopic] = useState<SupportTopic>("ACCOUNT");
   const [supportSenderName, setSupportSenderName] = useState(
     user?.displayName || ""
@@ -371,7 +370,6 @@ function useSupportCenterViewState() {
     null
   );
 
-  // ================= TAB 2: HỘP THƯ PHẢN HỒI & TRA CỨU =================
   const myTicketsQuery = useMySupportTickets(
     { page: 1, limit: 20 },
     isAuthenticated && activeTab === "inbox"
@@ -383,14 +381,12 @@ function useSupportCenterViewState() {
   const [manualLookupLoading, setLookupLoading] = useState(false);
   const [followUpText, setFollowUpText] = useState("");
 
-  // ================= TAB 3: TỐ CÁO VI PHẠM (KHÔNG CẦN NHẬP ID) =================
   const [reportTargetType, setReportTargetType] =
     useState<ReportTargetType>("STORY");
   const [reportInputMode, setReportInputMode] =
     useState<ReportInputMode>("picker");
   const [reportUrlInput, setReportUrlInput] = useState("");
 
-  // Interactive Picker States
   const [storySearchQuery, setStorySearchQuery] = useState("");
   const [pickedStory, setPickedStory] = useState<{
     _id: string;
@@ -434,7 +430,6 @@ function useSupportCenterViewState() {
 
   }
 
-  // Reset violation option when changing target type
   const [previousTargetType, setPreviousTargetType] = useState(reportTargetType);
   if (previousTargetType !== reportTargetType) {
     setPreviousTargetType(reportTargetType);
@@ -444,7 +439,6 @@ function useSupportCenterViewState() {
     setPickedComment(null);
   }
 
-  // Auto-select ticket from user's list or auto-lookup when arriving from email link
   const ticketList = myTicketsQuery.data?.items;
   const [previousTicketSelection, setPreviousTicketSelection] = useState({ activeTab, ticketList, codeParam });
   if (previousTicketSelection.activeTab !== activeTab || previousTicketSelection.ticketList !== ticketList || previousTicketSelection.codeParam !== codeParam) {
@@ -471,7 +465,6 @@ function useSupportCenterViewState() {
 
   const lookupLoading = manualLookupLoading || autoLookup.isFetching;
 
-  // Queries for interactive report picker
   const needStoryPicker = needsSupportStoryPicker(activeTab, reportInputMode, reportTargetType, commentScope);
 
   const storyPickerQuery = useQuery({
@@ -584,9 +577,7 @@ function useSupportCenterViewState() {
       toast.success(`Đã tìm thấy phiếu hỗ trợ #${res.data.ticketCode}`);
     } catch (err: unknown) {
       toast.error(
-        err instanceof Error
-          ? err.message
-          : "Không tìm thấy phiếu hỗ trợ với thông tin đã nhập."
+        getApiErrorMessage(err, "Không tìm thấy phiếu hỗ trợ với thông tin đã nhập.")
       );
     } finally {
       setLookupLoading(false);
@@ -669,7 +660,6 @@ function supportHelpTab(view: ReturnType<typeof useSupportCenterViewState>) {
 const { activeTab, helpCategory, setHelpCategory, faqSearch, setFaqSearch, filteredFaqs, openFaqId, setOpenFaqId, createdTicket, setActiveTab, handleSupportSubmit, supportTopic, setSupportTopic, supportSenderName, setSupportSenderName, supportEmail, setSupportEmail, supportSubject, setSupportSubject, supportMessage, setSupportMessage, createSupportMutation } = view;
 return (activeTab === "help" && (
           <div className="grid items-start gap-8 lg:grid-cols-12">
-            {/* Left 7 cols: Categories & FAQs */}
             <div className="lg:col-span-7 space-y-6">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {HELP_CATEGORIES.map((cat) => {
@@ -771,7 +761,6 @@ return (activeTab === "help" && (
               </div>
             </div>
 
-            {/* Right 5 cols: Real Support Ticket Submission Form */}
             <aside className="lg:col-span-5 space-y-6">
               <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-2xs space-y-4">
                 <div className="flex items-center gap-3">
@@ -952,7 +941,6 @@ function supportInboxTab(view: ReturnType<typeof useSupportCenterViewState>) {
 const { activeTab, setActiveTab, isAuthenticated, myTickets, myTicketsQuery, selectedTicket, setSelectedTicket, handleManualLookup, lookupCode, setLookupCode, lookupEmail, setLookupEmail, lookupLoading, handleFollowUpSubmit, followUpText, setFollowUpText, userReplyMutation } = view;
 return (activeTab === "inbox" && (
           <div className="space-y-6">
-            {/* Email Sync Info Banner */}
             <div className="rounded-3xl border border-sky-200/80 bg-sky-50/70 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3.5">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-600 text-white shadow-xs">
@@ -982,7 +970,6 @@ return (activeTab === "inbox" && (
             </div>
 
             <div className="grid items-start gap-6 lg:grid-cols-12">
-              {/* Left 5 cols: My Tickets List + Lookup by Ticket Code & Email */}
               <div className="lg:col-span-5 space-y-5">
                 {isAuthenticated && (
                   <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-2xs space-y-3.5">
@@ -1130,7 +1117,6 @@ return (activeTab === "inbox" && (
                 </div>
               </div>
 
-              {/* Right 7 cols: Selected Ticket Conversation & Follow-up */}
               <div className="lg:col-span-7">
                 {!selectedTicket ? (
                   <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center space-y-3">
@@ -1148,7 +1134,6 @@ return (activeTab === "inbox" && (
                   </div>
                 ) : (
                   <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-2xs space-y-5">
-                    {/* Ticket Header */}
                     <div className="border-b border-slate-100 pb-4 space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
@@ -1195,7 +1180,6 @@ return (activeTab === "inbox" && (
                       </p>
                     </div>
 
-                    {/* Messages Thread */}
                     <div className="space-y-3.5 max-h-[440px] overflow-y-auto pr-1">
                       {(selectedTicket.messages &&
                       selectedTicket.messages.length > 0
@@ -1251,7 +1235,6 @@ return (activeTab === "inbox" && (
                       })}
                     </div>
 
-                    {/* Follow-up Reply Form */}
                     {selectedTicket.status === "CLOSED" ? (
                       <div className="rounded-2xl bg-slate-100 p-3.5 text-center text-xs font-medium text-slate-600">
                         Phiếu hỗ trợ này đã đóng. Nếu bạn cần hỗ trợ vấn đề mới, vui lòng tạo phiếu yêu cầu mới.
@@ -1660,10 +1643,8 @@ return (reportInputMode === "url" ? (
                       </div>
                     ) : (
                       <div className="space-y-3.5">
-                        {/* NẾU LÀ BÌNH LUẬN -> CHỌN NGUỒN TRUYỆN HAY DIỄN ĐÀN */}
                         {supportCommentSource(view)}
 
-                        {/* STORY PICKER (Dùng cho STORY, CHAPTER, hoặc COMMENT trong STORY) */}
                         {(reportTargetType === "STORY" ||
                           reportTargetType === "CHAPTER" ||
                           (reportTargetType === "COMMENT" &&
@@ -1673,7 +1654,6 @@ return (reportInputMode === "url" ? (
                           </div>
                         )}
 
-                        {/* CHAPTER SELECTOR (Sau khi đã chọn truyện) */}
                         {reportTargetType === "CHAPTER" && pickedStory && (
                           <div className="space-y-1.5">
                             <label className="block text-xs font-semibold text-slate-700">
@@ -1683,7 +1663,6 @@ return (reportInputMode === "url" ? (
                           </div>
                         )}
 
-                        {/* FORUM POST PICKER */}
                         {(reportTargetType === "FORUM_POST" ||
                           (reportTargetType === "COMMENT" &&
                             commentScope === "FORUM")) && (
@@ -1692,7 +1671,6 @@ return (reportInputMode === "url" ? (
                           </div>
                         )}
 
-                        {/* COMMENT SELECTOR (Sau khi đã chọn Truyện hoặc Bài viết diễn đàn) */}
                         {reportTargetType === "COMMENT" &&
                           ((commentScope === "STORY" && pickedStory) ||
                             (commentScope === "FORUM" && pickedForumPost)) && (
@@ -1711,7 +1689,6 @@ function supportReportTab(view: ReturnType<typeof useSupportCenterViewState>) {
 const { activeTab, isAuthenticated, handleReportSubmit, reportTargetType, setReportTargetType, setReportInputMode, reportInputMode, reportViolationId, setReportViolationId, reportReasonText, setReportReasonText, submitReport } = view;
 return (activeTab === "report" && (
           <div className="grid items-start gap-8 lg:grid-cols-12">
-            {/* Left 8 cols: Intuitive Visual Report Form */}
             <div className="lg:col-span-8 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs space-y-6">
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
@@ -1743,7 +1720,6 @@ return (activeTab === "report" && (
                 </div>
               ) : (
                 <form onSubmit={handleReportSubmit} className="space-y-6">
-                  {/* BƯỚC 1: CHỌN LOẠI NỘI DUNG */}
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
                       1. Chọn loại nội dung vi phạm
@@ -1785,7 +1761,6 @@ return (activeTab === "report" && (
                     </div>
                   </div>
 
-                  {/* BƯỚC 2: TÌM CHỌN NỘI DUNG HOẶC DÁN LINK (KHÔNG CÓ BẤT KỲ MÃ ID NÀO) */}
                   <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
@@ -1821,7 +1796,6 @@ return (activeTab === "report" && (
                     {supportReportInput(view)}
                   </div>
 
-                  {/* BƯỚC 3: PHÂN LOẠI VI PHẠM */}
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
                       3. Chọn hành vi vi phạm
@@ -1865,7 +1839,6 @@ return (activeTab === "report" && (
                     </div>
                   </div>
 
-                  {/* BƯỚC 4: MÔ TẢ CHI TIẾT */}
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                       4. Mô tả chi tiết / Bằng chứng vi phạm{" "}
@@ -1901,7 +1874,6 @@ return (activeTab === "report" && (
               )}
             </div>
 
-            {/* Right 4 cols: Fast In-App Reporting Guide */}
             <aside className="lg:col-span-4 space-y-5">
               <div className="rounded-3xl border border-rose-100 bg-rose-50/50 p-6 space-y-4">
                 <h3 className="text-base font-bold text-slate-900">
@@ -1964,7 +1936,6 @@ export function SupportCenterView() {
  return (
     <div className="min-h-screen bg-slate-50/60 py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-8">
-        {/* Hero Banner */}
         <header className="relative overflow-hidden rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-900 via-slate-900 to-indigo-950 px-6 py-9 sm:px-10 sm:py-12 text-white shadow-lg">
           <div
             aria-hidden="true"
@@ -1982,7 +1953,6 @@ export function SupportCenterView() {
             </p>
           </div>
 
-          {/* Main Switch Tabs */}
           <div className="relative mt-7 inline-flex flex-wrap gap-2 rounded-2xl bg-white/10 p-1.5 backdrop-blur-md border border-white/15">
             <button
               type="button"
@@ -2031,13 +2001,10 @@ export function SupportCenterView() {
           </div>
         </header>
 
-        {/* ================= TAB 1: TRỢ GIÚP & GỬI YÊU CẦU ================= */}
         {supportHelpTab(view)}
 
-        {/* ================= TAB 2: HỘP THƯ PHẢN HỒI & EMAIL NGƯỜI DÙNG ================= */}
         {supportInboxTab(view)}
 
-        {/* ================= TAB 3: TỐ CÁO VI PHẠM (TRỰC QUAN, KHÔNG NHẬP MÃ ID) ================= */}
         {supportReportTab(view)}
       </div>
     </div>

@@ -508,10 +508,13 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
   });
 
   it('kiểm tra trạng thái mở khóa chương (checkChapterUnlockStatus)', async () => {
+    mockChapterModel.findOne.mockReturnValue(createChainQuery(null));
     // 1. Chương miễn phí -> luôn isUnlocked: true
     mockChapterModel.findById.mockReturnValueOnce(
       createChainQuery({
         _id: chapter1Id,
+        chapterNumber: 1,
+        status: 'PUBLISHED',
         storyId,
         isFree: true,
         coinPrice: 0,
@@ -526,6 +529,8 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     mockChapterModel.findById.mockReturnValueOnce(
       createChainQuery({
         _id: chapter2Id,
+        chapterNumber: 2,
+        status: 'PUBLISHED',
         storyId,
         isFree: false,
         coinPrice: 15,
@@ -547,6 +552,8 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     mockChapterModel.findById.mockReturnValueOnce(
       createChainQuery({
         _id: chapter2Id,
+        chapterNumber: 2,
+        status: 'PUBLISHED',
         storyId,
         isFree: false,
         coinPrice: 15,
@@ -575,6 +582,8 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     mockChapterModel.findById.mockReturnValueOnce(
       createChainQuery({
         _id: chapter2Id,
+        chapterNumber: 2,
+        status: 'PUBLISHED',
         storyId,
         isFree: false,
         coinPrice: 15,

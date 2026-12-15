@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import React, { useState, useRef } from "react";
 import { DateRangeToolbar, useDateRange, exportStatisticsData } from "@/components/statistics";
 import { toast } from "@/lib/toast";
@@ -30,7 +31,6 @@ function useAuthorStoriesViewState() {
   const exportLock = useRef(false);
   const [page, setPage] = useState(1);
 
-  // Filters & Search
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | StoryStatus>("ALL");
   const [visibilityFilter, setVisibilityFilter] = useState<"ALL" | StoryVisibility>("ALL");
@@ -45,7 +45,6 @@ function useAuthorStoriesViewState() {
   };
   const params = { ...dateRange.range, page, limit: 10, status: statusFilter === "ALL" ? undefined : statusFilter, visibility: visibilityFilter === "ALL" ? undefined : visibilityFilter, search: search.trim() || undefined, sortBy };
 
-  // Fetch stories using TanStack Query Hook
   const {
     data: storiesData,
     isLoading,
@@ -55,13 +54,11 @@ function useAuthorStoriesViewState() {
     refetch,
   } = useMyStories(params);
 
-  // Fetch all stories for status counts overview
   const countsQuery = useMyStoryCounts(dateRange.range);
 
   const stories = storiesData?.items || [];
   const counts = countsQuery.data;
 
-  // Filter visibility client-side if needed
   const filteredStories = stories;
 
   // Compute status counts from all stories (khớp filter phía API:
@@ -81,14 +78,12 @@ function useAuthorStoriesViewState() {
         { name: "Summary", columns: ["Metric", "Value"], rows: [["Matching records", items.length], ...Object.entries(counts).map(([key, value]) => [key, value])] },
         { name: "Stories", columns: ["ID", "Title", "Status", "Visibility", "Created at", "Current views", "Current chapters"], rows: items.map(s => [s._id, s.title, s.status, s.visibility, s.createdAt, s.stats?.viewCount ?? 0, s.stats?.chapterCount ?? 0]) },
       ] }, format);
-    } catch (error) { toast.error(error instanceof Error ? error.message : "Không thể xuất Excel"); }
+    } catch (error) { toast.error(getApiErrorMessage(error, "Không thể xuất Excel")); }
     finally { exportLock.current = false; setExporting(false); }
   }
 
-  // Mutation for submitting review from list
   const updateStoryMutation = useUpdateStory();
 
-  // Handlers
   const handleOpenCreateModal = () => {
     router.push("/tac-gia/tac-pham/them-moi");
   };
@@ -124,7 +119,6 @@ export function AuthorStoriesView() {
  const { dateRange, exporting, page, setPage, search, setSearch, statusFilter, setStatusFilter, visibilityFilter, setVisibilityFilter, sortBy, setSortBy, analyticsStory, setAnalyticsStory, resetPage, dateFilters, storiesData, isLoading, isFetching, isError, error, refetch, countsQuery, counts, filteredStories, statusCounts, exportAll, updateStoryMutation, handleOpenCreateModal, handleOpenEditModal, handleSubmitReview, handleResetFilters } = view;
  return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto">
-      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight flex items-center gap-2">
@@ -164,13 +158,11 @@ export function AuthorStoriesView() {
         </div>
       </div>
 
-      {/* Overview Statistics Cards */}
       <DateRangeToolbar dateRange={dateFilters} onExport={(format) => void exportAll(format)} exporting={exporting} exportDisabled={isFetching || countsQuery.isFetching || isError || countsQuery.isError || !counts} />
       <fieldset disabled={exporting} className="min-w-0">
       <p className="my-3 text-xs text-zinc-500">Lọc theo ngày tạo truyện. Trạng thái và số chương là số liệu hiện tại của nhóm truyện trong kỳ.</p>
       {countsQuery.isPending ? <p role="status">Đang tải thống kê...</p> : countsQuery.isError ? <p role="alert">Không thể tải thống kê.</p> : <StoryStatsCards counts={counts} />}
 
-      {/* Filter and Search Bar */}
       <StoryFilterBar
         search={search}
         onSearchChange={(value) => { resetPage(); setSearch(value); }}
@@ -184,7 +176,6 @@ export function AuthorStoriesView() {
         onOpenCreateModal={handleOpenCreateModal}
       />
 
-      {/* Story List / States */}
       {isFetching && filteredStories.length > 0 && <p role="status" className="text-xs text-zinc-600">Đang cập nhật danh sách tác phẩm…</p>}
       {isError && storiesData && <p role="alert" className="text-sm text-red-600">Chưa cập nhật được danh sách tác phẩm. <button type="button" className="underline" onClick={() => void refetch()}>Thử lại</button></p>}
       {isLoading || (isFetching && filteredStories.length === 0) ? (
@@ -231,7 +222,6 @@ export function AuthorStoriesView() {
           ))}
         </div>
       ) : (
-        /* Empty State */
         <div className="bg-white rounded-xl border border-zinc-200 p-10 sm:p-12 text-center flex flex-col items-center justify-center">
           <div className="w-12 h-12 rounded-xl bg-zinc-100 flex items-center justify-center text-zinc-400 mb-3">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -269,7 +259,6 @@ export function AuthorStoriesView() {
 
       <StoryPagination page={page} totalPages={storiesData?.pagination.totalPages ?? 1} onPageChange={setPage} />
       </fieldset>
-      {/* Modal thống kê lượt đọc theo ngày của từng tác phẩm */}
       <StoryViewsAnalyticsModal
         story={analyticsStory}
         range={dateRange.range}

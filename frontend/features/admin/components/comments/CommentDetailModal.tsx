@@ -101,7 +101,6 @@ export function CommentDetailModal({
         className="admin-dialog bg-white rounded-2xl max-w-2xl w-full border border-gray-200 shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-3rem)] animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="admin-dialog-header flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/50">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-admin-brand-50 text-admin-brand-600 flex items-center justify-center">
@@ -126,9 +125,7 @@ export function CommentDetailModal({
           </button>
         </div>
 
-        {/* Content body */}
         <div className="admin-dialog-body p-6 overflow-y-auto space-y-5 text-xs sm:text-sm">
-          {/* Người bình luận */}
           <div className="p-4 rounded-2xl bg-gray-50/80 border border-gray-200 flex items-center gap-3.5">
             <div className="relative w-11 h-11 rounded-full overflow-hidden bg-gray-200 border border-gray-300 shrink-0">
               {commenter?.avatarUrl ? (
@@ -164,7 +161,6 @@ export function CommentDetailModal({
 
           {commentLocation(comment)}
 
-          {/* Phản hồi ai & số phản hồi con */}
           {(replyTo || comment.replyCount > 0) && (
             <div className="flex items-center gap-4 text-xs text-gray-600 bg-gray-50 p-3 rounded-xl border border-gray-200">
               {replyTo && (
@@ -182,7 +178,6 @@ export function CommentDetailModal({
             </div>
           )}
 
-          {/* Nội dung bình luận */}
           <div>
             <span className="text-xs font-medium text-gray-500 block mb-2">
               Nội dung bình luận
@@ -192,7 +187,6 @@ export function CommentDetailModal({
             </div>
           </div>
 
-          {/* Thời gian & Trạng thái */}
           <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t border-gray-100">
             <div>
               <span>Ngày đăng: </span>
@@ -221,7 +215,6 @@ export function CommentDetailModal({
           </div>
         </div>
 
-        {/* Footer actions */}
         <div className="admin-dialog-footer flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50/50">
           <button
             type="button"

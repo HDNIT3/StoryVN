@@ -27,9 +27,6 @@ export const storyService = {
   getMyCounts(range?: DateRange) {
     return api.get<StoryApiResponse<MyStoryCounts>>(`/stories/my/counts?${dateRangeParams(range)}`);
   },
-  /**
-   * Lấy danh sách truyện có bộ lọc (Công khai): thể loại, trạng thái, sắp xếp, khung thời gian view, tìm kiếm, phân trang
-   */
   async getStories(
     params?: FilterStoriesParams
   ): Promise<StoryApiResponse<PaginatedFilteredStories>> {
@@ -50,9 +47,6 @@ export const storyService = {
     return api.get<StoryApiResponse<PaginatedFilteredStories>>(endpoint);
   },
 
-  /**
-   * Lấy top truyện nổi bật có nhiều lượt xem nhất (Công khai)
-   */
   async getTopViews(
     limit = 10,
     timeFrame: StoryViewTimeFrame = "all"
@@ -63,18 +57,12 @@ export const storyService = {
     );
   },
 
-  /**
-   * Lấy top truyện có tổng số từ lớn nhất (Công khai)
-   */
   async getTopWordCount(limit = 10): Promise<StoryApiResponse<TopWordCountStoryItem[]>> {
     return api.get<StoryApiResponse<TopWordCountStoryItem[]>>(
       `/stories/top-word-count?limit=${limit}`
     );
   },
 
-  /**
-   * Lấy danh sách truyện mới cập nhật (Công khai)
-   */
   async getLatestUpdated(
     params?: QueryRecentStoriesParams
   ): Promise<StoryApiResponse<PaginatedRecentStories>> {
@@ -91,9 +79,6 @@ export const storyService = {
     return api.get<StoryApiResponse<PaginatedRecentStories>>(endpoint);
   },
 
-  /**
-   * Tạo tác phẩm mới (quyền Author)
-   */
   async createStory(
     payload: CreateStoryPayload,
     action?: StoryAction
@@ -103,9 +88,6 @@ export const storyService = {
     return api.post<StoryApiResponse<StoryItem>>(`/stories${query}`, payload);
   },
 
-  /**
-   * Lấy danh sách tác phẩm của chính tác giả (quyền Author)
-   */
   async getMyStories(
     params?: QueryMyStoriesParams
   ): Promise<StoryApiResponse<PaginatedStories>> {
@@ -125,9 +107,6 @@ export const storyService = {
     return api.get<StoryApiResponse<PaginatedStories>>(endpoint);
   },
 
-  /**
-   * Lấy thống kê lượt đọc theo ngày của 1 tác phẩm thuộc tác giả (7 / 30 / 90 ngày)
-   */
   async getMyStoryDailyViews(
     slugOrId: string,
     days: number | DateRange = {}
@@ -137,9 +116,6 @@ export const storyService = {
     );
   },
 
-  /**
-   * Chỉnh sửa tác phẩm của chính tác giả theo slug hoặc id (quyền Author)
-   */
   async updateMyStory(
     slugOrId: string,
     payload: UpdateStoryPayload,
@@ -153,9 +129,6 @@ export const storyService = {
     );
   },
 
-  /**
-   * Lấy lịch sử các bản chỉnh sửa của tác phẩm (quyền Author)
-   */
   async getMyStoryRevisions(
     slugOrId: string
   ): Promise<StoryApiResponse<StoryRevisionItem[]>> {
@@ -164,9 +137,6 @@ export const storyService = {
     );
   },
 
-  /**
-   * Khôi phục một bản sửa đổi thành bản nháp mới (quyền Author)
-   */
   async restoreMyStoryRevision(
     slugOrId: string,
     revisionId: string
@@ -177,17 +147,10 @@ export const storyService = {
     );
   },
 
-  /**
-   * Lấy chi tiết truyện theo slug (Công khai)
-   * Không fallback sang truyện khác: slug không tồn tại phải trả lỗi 404.
-   */
   async getStoryBySlug(slug: string): Promise<StoryApiResponse<StoryDetailData>> {
     return api.get<StoryApiResponse<StoryDetailData>>(`/stories/${slug}`);
   },
 
-  /**
-   * Lấy danh sách truyện cùng thể loại (Công khai)
-   */
   async getSameGenreStories(
     slug: string,
     limit = 6

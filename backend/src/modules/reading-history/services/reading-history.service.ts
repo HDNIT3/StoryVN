@@ -51,7 +51,6 @@ export interface ReadingHistoryStoryItem {
   lastReadAt: Date;
   highestChapterNumber: number;
   chaptersReadCount: number;
-  /** Tổng số chương đã phát hành của truyện, dùng để tính % tiến độ ở frontend */
   totalChapters: number;
   readCount: number;
   progressPercent: number;
@@ -105,7 +104,6 @@ interface StoryHistoryRow {
 /** Thời gian chống trùng: mở lại cùng chương trong khoảng này thì không tạo log mới. */
 const DEDUPE_WINDOW_MS = 5 * 60 * 1000;
 
-/** Số chương gần đây gắn kèm mỗi truyện trong danh sách (chỉ giới hạn khi hiển thị). */
 const RECENT_CHAPTERS_LIMIT = 3;
 
 @Injectable()
@@ -138,7 +136,6 @@ export class ReadingHistoryService {
     const userObjectId = this.toObjectId(userId);
     const chapterObjectId = this.toObjectId(chapterId);
 
-    // Cần storyId để sau này gom log theo truyện
     const chapter = await this.chapterModel
       .findById(chapterObjectId)
       .select('_id storyId')
@@ -181,11 +178,6 @@ export class ReadingHistoryService {
     return { recorded: true, log: this.toLogResult(created) };
   }
 
-  /**
-   * Danh sách lịch sử đọc gom theo truyện, dùng cho trang "Lịch sử đọc".
-   * Phần gom nhóm + lọc nặng nằm trong buildStoryHistoryPipeline; ở đây chỉ chuẩn bị
-   * điều kiện lọc ban đầu và gắn thông tin chương cho đúng trang hiện tại.
-   */
   async findAllForUser(
     userId: string,
     query: QueryReadingHistoryDto,
@@ -278,11 +270,6 @@ export class ReadingHistoryService {
     return { items, pagination: buildPaginationMeta(totalItems, page, limit) };
   }
 
-  /**
-   * Chi tiết lịch sử đọc của 1 truyện: tiến độ + toàn bộ chương đã đọc (mỗi chương 1 dòng).
-   * Số log của 1 người với 1 truyện là nhỏ nên gộp ở JS cho dễ đọc thay vì aggregation.
-   * Trả về null nếu người dùng chưa từng đọc truyện này.
-   */
   async findOneForStory(
     userId: string,
     storyId: string,
@@ -437,11 +424,6 @@ export class ReadingHistoryService {
     return Math.min(100, Math.max(0, percent));
   }
 
-  /**
-   * Gộp danh sách log thô thành thống kê theo từng chương:
-   * 1 chương 1 dòng, kèm lần đọc đầu / lần đọc gần nhất / số lần đọc.
-   * Dùng cho endpoint chi tiết vì dữ liệu của 1 truyện là nhỏ, xử lý ở JS cho dễ đọc.
-   */
   private groupLogsByChapter(
     logs: { chapterId: Types.ObjectId; createdAt: Date }[],
   ): ChapterStat[] {
@@ -474,11 +456,6 @@ export class ReadingHistoryService {
     return [...map.values()];
   }
 
-  /**
-   * Thể loại trong lịch sử hỗ trợ truyền slug (vd: "do-thi") hoặc ObjectId,
-   * giống cách StoriesService xử lý. Thể loại không tồn tại thì trả về found = false
-   * để bên ngoài chủ động trả danh sách rỗng, tránh việc "bỏ qua filter" gây sai kết quả.
-   */
   private async resolveGenreId(
     genre?: string,
   ): Promise<{ found: boolean; genreId: Types.ObjectId | null }> {

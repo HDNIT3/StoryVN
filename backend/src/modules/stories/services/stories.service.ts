@@ -98,9 +98,6 @@ export class StoriesService {
     @Optional() private readonly searchEmbedding?: SearchService,
   ) {}
 
-  /**
-   * Tính lượt đọc theo Hôm nay / 7 ngày / 30 ngày / 365 ngày cho danh sách storyIds từ bảng story_daily_views
-   */
   async computePeriodViewsMap(
     storyIds: Types.ObjectId[],
   ): Promise<Map<string, PeriodViews>> {
@@ -170,7 +167,6 @@ export class StoriesService {
         { $inc: { storyCount: 1 } },
       );
     } catch {
-      // ignore
     }
 
     if (status === StoryStatus.PENDING_REVIEW) {
@@ -325,9 +321,6 @@ export class StoriesService {
     };
   }
 
-  /**
-   * Lấy thống kê lượt đọc theo từng ngày của 1 tác phẩm thuộc tác giả (phục vụ biểu đồ chi tiết)
-   */
   async getMyStoryDailyViews(
     authorId: Types.ObjectId,
     identifier: string,
@@ -405,9 +398,6 @@ export class StoriesService {
     };
   }
 
-  /**
-   * Tìm truyện thuộc sở hữu của tác giả, kèm mảng revisions.
-   */
   private async findOwnedStory(
     authorId: Types.ObjectId,
     identifier: string,
@@ -435,9 +425,6 @@ export class StoriesService {
     return story;
   }
 
-  /**
-   * UC-13: Tên truyện không được trùng với truyện khác cùng tác giả.
-   */
   private async assertStoryTitleAvailable(
     authorId: Types.ObjectId,
     title: string,
@@ -476,9 +463,6 @@ export class StoriesService {
     );
   }
 
-  /**
-   * Ảnh chụp nội dung chính thức hiện tại (các field được kiểm duyệt).
-   */
   private buildStorySnapshotFromDoc(story: StoryDocument): Record<string, any> {
     return {
       title: story.title,
@@ -497,9 +481,6 @@ export class StoriesService {
     return a.every((x) => setB.has(x.toString()));
   }
 
-  /**
-   * Gộp thay đổi từ DTO lên snapshot nền (snapshot đang mở hoặc bản chính thức).
-   */
   private mergeStorySnapshot(
     base: Record<string, any>,
     dto: UpdateStoryDto,
@@ -542,9 +523,6 @@ export class StoriesService {
     );
   }
 
-  /**
-   * Áp dụng trực tiếp nội dung cho truyện chưa từng có bản chính thức.
-   */
   private applyStoryContentDirectly(
     story: StoryDocument,
     dto: UpdateStoryDto,
@@ -576,9 +554,6 @@ export class StoriesService {
     return plain;
   }
 
-  /**
-   * Trả về truyện kèm bản chỉnh sửa đang mở (nếu có); không lộ toàn bộ lịch sử.
-   */
   private async buildStoryResponse(storyId: Types.ObjectId): Promise<any> {
     const story: any = await this.storyModel
       .findById(storyId)
@@ -613,7 +588,6 @@ export class StoriesService {
           { bumpStoryUpdatedAt: true },
         );
       } catch {
-        // bỏ qua lỗi phát hành/thông báo chương mới
       }
     }
   }
@@ -843,7 +817,6 @@ export class StoriesService {
       story.status === StoryStatus.PUBLISHED ||
       hasRevisionWithStatus(story.revisions, RevisionStatus.APPROVED);
 
-    // Chưa từng xuất bản: chỉnh sửa trực tiếp như luồng nháp ban đầu
     if (!hasOfficial) {
       return this.updateUnpublishedStory(
         story,
@@ -857,7 +830,6 @@ export class StoriesService {
     const revisions = story.revisions as any[];
     const activeRevision = getActiveRevision(revisions);
 
-    // Bỏ bản đang chỉnh sửa
     if (action === StoryAction.DISCARD) {
       this.discardStoryRevision(revisions, activeRevision);
       await saveStory();
@@ -872,7 +844,6 @@ export class StoriesService {
     base.tagIds = story.tagIds;
     const contentChanged = this.hasStoryContentChanged(base, dto);
     const now = new Date();
-    // Rút bản đang chờ duyệt (có thể kèm chỉnh sửa)
     if (action === StoryAction.WITHDRAW) {
       this.withdrawStoryRevision(
         activeRevision,
@@ -917,9 +888,6 @@ export class StoriesService {
     return this.buildStoryResponse(story._id);
   }
 
-  /**
-   * Lịch sử chỉnh sửa của truyện (mới nhất trước).
-   */
   async getMyStoryRevisions(
     authorId: Types.ObjectId,
     identifier: string,
@@ -942,9 +910,6 @@ export class StoriesService {
     );
   }
 
-  /**
-   * Khôi phục một bản cũ thành bản nháp mới (phải qua duyệt lại).
-   */
   async restoreMyStoryRevision(
     authorId: Types.ObjectId,
     identifier: string,
@@ -1091,12 +1056,6 @@ export class StoriesService {
     };
   }
 
-  /**
-   * Lấy danh sách truyện mới cập nhật (Công khai cho độc giả)
-   * Yêu cầu: Thể loại, Tên, Số chương (chưa có chương), Tác giả, Ngày giờ cập nhật
-   * Lọc: status = PUBLISHED, visibility = PUBLIC
-   * Sắp xếp: updatedAt giảm dần (mới nhất lên đầu)
-   */
   async getLatestUpdated(
     query: QueryRecentStoriesDto,
   ): Promise<PaginatedResult<any>> {
@@ -1128,7 +1087,6 @@ export class StoriesService {
       this.storyModel.countDocuments(filter),
     ]);
 
-    // Lấy thông tin bút danh (penName) từ author_profiles
     const authorUserIds = Array.from(
       new Set(
         stories
@@ -1153,7 +1111,6 @@ export class StoriesService {
       profileMap = new Map(profiles.map((p) => [p.userId.toString(), p]));
     }
 
-    // Lấy chương mới nhất của các truyện này
     const storyIds = stories.map((s) => s._id);
     let latestChapterMap = new Map<string, any>();
     if (storyIds.length > 0) {
@@ -1204,22 +1161,17 @@ export class StoriesService {
 
       return {
         _id: story._id,
-        // Tên truyện
         title: story.title,
         slug: story.slug,
 
-        // Thể loại
         genres,
         genre: primaryGenre,
 
-        // Chương mới nhất
         latestChapter: latestChapterText,
         latestChapterNumber: latestChap ? latestChap.chapterNumber : null,
 
-        // Tác giả
         author: authorName,
 
-        // Ngày giờ cập nhật (ưu tiên thời gian chương mới nhất nếu có)
         updatedAt: latestChap?.createdAt || story.updatedAt,
       };
     });
@@ -1230,12 +1182,6 @@ export class StoriesService {
     };
   }
 
-  /**
-   * Lấy danh sách truyện nổi bật theo lượt xem cao nhất (Top views)
-   * Hỗ trợ timeFrame: all | today | week | month | year
-   * Yêu cầu: Ảnh bìa, Tên truyện, Tác giả, Lượt xem
-   * Lọc: status = PUBLISHED, visibility = PUBLIC
-   */
   async getTopViews(limit = 10, timeFrame?: string): Promise<any[]> {
     const take = Math.min(Math.max(Number(limit) || 10, 1), 50);
     const startDateKey = getTimeFrameStartDateKey(timeFrame);
@@ -1373,12 +1319,6 @@ export class StoriesService {
     });
   }
 
-  /**
-   * Lấy danh sách truyện có tổng số từ lớn nhất (Top word count)
-   * Yêu cầu: Ảnh bìa, Tên truyện, Tác giả, Tổng số từ, Số chương
-   * Lọc: status = PUBLISHED, visibility = PUBLIC
-   * Sắp xếp: stats.wordCount giảm dần
-   */
   async getTopWordCount(limit = 10): Promise<any[]> {
     const take = Math.min(Math.max(Number(limit) || 10, 1), 50);
     // Lấy dư ứng viên để bù cho các truyện cũ chưa được đồng bộ số từ
@@ -1422,7 +1362,6 @@ export class StoriesService {
       profileMap = new Map(profiles.map((p) => [p.userId.toString(), p]));
     }
 
-    // Đồng bộ số từ/số chương thực tế cho các ứng viên rồi sắp xếp lại
     const items = await Promise.all(
       stories.map(async (story) => {
         const liveStats = await this.getLiveStats(story._id);
@@ -1466,12 +1405,7 @@ export class StoriesService {
     return items.sort((a, b) => b.wordCount - a.wordCount).slice(0, take);
   }
 
-  /**
-   * Lấy danh sách truyện có bộ lọc: thể loại, tiến độ, sắp xếp, tìm kiếm và phân trang
-   * Lọc: status = PUBLISHED, visibility = PUBLIC
-   */
   private storyFilterPeriodStart(query: FilterStoriesDto): string | null {
-    // 4. Xác định xem người dùng có sắp xếp theo lượt đọc theo chu kỳ (hôm nay / tuần / tháng / năm) hay không
     let activeTimeFrame: string = query.timeFrame || StoryViewTimeFrame.ALL;
     if (query.sortBy === StorySortOption.VIEWS_TODAY) activeTimeFrame = 'today';
     else if (query.sortBy === StorySortOption.VIEWS_WEEK)
@@ -1568,7 +1502,6 @@ export class StoriesService {
     filter: any,
     query: FilterStoriesDto,
   ): Promise<boolean> {
-    // 2. Lọc theo Thể loại (hỗ trợ cả slug và ObjectId)
     if (query.genre?.trim()) {
       const genreVal = query.genre.trim();
       if (Types.ObjectId.isValid(genreVal)) {
@@ -1610,7 +1543,6 @@ export class StoriesService {
       visibility: StoryVisibility.PUBLIC,
     };
 
-    // 1. Lọc theo trạng thái tiến độ sáng tác (ONGOING, COMPLETED, ON_HOLD)
     if (query.progressState) {
       filter.progressState = query.progressState;
     }
@@ -1622,7 +1554,6 @@ export class StoriesService {
       };
     }
 
-    // 3. Tìm kiếm theo tên truyện hoặc tác giả
     if (query.search?.trim()) {
       const keyword = query.search.trim();
       const regex = new RegExp(keyword, 'i');
@@ -1702,7 +1633,6 @@ export class StoriesService {
       ]);
     }
 
-    // 6. Lấy profile tác giả (bút danh) và thống kê lượt đọc theo kỳ cho trang hiện tại
     const authorUserIds = Array.from(
       new Set(
         stories
@@ -1733,7 +1663,6 @@ export class StoriesService {
       profileDocs.map((p: any) => [p.userId.toString(), p]),
     );
 
-    // 7. Format dữ liệu trả về cho Frontend (đồng bộ chapterCount + wordCount chuẩn xác theo thời gian thực)
     const items = await Promise.all(
       stories.map(async (story) => {
         const liveStats = await this.getLiveStats(story._id);
@@ -1876,10 +1805,6 @@ export class StoriesService {
     return { chapterCount: chapters.length, wordCount };
   }
 
-  /**
-   * Tính toán số lượng chương đã phát hành thực tế tới độc giả theo chuỗi liên tục
-   * (Chỉ tính các chương PUBLISHED đã được duyệt và không bị ngắt quãng bởi chương chưa phát hành)
-   */
   async getLiveContinuousChapterCount(
     storyId: Types.ObjectId,
   ): Promise<number> {
@@ -1887,10 +1812,6 @@ export class StoriesService {
     return chapterCount;
   }
 
-  /**
-   * Lấy chi tiết truyện theo slug (hoặc ObjectId dự phòng) cho độc giả công khai
-   * Kèm thông tin tác giả và danh sách truyện cùng thể loại
-   */
   async getStoryBySlug(slug: string): Promise<any> {
     const cleanSlug = slug?.trim();
     if (!cleanSlug) {
@@ -1949,7 +1870,6 @@ export class StoriesService {
       slug: t.slug,
     }));
 
-    // Lấy danh sách truyện có cùng thể loại
     const genreObjectIds = rawGenres.map((g: any) => g._id).filter(Boolean);
     let sameGenreStories: any[] = [];
     if (genreObjectIds.length > 0) {
@@ -2082,9 +2002,6 @@ export class StoriesService {
     };
   }
 
-  /**
-   * Lấy danh sách truyện cùng thể loại theo slug
-   */
   async getSameGenreStories(slug: string, limit = 6): Promise<any[]> {
     const cleanSlug = slug?.trim();
     if (!cleanSlug) return [];

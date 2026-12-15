@@ -29,10 +29,8 @@ export const AdminAuthorRequestsView: React.FC = () => {
   const [page, setPage] = useState(1);
   const [showCharts, setShowCharts] = useState(false);
 
-  // Modal chi tiết
   const [detailRequest, setDetailRequest] = useState<AuthorRequestItem | null>(null);
 
-  // Modal duyệt / từ chối
   const [reviewModal, setReviewModal] = useState<ReviewModalState>({
     open: false,
     request: null,
@@ -40,7 +38,6 @@ export const AdminAuthorRequestsView: React.FC = () => {
     adminNote: "",
   });
 
-  // Query lấy danh sách yêu cầu với TanStack Query
   const { data, isLoading, refetch } = useAdminAuthorRequests({
     page,
     limit: 10,
@@ -48,14 +45,12 @@ export const AdminAuthorRequestsView: React.FC = () => {
     search: search.trim() || undefined,
   });
 
-  // Mutation duyệt/từ chối
   const reviewMutation = useReviewAuthorRequest();
 
   const items = data?.items ?? [];
   const totalPages = data?.pagination?.totalPages ?? 1;
   const totalItems = data?.pagination?.totalItems ?? 0;
 
-  // Xử lý đổi filter hoặc search -> reset về trang 1
   const handleFilterChange = (newFilter: FilterStatus) => {
     setFilter(newFilter);
     setPage(1);
@@ -66,7 +61,6 @@ export const AdminAuthorRequestsView: React.FC = () => {
     setPage(1);
   };
 
-  // Xử lý mở modal xét duyệt
   const handleOpenReview = (request: AuthorRequestItem, action: "APPROVED" | "REJECTED") => {
     setReviewModal({
       open: true,
@@ -85,7 +79,6 @@ export const AdminAuthorRequestsView: React.FC = () => {
     });
   };
 
-  // Gửi API xét duyệt
   const handleSubmitReview = async () => {
     if (!reviewModal.request || !reviewModal.action) return;
     try {
@@ -105,7 +98,6 @@ export const AdminAuthorRequestsView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Tiêu đề trang */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="admin-page-title text-2xl font-semibold text-gray-900 tracking-tight">
@@ -128,7 +120,6 @@ export const AdminAuthorRequestsView: React.FC = () => {
         </button>
       </div>
 
-      {/* Thẻ thống kê & chọn bộ lọc */}
       <AuthorRequestStats
         currentFilter={filter}
         onFilterChange={handleFilterChange}
@@ -136,7 +127,6 @@ export const AdminAuthorRequestsView: React.FC = () => {
         counts={data?.counts}
       />
 
-      {/* Khối biểu đồ phân tích yêu cầu duyệt */}
       {showCharts && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 animate-in fade-in duration-300">
           <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card">
@@ -171,7 +161,6 @@ export const AdminAuthorRequestsView: React.FC = () => {
         </div>
       )}
 
-      {/* Thanh tìm kiếm & Làm mới */}
       <AuthorRequestFilterBar
         search={search}
         onSearchChange={handleSearchChange}
@@ -180,7 +169,6 @@ export const AdminAuthorRequestsView: React.FC = () => {
         onRefresh={() => refetch()}
       />
 
-      {/* Bảng dữ liệu danh sách */}
       <AuthorRequestTable
         items={items}
         isLoading={isLoading}
@@ -188,21 +176,18 @@ export const AdminAuthorRequestsView: React.FC = () => {
         onOpenReview={handleOpenReview}
       />
 
-      {/* Phân trang */}
       <AuthorRequestPagination
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}
       />
 
-      {/* Modal xem chi tiết */}
       <AuthorRequestDetailModal
         request={detailRequest}
         onClose={() => setDetailRequest(null)}
         onOpenReview={handleOpenReview}
       />
 
-      {/* Modal xác nhận duyệt / từ chối */}
       <AuthorRequestReviewModal
         open={reviewModal.open}
         request={reviewModal.request}
