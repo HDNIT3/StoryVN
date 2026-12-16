@@ -50,6 +50,7 @@ describe('resume an existing VNPay order', () => {
     await mongo?.stop();
   });
   beforeEach(async () => {
+    vi.restoreAllMocks();
     gateway.mockReset();
     await a.orders.deleteMany({});
     await a.wallets.deleteMany({});
@@ -72,6 +73,7 @@ describe('resume an existing VNPay order', () => {
     return { ...data, vnp_SecureHash: createVnpaySignature(data, secret) };
   }
   const resume = () => a.service.resumePayment(user, order.orderCode);
+  const expireLink = () => vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 901000);
 
   it('allows only the owner and returns the unchanged URL without extending or duplicating', async () => {
     await expect(a.service.resumePayment(String(new Types.ObjectId()), order.orderCode)).rejects.toThrow();
@@ -84,16 +86,17 @@ describe('resume an existing VNPay order', () => {
       expect(result).toEqual({ state: 'RESUME', paymentUrl: order.paymentUrl });
     }
     expect(await a.orders.countDocuments()).toBe(1);
-    const body = JSON.parse(gateway.mock.calls[0][1].body);
-    expect(body.vnp_TransactionDate).toBe(new URL(order.paymentUrl).searchParams.get('vnp_CreateDate'));
+    expect(gateway).not.toHaveBeenCalled();
   });
-  it('reopens the original unexpired link when signed QueryDR reports no transaction yet', async () => {
-    gateway.mockResolvedValueOnce(reply('', 0, '91'));
+  it('reopens the original unexpired link without depending on QueryDR availability', async () => {
+    gateway.mockRejectedValue(new Error('VNPay unavailable'));
     expect(await resume()).toEqual({ state: 'RESUME', paymentUrl: order.paymentUrl });
+    expect(gateway).not.toHaveBeenCalled();
     expect((await a.orders.findOne())?.status).toBe('PENDING');
     expect(await a.wallets.countDocuments()).toBe(0);
   });
-  it('withholds the URL for ambiguous, invalid, or unavailable responses', async () => {
+  it('does not reopen an expired link for ambiguous, invalid, or unavailable responses', async () => {
+    expireLink();
     gateway.mockResolvedValueOnce(reply('07')).mockResolvedValueOnce(reply('00', 1))
       .mockResolvedValueOnce(Response.json({ vnp_SecureHash: 'bad' })).mockRejectedValueOnce(new Error());
     for (let i = 0; i < 4; i++) expect(await resume()).toEqual({ state: 'VERIFYING' });
@@ -107,6 +110,7 @@ describe('resume an existing VNPay order', () => {
     expect(gateway).not.toHaveBeenCalled();
   });
   it('rechecks the order when IPN arrives during QueryDR', async () => {
+    expireLink();
     gateway.mockImplementation(async () => {
       await b.service.handleVnpayIpn(callback());
       return reply('01');
@@ -114,12 +118,14 @@ describe('resume an existing VNPay order', () => {
     expect(await resume()).toEqual({ state: 'SUCCESS' });
   });
   it('credits once across QueryDR, Return and IPN on two servers', async () => {
+    expireLink();
     gateway.mockImplementation(() => reply('00'));
     await Promise.all([resume(), b.service.handleVnpayIpn(callback()), a.service.handleVnpayReturn(callback())]);
     expect(await resume()).toEqual({ state: 'SUCCESS' });
     expect((await a.wallets.findOne())?.balance).toBe(100);
   });
   it('rolls back both writes and accepts a retry after wallet failure', async () => {
+    expireLink();
     gateway.mockImplementation(() => reply('00'));
     vi.spyOn(a.wallet, 'creditFromPayment').mockRejectedValueOnce(new Error('wallet'));
     await expect(resume()).rejects.toThrow('wallet');
@@ -128,10 +134,22 @@ describe('resume an existing VNPay order', () => {
     expect((await a.wallets.findOne())?.balance).toBe(100);
   });
   it('does not reopen a confirmed failure', async () => {
+    expireLink();
     gateway.mockResolvedValueOnce(reply('02'));
     expect(await resume()).toEqual({ state: 'FAILED' });
     expect(await resume()).toEqual({ state: 'FAILED' });
     expect(gateway).toHaveBeenCalledTimes(1);
+  });
+  it('does not reopen an unexpired order already confirmed by IPN', async () => {
+    await b.service.handleVnpayIpn(callback());
+    expect(await resume()).toEqual({ state: 'SUCCESS' });
+    expect(gateway).not.toHaveBeenCalled();
+    expect((await a.wallets.findOne())?.balance).toBe(100);
+  });
+  it('rejects an altered signed link even while unexpired', async () => {
+    await a.orders.updateOne({}, { paymentUrl: order.paymentUrl.replace('vnp_Amount=2000000', 'vnp_Amount=100') });
+    expect(await resume()).toEqual({ state: 'UNAVAILABLE' });
+    expect(gateway).not.toHaveBeenCalled();
   });
   it('blocks expired links and accepts late IPN even for a legacy local expiry', async () => {
     gateway.mockResolvedValueOnce(reply('01'));

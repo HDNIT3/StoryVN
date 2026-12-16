@@ -8,7 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { royaltyPolicy, validatePackageEconomics } from '../../../common/utils/royalty-policy.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { queryPayment, sandboxPaymentUrl } from '../utils/vnpay-query.js';
+import { originalParams, queryPayment, sandboxPaymentUrl } from '../utils/vnpay-query.js';
 import qs from 'qs';
 import { buildPaginationMeta } from '../../../common/dto/pagination.dto.js';
 import { CoinPackage, CoinPackageDocument } from '../../coin-packages/schemas/coin-package.schema.js';
@@ -102,12 +102,17 @@ export class PaymentsService {
     const order = await this.transactionModel.findOne(filter).select('+paymentUrl').exec();
     if (!order) throw new NotFoundException('Không tìm thấy giao dịch');
     if (!this.isUnconfirmed(order)) return { state: order.status };
-    const result = await queryPayment(order, {
+    const gateway = {
       merchant: this.configService.get<string>('VNPAY_TMN_CODE') || '',
       secret: this.configService.get<string>('VNPAY_HASH_SECRET') || '',
       paymentUrl: this.configService.get<string>('VNPAY_PAYMENT_URL') || sandboxPaymentUrl,
       serverIp: this.configService.get<string>('VNPAY_SERVER_IP') || '127.0.0.1',
-    });
+    };
+    if (!originalParams(order, gateway)) return { state: 'UNAVAILABLE' };
+    if (order.expiresAt && order.expiresAt.getTime() > Date.now()) {
+      return { state: 'RESUME', paymentUrl: order.paymentUrl };
+    }
+    const result = await queryPayment(order, gateway);
     if (result.state === 'PAID' || result.state === 'FAILED') {
       await this.applyResult(order, result.data);
     }

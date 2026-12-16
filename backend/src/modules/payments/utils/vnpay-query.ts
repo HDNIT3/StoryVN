@@ -17,7 +17,7 @@ interface Gateway {
   serverIp: string;
 }
 
-function originalParams(order: Order, gateway: Gateway) {
+export function originalParams(order: Order, gateway: Gateway) {
   if (!order.paymentUrl || !order.expiresAt || !URL.canParse(order.paymentUrl)) return;
   const url = new URL(order.paymentUrl);
   if (url.protocol !== 'https:' || url.username || url.password || url.hash ||
