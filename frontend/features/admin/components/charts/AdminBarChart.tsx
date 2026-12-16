@@ -52,7 +52,6 @@ export function AdminBarChart({
 
   const hasSecondary = data.some((d) => d.secondaryValue !== undefined);
 
-  // Tính max value
   const allValues = data.flatMap((d) => [d.value, d.secondaryValue || 0]);
   const rawMax = allValues.reduce((max, value) => Math.max(max, value), 0);
   const maxVal = rawMax === 0 ? 10 : Math.ceil(rawMax * 1.15);
@@ -70,7 +69,6 @@ export function AdminBarChart({
   const groupWidth = chartWidth / data.length;
   const barWidth = hasSecondary ? Math.min(groupWidth * 0.35, 20) : Math.min(groupWidth * 0.6, 32);
 
-  // 4 ticks for Y axis
   const yTicks = [0, 0.33, 0.66, 1].map((pct) => {
     const val = pct * maxVal;
     const y = padTop + chartHeight - pct * chartHeight;
@@ -110,7 +108,6 @@ export function AdminBarChart({
           className="w-full h-auto overflow-visible"
           preserveAspectRatio="none"
         >
-          {/* Lưới ngang */}
           {yTicks.map((tick, i) => (
             <g key={i}>
               <line
@@ -133,7 +130,6 @@ export function AdminBarChart({
             </g>
           ))}
 
-          {/* Các cột dữ liệu */}
           {data.map((item, i) => {
             const groupX = padLeft + i * groupWidth;
             const primaryHeight = (item.value / maxVal) * chartHeight;
@@ -167,7 +163,6 @@ export function AdminBarChart({
 
                 {hasSecondary ? (
                   <>
-                    {/* Cột 1 */}
                     <rect
                       x={groupX + groupWidth / 2 - barWidth - 2}
                       y={primaryY}
@@ -176,7 +171,6 @@ export function AdminBarChart({
                       fill={item.color || barColor}
                       rx={4}
                     />
-                    {/* Cột 2 */}
                     <rect
                       x={groupX + groupWidth / 2 + 2}
                       y={secondaryY}
@@ -197,7 +191,6 @@ export function AdminBarChart({
                   />
                 )}
 
-                {/* Nhãn trục X */}
                 {showXAxisLabels && tickIndices.has(i) && <text
                   x={groupX + groupWidth / 2}
                   y={svgHeight - 10}
@@ -213,7 +206,6 @@ export function AdminBarChart({
           })}
         </svg>
 
-        {/* Hover Tooltip Overlay */}
         {hoverIndex !== null && data[hoverIndex] && (
           <AdminChartTooltip anchorPercent={((padLeft + hoverIndex * groupWidth + groupWidth / 2) / svgWidth) * 100}>
               <div className="text-xs text-gray-300 font-semibold mb-1">

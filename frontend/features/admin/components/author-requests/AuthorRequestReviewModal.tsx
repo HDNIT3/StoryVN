@@ -33,7 +33,6 @@ export function AuthorRequestReviewModal({
   return (
     <div className="admin-dialog-overlay fixed inset-0 z-[70] flex items-center justify-center p-4 bg-gray-950/50 animate-in fade-in duration-200">
       <div className="admin-dialog bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200">
-        {/* Modal Header */}
         <div
           className={`admin-dialog-header flex items-center justify-between px-6 py-4 border-b ${
             isApproved ? "bg-emerald-50/70 border-emerald-100" : "bg-rose-50/70 border-rose-100"
@@ -61,9 +60,7 @@ export function AuthorRequestReviewModal({
           </button>
         </div>
 
-        {/* Modal Body */}
         <div className="p-6 space-y-4 text-sm text-gray-700">
-          {/* Thông tin vắn tắt */}
           <div className="bg-gray-50 rounded-xl p-3.5 border border-gray-100 space-y-1.5 text-xs">
             <div className="flex justify-between">
               <span className="text-gray-500">Tài khoản:</span>
@@ -81,7 +78,6 @@ export function AuthorRequestReviewModal({
               : "Yêu cầu sẽ chuyển sang trạng thái TỪ CHỐI. Người dùng có thể xem lý do và cập nhật lại thông tin để gửi xét duyệt lại."}
           </p>
 
-          {/* Ghi chú của Admin */}
           <div>
             <label className="block text-xs font-semibold text-gray-700 mb-1.5">
               Ghi chú của Ban Quản Trị {isApproved ? "(Không bắt buộc)" : "(Nên ghi rõ lý do)"}
@@ -100,7 +96,6 @@ export function AuthorRequestReviewModal({
           </div>
         </div>
 
-        {/* Modal Footer */}
         <div className="admin-dialog-footer px-6 py-4 border-t border-gray-100 bg-gray-50/50 flex items-center justify-end gap-2.5">
           <button
             type="button"

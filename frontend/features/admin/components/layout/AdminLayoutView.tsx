@@ -60,7 +60,6 @@ export function AdminLayoutView({ children }: AdminLayoutViewProps) {
 
   return (
     <div className="story-shell min-h-screen admin-crm-bg flex text-slate-800 antialiased font-sans">
-      {/* Sidebar */}
       <AdminSidebar
         collapsed={collapsed}
         onToggle={() => setCollapsed(!collapsed)}
@@ -68,7 +67,6 @@ export function AdminLayoutView({ children }: AdminLayoutViewProps) {
         onMobileClose={() => setMobileOpen(false)}
       />
 
-      {/* Main Content Area */}
       <div
         className={`flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 ${
           collapsed ? "lg:ml-[90px]" : "lg:ml-[290px]"
@@ -76,7 +74,6 @@ export function AdminLayoutView({ children }: AdminLayoutViewProps) {
       >
         <AdminHeader onMobileOpen={() => setMobileOpen(true)} />
 
-        {/* Main page content */}
         <main className="admin-page-content flex-1 p-4 sm:p-5 lg:p-6 w-full min-w-0 max-w-full overflow-x-hidden">
           {children}
         </main>

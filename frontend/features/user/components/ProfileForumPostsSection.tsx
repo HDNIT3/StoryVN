@@ -12,7 +12,6 @@ export function ProfileForumPostsSection() {
 
   return (
     <div className="mt-8 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-xs space-y-6">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
         <div>
           <div className="flex items-center gap-2">
@@ -53,7 +52,6 @@ export function ProfileForumPostsSection() {
         </div>
       </div>
 
-      {/* Content list */}
       {postsQuery.isPending ? (
         <div className="space-y-3">
           {[1, 2].map((i) => (

@@ -199,14 +199,12 @@ export class AuthorRequestsService {
       savedRequest = await newRequest.save();
     }
 
-    // Gửi thông báo đến Admin và Manager
     this.notifyAdminsAboutAuthorRequest(
       user,
       trimmedPenName,
       savedRequest._id.toString(),
     ).catch(() => {});
 
-    // Gửi thông báo xác nhận cho chính người gửi đơn
     this.notificationsService
       .create({
         userId: user._id.toString(),
@@ -625,9 +623,6 @@ export class AuthorRequestsService {
     };
   }
 
-  /**
-   * Helper gửi thông báo tới tất cả ADMIN và MANAGER có trạng thái ACTIVE
-   */
   private async notifyAdminsAboutAuthorRequest(
     applicantUser: UserDocument,
     penName: string,

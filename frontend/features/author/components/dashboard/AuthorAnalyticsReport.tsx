@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import { useState } from "react";
 import {
   DateRangeToolbar,
@@ -147,8 +148,8 @@ export function AuthorAnalyticsReport({
         },
         format,
       );
-    } catch {
-      toast.error("Không thể xuất thống kê. Vui lòng thử lại.");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Không thể xuất thống kê. Vui lòng thử lại."));
     } finally {
       setExporting(false);
     }

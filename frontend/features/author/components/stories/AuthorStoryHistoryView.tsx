@@ -239,7 +239,6 @@ export function AuthorStoryHistoryView() {
  const { stories, statusFilter, setStatusFilter, searchKeyword, setSearchKeyword, selectedStoryId, handleStoryChange, editStoryHref } = view;
  return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto space-y-6">
-      {/* Top Breadcrumb & Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-medium text-zinc-500 mb-1.5">
@@ -286,7 +285,6 @@ export function AuthorStoryHistoryView() {
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
       <div className="bg-white rounded-lg p-4 border border-zinc-200 shadow-2xs space-y-3.5">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
@@ -329,7 +327,6 @@ export function AuthorStoryHistoryView() {
           </div>
         </div>
 
-        {/* Status Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-zinc-100">
           {STATUS_TABS.map((tab) => {
             const isActive = statusFilter === tab.key;
@@ -351,7 +348,6 @@ export function AuthorStoryHistoryView() {
         </div>
       </div>
 
-      {/* Main Content Area */}
       {storyHistoryContent(view)}
     </div>
   );

@@ -29,14 +29,13 @@ function previewChapterContent(previewChapter: ChapterItem, previewDetail?: Chap
     ? activeRevision.coinPrice
     : previewDetail?.coinPrice ?? previewChapter.coinPrice;
 
-  const revisionChip =
-    activeRevision?.status === "PENDING_REVIEW"
-      ? { label: "Đang xem bản chờ duyệt", className: "bg-amber-50 text-amber-700 border-amber-200" }
-      : activeRevision?.status === "DRAFT"
-      ? { label: "Đang xem bản nháp", className: "bg-zinc-100 text-zinc-600 border-zinc-200" }
-      : activeRevision?.status === "REJECTED"
-      ? { label: "Đang xem bản bị từ chối", className: "bg-rose-50 text-rose-700 border-rose-200" }
-      : null;
+  const revisionChip = activeRevision && {
+    PENDING_REVIEW: { label: "Đang xem bản chờ duyệt", className: "bg-amber-50 text-amber-700 border-amber-200" },
+    SCHEDULED: { label: "Đang xem bản sửa đã hẹn giờ", className: "bg-sky-50 text-sky-700 border-sky-200" },
+    DRAFT: { label: "Đang xem bản nháp", className: "bg-zinc-100 text-zinc-600 border-zinc-200" },
+    REJECTED: { label: "Đang xem bản bị từ chối", className: "bg-rose-50 text-rose-700 border-rose-200" },
+    APPROVED: null,
+  }[activeRevision.status];
 
   return { displayTitle, displayContent, displayIsFree, displayCoinPrice, revisionChip };
 }

@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { ratingService } from "../services/rating.service";
@@ -48,7 +49,7 @@ export function useRateStory(storyId: string) {
       queryClient.invalidateQueries({ queryKey: ["stories"] });
     },
     onError: (err: { message?: string }) => {
-      toast.error(err?.message || "Đánh giá truyện thất bại");
+      toast.error(getApiErrorMessage(err, "Đánh giá truyện thất bại"));
     },
   });
 }
@@ -64,7 +65,7 @@ export function useDeleteMyRating(storyId: string) {
       queryClient.invalidateQueries({ queryKey: ["stories"] });
     },
     onError: (err: { message?: string }) => {
-      toast.error(err?.message || "Xóa đánh giá thất bại");
+      toast.error(getApiErrorMessage(err, "Xóa đánh giá thất bại"));
     },
   });
 }

@@ -56,7 +56,6 @@ function ReadingHistoryContent() {
   );
   const [toDate, setToDate] = useState(() => parseDate(searchParams.get("to")));
 
-  // Tự động quay về trang 1 khi đổi bộ lọc
   const filterKey = [
     debouncedSearch.trim(),
     genre,
@@ -80,7 +79,6 @@ function ReadingHistoryContent() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Thể loại cho bộ lọc
   const { data: genres = [] } = useAllCategories();
 
   const params = useMemo(
@@ -128,7 +126,6 @@ function ReadingHistoryContent() {
       toDate
   );
 
-  // Đồng bộ URL
   const currentQuery = searchParams.toString();
   useEffect(() => {
     const next = new URLSearchParams();
@@ -172,7 +169,6 @@ function ReadingHistoryContent() {
 
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-      {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-zinc-500 select-none">
         <Link
           href="/ho-so"
@@ -184,7 +180,6 @@ function ReadingHistoryContent() {
         <span className="text-zinc-900 font-semibold">Lịch sử đọc</span>
       </nav>
 
-      {/* Hero Card + Bộ Lọc */}
       <ReadingHistoryFilterBar
         totalItems={totalItems}
         searchInput={searchInput}
@@ -207,7 +202,6 @@ function ReadingHistoryContent() {
         onResetFilters={handleResetFilters}
       />
 
-      {/* Danh Sách / Trạng Thái */}
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3, 4, 5, 6].map((idx) => (

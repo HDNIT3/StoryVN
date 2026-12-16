@@ -79,7 +79,6 @@ export function AuthorSidebar() {
   const [collapsedOverride, setIsCollapsed] = useState<boolean | null>(null);
   const isCollapsed = collapsedOverride ?? savedCollapsed;
 
-  // Chỉ cho phép hiển thị Sidebar nếu user là AUTHOR, ADMIN hoặc MANAGER
   if (
     !user ||
     (user.role !== "AUTHOR" && user.role !== "ADMIN" && user.role !== "MANAGER")
@@ -111,7 +110,6 @@ export function AuthorSidebar() {
 
   return (
     <>
-      {/* ─── MOBILE / TABLET NAVIGATION BAR (Hiển thị trên màn hình < lg) ─── */}
       <div className="lg:hidden w-full bg-white border-b border-slate-200/90 sticky top-16 sm:top-20 z-30 shadow-2xs">
         <nav
           aria-label="Điều hướng khu vực tác giả"
@@ -137,12 +135,10 @@ export function AuthorSidebar() {
         </nav>
       </div>
 
-      {/* ─── DESKTOP SIDEBAR (Hiển thị trên màn hình >= lg) ──────────────── */}
       <aside
         className={`bg-white border-r border-slate-200/90 flex flex-col shrink-0 sticky top-16 h-[calc(100vh-64px)] transition-all duration-300 ease-in-out select-none shadow-[1px_0_4px_rgba(0,0,0,0.02)] z-30 hidden lg:flex ${isCollapsed ? "w-20 min-w-20" : "w-72 min-w-72"
           }`}
       >
-      {/* Top Header / Profile Card */}
       <div className="border-b border-slate-100 flex flex-col transition-all">
         {isCollapsed ? (
           <div className="flex flex-col items-center py-4 px-2">
@@ -176,7 +172,6 @@ export function AuthorSidebar() {
           </div>
         ) : (
           <div className="p-5 flex flex-col items-center text-center relative">
-            {/* Collapse toggle button in header */}
             <button
               onClick={toggleCollapse}
               className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
@@ -187,7 +182,6 @@ export function AuthorSidebar() {
               </svg>
             </button>
 
-            {/* Avatar */}
             <div className="w-18 h-18 rounded-full overflow-hidden border-2 border-amber-300/80 ring-4 ring-amber-50 shadow-sm mb-3">
               {user?.avatarUrl ? (
                 <Image
@@ -204,7 +198,6 @@ export function AuthorSidebar() {
               )}
             </div>
 
-            {/* Name & Role */}
             <h3 className="text-[15px] font-bold text-slate-800 line-clamp-1 mb-1">
               {user?.displayName || "Tác giả StoryVN"}
             </h3>
@@ -223,7 +216,6 @@ export function AuthorSidebar() {
         )}
       </div>
 
-      {/* Navigation Scrollable Body */}
       <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4">
         <div>
           {!isCollapsed && (
@@ -268,7 +260,6 @@ export function AuthorSidebar() {
         </div>
       </div>
 
-      {/* Bottom Collapse Toggle Footer */}
       <div className="p-2 border-t border-slate-100 bg-slate-50/50">
         <button
           onClick={toggleCollapse}

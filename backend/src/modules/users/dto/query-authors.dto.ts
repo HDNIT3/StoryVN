@@ -4,10 +4,10 @@ import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import { StoryProgressState } from '../../stories/schemas/story.schema.js';
 
 export enum AuthorSortOption {
-  FEATURED = 'featured', // Nổi bật (views, followers, storyCount)
-  NEWEST = 'newest',     // Mới tham gia
-  UPDATED = 'updated',   // Mới cập nhật truyện
-  STORIES = 'stories',   // Nhiều tác phẩm nhất
+  FEATURED = 'featured',
+  NEWEST = 'newest',
+  UPDATED = 'updated',
+  STORIES = 'stories',
 }
 
 export enum AuthorBioFilter {

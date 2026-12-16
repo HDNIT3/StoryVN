@@ -6,15 +6,12 @@ import { Story } from '../../stories/schemas/story.schema.js';
 export enum ChapterStatus {
   DRAFT = 'DRAFT',
   PENDING_REVIEW = 'PENDING_REVIEW',
+  SCHEDULED = 'SCHEDULED',
   PUBLISHED = 'PUBLISHED',
   HIDDEN = 'HIDDEN',
   REJECTED = 'REJECTED',
 }
 
-/**
- * Ảnh chụp các field nội dung được kiểm duyệt.
- * Không chứa chapterNumber (không sửa sau khi publish), status, wordCount.
- */
 @Schema({ _id: false })
 export class ChapterRevisionSnapshot {
   @Prop({ type: String, required: true, trim: true, maxlength: 255 })
@@ -54,9 +51,6 @@ export class ChapterRevision {
   @Prop({ type: String, default: null, trim: true })
   rejectReason?: string | null;
 
-  /**
-   * Người duyệt bản sửa (giữ lại thông tin kiểm duyệt, kể cả dữ liệu cũ đã chuyển đổi).
-   */
   @Prop({
     type: MongooseSchema.Types.ObjectId,
     ref: 'User',
@@ -111,10 +105,6 @@ export class Chapter {
   })
   content: string;
 
-  /**
-   * Số từ của nội dung chương (đã loại bỏ thẻ HTML).
-   * Được tính lại mỗi khi tạo/cập nhật/duyệt chương.
-   */
   @Prop({
     type: Number,
     default: 0,
@@ -143,10 +133,6 @@ export class Chapter {
   })
   coinPrice: number;
 
-  /**
-   * UC-15: Ràng buộc phải mua chương trước mới được mua chương này (nếu là chương trả phí).
-   * Mặc định là false (hoạt động độc lập).
-   */
   @Prop({
     type: Boolean,
     default: false,
@@ -160,9 +146,9 @@ export class Chapter {
   })
   viewCount: number;
 
-  /**
-   * Thời điểm thực tế chương được phát hành công khai cho độc giả.
-   */
+  @Prop({ type: Date, default: null })
+  publishAt?: Date | null;
+
   @Prop({
     type: Date,
     default: null,
@@ -170,10 +156,6 @@ export class Chapter {
   })
   releasedAt?: Date | null;
 
-  /**
-   * Thời điểm hệ thống đã phát thông báo NEW_CHAPTER tới người theo dõi truyện.
-   * Dùng làm khóa chống gửi trùng khi kiểm duyệt lại / bỏ ẩn / chạy job định kỳ.
-   */
   @Prop({
     type: Date,
     default: null,
@@ -181,10 +163,6 @@ export class Chapter {
   })
   followerNotifiedAt?: Date | null;
 
-  /**
-   * Cờ đánh dấu chương đã được duyệt và đang chờ phát hành/gửi thông báo (ví dụ hẹn giờ tương lai).
-   * Tránh quét nhầm các chương lịch sử cũ chưa từng có trường followerNotifiedAt.
-   */
   @Prop({
     type: Boolean,
     default: false,
@@ -198,11 +176,6 @@ export class Chapter {
   })
   rejectReason?: string | null;
 
-  /**
-   * Lịch sử các bản chỉnh sửa nội dung (kiểm duyệt).
-   * Bản chính thức luôn là các field top-level; chỉ APPROVE mới ghi đè.
-   * `select: false` để API công khai không bao giờ trả về nội dung đang chờ duyệt.
-   */
   @Prop({ type: [ChapterRevisionSchema], default: [], select: false })
   revisions: ChapterRevision[];
 
@@ -212,11 +185,10 @@ export class Chapter {
 
 export const ChapterSchema = SchemaFactory.createForClass(Chapter);
 
-// Unique compound index: mỗi truyện không được trùng số thứ tự chương
 ChapterSchema.index({ storyId: 1, chapterNumber: 1 }, { unique: true });
 
-// Index phục vụ lọc trạng thái và sắp xếp theo truyện
 ChapterSchema.index({ storyId: 1, status: 1, chapterNumber: 1 });
 ChapterSchema.index({ storyId: 1, createdAt: -1 });
 ChapterSchema.index({ status: 1, notifyFollowersPending: 1 });
 ChapterSchema.index({ 'revisions.status': 1 });
+ChapterSchema.index({ status: 1, publishAt: 1 });

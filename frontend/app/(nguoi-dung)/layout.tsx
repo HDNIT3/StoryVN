@@ -39,7 +39,6 @@ export default function NguoiDungLayout({
 
   if (!isAuthenticated && !isPublicGuestAllowed) return null;
 
-  // Khu vực dashboard sáng tác tác giả có sidebar riêng, các trang tài khoản người dùng (hồ sơ, lịch sử đọc, đăng ký tác giả...) hiển thị Footer
   const isAuthorDashboard =
     pathname?.startsWith("/tac-gia") && !pathname?.startsWith("/tac-gia/dang-ky");
 

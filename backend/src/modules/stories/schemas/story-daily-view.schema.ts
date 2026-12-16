@@ -4,7 +4,6 @@ import { Story } from './story.schema.js';
 
 export type StoryDailyViewDocument = StoryDailyView & Document;
 
-
 @Schema({ timestamps: true, collection: 'story_daily_views' })
 export class StoryDailyView {
   _id: Types.ObjectId;
@@ -16,7 +15,6 @@ export class StoryDailyView {
   })
   storyId: Types.ObjectId;
 
-  /** Ngày theo giờ Việt Nam, định dạng YYYY-MM-DD */
   @Prop({ type: String, required: true })
   date: string;
 
@@ -30,8 +28,5 @@ export class StoryDailyView {
 export const StoryDailyViewSchema =
   SchemaFactory.createForClass(StoryDailyView);
 
-// Đảm bảo 1 truyện / 1 ngày chỉ có 1 record + tra cứu lịch sử theo truyện
 StoryDailyViewSchema.index({ storyId: 1, date: 1 }, { unique: true });
-// Phục vụ xếp hạng / lọc theo khoảng ngày (ngày, tuần, tháng, năm)
 StoryDailyViewSchema.index({ date: 1, views: -1 });
-

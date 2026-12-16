@@ -22,14 +22,14 @@ interface AdminDonutChartProps {
 }
 
 const DEFAULT_COLORS = [
-  "#465fff", // Indigo
-  "#10b981", // Emerald
-  "#06b6d4", // Cyan
-  "#f59e0b", // Amber
-  "#8b5cf6", // Violet
-  "#ec4899", // Pink
-  "#f43f5e", // Rose
-  "#64748b", // Slate
+  "#465fff",
+  "#10b981",
+  "#06b6d4",
+  "#f59e0b",
+  "#8b5cf6",
+  "#ec4899",
+  "#f43f5e",
+  "#64748b",
 ];
 
 export function AdminDonutChart({
@@ -54,11 +54,9 @@ export function AdminDonutChart({
 
   const total = data.reduce((acc, curr) => acc + curr.value, 0) || 1;
 
-  // Tính bán kính và chu vi
   const radius = size / 2 - thickness / 2;
   const circumference = 2 * Math.PI * radius;
 
-  // Chuẩn bị segments với màu sắc và offset
   const segments = data.map((item, index) => {
     const pct = item.value / total;
     const strokeDasharray = `${pct * circumference} ${circumference}`;
@@ -88,10 +86,8 @@ export function AdminDonutChart({
       )}
 
       <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-        {/* SVG Circle */}
         <div className="relative shrink-0" style={{ width: size, height: size }}>
           <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
-            {/* Background ring */}
             <circle
               cx={size / 2}
               cy={size / 2}
@@ -101,7 +97,6 @@ export function AdminDonutChart({
               strokeWidth={thickness}
             />
 
-            {/* Segments */}
             {segments.map((seg) => {
               const isHovered = hoveredId === seg.id;
               return (
@@ -125,7 +120,6 @@ export function AdminDonutChart({
             })}
           </svg>
 
-          {/* Center Info */}
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
             <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider truncate max-w-[110px]">
               {activeSegment ? activeSegment.name : centerLabel}
@@ -147,7 +141,6 @@ export function AdminDonutChart({
           </div>
         </div>
 
-        {/* Legend */}
         {showLegend && (
           <div className="flex-1 w-full space-y-2 max-h-56 overflow-y-auto pr-1">
             {segments.map((seg) => {

@@ -43,10 +43,8 @@ export function FollowedAuthorCard({ author }: FollowedAuthorCardProps) {
 
   return (
     <div className="bg-white rounded-2xl border border-zinc-200/90 shadow-2xs hover:border-zinc-300 hover:shadow-xs transition-all duration-200 overflow-hidden flex flex-col">
-      {/* ─── PHẦN 1: THÔNG TIN TÁC GIẢ Ở TRÊN ─────────────────────────── */}
       <div className="p-4 sm:p-5 bg-gradient-to-br from-zinc-50/70 via-white to-emerald-50/20 border-b border-zinc-100">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          {/* Avatar + Tên + Bút danh */}
           <div className="flex items-start gap-3.5 min-w-0">
             <Link
               href={`/tac-gia/${author.slug}`}
@@ -91,7 +89,6 @@ export function FollowedAuthorCard({ author }: FollowedAuthorCardProps) {
                 )}
               </div>
 
-              {/* Thống kê tác giả */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-600 mt-2">
                 <span className="inline-flex items-center gap-1">
                   <span className="font-semibold text-zinc-900 tabular-nums">
@@ -117,7 +114,6 @@ export function FollowedAuthorCard({ author }: FollowedAuthorCardProps) {
             </div>
           </div>
 
-          {/* Nút hành động cho tác giả */}
           <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
             {showConfirm ? (
               <div className="flex items-center gap-1.5 p-1 bg-zinc-100 rounded-xl">
@@ -185,7 +181,6 @@ export function FollowedAuthorCard({ author }: FollowedAuthorCardProps) {
           </div>
         </div>
 
-        {/* Tiểu sử tác giả (nếu có) */}
         {author.biography && (
           <p className="mt-3 text-xs sm:text-[13px] text-zinc-600 italic line-clamp-2 leading-relaxed bg-white/70 p-2.5 rounded-xl border border-zinc-100">
             &ldquo;{author.biography}&rdquo;
@@ -193,7 +188,6 @@ export function FollowedAuthorCard({ author }: FollowedAuthorCardProps) {
         )}
       </div>
 
-      {/* ─── PHẦN 2: TRUYỆN CỦA TÁC GIẢ MÀ BẠN ĐANG THEO DÕI ─────────── */}
       {followedStories.length > 0 && (
         <div className="px-4 sm:px-5 py-4 border-t border-zinc-100">
           <div className="flex items-center gap-1.5 mb-3">

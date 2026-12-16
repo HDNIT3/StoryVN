@@ -33,7 +33,7 @@ export class ChaptersController {
   constructor(private readonly chaptersService: ChaptersService) { }
 
   @ApiOperation({
-    summary: 'Tạo chương mới (Tác giả) - UC-14 & UC-15',
+    summary: 'Tạo chương mới (Tác giả)',
     description: 'Tác giả tạo chương mới dưới dạng DRAFT hoặc gửi duyệt PENDING_REVIEW kèm cấu hình xu',
   })
   @Roles(UserRole.AUTHOR, UserRole.ADMIN)
@@ -88,7 +88,7 @@ export class ChaptersController {
   }
 
   @ApiOperation({
-    summary: 'Lấy danh sách chương của tác phẩm - UC-16',
+    summary: 'Lấy danh sách chương của tác phẩm',
     description: 'Lấy danh sách chương theo truyện (hỗ trợ lọc trạng thái, sắp xếp thứ tự)',
   })
   @Public()
@@ -172,7 +172,7 @@ export class ChaptersController {
   }
 
   @ApiOperation({
-    summary: 'Sắp xếp lại thứ tự các chương - UC-16',
+    summary: 'Sắp xếp lại thứ tự các chương',
     description: 'Cập nhật lại số thứ tự (chapterNumber) cho các chương trong truyện',
   })
   @Roles(UserRole.AUTHOR, UserRole.ADMIN)
@@ -198,7 +198,7 @@ export class ChaptersController {
   }
 
   @ApiOperation({
-    summary: 'Xem thống kê các chương của tác phẩm - UC-16',
+    summary: 'Xem thống kê các chương của tác phẩm',
   })
   @Roles(UserRole.AUTHOR, UserRole.ADMIN, UserRole.MANAGER)
   @Get('stories/:storyId/stats')
@@ -221,7 +221,7 @@ export class ChaptersController {
   }
 
   @ApiOperation({
-    summary: 'Lấy danh sách tất cả lịch sử chỉnh sửa chương của tác giả - UC-15 & UC-16',
+    summary: 'Lấy danh sách tất cả lịch sử chỉnh sửa chương của tác giả',
     description: 'Tác giả xem toàn bộ các bản chỉnh sửa chương có thể lọc theo truyện, chương, trạng thái',
   })
   @Roles(UserRole.AUTHOR, UserRole.ADMIN, UserRole.MANAGER)
@@ -327,7 +327,7 @@ export class ChaptersController {
   }
 
   @ApiOperation({
-    summary: 'Lấy chi tiết một chương truyện - UC-16',
+    summary: 'Lấy chi tiết một chương truyện',
   })
   @Public()
   @Get(':id')
@@ -350,7 +350,7 @@ export class ChaptersController {
   }
 
   @ApiOperation({
-    summary: 'Mua / mở khóa chương trả phí bằng Xu - Task 1',
+    summary: 'Mua / mở khóa chương trả phí bằng Xu',
     description:
       'Trừ Xu trong ví người dùng, ghi nhận bản ghi mở khóa vào chapter_unlocks và cấp quyền sở hữu chương',
   })
@@ -374,7 +374,7 @@ export class ChaptersController {
   }
 
   @ApiOperation({
-    summary: 'Lấy lịch sử các bản sửa đổi của chương - UC-15 & UC-16',
+    summary: 'Lấy lịch sử các bản sửa đổi của chương',
     description: 'Tác giả hoặc Quản lý xem toàn bộ các bản sửa đổi của chương truyện',
   })
   @Roles(UserRole.AUTHOR, UserRole.ADMIN, UserRole.MANAGER)
@@ -398,7 +398,7 @@ export class ChaptersController {
   }
 
   @ApiOperation({
-    summary: 'Khôi phục một bản chỉnh sửa cũ của chương thành bản nháp mới - UC-15 & UC-16',
+    summary: 'Khôi phục một bản chỉnh sửa cũ của chương thành bản nháp mới',
     description:
       'Tạo bản nháp mới từ nội dung của bản cũ; bản khôi phục vẫn phải qua kiểm duyệt lại',
   })
@@ -425,7 +425,7 @@ export class ChaptersController {
   }
 
   @ApiOperation({
-    summary: 'Chỉnh sửa chương truyện - UC-15 & UC-16',
+    summary: 'Chỉnh sửa chương truyện',
     description: 'Miễn phí/trả phí và giá Xu được cập nhật trực tiếp. Tiêu đề, nội dung và ràng buộc mua chương trước của chương đã có bản chính thức được lưu thành bản sửa để gửi duyệt, bản đang phát hành giữ nguyên.',
   })
   @Roles(UserRole.AUTHOR, UserRole.ADMIN)
@@ -458,7 +458,7 @@ export class ChaptersController {
   }
 
   @ApiOperation({
-    summary: 'Xóa chương truyện - UC-16',
+    summary: 'Xóa chương truyện',
     description: 'Xóa chương ở trạng thái DRAFT hoặc PENDING_REVIEW. Không xóa trực tiếp chương PUBLISHED.',
   })
   @Roles(UserRole.AUTHOR, UserRole.ADMIN)

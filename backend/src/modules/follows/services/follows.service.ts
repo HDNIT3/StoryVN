@@ -650,7 +650,6 @@ export class FollowsService {
       candidates.push({ storyDoc, snapshot: snap });
     }
 
-    // Sắp xếp mới phát hành nhất lên đầu
     candidates.sort((a, b) => {
       const timeA = a.snapshot.latestChapter?.releasedAt?.getTime() ?? 0;
       const timeB = b.snapshot.latestChapter?.releasedAt?.getTime() ?? 0;
@@ -771,7 +770,6 @@ export class FollowsService {
           { storyId: storyObjectId },
         );
       } catch {
-        // Bỏ qua lỗi đồng bộ notification
       }
 
       return { updatedCount: result.modifiedCount ?? 0, seenAt: now };
@@ -793,16 +791,11 @@ export class FollowsService {
         {},
       );
     } catch {
-      // Bỏ qua lỗi đồng bộ notification
     }
 
     return { updatedCount: result.modifiedCount ?? 0, seenAt: now };
   }
 
-  /**
-   * Tính toán snapshot chương mới nhất, danh sách chương mới chưa đọc/chưa xem và tiến độ đọc
-   * cho một tập các truyện mà user đang theo dõi (tôn trọng ràng buộc liên tục & lịch phát hành).
-   */
   private async computeStoryUpdateSnapshots(
     userObjectId: Types.ObjectId,
     followRows: Array<{

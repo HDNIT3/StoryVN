@@ -11,9 +11,6 @@ export interface JwtPayload {
   [key: string]: unknown;
 }
 
-/**
- * Giải mã JWT payload an toàn trên browser (không verify chữ ký, chỉ đọc metadata phiên)
- */
 export function decodeJwtPayloadClient(token: string): JwtPayload | null {
   try {
     const parts = token.split(".");

@@ -64,14 +64,12 @@ export function ImageUploader({
   const processAndUploadFile = async (file: File) => {
     if (disabled || isUploading) return;
 
-    // Validate type
     const validTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/jpg"];
     if (!validTypes.includes(file.type.toLowerCase())) {
       toast.error("Chỉ chấp nhận file ảnh: JPG, PNG, WEBP, GIF");
       return;
     }
 
-    // Validate size (5MB)
     if (file.size > 5 * 1024 * 1024) {
       toast.error("Dung lượng file tối đa là 5MB");
       return;
@@ -88,11 +86,7 @@ export function ImageUploader({
         throw new Error(res.message || "Tải ảnh thất bại");
       }
     } catch (err: unknown) {
-      const errorMsg =
-        getApiErrorMessage(err, "") && !getApiErrorMessage(err, "").includes("Failed to fetch")
-          ? getApiErrorMessage(err, "")
-          : "Không thể tải ảnh lên, vui lòng thử lại";
-      toast.error(errorMsg);
+      toast.error(getApiErrorMessage(err, "Không thể tải ảnh lên, vui lòng thử lại"));
     } finally {
       setIsUploading(false);
     }
@@ -146,7 +140,6 @@ export function ImageUploader({
 
   const renderFileUpload = () => (
 <div>
-          {/* Hidden file input */}
           <input
             ref={fileInputRef}
             type="file"
@@ -163,7 +156,6 @@ export function ImageUploader({
                 : "flex-col sm:flex-row sm:items-center"
             }`}
           >
-            {/* Upload / Preview Box */}
             <div
               onClick={() => !isUploading && !disabled && fileInputRef.current?.click()}
               onDragOver={handleDragOver}
@@ -184,7 +176,6 @@ export function ImageUploader({
                     className="object-cover"
                     unoptimized
                   />
-                  {/* Overlay on hover */}
                   <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs font-medium gap-1">
                     <svg
                       className="w-5 h-5"
@@ -223,7 +214,6 @@ export function ImageUploader({
                 </div>
               )}
 
-              {/* Uploading Spinner */}
               {isUploading && (
                 <div className="absolute inset-0 bg-black/60 backdrop-blur-xs flex flex-col items-center justify-center text-white gap-2 z-10">
                   <div className="w-6 h-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -232,7 +222,6 @@ export function ImageUploader({
               )}
             </div>
 
-            {/* Helper Text and Quick Actions */}
             <div className="flex-1 space-y-2">
               <div className="text-xs text-zinc-500">
                 <p className="font-semibold text-zinc-700">
@@ -275,7 +264,6 @@ export function ImageUploader({
 
   return (
     <div className={`space-y-2 ${className}`}>
-      {/* Label and Mode Switcher */}
       <div className="flex items-center justify-between">
         {label && (
           <label className="block text-xs font-semibold text-zinc-600">
@@ -312,7 +300,6 @@ export function ImageUploader({
       {mode === "file" ? (
         renderFileUpload()
       ) : (
-        /* Direct URL Mode */
         <div className="space-y-3">
           <div className="flex gap-2">
             <input

@@ -23,7 +23,6 @@ export async function triggerForumShare({
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const postUrl = `${origin}/dien-dan/${slug || id}`;
 
-  // Kiểm tra hỗ trợ Web Share API (Hộp thoại chia sẻ gốc của Microsoft / Windows / Trình duyệt)
   if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
     try {
       await navigator.share({
@@ -47,7 +46,6 @@ export async function triggerForumShare({
     }
   }
 
-  // Fallback: Tự động sao chép liên kết vào clipboard
   try {
     await navigator.clipboard.writeText(postUrl);
     shareMutation.mutate(id, {

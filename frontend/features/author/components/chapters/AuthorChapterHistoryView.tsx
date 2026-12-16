@@ -37,11 +37,9 @@ function useAuthorChapterHistoryViewState() {
     searchParams.get("chapterId") ||
     "";
 
-  // Fetch author stories for dropdown filter
   const { data: storiesData, isLoading: isLoadingStories, isError: storiesError, refetch: refetchStories } = useMyStories({ limit: 100, sortBy: "updatedAt" });
   const stories = useMemo(() => storiesData?.items || [], [storiesData]);
 
-  // Resolve story object from slug or ID
   const matchedStory = useMemo(() => {
     if (!storyQueryParam) return null;
     return (
@@ -51,13 +49,11 @@ function useAuthorChapterHistoryViewState() {
     );
   }, [stories, storyQueryParam]);
 
-  // Filters
   const selectedStoryId = matchedStory?._id || matchedStory?.id || "";
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [searchKeyword, setSearchKeyword] = useState<string>("");
   const [page, setPage] = useState<number>(1);
 
-  // Selected revision for detail preview
   const [selectedRevisionId, setSelectedRevisionId] = useState<string | null>(null);
 
   const isChapterId = /^[0-9a-fA-F]{24}$/.test(chapterQueryParam);
@@ -72,7 +68,6 @@ function useAuthorChapterHistoryViewState() {
   const selectedChapterId = isChapterId ? chapterQueryParam : matchedChapter?._id || "";
   const { waitingForFilters, filtersError, unresolvedFilter } = chapterHistoryFilterState(storyQueryParam, chapterQueryParam, selectedStoryId, selectedChapterId, isLoadingStories, isLoadingChapters, storiesError, storiesData, needsChapterLookup, lookupError, storyChaptersData);
 
-  // Fetch history list
   const { data: historyData, isLoading, isError, refetch } = useAllChapterHistory({
     storyId: selectedStoryId || undefined,
     chapterId: selectedChapterId || undefined,
@@ -191,7 +186,6 @@ export function AuthorChapterHistoryView() {
  const { router, storiesData, storiesError, refetchStories, stories, selectedStoryId, statusFilter, setStatusFilter, searchKeyword, setSearchKeyword, page, setPage, setSelectedRevisionId, refetchChapters, selectedChapterId, waitingForFilters, filtersError, unresolvedFilter, isLoading, isError, refetch, historyItems, totalItems, totalPages, selectedRevision, hasActiveRevision, updateChapterMutation, restoreRevisionMutation, handleWithdrawRevision, handleRestoreRevision, currentStory, chapterDisplayTitle, handleClearChapterFilter, handleStoryChange } = view;
  return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto space-y-6">
-      {/* Top Breadcrumb & Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-medium text-zinc-500 mb-1.5">
@@ -238,7 +232,6 @@ export function AuthorChapterHistoryView() {
         </div>
       </div>
 
-      {/* Chapter Filter Pill if filtering by specific chapter */}
       {selectedChapterId && (
         <div className="bg-sky-50 border border-sky-200 rounded-lg p-3 sm:p-3.5 flex items-center justify-between gap-3 text-xs sm:text-sm">
           <div className="flex items-center gap-2 min-w-0 flex-wrap">
@@ -263,10 +256,8 @@ export function AuthorChapterHistoryView() {
         </div>
       )}
 
-      {/* Filter and Search Bar */}
       <div className="bg-white rounded-lg p-4 border border-zinc-200 shadow-2xs space-y-3.5">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-          {/* Search */}
           <div className="relative flex-1 max-w-md">
             <input
               type="text"
@@ -291,7 +282,6 @@ export function AuthorChapterHistoryView() {
             )}
           </div>
 
-          {/* Story Dropdown */}
           <div className="flex items-center gap-2 w-full md:w-auto">
             <select
               value={selectedStoryId}
@@ -308,7 +298,6 @@ export function AuthorChapterHistoryView() {
           </div>
         </div>
 
-        {/* Status Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2 border-t border-zinc-100">
           {[
             { key: "ALL", label: "Tất cả trạng thái" },
@@ -339,7 +328,6 @@ export function AuthorChapterHistoryView() {
         </div>
       </div>
 
-      {/* Main Content Area */}
       {isLoading || waitingForFilters ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <div className="lg:col-span-5 space-y-3">

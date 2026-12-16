@@ -9,18 +9,12 @@ import type {
 } from "../types";
 
 export const commentService = {
-  /**
-   * Đăng bình luận mới
-   */
   async createComment(
     payload: CreateCommentInput
   ): Promise<ApiResponse<CommentItem>> {
     return api.post<ApiResponse<CommentItem>>("/comments", payload);
   },
 
-  /**
-   * Lấy danh sách bình luận gốc của truyện hoặc chương
-   */
   async getStoryComments(
     storyId: string,
     params?: QueryCommentsParams
@@ -42,9 +36,6 @@ export const commentService = {
     return api.get<ApiResponse<PaginatedCommentsResponse>>(endpoint);
   },
 
-  /**
-   * Lấy danh sách bình luận gốc của bài viết diễn đàn
-   */
   async getForumPostComments(
     forumPostId: string,
     params?: QueryCommentsParams
@@ -62,9 +53,6 @@ export const commentService = {
     return api.get<ApiResponse<PaginatedCommentsResponse>>(endpoint);
   },
 
-  /**
-   * Lấy danh sách các câu trả lời con của một bình luận
-   */
   async getCommentReplies(
     parentId: string,
     params?: QueryRepliesParams
@@ -81,9 +69,6 @@ export const commentService = {
     return api.get<ApiResponse<PaginatedCommentsResponse>>(endpoint);
   },
 
-  /**
-   * Chỉnh sửa nội dung bình luận
-   */
   async updateComment(
     commentId: string,
     payload: UpdateCommentInput
@@ -94,16 +79,10 @@ export const commentService = {
     );
   },
 
-  /**
-   * Xóa bình luận
-   */
   async deleteComment(commentId: string): Promise<ApiResponse<void>> {
     return api.delete<ApiResponse<void>>(`/comments/${commentId}`);
   },
 
-  /**
-   * Lấy thông tin chi tiết một bình luận
-   */
   async getCommentById(commentId: string): Promise<ApiResponse<CommentItem>> {
     const response = await api.get<ApiResponse<Omit<CommentItem, "storyId" | "forumPostId"> & {
       storyId?: string | { _id: string } | null;
@@ -120,9 +99,6 @@ export const commentService = {
     };
   },
 
-  /**
-   * [Admin / Quản lý / Tác giả truyện] Ẩn hoặc cho hiện lại bình luận
-   */
   async toggleCommentVisibility(
     commentId: string,
     status: "VISIBLE" | "HIDDEN"

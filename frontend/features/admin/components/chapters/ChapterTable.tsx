@@ -79,6 +79,7 @@ function StatusBadge({ status }: { status: ChapterStatus }) {
       label: "Chờ duyệt",
       className: "bg-amber-50 text-amber-700 border-amber-300/80 animate-pulse",
     },
+    SCHEDULED: { label: "Chờ đăng", className: "border-sky-200 bg-sky-50 text-sky-800" },
     PUBLISHED: {
       label: "Đã xuất bản",
       className: "bg-emerald-50 text-emerald-700 border-emerald-300/80",
@@ -203,10 +204,8 @@ export function ChapterTable({
                   key={ch._id}
                   className="hover:bg-blue-50/30 transition-colors group"
                 >
-                  {/* Cột Chương & Truyện */}
                   <td className="py-4 px-5">
                     <div className="flex items-center gap-2.5">
-                      {/* Bìa truyện mini bo tròn */}
                       <div className="w-8 h-11 rounded-lg overflow-hidden bg-gray-200 shrink-0 border border-gray-200 shadow-admin-card relative">
                         <StoryThumb src={story?.coverUrl} alt={story?.title || "Bìa"} />
                       </div>
@@ -237,7 +236,6 @@ export function ChapterTable({
                           </p>
                         )}
 
-                        {/* Hiển thị lý do phù hợp theo trạng thái */}
                         {ch.rejectReason && (
                           <div className={`mt-1 flex items-start gap-1 text-xs px-1.5 py-0.5 rounded border ${
                             ch.status === "HIDDEN"
@@ -260,7 +258,6 @@ export function ChapterTable({
                     </div>
                   </td>
 
-                  {/* Cột Tác giả với Avatar tròn */}
                   <td className="py-4 px-5">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <div className="w-6 h-6 rounded-full bg-gray-800 text-white flex items-center justify-center text-xs font-medium shrink-0 overflow-hidden ring-1 ring-gray-200">
@@ -288,12 +285,11 @@ export function ChapterTable({
                     </div>
                   </td>
 
-                  {/* Cột Trạng thái */}
                   <td className="py-4 px-5 text-center whitespace-nowrap">
                     {chapterModerationStatus(ch, isPendingRevisionReview)}
+                    {ch.publishAt && <p className="mt-1 text-xs text-sky-800">{new Date(ch.publishAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })} (UTC+7)</p>}
                   </td>
 
-                  {/* Cột Phí đọc / Coin */}
                   <td className="py-4 px-5 text-center whitespace-nowrap">
                     {ch.isFree ? (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-xs">
@@ -306,29 +302,24 @@ export function ChapterTable({
                     )}
                   </td>
 
-                  {/* Cột Số từ */}
                   <td className="py-4 px-5 text-center">
                     <span className="font-semibold text-gray-700 text-xs">
                       {(ch.wordCount ?? 0).toLocaleString("vi-VN")}
                     </span>
                   </td>
 
-                  {/* Cột Lượt đọc */}
                   <td className="py-4 px-5 text-center">
                     <span className="font-semibold text-gray-700 text-xs">
                       {ch.viewCount ?? 0}
                     </span>
                   </td>
 
-                  {/* Cột Thời gian */}
                   <td className="py-4 px-5 text-gray-600 text-sm whitespace-nowrap">
                     {timeStr}
                   </td>
 
-                  {/* Cột Thao tác */}
                   <td className="py-4 px-5 text-center whitespace-nowrap">
                     <div className="flex items-center justify-center gap-1.5">
-                      {/* Nút Xem chi tiết nội dung chương */}
                       <button
                         type="button"
                         onClick={() => onViewDetail(ch)}
@@ -340,7 +331,6 @@ export function ChapterTable({
                         </svg>
                       </button>
 
-                      {/* 1. Nếu đang PENDING_REVIEW hoặc có bản sửa chờ duyệt: Hiện nút Phê duyệt và Từ chối */}
                       {isPending && (
                         <>
                           <button
@@ -366,7 +356,6 @@ export function ChapterTable({
                         </>
                       )}
 
-                      {/* 2. Nếu đã PUBLISHED: Hiện nút Ẩn chương và nút Gỡ về Bản nháp */}
                       {isPublished && (
                         <>
                           {onHide && (
@@ -394,7 +383,6 @@ export function ChapterTable({
                         </>
                       )}
 
-                      {/* 3. Nếu đang bị HIDDEN (Đã ẩn): Nút Mở lại hiển thị công khai */}
                       {ch.status === "HIDDEN" && onUnhide && (
                         <button
                           type="button"
@@ -408,7 +396,6 @@ export function ChapterTable({
                         </button>
                       )}
 
-                      {/* 4. Nếu đang REJECTED (Bị từ chối): Nút đưa quay lại hàng đợi chờ duyệt */}
                       {ch.status === "REJECTED" && onResetPending && (
                         <button
                           type="button"

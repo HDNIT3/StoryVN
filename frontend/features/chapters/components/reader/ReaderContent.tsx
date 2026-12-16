@@ -31,19 +31,12 @@ interface ReaderContentProps {
   requirePreviousChapter?: boolean;
   isAuthenticated?: boolean;
   onRequestUnlock?: () => void;
-  /** Đoạn văn đang được đọc — dùng để tô sáng. */
   activeBlockIndex?: number;
-  /** Câu đang được đọc — tô sáng chính xác trong đoạn. */
   activeText?: string;
-  /** Bật/tắt tô sáng. */
   highlighting?: boolean;
-  /** Bấm vào một đoạn văn để bắt đầu nghe từ đoạn đó. */
   onSelectBlock?: (blockIndex: number) => void;
 }
 
-/**
- * Chèn style cho Highlight API và hiệu ứng đoạn văn được chọn đọc lúc chạy.
- */
 function ensureHighlightStyle() {
   if (typeof document === "undefined") return;
   if (document.getElementById("tts-highlight-style")) return;
@@ -156,7 +149,6 @@ function updateReadingHighlight(container: HTMLElement, highlighting: boolean, a
 }
 
 function scrollReadingBlock(container: HTMLElement, highlighting: boolean, activeBlockIndex: number, lastScrolledBlockRef: { current: number }): void {
-  // Tự động cuộn mượt tới đoạn văn đang phát thanh
   if (
     highlighting &&
     activeBlockIndex >= 0 &&
@@ -208,7 +200,6 @@ export const ReaderContent: React.FC<ReaderContentProps> = ({
   const contentRef = useRef<HTMLDivElement | null>(null);
   const lastScrolledBlockRef = useRef<number>(-1);
 
-  // Chuẩn hoá và phân tách nội dung thành từng đoạn văn mạch lạc
   const blocks = useMemo(() => parseChapterBlocks(content), [content]);
 
   useEffect(() => {
@@ -225,10 +216,6 @@ export const ReaderContent: React.FC<ReaderContentProps> = ({
     };
   }, [activeBlockIndex, activeText, highlighting, blocks]);
 
-  /**
-   * Bấm vào đoạn văn để nghe từ đoạn đó.
-   * Nếu người dùng đang bôi đen sao chép văn bản thì không kích hoạt.
-   */
   const handleContentClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!onSelectBlock) return;
 
@@ -254,7 +241,6 @@ export const ReaderContent: React.FC<ReaderContentProps> = ({
 
   return (
     <article className="mt-8 mb-12">
-      {/* Tên truyện */}
       <div className="mb-2">
         <Link
           href={`/truyen/${slug}`}
@@ -264,14 +250,12 @@ export const ReaderContent: React.FC<ReaderContentProps> = ({
         </Link>
       </div>
 
-      {/* Tiêu đề chương */}
       <h1
         className={`text-2xl sm:text-3xl md:text-4xl font-extrabold ${t.titleColor} tracking-tight leading-snug mb-3`}
       >
         Chương {chapterNumber}: {chapterTitle}
       </h1>
 
-      {/* Thông tin phụ: Số từ, Lượt đọc, Ngày cập nhật */}
       <div
         className={`flex flex-wrap items-center gap-x-4 gap-y-2 text-xs sm:text-sm ${t.secondaryText} mb-8 pb-4 border-b ${t.divider}`}
       >
@@ -335,7 +319,6 @@ export const ReaderContent: React.FC<ReaderContentProps> = ({
         </span>
       </div>
 
-      {/* Nội dung chương chữ hoặc Khung mở khóa chương trả phí */}
       {isLocked ? (
         <div
           className={`rounded-3xl border p-8 sm:p-10 text-center space-y-5 my-8 ${

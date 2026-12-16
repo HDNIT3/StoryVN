@@ -61,7 +61,6 @@ function ForumCard({
 
   return (
     <article className="group min-w-0 space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs transition-all hover:border-sky-200 hover:shadow-md sm:p-6">
-      {/* Header Author & Views */}
       <div className="flex items-center justify-between gap-2 min-w-0">
         <div className="min-w-0 flex-1">
           <ForumAuthor post={post} />
@@ -100,10 +99,8 @@ function ForumCard({
         </div>
       </Link>
 
-      {/* Footer bar with Likes, Comments, Share */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5 text-xs font-medium text-slate-600">
-          {/* Like button */}
           <button
             type="button"
             onClick={handleLike}
@@ -130,7 +127,6 @@ function ForumCard({
             <span>{localLike.count.toLocaleString("vi-VN")} Thích</span>
           </button>
 
-          {/* Comment link button */}
           <Link
             href={`/dien-dan/${post.slug || post._id}#forum-comments`}
             className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition hover:bg-slate-100 hover:text-slate-900"
@@ -147,7 +143,6 @@ function ForumCard({
             <span>{(post.commentCount ?? 0).toLocaleString("vi-VN")} Bình luận</span>
           </Link>
 
-          {/* Share button */}
           <button
             type="button"
             onClick={handleShare}
@@ -254,7 +249,6 @@ export function ForumView() {
 
       <div className="grid items-start gap-7 lg:grid-cols-[1fr_300px]">
         <section id="thao-luan" aria-label="Thảo luận diễn đàn" className="min-w-0 scroll-mt-24 space-y-5">
-          {/* Toolbar: Tabs, Search & Quick Create */}
           <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -426,7 +420,6 @@ export function ForumView() {
         </aside>
       </div>
 
-      {/* Share Modal */}
       {sharingState && (
         <ForumShareModal
           isOpen={Boolean(sharingState)}
@@ -438,7 +431,6 @@ export function ForumView() {
         />
       )}
 
-      {/* Report Modal */}
       {reportingPost && (
         <ReportContentModal
           isOpen={Boolean(reportingPost)}

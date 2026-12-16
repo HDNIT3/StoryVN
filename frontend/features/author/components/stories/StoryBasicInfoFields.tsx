@@ -65,7 +65,6 @@ export function StoryBasicInfoFields({
         Thông tin tác phẩm
       </h2>
 
-      {/* Tên truyện & Slug */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
           <label className="block text-sm font-semibold text-zinc-800 mb-1.5">
@@ -97,7 +96,6 @@ export function StoryBasicInfoFields({
         </div>
       </div>
 
-      {/* Tóm tắt */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <label htmlFor={descriptionId} className="block text-sm font-semibold text-zinc-800">
@@ -120,7 +118,6 @@ export function StoryBasicInfoFields({
         </div>
       </div>
 
-      {/* Tiến độ sáng tác & Độ tuổi độc giả */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {onProgressStateChange && (
           <StoryProgressField value={progressState} onChange={onProgressStateChange} />
@@ -143,7 +140,6 @@ export function StoryBasicInfoFields({
         </div>
       </div>
 
-      {/* Lời ngỏ tác giả / Lịch ra chương */}
       <div>
         <label className="block text-sm font-semibold text-zinc-800 mb-1.5">
           Lời ngỏ tác giả / Lịch ra chương

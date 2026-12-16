@@ -45,7 +45,6 @@ export function ChapterPricingFields({
         Mở khóa chương
       </h3>
 
-      {/* Free or Paid Switch */}
       <div className="flex items-center gap-3">
         <button
           type="button"

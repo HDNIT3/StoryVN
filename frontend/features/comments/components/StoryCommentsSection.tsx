@@ -62,7 +62,6 @@ export const StoryCommentsSection: React.FC<StoryCommentsSectionProps> = ({
 
   return (
     <div ref={containerRef} className="space-y-6">
-      {/* Box nhập bình luận mới */}
       <div className="bg-zinc-50/70 p-4 sm:p-5 rounded-2xl border border-zinc-200/80">
         <h4 className="text-xs font-bold text-zinc-700 uppercase tracking-wider mb-3">
           Viết bình luận của bạn
@@ -75,7 +74,6 @@ export const StoryCommentsSection: React.FC<StoryCommentsSectionProps> = ({
         />
       </div>
 
-      {/* Bộ lọc và sắp xếp */}
       <div className="flex items-center justify-between flex-wrap gap-3 pt-2">
         <div className="flex items-center gap-2">
           <button
@@ -124,7 +122,6 @@ export const StoryCommentsSection: React.FC<StoryCommentsSectionProps> = ({
         </div>
       </div>
 
-      {/* Danh sách bình luận */}
       {isTargetLoading && <p role="status" className="text-sm text-zinc-500">Đang tải bình luận từ thông báo...</p>}
       {isTargetUnavailable && <p role="status" className="text-sm text-zinc-500">Bình luận từ thông báo không còn khả dụng.</p>}
       {isLoading ? (
@@ -170,7 +167,6 @@ export const StoryCommentsSection: React.FC<StoryCommentsSectionProps> = ({
         </div>
       )}
 
-      {/* Phân trang */}
       {pagination && pagination.totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 pt-4">
           <button

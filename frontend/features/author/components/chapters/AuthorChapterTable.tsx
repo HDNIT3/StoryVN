@@ -107,7 +107,6 @@ export function AuthorChapterTable({
                 key={chId}
                 className={`transition ${isSelected ? "bg-sky-50/60" : "hover:bg-zinc-50/80"}`}
               >
-                {/* Checkbox */}
                 <td className="py-3.5 px-3 text-center">
                   {canSubmit ? (
                     <input
@@ -121,14 +120,12 @@ export function AuthorChapterTable({
                   )}
                 </td>
 
-                {/* Chapter Number */}
                 <td className="py-3.5 px-4 font-bold text-zinc-800 text-center">
                   <span className="w-8 h-8 rounded-md bg-zinc-100 flex items-center justify-center mx-auto text-xs font-bold text-zinc-700">
                     #{chapter.chapterNumber}
                   </span>
                 </td>
 
-                {/* Title */}
                 <td className="py-3.5 px-4 font-medium text-zinc-900">
                   <button
                     type="button"
@@ -139,17 +136,16 @@ export function AuthorChapterTable({
                   </button>
                 </td>
 
-                {/* Status */}
                 <td className="py-3.5 px-4">
                   <StatusBadge
                     status={chapter.status}
                     rejectReason={chapter.rejectReason}
                     pendingRevision={chapter.pendingRevision}
                   />
+                  {chapter.publishAt && <p className="mt-1 text-xs text-sky-800">{new Date(chapter.publishAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })} (UTC+7)</p>}
                   {chapter.waitingForChapter && <p className="mt-1 text-xs text-amber-700">Đang chờ chương {chapter.waitingForChapter}</p>}
                 </td>
 
-                {/* Coin Config */}
                 <td className="py-3.5 px-4">
                   {chapter.isFree ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
@@ -169,25 +165,20 @@ export function AuthorChapterTable({
                   )}
                 </td>
 
-                {/* Word Count */}
                 <td className="py-3.5 px-4 text-center font-medium text-zinc-600 text-xs">
                   {(chapter.wordCount || 0).toLocaleString("vi-VN")}
                 </td>
 
-                {/* View Count */}
                 <td className="py-3.5 px-4 text-center font-medium text-zinc-600 text-xs">
                   {(chapter.viewCount || 0).toLocaleString("vi-VN")}
                 </td>
 
-                {/* Updated Date */}
                 <td className="py-3.5 px-4 text-xs text-zinc-500">
                   {new Date(chapter.updatedAt).toLocaleDateString("vi-VN")}
                 </td>
 
-                {/* Actions */}
                 <td className="py-3.5 px-4 text-right">
                   <div className="flex items-center justify-end gap-1.5">
-                    {/* History link */}
                     <Link
                       href={`/tac-gia/chuong-truyen/lich-su?story=${currentStorySlugOrId}&chapter=${chapter.chapterNumber}`}
                       className="p-1.5 rounded-md border border-zinc-700/80 bg-white text-zinc-800 hover:bg-zinc-900 hover:text-white transition shadow-2xs cursor-pointer"
@@ -198,7 +189,6 @@ export function AuthorChapterTable({
                       </svg>
                     </Link>
 
-                    {/* Preview button */}
                     <button
                       type="button"
                       onClick={() => onPreview(chapter)}
@@ -211,7 +201,6 @@ export function AuthorChapterTable({
                       </svg>
                     </button>
 
-                    {/* Edit button */}
                     <Link
                       href={`/tac-gia/chuong-truyen/chinh-sua/${chId}`}
                       className="p-1.5 rounded-md border border-zinc-700/80 bg-white text-zinc-800 hover:bg-zinc-900 hover:text-white transition shadow-2xs cursor-pointer"
@@ -222,7 +211,6 @@ export function AuthorChapterTable({
                       </svg>
                     </Link>
 
-                    {/* Quick submit review if DRAFT or REJECTED */}
                     {(chapter.status === "DRAFT" || chapter.status === "REJECTED") && (
                       <button
                         type="button"
@@ -236,8 +224,7 @@ export function AuthorChapterTable({
                       </button>
                     )}
 
-                    {/* Delete button (only non-published) */}
-                    {chapter.status !== "PUBLISHED" ? (
+                    {chapter.status !== "PUBLISHED" && chapter.status !== "SCHEDULED" ? (
                       <button
                         type="button"
                         onClick={() => onDelete(chapter)}

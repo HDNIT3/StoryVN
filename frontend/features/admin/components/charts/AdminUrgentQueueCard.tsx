@@ -51,7 +51,6 @@ export function AdminUrgentQueueCard({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-        {/* Cột 1: Truyện chờ duyệt */}
         <div className="bg-gray-50/70 rounded-xl p-3.5 border border-gray-100 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2">
@@ -84,7 +83,6 @@ export function AdminUrgentQueueCard({
           </Link>
         </div>
 
-        {/* Cột 2: Chương chờ duyệt */}
         <div className="bg-gray-50/70 rounded-xl p-3.5 border border-gray-100 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2">
@@ -119,7 +117,6 @@ export function AdminUrgentQueueCard({
           </Link>
         </div>
 
-        {/* Cột 3: Tác giả chờ duyệt */}
         <div className="bg-gray-50/70 rounded-xl p-3.5 border border-gray-100 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2">

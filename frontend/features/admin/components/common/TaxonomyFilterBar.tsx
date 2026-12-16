@@ -30,7 +30,6 @@ export function TaxonomyFilterBar({
 }: Props) {
   return (
     <div className="admin-filter-bar bg-white p-4 rounded-2xl border border-gray-200 shadow-admin-card flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-      {/* Ô tìm kiếm & Bộ lọc trạng thái */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
         <div className="relative flex-1 max-w-md">
           <svg
@@ -64,7 +63,6 @@ export function TaxonomyFilterBar({
           )}
         </div>
 
-        {/* Lọc trạng thái */}
         <select
           value={statusFilter}
           onChange={(e) =>
@@ -78,7 +76,6 @@ export function TaxonomyFilterBar({
         </select>
       </div>
 
-      {/* Tổng số & Nút làm mới */}
       <div className="flex items-center justify-between md:justify-end gap-3 shrink-0">
         <span className="text-xs text-gray-500 font-medium">
           Tổng cộng: <strong className="text-gray-800 font-semibold">{totalItems}</strong> {entityLabel}

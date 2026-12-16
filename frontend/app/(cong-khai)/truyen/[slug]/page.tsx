@@ -11,14 +11,13 @@ type StoryFetchResult =
   | { status: "not-found" }
   | { status: "error" };
 
-// Hàm lấy thông tin cơ bản của truyện từ API ở phía máy chủ (Server-side)
 async function getStory(slug: string): Promise<StoryFetchResult> {
   try {
     const apiUrl = (
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api"
     ).replace(/\/$/, "");
     const res = await fetch(`${apiUrl}/stories/${slug}`, {
-      next: { revalidate: 60 }, // Cache 60s để tăng tốc độ và giảm tải cho backend
+      next: { revalidate: 60 },
       signal: AbortSignal.timeout(2500),
     });
 
@@ -33,9 +32,6 @@ async function getStory(slug: string): Promise<StoryFetchResult> {
   }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// TỰ ĐỘNG SINH METADATA & OPEN GRAPH (Zalo, Facebook, Telegram...)
-// ═══════════════════════════════════════════════════════════════
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const result = await getStory(slug);
@@ -89,14 +85,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-// ═══════════════════════════════════════════════════════════════
-// SERVER COMPONENT CHÍNH
-// ═══════════════════════════════════════════════════════════════
 export default async function StoryDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const result = await getStory(slug);
 
-  // URL truyện không tồn tại (hoặc chưa xuất bản công khai) → trang 404
   if (result.status === "not-found") {
     notFound();
   }

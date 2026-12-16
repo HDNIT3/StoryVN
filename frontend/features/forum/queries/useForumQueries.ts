@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/context/AuthContext";
 import { toast } from "@/lib/toast";
@@ -94,7 +95,7 @@ export function useForumMutation() {
        await queryClient.invalidateQueries({ queryKey: ["forum"] });
     },
     onError: (error: { message?: string }) => {
-      toast.error(error.message || "Không thể lưu thay đổi. Vui lòng thử lại.");
+      toast.error(getApiErrorMessage(error, "Không thể lưu thay đổi. Vui lòng thử lại."));
     },
   });
 }
@@ -109,6 +110,7 @@ export function useLikePost() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["forum"] });
     },
+    onError: (err) => toast.error(getApiErrorMessage(err, "Không thể cập nhật lượt thích bài viết.")),
   });
 }
 
@@ -144,7 +146,7 @@ export function useReportPost() {
       toast.success("Đã gửi báo cáo vi phạm thành công.");
     },
     onError: (error: { message?: string }) => {
-      toast.error(error.message || "Không thể gửi báo cáo.");
+      toast.error(getApiErrorMessage(error, "Không thể gửi báo cáo."));
     },
   });
 }

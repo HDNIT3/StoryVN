@@ -76,7 +76,6 @@ export function GenrePickerModal({
         className="bg-white rounded-lg max-w-xl w-full max-h-[85vh] flex flex-col shadow-lg border border-zinc-200 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="px-4 py-3 border-b border-zinc-200 flex items-center justify-between bg-zinc-50/50">
           <div>
             <h3 className="text-sm font-bold text-zinc-900">Chọn thể loại tác phẩm</h3>
@@ -93,7 +92,6 @@ export function GenrePickerModal({
           </button>
         </div>
 
-        {/* Selected Summary Bar */}
         {tempSelected.length > 0 && (
           <div className="p-3 bg-sky-50/40 border-b border-zinc-200 flex flex-wrap items-center gap-1.5 text-xs">
             <span className="font-semibold text-zinc-700 mr-1">Đã chọn:</span>
@@ -115,7 +113,6 @@ export function GenrePickerModal({
           </div>
         )}
 
-        {/* Search */}
         <div className="p-3 border-b border-zinc-100">
           <input
             type="text"
@@ -126,7 +123,6 @@ export function GenrePickerModal({
           />
         </div>
 
-        {/* List of Genres */}
         <div className="flex-1 overflow-y-auto p-4 max-h-[400px]">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {filteredGenres.map((g) => {
@@ -167,7 +163,6 @@ export function GenrePickerModal({
           )}
         </div>
 
-        {/* Footer */}
         <div className="px-4 py-3 border-t border-zinc-200 bg-zinc-50/50 flex items-center justify-between">
           <span className="text-[11px] text-zinc-500">
             {tempSelected.length === 0 ? "Chưa chọn thể loại nào" : `Đã chọn ${tempSelected.length} thể loại`}

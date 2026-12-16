@@ -23,12 +23,10 @@ export function StoryFilterBar({
   onRefresh,
   isRefreshing,
 }: Props) {
-  // Lấy toàn bộ thể loại để chọn lọc
   const { data: categories = [] } = useAllCategories();
 
   return (
     <div className="admin-filter-bar bg-white p-4 sm:p-5 rounded-xl border border-gray-200 shadow-admin-card flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
-      {/* Ô tìm kiếm */}
       <div className="relative flex-1 xl:max-w-xl">
         <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -56,9 +54,7 @@ export function StoryFilterBar({
         )}
       </div>
 
-      {/* Lọc theo Thể loại & Sắp xếp & Làm mới */}
       <div className="flex flex-wrap items-center gap-3">
-        {/* Dropdown Thể loại */}
         <select
           value={selectedGenreId}
           onChange={(e) => onGenreChange(e.target.value)}
@@ -72,7 +68,6 @@ export function StoryFilterBar({
           ))}
         </select>
 
-        {/* Dropdown Sắp xếp */}
         <select
           value={sortBy}
           onChange={(e) => onSortChange(e.target.value)}
@@ -89,7 +84,6 @@ export function StoryFilterBar({
           <option value="title">Tên truyện (A-Z)</option>
         </select>
 
-        {/* Nút Làm mới */}
         <button
           type="button"
           onClick={onRefresh}

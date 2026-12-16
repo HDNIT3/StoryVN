@@ -25,7 +25,6 @@ export function AdminHeader({ onMobileOpen }: AdminHeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 admin-crm-header min-h-20 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3 border-b border-gray-200">
-      {/* Mobile navigation */}
       <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
         <button
           onClick={onMobileOpen}
@@ -37,7 +36,6 @@ export function AdminHeader({ onMobileOpen }: AdminHeaderProps) {
           </svg>
         </button>
 
-        {/* Mobile Logo Link to Client */}
         <Link
           href="/"
           className="lg:hidden flex items-center shrink-0 active:scale-95 transition-transform"
@@ -56,9 +54,7 @@ export function AdminHeader({ onMobileOpen }: AdminHeaderProps) {
 
       </div>
 
-      {/* Right actions */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-        {/* Live Date Badge (Desktop) */}
         <div className="hidden xl:flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-gray-500 bg-gray-50 border border-gray-200 capitalize">
           <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -66,7 +62,6 @@ export function AdminHeader({ onMobileOpen }: AdminHeaderProps) {
           <span>{todayStr}</span>
         </div>
 
-        {/* Return to public site */}
         <Link
           href="/"
           className="text-sm font-medium text-gray-600 hover:text-[#52775b] flex items-center gap-2 px-3 py-2.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 transition-colors"
@@ -82,10 +77,8 @@ export function AdminHeader({ onMobileOpen }: AdminHeaderProps) {
           <span className="hidden sm:inline">Xem trang chủ</span>
         </Link>
 
-        {/* Notification Bell */}
         <NotificationBell size="lg" className="rounded-full border border-gray-200 bg-gray-50 text-gray-500 hover:bg-gray-100" />
 
-        {/* User Avatar Chip */}
         <Link
           href="/ho-so"
           className="flex items-center gap-3 px-1 py-1 rounded-lg bg-white transition-colors cursor-pointer group"

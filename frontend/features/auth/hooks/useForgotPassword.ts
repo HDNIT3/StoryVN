@@ -3,21 +3,9 @@
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { authService } from "../services/auth.service";
+import { getApiErrorMessage } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import type { ForgotPasswordStep } from "../types";
-
-function getErrorMessage(err: unknown, fallback: string): string {
-  if (err instanceof Error) {
-    if (err.message.includes("Failed to fetch")) return "Website chưa hoạt động vui lòng chờ";
-    return err.message || fallback;
-  }
-  if (typeof err === "object" && err !== null && "message" in err) {
-    const msg = String((err as { message: unknown }).message);
-    if (msg.includes("Failed to fetch")) return "Website chưa hoạt động vui lòng chờ";
-    return msg || fallback;
-  }
-  return fallback;
-}
 
 export function useForgotPassword() {
   const router = useRouter();
@@ -26,19 +14,15 @@ export function useForgotPassword() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Step 1: email
   const [email, setEmail] = useState("");
 
-  // Step 2: OTP
   const [otp, setOtp] = useState("");
 
-  // Step 3: new password
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPass, setShowNewPass] = useState(false);
   const [showConfirmPass, setShowConfirmPass] = useState(false);
 
-  // Step 1: Send email
   const handleSendEmail = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -55,7 +39,7 @@ export function useForgotPassword() {
         toast.success("Đã gửi mã OTP về email của bạn!");
         setStep("otp");
       } catch (err: unknown) {
-        const msg = getErrorMessage(err, "Gửi yêu cầu thất bại, vui lòng thử lại");
+        const msg = getApiErrorMessage(err, "Gửi yêu cầu thất bại, vui lòng thử lại");
         setError(msg);
         toast.error(msg);
       } finally {
@@ -65,7 +49,6 @@ export function useForgotPassword() {
     [email]
   );
 
-  // Resend OTP
   const handleResendOtp = useCallback(async () => {
     setError("");
     setIsLoading(true);
@@ -74,7 +57,7 @@ export function useForgotPassword() {
       if (!res.success) throw new Error(res.message);
       toast.success("Đã gửi lại mã OTP!");
     } catch (err: unknown) {
-      const msg = getErrorMessage(err, "Gửi lại OTP thất bại");
+      const msg = getApiErrorMessage(err, "Gửi lại OTP thất bại");
       setError(msg);
       toast.error(msg);
     } finally {
@@ -82,7 +65,6 @@ export function useForgotPassword() {
     }
   }, [email]);
 
-  // Step 2: Verify OTP
   const handleVerifyOtp = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -100,7 +82,7 @@ export function useForgotPassword() {
         if (!res.success) throw new Error(res.message);
         setStep("newpass");
       } catch (err: unknown) {
-        setError(getErrorMessage(err, "Xác thực OTP thất bại"));
+        setError(getApiErrorMessage(err, "Xác thực OTP thất bại"));
       } finally {
         setIsLoading(false);
       }
@@ -108,7 +90,6 @@ export function useForgotPassword() {
     [email, otp]
   );
 
-  // Step 3: Reset password
   const handleResetPassword = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -136,7 +117,7 @@ export function useForgotPassword() {
           )}`
         );
       } catch (err: unknown) {
-        const msg = getErrorMessage(err, "Đặt lại mật khẩu thất bại");
+        const msg = getApiErrorMessage(err, "Đặt lại mật khẩu thất bại");
         setError(msg);
         toast.error(msg);
       } finally {

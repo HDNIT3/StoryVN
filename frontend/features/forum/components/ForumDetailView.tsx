@@ -28,7 +28,6 @@ export function ForumDetailView({ id }: { id: string }) {
 
   const post = postQuery.data;
 
-  // Tự động tăng lượt xem khi đọc chi tiết
   useEffect(() => {
     if (id) {
       viewMutation.mutate(id);
@@ -105,7 +104,6 @@ export function ForumDetailView({ id }: { id: string }) {
 
   return (
     <div className="mx-auto max-w-4xl space-y-7 px-4 py-8 sm:px-6">
-      {/* Navigation & Breadcrumb */}
       <div className="flex items-center justify-between">
         <Link
           href="/dien-dan"
@@ -127,9 +125,7 @@ export function ForumDetailView({ id }: { id: string }) {
         )}
       </div>
 
-      {/* Main Post Card */}
       <article className="min-w-0 space-y-5 rounded-3xl border border-slate-200 bg-white p-4 shadow-xs sm:space-y-6 sm:p-8 lg:p-9">
-        {/* Header meta */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5">
           <ForumAuthor post={post} />
           <div className="flex items-center gap-3">
@@ -144,7 +140,6 @@ export function ForumDetailView({ id }: { id: string }) {
           </div>
         </div>
 
-        {/* Warning if pending/rejected */}
         {post.status === "PENDING" && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-medium text-amber-800">
             Bài viết của bạn đang trong trạng thái <strong>Chờ quản trị viên phê duyệt</strong> trước khi hiển thị công khai.
@@ -156,22 +151,18 @@ export function ForumDetailView({ id }: { id: string }) {
           </div>
         )}
 
-        {/* Title */}
         <header className="border-b border-slate-200 pb-4 sm:pb-5">
           <h1 className="text-2xl font-extrabold leading-tight text-slate-900 [overflow-wrap:anywhere] [text-wrap:wrap] sm:text-3xl">
             {post.title}
           </h1>
         </header>
 
-        {/* Full Content */}
         <div className="max-w-[68ch]">
           <ForumContent post={post} />
         </div>
 
-        {/* Interaction bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-            {/* Like (Thumbs Up) */}
             <button
               type="button"
               onClick={handleLike}
@@ -197,7 +188,6 @@ export function ForumDetailView({ id }: { id: string }) {
               <span>{localLike ? localLike.count.toLocaleString("vi-VN") : 0} Thích</span>
             </button>
 
-            {/* Comment button */}
             <button
               type="button"
               onClick={scrollToComments}
@@ -214,7 +204,6 @@ export function ForumDetailView({ id }: { id: string }) {
               <span>{(post.commentCount ?? 0).toLocaleString("vi-VN")} Bình luận</span>
             </button>
 
-            {/* Share */}
             <button
               type="button"
               onClick={() => setSharing(true)}
@@ -232,7 +221,6 @@ export function ForumDetailView({ id }: { id: string }) {
             </button>
           </div>
 
-          {/* Report */}
           {!isOwner && (
             <button
               type="button"
@@ -248,7 +236,6 @@ export function ForumDetailView({ id }: { id: string }) {
         </div>
       </article>
 
-      {/* Bình luận bài viết diễn đàn */}
       {post.status === "VISIBLE" && (
         <ForumCommentsSection
           forumPostId={post._id}
@@ -256,7 +243,6 @@ export function ForumDetailView({ id }: { id: string }) {
         />
       )}
 
-      {/* Share Modal */}
       <ForumShareModal
         isOpen={sharing}
         onClose={() => setSharing(false)}
@@ -270,7 +256,6 @@ export function ForumDetailView({ id }: { id: string }) {
         }}
       />
 
-      {/* Report Modal */}
       <ReportContentModal
         isOpen={reporting}
         onClose={() => setReporting(false)}

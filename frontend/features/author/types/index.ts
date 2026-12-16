@@ -1,15 +1,11 @@
 import type { UserRole } from "@/features/user";
 
-/** Trạng thái đơn yêu cầu nâng cấp tác giả */
 export type AuthorRequestStatus = "PENDING" | "APPROVED" | "REJECTED";
 
-/** Trạng thái hoạt động của hồ sơ tác giả */
 export type AuthorProfileStatus = "ACTIVE" | "INACTIVE";
 
-/** Hành động xét duyệt của Admin/Manager */
 export type ReviewAction = "APPROVED" | "REJECTED";
 
-/** Dữ liệu gửi lên khi người dùng tạo đơn đăng ký làm tác giả */
 export interface CreateAuthorRequestPayload {
   penName: string;
   biography?: string;
@@ -21,7 +17,6 @@ export interface CreateAuthorRequestPayload {
   reason?: string;
 }
 
-/** Dữ liệu gửi lên khi cập nhật đơn đăng ký tác giả */
 export interface UpdateAuthorRequestPayload {
   penName?: string;
   biography?: string;
@@ -33,7 +28,6 @@ export interface UpdateAuthorRequestPayload {
   reason?: string;
 }
 
-/** Dữ liệu gửi lên khi tác giả cập nhật hồ sơ công khai của mình */
 export interface UpdateAuthorProfilePayload {
   coverUrl?: string;
   biography?: string;
@@ -44,13 +38,11 @@ export interface UpdateAuthorProfilePayload {
   bankAccountName?: string;
 }
 
-/** Dữ liệu gửi lên khi duyệt / từ chối đơn đăng ký */
 export interface ReviewAuthorRequestPayload {
   status: ReviewAction;
   adminNote?: string;
 }
 
-/** Tham số tìm kiếm và phân trang danh sách đơn đăng ký */
 export interface QueryAuthorRequestsParams {
   page?: number;
   limit?: number;
@@ -58,7 +50,6 @@ export interface QueryAuthorRequestsParams {
   search?: string;
 }
 
-/** Chi tiết một đơn yêu cầu làm tác giả */
 export interface AuthorRequestItem {
   _id: string;
   userId:
@@ -95,7 +86,6 @@ export interface AuthorRequestItem {
   updatedAt?: string;
 }
 
-/** Chi tiết hồ sơ tác giả */
 export interface AuthorProfileItem {
   _id: string;
   userId: string;
@@ -116,7 +106,6 @@ export interface AuthorProfileItem {
   updatedAt?: string;
 }
 
-/** Dữ liệu trạng thái tác giả & đơn đăng ký trả về cho người dùng */
 export interface AuthorRequestStatusData {
   currentRole: UserRole;
   isAuthor: boolean;
@@ -126,7 +115,6 @@ export interface AuthorRequestStatusData {
   authorProfile: AuthorProfileItem | null;
 }
 
-/** Thông tin phân trang */
 export interface PaginationMeta {
   page: number;
   limit: number;
@@ -136,7 +124,6 @@ export interface PaginationMeta {
   hasPrevPage: boolean;
 }
 
-/** Danh sách đơn đăng ký kèm phân trang */
 export interface PaginatedAuthorRequests {
   items: AuthorRequestItem[];
   pagination: PaginationMeta;
@@ -148,21 +135,18 @@ export interface PaginatedAuthorRequests {
   };
 }
 
-/** Cấu trúc chuẩn phản hồi từ API Author Request */
 export interface AuthorRequestApiResponse<T = unknown> {
   success: boolean;
   message: string;
   data: T;
 }
 
-/** Thông tin tài khoản ngân hàng để độc giả ủng hộ (Donate / Tip) */
 export interface AuthorDonateInfo {
   bankName?: string | null;
   bankAccountNumber?: string | null;
   bankAccountName?: string | null;
 }
 
-/** Dữ liệu hồ sơ công khai của tác giả */
 export interface PublicAuthorProfile {
   _id: string;
   slug: string;
@@ -188,7 +172,6 @@ export interface PublicAuthorProfile {
   donateInfo?: AuthorDonateInfo;
 }
 
-/** Thẻ truyện công khai của tác giả */
 export interface AuthorStoryItem {
   _id: string;
   title: string;
@@ -211,7 +194,6 @@ export interface AuthorStoryItem {
   publishedAt?: string;
 }
 
-/** Tham số lọc và phân trang tác phẩm của tác giả */
 export interface QueryAuthorPublicStoriesParams {
   page?: number;
   limit?: number;
@@ -220,20 +202,17 @@ export interface QueryAuthorPublicStoriesParams {
   search?: string;
 }
 
-/** Danh sách tác phẩm công khai của tác giả có phân trang */
 export interface PaginatedAuthorStories {
   items: AuthorStoryItem[];
   pagination: PaginationMeta;
 }
 
-/** Số liệu thống kê cộng đồng sáng tác StoryVN */
 export interface AuthorCommunityStats {
   totalAuthors: number;
   totalStories: number;
   totalChapters: number;
 }
 
-/** Tác giả trong danh sách cộng đồng */
 export interface AuthorListItem {
   _id: string;
   userId: string;
@@ -250,7 +229,6 @@ export interface AuthorListItem {
   latestStoryUpdatedAt?: string;
 }
 
-/** Tham số lọc và phân trang danh sách tác giả */
 export interface QueryAuthorsParams {
   page?: number;
   limit?: number;
@@ -261,27 +239,23 @@ export interface QueryAuthorsParams {
   hasBio?: "all" | "yes" | "no";
 }
 
-/** Danh sách tác giả có phân trang */
 export interface PaginatedAuthorsList {
   items: AuthorListItem[];
   pagination: PaginationMeta;
 }
 
-/** Điểm dữ liệu biểu đồ theo ngày */
 export interface AuthorChartPoint {
   date: string;
   label: string;
   value: number;
 }
 
-/** Chuỗi dữ liệu biểu đồ theo kỳ (7 / 30 / 90 ngày) */
 export interface AuthorChartSeries {
   items: AuthorChartPoint[];
   total: number;
   growthPercent: number;
 }
 
-/** Bình luận gần đây trên tác phẩm của tác giả */
 export interface AuthorRecentCommentItem {
   _id: string;
   user: {
@@ -303,7 +277,6 @@ export interface AuthorRecentCommentItem {
   createdAt: string;
 }
 
-/** Thông báo / cột mốc hoạt động gần đây của tác giả */
 export interface AuthorRecentNotificationItem {
   _id: string;
   type: string;
@@ -315,7 +288,6 @@ export interface AuthorRecentNotificationItem {
   createdAt: string;
 }
 
-/** Dữ liệu tổng quan Studio của tác giả */
 export interface AuthorOverviewData {
   range: { mode?: "all" | "range"; startDate: string | null; endDate: string | null; dayCount: number | null; timeZone: string };
   stats: {
@@ -368,7 +340,6 @@ export interface AuthorOverviewData {
   recentNotifications: AuthorRecentNotificationItem[];
 }
 
-/** Phân bổ doanh thu theo tác phẩm của tác giả ("Xu đến từ đâu") */
 export interface AuthorStoryRevenueBreakdown {
   storyId: string;
   title: string;
@@ -380,7 +351,6 @@ export interface AuthorStoryRevenueBreakdown {
   percentage: number;
 }
 
-/** Tóm tắt doanh thu tác giả */
 export interface AuthorRevenueSummary {
   totalCoinsEarned: number;
   totalUnlocks: number;
@@ -388,7 +358,6 @@ export interface AuthorRevenueSummary {
   storiesBreakdown: AuthorStoryRevenueBreakdown[];
 }
 
-/** Chi tiết một giao dịch độc giả mở khóa chương VIP của tác giả */
 export interface AuthorRevenueHistoryItem {
   _id: string;
   coinPrice: number;
@@ -411,7 +380,6 @@ export interface AuthorRevenueHistoryItem {
   } | null;
 }
 
-/** Phản hồi API lịch sử nhận xu của tác giả */
 export interface AuthorRevenueHistoryResponse {
   items: AuthorRevenueHistoryItem[];
   meta: {
@@ -425,7 +393,6 @@ export interface AuthorRevenueHistoryResponse {
   summary: AuthorRevenueSummary;
 }
 
-/** Query params lọc lịch sử nhận xu */
 export interface QueryAuthorRevenueParams {
   page?: number;
   limit?: number;

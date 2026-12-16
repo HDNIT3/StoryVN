@@ -52,7 +52,6 @@ export function ForgotPasswordView() {
 
   return (
     <div className="h-screen max-h-screen w-full flex flex-col lg:flex-row overflow-hidden bg-white">
-      {/* 1. Left Column: Brand Celestial Showcase (Fixed height, independent) */}
       <div className="hidden lg:flex lg:w-1/2 h-full max-h-screen shrink-0 overflow-hidden">
         <AuthBrandPanel
           title="Khôi phục tài khoản StoryVN"
@@ -60,9 +59,7 @@ export function ForgotPasswordView() {
         />
       </div>
 
-      {/* 2. Right Column: Authentication Form Container (Independent scroll) */}
       <div className="w-full lg:w-1/2 h-full max-h-screen flex flex-col justify-between p-6 sm:p-10 lg:p-12 xl:p-16 overflow-y-auto bg-white">
-        {/* Top Navigation: Về trang chủ + Mobile Logo */}
         <div className="w-full max-w-md mx-auto flex items-center justify-between mb-6">
           <Link
             href="/"
@@ -72,7 +69,6 @@ export function ForgotPasswordView() {
             <span>Về trang chủ</span>
           </Link>
 
-          {/* Mobile Logo with Official StoryVN Icon */}
           <Link href="/" className="lg:hidden flex items-center gap-2">
             <div className="relative w-7 h-7 rounded-lg overflow-hidden border border-zinc-200 shadow-2xs">
               <Image
@@ -89,9 +85,7 @@ export function ForgotPasswordView() {
           </Link>
         </div>
 
-        {/* Center Form Container */}
         <div className="w-full max-w-md mx-auto my-auto space-y-6">
-          {/* Stepper */}
           <div className="flex items-center justify-center gap-2 max-w-xs mx-auto mb-4">
             {(["email", "otp", "newpass"] as ForgotPasswordStep[]).map((s, i) => (
               <React.Fragment key={s}>
@@ -117,7 +111,6 @@ export function ForgotPasswordView() {
             ))}
           </div>
 
-          {/* Header */}
           <AuthHeader
             title={
               step === "email"
@@ -138,7 +131,6 @@ export function ForgotPasswordView() {
 
           <AuthAlert error={error} />
 
-          {/* Step 1: Email */}
           {step === "email" && (
             <form onSubmit={handleSendEmail} className="space-y-4">
               <AuthInput
@@ -167,7 +159,6 @@ export function ForgotPasswordView() {
             </form>
           )}
 
-          {/* Step 2: OTP */}
           {step === "otp" && (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
               <AuthInput
@@ -209,7 +200,6 @@ export function ForgotPasswordView() {
             </form>
           )}
 
-          {/* Step 3: New Password */}
           {step === "newpass" && (
             <form onSubmit={handleResetPassword} className="space-y-4">
               <AuthInput

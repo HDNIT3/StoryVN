@@ -8,9 +8,6 @@ import type {
 } from "@/features/chapters";
 
 export const adminChapterService = {
-  /**
-   * Lấy danh sách chương cho Quản lý & Admin
-   */
   async findAll(
     params?: QueryAdminChaptersParams
   ): Promise<ApiResponse<PaginatedAdminChapters>> {
@@ -28,9 +25,6 @@ export const adminChapterService = {
     return api.get<ApiResponse<PaginatedAdminChapters>>(endpoint);
   },
 
-  /**
-   * Lấy danh sách chương chờ duyệt
-   */
   async findPending(
     params?: Omit<QueryAdminChaptersParams, "status">
   ): Promise<ApiResponse<PaginatedAdminChapters>> {
@@ -49,24 +43,15 @@ export const adminChapterService = {
     return api.get<ApiResponse<PaginatedAdminChapters>>(endpoint);
   },
 
-  /**
-   * Lấy số lượng thống kê chương theo từng tab
-   */
   async getCounts(storyId?: string): Promise<ApiResponse<AdminChapterCounts>> {
     const qs = storyId ? `?storyId=${storyId}` : "";
     return api.get<ApiResponse<AdminChapterCounts>>(`/admin/chapters/counts${qs}`);
   },
 
-  /**
-   * Xem chi tiết chương truyện
-   */
   async findById(id: string): Promise<ApiResponse<AdminChapterItem>> {
     return api.get<ApiResponse<AdminChapterItem>>(`/admin/chapters/${id}`);
   },
 
-  /**
-   * Phê duyệt chương truyện
-   */
   async approve(id: string): Promise<ApiResponse<AdminChapterItem>> {
     return api.patch<ApiResponse<AdminChapterItem>>(
       `/admin/chapters/${id}/approve`,
@@ -74,9 +59,6 @@ export const adminChapterService = {
     );
   },
 
-  /**
-   * Hủy duyệt / Từ chối duyệt chương truyện kèm lý do
-   */
   async reject(
     id: string,
     reason: string
@@ -87,9 +69,6 @@ export const adminChapterService = {
     );
   },
 
-  /**
-   * Gỡ duyệt chương truyện
-   */
   async unpublish(
     id: string,
     reason?: string
@@ -100,9 +79,6 @@ export const adminChapterService = {
     );
   },
 
-  /**
-   * Ẩn chương truyện khỏi công khai
-   */
   async hide(
     id: string,
     reason?: string
@@ -113,9 +89,6 @@ export const adminChapterService = {
     );
   },
 
-  /**
-   * Mở lại chương truyện bị ẩn
-   */
   async unhide(id: string): Promise<ApiResponse<AdminChapterItem>> {
     return api.patch<ApiResponse<AdminChapterItem>>(
       `/admin/chapters/${id}/unhide`,
@@ -123,9 +96,6 @@ export const adminChapterService = {
     );
   },
 
-  /**
-   * Chuyển chương truyện (bị từ chối) quay lại hàng đợi chờ duyệt
-   */
   async resetPending(id: string): Promise<ApiResponse<AdminChapterItem>> {
     return api.patch<ApiResponse<AdminChapterItem>>(
       `/admin/chapters/${id}/reset-pending`,

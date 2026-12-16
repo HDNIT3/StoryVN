@@ -6,7 +6,7 @@ export interface AdminStatCardProps {
   label: string;
   value: number | string;
   icon: React.ReactNode;
-  color?: string; // Ví dụ: "border-sky-100 text-sky-800"
+  color?: string;
   isActive?: boolean;
   onClick?: () => void;
   badge?: React.ReactNode;
@@ -51,7 +51,6 @@ export function AdminStatCard({
           : ""
       } ${color} ${className}`}
     >
-      {/* Alert ping dot khi có thông báo cần chú ý */}
       {hasAlert && (
         <span className="absolute top-2.5 right-2.5 flex h-2.5 w-2.5">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
@@ -59,12 +58,10 @@ export function AdminStatCard({
         </span>
       )}
 
-      {/* Khối Icon với hiệu ứng viền kính nổi bật */}
       <div className="admin-stat-icon w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-white shadow-admin-card border border-current/15 group-hover:scale-105 transition-transform">
         {icon}
       </div>
 
-      {/* Khối dữ liệu số lượng & nhãn */}
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-1.5">
           <p className="text-xl sm:text-2xl font-semibold tracking-tight truncate text-gray-900 leading-none">

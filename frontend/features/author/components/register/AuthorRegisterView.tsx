@@ -18,7 +18,6 @@ function useAuthorRegisterViewState() {
   const router = useRouter();
   const [showEditForm, setShowEditForm] = useState(false);
 
-  // If role is ADMIN or MANAGER, redirect to management
   useEffect(() => {
     if (user?.role === "ADMIN" || user?.role === "MANAGER") {
       router.replace("/quan-ly/duyet-tac-gia");

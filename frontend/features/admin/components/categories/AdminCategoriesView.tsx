@@ -32,14 +32,12 @@ export const AdminCategoriesView: React.FC = () => {
   );
   const [showCharts, setShowCharts] = useState(false);
 
-  // Modal State
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<CategoryItem | null>(null);
 
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [categoryToDelete, setCategoryToDelete] = useState<CategoryItem | null>(null);
 
-  // Queries & Mutations
   const isActiveParam =
     statusFilter === "ACTIVE" ? true : statusFilter === "INACTIVE" ? false : undefined;
 
@@ -52,7 +50,6 @@ export const AdminCategoriesView: React.FC = () => {
     sortOrder: "desc",
   });
 
-  // Query tổng thể loại để đếm số lượng hiển thị trên StatCards
   const { data: allCategoriesData } = useCategories({
     page: 1,
     limit: 100,
@@ -74,7 +71,6 @@ export const AdminCategoriesView: React.FC = () => {
   const activeCount = allItems.filter((c) => c.isActive).length;
   const inactiveCount = allItems.filter((c) => !c.isActive).length;
 
-  // Xử lý đổi filter hoặc search -> reset về trang 1
   const handleSearchChange = (val: string) => {
     setSearch(val);
     setPage(1);
@@ -85,25 +81,21 @@ export const AdminCategoriesView: React.FC = () => {
     setPage(1);
   };
 
-  // Mở modal tạo mới
   const handleOpenCreate = () => {
     setSelectedCategory(null);
     setFormModalOpen(true);
   };
 
-  // Mở modal chỉnh sửa
   const handleOpenEdit = (cat: CategoryItem) => {
     setSelectedCategory(cat);
     setFormModalOpen(true);
   };
 
-  // Mở modal xác nhận xóa
   const handleOpenDelete = (cat: CategoryItem) => {
     setCategoryToDelete(cat);
     setDeleteModalOpen(true);
   };
 
-  // Xử lý submit form (Tạo mới hoặc Sửa)
   const handleFormSubmit = async (formData: {
     name: string;
     slug?: string;
@@ -120,7 +112,6 @@ export const AdminCategoriesView: React.FC = () => {
     }
   };
 
-  // Xử lý xác nhận xóa
   const handleConfirmDelete = async () => {
     if (!categoryToDelete) return;
     try {
@@ -132,7 +123,6 @@ export const AdminCategoriesView: React.FC = () => {
     }
   };
 
-  // Xử lý nạp dữ liệu thể loại mẫu
   const handleSeed = async () => {
     const confirmed = await confirmAction({
       title: "Thêm thể loại mẫu?",
@@ -146,7 +136,6 @@ export const AdminCategoriesView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Tiêu đề & Nút hành động */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="admin-page-title text-2xl font-semibold text-gray-900 tracking-tight">
@@ -225,7 +214,6 @@ export const AdminCategoriesView: React.FC = () => {
         </div>
       </div>
 
-      {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <AdminStatCard
           label="Tổng thể loại"
@@ -275,7 +263,6 @@ export const AdminCategoriesView: React.FC = () => {
         />
       </div>
 
-      {/* Biểu đồ phân bổ truyện theo thể loại */}
       {showCharts && (
         <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card animate-in fade-in duration-300">
           <AdminDonutChart
@@ -295,7 +282,6 @@ export const AdminCategoriesView: React.FC = () => {
         </div>
       )}
 
-      {/* Thanh tìm kiếm & Bộ lọc */}
       <CategoryFilterBar
         search={search}
         onSearchChange={handleSearchChange}
@@ -306,7 +292,6 @@ export const AdminCategoriesView: React.FC = () => {
         onRefresh={() => refetch()}
       />
 
-      {/* Bảng danh sách thể loại */}
       <CategoryTable
         items={items}
         isLoading={isLoading}
@@ -316,14 +301,12 @@ export const AdminCategoriesView: React.FC = () => {
         onDelete={handleOpenDelete}
       />
 
-      {/* Phân trang */}
       <CategoryPagination
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}
       />
 
-      {/* Modal Tạo mới / Chỉnh sửa */}
       <CategoryFormModal
         open={formModalOpen}
         category={selectedCategory}
@@ -335,7 +318,6 @@ export const AdminCategoriesView: React.FC = () => {
         onSubmit={handleFormSubmit}
       />
 
-      {/* Modal Xác nhận xóa */}
       <CategoryDeleteModal
         open={deleteModalOpen}
         category={categoryToDelete}

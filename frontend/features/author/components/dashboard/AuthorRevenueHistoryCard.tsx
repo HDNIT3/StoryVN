@@ -37,9 +37,7 @@ export function AuthorRevenueHistoryCard({ item }: AuthorRevenueHistoryCardProps
 
   return (
     <div className="bg-white rounded-md border border-zinc-200 p-3.5 hover:border-zinc-300 hover:bg-zinc-50/50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      {/* Reader & Transaction detail */}
       <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-        {/* Reader Avatar */}
         <div className="w-9 h-9 rounded-full overflow-hidden bg-zinc-100 border border-zinc-200 shrink-0 relative">
           {item.reader?.avatarUrl ? (
             <Image
@@ -56,7 +54,6 @@ export function AuthorRevenueHistoryCard({ item }: AuthorRevenueHistoryCardProps
           )}
         </div>
 
-        {/* Reader name, chapter & story */}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <span className="font-semibold text-zinc-900 truncate">
@@ -97,7 +94,6 @@ export function AuthorRevenueHistoryCard({ item }: AuthorRevenueHistoryCardProps
         </div>
       </div>
 
-      {/* Amount and Timestamp */}
       <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center border-t sm:border-t-0 border-zinc-100 pt-2 sm:pt-0 shrink-0">
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-700">
           <span className="text-xs sm:text-sm font-bold tracking-tight">

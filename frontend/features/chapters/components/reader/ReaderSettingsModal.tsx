@@ -54,7 +54,6 @@ export const ReaderSettingsModal: React.FC<ReaderSettingsModalProps> = ({
           : `absolute right-0 mt-2 w-72 rounded-2xl border p-4 z-50 animate-in fade-in zoom-in-95 duration-150 ${t.settingsPopup}`
       }
     >
-      {/* 1. Chọn chế độ giao diện Theme */}
       <div className="mb-4">
         <label className={`text-xs font-bold block mb-2 uppercase tracking-wide ${t.settingsLabel}`}>
           Màu nền
@@ -87,7 +86,6 @@ export const ReaderSettingsModal: React.FC<ReaderSettingsModalProps> = ({
         </div>
       </div>
 
-      {/* 2. Cỡ chữ */}
       <div className="mb-4">
         <div className="flex items-center justify-between mb-2">
           <label className={`text-xs font-bold uppercase tracking-wide ${t.settingsLabel}`}>
@@ -121,7 +119,6 @@ export const ReaderSettingsModal: React.FC<ReaderSettingsModalProps> = ({
         />
       </div>
 
-      {/* 3. Giãn dòng */}
       <div>
         <label className={`text-xs font-bold block mb-2 uppercase tracking-wide ${t.settingsLabel}`}>
           Giãn dòng

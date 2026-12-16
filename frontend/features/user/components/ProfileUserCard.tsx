@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import React, { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -77,9 +78,7 @@ export function ProfileUserCard({
       }
     } catch (err: unknown) {
       const errorMsg =
-        err instanceof Error && !err.message.includes("Failed to fetch")
-          ? err.message
-          : "Cập nhật ảnh đại diện thất bại, vui lòng thử lại";
+        getApiErrorMessage(err, "Cập nhật ảnh đại diện thất bại, vui lòng thử lại");
       toast.error(errorMsg);
     } finally {
       setIsUploadingAvatar(false);

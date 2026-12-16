@@ -31,7 +31,6 @@ export function OtpVerificationForm({
   return (
     <form onSubmit={handleVerifyOtp} className="space-y-6">
       <div className="flex flex-col items-center justify-center text-center space-y-3">
-        {/* Security Shield Badge */}
         <div className="w-14 h-14 rounded-2xl bg-sky-50 text-sky-500 border border-sky-100 flex items-center justify-center shadow-2xs">
           <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
@@ -52,7 +51,6 @@ export function OtpVerificationForm({
           </p>
         </div>
 
-        {/* Target Email Badge */}
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-100 border border-zinc-200/80 text-zinc-800 text-xs sm:text-sm font-semibold max-w-full">
           <svg className="w-4 h-4 shrink-0 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
@@ -65,7 +63,6 @@ export function OtpVerificationForm({
           <span className="truncate">{email}</span>
         </div>
 
-        {/* 6 Digit OTP input */}
         <div className="w-full pt-4">
           <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider text-center mb-3">
             MÃ XÁC THỰC 6 CHỮ SỐ (OTP)
@@ -83,7 +80,6 @@ export function OtpVerificationForm({
         </div>
       </div>
 
-      {/* Action buttons */}
       <div className="space-y-3.5">
         <button
           type="submit"
@@ -107,7 +103,6 @@ export function OtpVerificationForm({
           )}
         </button>
 
-        {/* Resend OTP row */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs pt-1">
           <span className="text-zinc-500">Chưa nhận được mã qua hộp thư?</span>
           {countdown > 0 ? (
@@ -129,7 +124,6 @@ export function OtpVerificationForm({
           )}
         </div>
 
-        {/* Back to Step 1 */}
         <div className="pt-1 text-center">
           <button
             type="button"
@@ -142,7 +136,6 @@ export function OtpVerificationForm({
           </button>
         </div>
 
-        {/* Helpful Tip */}
         <div className="mt-2 p-3 bg-amber-50/70 border border-amber-200/60 rounded-xl text-amber-800 text-xs flex items-start gap-2 text-left">
           <span className="text-amber-500 font-bold">ℹ</span>
           <span>

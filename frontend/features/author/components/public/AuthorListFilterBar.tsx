@@ -35,7 +35,6 @@ export function AuthorListFilterBar({
   return (
     <section className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-xs">
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 items-end">
-        {/* Search Input */}
         <div className="space-y-1.5">
           <label
             htmlFor="search-author"
@@ -67,7 +66,6 @@ export function AuthorListFilterBar({
           </div>
         </div>
 
-        {/* Sort */}
         <div className="space-y-1.5">
           <label
             htmlFor="sort-by"
@@ -88,7 +86,6 @@ export function AuthorListFilterBar({
           </select>
         </div>
 
-        {/* Genre */}
         <div className="space-y-1.5">
           <label
             htmlFor="filter-genre"
@@ -111,7 +108,6 @@ export function AuthorListFilterBar({
           </select>
         </div>
 
-        {/* Story Status */}
         <div className="space-y-1.5">
           <label
             htmlFor="filter-progress"
@@ -132,7 +128,6 @@ export function AuthorListFilterBar({
           </select>
         </div>
 
-        {/* Bio */}
         <div className="space-y-1.5">
           <label
             htmlFor="filter-bio"
@@ -152,7 +147,6 @@ export function AuthorListFilterBar({
           </select>
         </div>
 
-        {/* Buttons */}
         <div className="space-y-1.5 flex flex-col justify-end">
           <span className="block text-[11px] font-bold text-transparent select-none uppercase tracking-wider hidden xl:block">
             THAO TÁC

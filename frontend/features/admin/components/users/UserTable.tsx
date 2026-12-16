@@ -29,7 +29,6 @@ export const UserTable: React.FC<UserTableProps> = ({
 }) => {
   return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-admin-card overflow-hidden">
-      {/* Table header info */}
       <div className="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <p className="text-sm font-semibold text-gray-600">
@@ -46,7 +45,6 @@ export const UserTable: React.FC<UserTableProps> = ({
           )}
         </div>
 
-        {/* Limit selector */}
         <div className="flex items-center gap-2">
           <label htmlFor="select-limit" className="text-xs text-gray-500 font-medium whitespace-nowrap">
             Hiển thị:
@@ -97,7 +95,6 @@ export const UserTable: React.FC<UserTableProps> = ({
             <tbody className="divide-y divide-gray-100">
               {items.map((u) => (
                 <tr key={u._id} className="hover:bg-gray-50/60 transition-colors group">
-                  {/* Avatar + Name */}
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-admin-brand-500 text-white flex items-center justify-center text-sm font-semibold shrink-0 shadow-admin-card">
@@ -113,17 +110,14 @@ export const UserTable: React.FC<UserTableProps> = ({
                     </div>
                   </td>
 
-                  {/* Email */}
                   <td className="px-5 py-4 text-gray-600 truncate max-w-[180px]">{u.email}</td>
 
-                  {/* Role */}
                   <td className="px-5 py-4 text-center">
                     <span className={`inline-block text-xs font-medium px-2.5 py-1 rounded-full ${ROLE_COLOR[u.role] || "bg-gray-100 text-gray-600"}`}>
                       {ROLE_LABEL[u.role] || u.role}
                     </span>
                   </td>
 
-                  {/* Status */}
                   <td className="px-5 py-4 text-center">
                     <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full ${STATUS_COLOR[u.status] || "bg-gray-100 text-gray-600"}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${u.status === "ACTIVE" ? "bg-emerald-500" : "bg-red-500"}`} />
@@ -131,10 +125,8 @@ export const UserTable: React.FC<UserTableProps> = ({
                     </span>
                   </td>
 
-                  {/* Date */}
                   <td className="px-5 py-4 text-center text-gray-500">{formatDate(u.createdAt)}</td>
 
-                  {/* Actions */}
                   <td className="px-5 py-4 text-center">
                     <div className="flex items-center justify-center gap-1.5">
                       <button

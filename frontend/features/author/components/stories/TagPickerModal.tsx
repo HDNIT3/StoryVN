@@ -73,7 +73,6 @@ export function TagPickerModal({
         className="bg-white rounded-lg max-w-lg w-full max-h-[85vh] flex flex-col shadow-lg border border-zinc-200 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="px-4 py-3 border-b border-zinc-200 flex items-center justify-between bg-zinc-50/50">
           <div>
             <h3 className="text-sm font-bold text-zinc-900">Chọn thẻ cho tác phẩm</h3>
@@ -90,7 +89,6 @@ export function TagPickerModal({
           </button>
         </div>
 
-        {/* Selected Summary Bar */}
         {tempSelected.length > 0 && (
           <div className="p-3 bg-sky-50/40 border-b border-zinc-200 flex flex-wrap items-center gap-1.5 text-xs max-h-24 overflow-y-auto">
             <span className="font-semibold text-zinc-700 mr-1 text-[11px]">Đã chọn:</span>
@@ -112,7 +110,6 @@ export function TagPickerModal({
           </div>
         )}
 
-        {/* Search Bar */}
         <div className="p-3 border-b border-zinc-100 bg-white">
           <div className="flex items-center gap-2">
             <input
@@ -126,7 +123,6 @@ export function TagPickerModal({
           </div>
         </div>
 
-        {/* Tags Grid List */}
         <div className="p-3 overflow-y-auto flex-1 max-h-[360px]">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {filteredTags.map((tag) => {
@@ -161,7 +157,6 @@ export function TagPickerModal({
           )}
         </div>
 
-        {/* Footer */}
         <div className="px-4 py-3 border-t border-zinc-200 bg-zinc-50/50 flex items-center justify-between">
           <button
             type="button"

@@ -8,6 +8,7 @@ import { useMyStories, StoryItem } from "@/features/stories";
 import { useCreateChapter, useStoryChapters, ChapterAction } from "@/features/chapters";
 import { ChapterRichTextEditor } from "./ChapterRichTextEditor";
 import { selectedChapterStory, StoryPickerDropdown } from "./StoryPickerDropdown";
+import { ChapterScheduleFields, useChapterSchedule } from "./ChapterScheduleFields";
 import { ChapterPricingFields, chapterPriceError } from "./ChapterPricingFields";
 
 function useAuthorNewChapterViewState() {
@@ -15,7 +16,6 @@ function useAuthorNewChapterViewState() {
   const searchParams = useSearchParams();
   const storyParam = searchParams.get("story");
 
-  // Fetch author stories
   const { data: storiesData, isLoading: isLoadingStories, isError: storiesError, refetch: refetchStories } = useMyStories({
     limit: 100,
     sortBy: "updatedAt",
@@ -25,7 +25,6 @@ function useAuthorNewChapterViewState() {
   const currentStory = selectedChapterStory(stories, storyParam);
   const selectedStoryId = currentStory?._id || currentStory?.id || "";
 
-  // Fetch current chapters to auto-calculate chapterNumber
   const { data: chaptersData, isPending: isPendingChapters, isError: chapterListError, refetch: refetchChapters } = useStoryChapters(
     { storyId: selectedStoryId },
     Boolean(selectedStoryId)
@@ -35,7 +34,7 @@ function useAuthorNewChapterViewState() {
   const lastNumber = lastCreated?.storyId === selectedStoryId ? lastCreated.number : 0;
   const chapterNumber = Math.max(lastNumber, ...existingChapters.map((chapter) => chapter.chapterNumber || 0)) + 1;
 
-  // Form states
+  const schedule = useChapterSchedule();
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [, setWordCount] = useState(0);
@@ -48,7 +47,6 @@ function useAuthorNewChapterViewState() {
   const [editorKey, setEditorKey] = useState<number>(0);
   const isSubmittedRef = useRef<boolean>(false);
 
-  // Prevent accidental tab closing / reload when writing
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       const hasContent =
@@ -70,7 +68,6 @@ function useAuthorNewChapterViewState() {
 
   const createChapterMutation = useCreateChapter();
 
-  // Validate form
   const validateForm = () => {
     const errs: Record<string, string> = {};
     if (!selectedStoryId) {
@@ -85,6 +82,8 @@ function useAuthorNewChapterViewState() {
       const priceError = chapterPriceError(coinPrice);
       if (priceError) errs.coinPrice = priceError;
     }
+    const error = schedule.validate();
+    if (error) errs.schedule = error;
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -102,12 +101,14 @@ function useAuthorNewChapterViewState() {
       coinPrice: isFree ? 0 : coinPrice,
       requirePreviousChapter: isFree ? false : requirePrevious,
       action,
+      ...(schedule.publishAt ? { publishAt: schedule.publishAt } : {}),
 
     });
 
     isSubmittedRef.current = true;
     if (continueCreating) {
       setLastCreated({ storyId: selectedStoryId, number: chapterNumber });
+      schedule.setChoice(null);
       setTitle("");
       setContent("");
 
@@ -124,7 +125,7 @@ function useAuthorNewChapterViewState() {
   };
 
 
- return { storiesData, isLoadingStories, storiesError, refetchStories, stories, currentStory, selectedStoryId, chaptersData, isPendingChapters, chapterListError, refetchChapters, existingChapters, chapterNumber, title, setTitle, content, setContent, setWordCount, isFree, setIsFree, coinPrice, setCoinPrice, requirePrevious, setRequirePrevious, errors, setErrors, storySwitchNotice, setStorySwitchNotice, editorKey, createChapterMutation, handleSubmit };
+ return { schedule, storiesData, isLoadingStories, storiesError, refetchStories, stories, currentStory, selectedStoryId, chaptersData, isPendingChapters, chapterListError, refetchChapters, existingChapters, chapterNumber, title, setTitle, content, setContent, setWordCount, isFree, setIsFree, coinPrice, setCoinPrice, requirePrevious, setRequirePrevious, errors, setErrors, storySwitchNotice, setStorySwitchNotice, editorKey, createChapterMutation, handleSubmit };
 }
 
 function nextChapterNumberStatus(view: ReturnType<typeof useAuthorNewChapterViewState>) {
@@ -141,7 +142,6 @@ export function AuthorNewChapterView() {
  const { storiesData, isLoadingStories, storiesError, refetchStories, stories, currentStory, selectedStoryId, chaptersData, existingChapters, chapterNumber, title, setTitle, content, setContent, setWordCount, isFree, setIsFree, coinPrice, setCoinPrice, requirePrevious, setRequirePrevious, errors, setErrors, storySwitchNotice, setStorySwitchNotice, editorKey, createChapterMutation, handleSubmit } = view;
  return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-5xl mx-auto space-y-6">
-      {/* Top Navigation Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
           href={`/tac-gia/chuong-truyen${currentStory?.slug ? `?story=${currentStory.slug}` : ""}`}
@@ -156,7 +156,6 @@ export function AuthorNewChapterView() {
 
       </div>
 
-      {/* Main Container */}
       <fieldset disabled={createChapterMutation.isPending} className="min-w-0 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7 space-y-6">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
@@ -170,7 +169,6 @@ export function AuthorNewChapterView() {
           </p>
         </div>
 
-        {/* Story Selector with rich image preview */}
         <div className="bg-slate-50/80 rounded-2xl border border-slate-200/80 p-4 sm:p-5">
           <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
             Chọn tác phẩm <span className="text-rose-500">*</span>
@@ -192,6 +190,7 @@ export function AuthorNewChapterView() {
               onSelectStory={(story: StoryItem) => {
                 const newId = story._id || story.id || "";
                 if (newId && newId !== selectedStoryId) {
+                  view.schedule.setChoice(null);
                   setStorySwitchNotice({ title: story.title });
                   window.history.replaceState(null, "", `/tac-gia/chuong-truyen/them-moi?story=${encodeURIComponent(story.slug || newId)}`);
                 }
@@ -223,7 +222,6 @@ export function AuthorNewChapterView() {
           )}
         </div>
 
-        {/* Chapter Number & Title */}
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div className="sm:col-span-1">
             <div className="flex items-center justify-between mb-1.5">
@@ -277,7 +275,6 @@ export function AuthorNewChapterView() {
           </div>
         </div>
 
-        {/* Rich Text Editor for Content */}
         <div className="space-y-1.5">
           <label className="block text-xs font-bold text-slate-700">
             Nội dung chương truyện <span className="text-rose-500">*</span>
@@ -297,7 +294,7 @@ export function AuthorNewChapterView() {
           )}
         </div>
 
-        {/* Cài đặt Xu */}
+        <ChapterScheduleFields schedule={view.schedule} number={chapterNumber} chapters={existingChapters} error={errors.schedule} unavailable={view.chapterListError} />
         <ChapterPricingFields
           chapterNumber={chapterNumber}
           isFree={isFree}
@@ -309,7 +306,6 @@ export function AuthorNewChapterView() {
           error={errors.coinPrice ? chapterPriceError(coinPrice) : undefined}
         />
 
-        {/* Bottom Actions */}
         <div className="sticky bottom-0 z-10 bg-white py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <Link
             href={`/tac-gia/chuong-truyen${currentStory?.slug ? `?story=${currentStory.slug}` : ""}`}

@@ -36,7 +36,6 @@ export function MyForumPostsView() {
 
   const stats = statsQuery.data;
 
-  // Filter posts client-side by search query if user entered text
   const filteredItems = (posts.data?.items ?? []).filter((item) => {
     if (!search.trim()) return true;
     const q = search.trim().toLowerCase();
@@ -70,7 +69,6 @@ export function MyForumPostsView() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
-      {/* Breadcrumb & Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <nav className="mb-2 flex items-center gap-2 text-xs font-medium text-slate-500">
@@ -105,15 +103,12 @@ export function MyForumPostsView() {
         </div>
       </div>
 
-      {/* DateRangeToolbar */}
       <div className="space-y-1.5 [&_label]:text-sm [&_input]:min-h-10 [&_input]:text-sm [&_select]:min-h-10 [&_select]:text-sm">
         <DateRangeToolbar dateRange={dateRange} />
         <p className="text-xs text-slate-500">Lọc thống kê và bài viết theo khoảng ngày tạo (giờ Việt Nam UTC+7).</p>
       </div>
 
-      {/* Stat Cards - Tham khảo tương tự StoryStatsCards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {/* Card 1: Tổng bài viết */}
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-2xs flex items-center gap-4">
           <div className="rounded-xl bg-indigo-50 p-3 text-indigo-600">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -126,7 +121,6 @@ export function MyForumPostsView() {
           </div>
         </div>
 
-        {/* Card 2: Đang hiển thị */}
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-2xs flex items-center gap-4">
           <div className="rounded-xl bg-emerald-50 p-3 text-emerald-600">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -139,7 +133,6 @@ export function MyForumPostsView() {
           </div>
         </div>
 
-        {/* Card 3: Chờ duyệt */}
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-2xs flex items-center gap-4 relative">
           <div className="rounded-xl bg-amber-50 p-3 text-amber-600">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -160,7 +153,6 @@ export function MyForumPostsView() {
           </div>
         </div>
 
-        {/* Card 4: Tổng lượt xem & tương tác */}
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-2xs flex items-center gap-4">
           <div className="rounded-xl bg-sky-50 p-3 text-sky-600">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -178,10 +170,8 @@ export function MyForumPostsView() {
         </div>
       </div>
 
-      {/* Filter Bar: Tabs & Search */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          {/* Tabs */}
           <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
             {tabs.map((item) => {
               const active = tab === item.key;
@@ -212,7 +202,6 @@ export function MyForumPostsView() {
             })}
           </div>
 
-          {/* Search */}
           <div className="relative min-w-[220px] max-w-xs">
             <svg
               className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
@@ -233,7 +222,6 @@ export function MyForumPostsView() {
         </div>
       </div>
 
-      {/* Post List */}
       {posts.isPending ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
           <svg className="mx-auto h-8 w-8 animate-spin text-sky-600 mb-3" fill="none" viewBox="0 0 24 24">
@@ -276,7 +264,6 @@ export function MyForumPostsView() {
                 key={post._id}
                 className="group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs transition hover:border-slate-300 hover:shadow-xs"
               >
-                {/* Status and actions */}
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2.5 flex-wrap">
@@ -292,7 +279,6 @@ export function MyForumPostsView() {
                     </div>
                   </div>
 
-                  {/* Actions dropdown/buttons */}
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/tai-khoan/bai-viet/${post.slug || post._id}/chinh-sua`}
@@ -321,7 +307,6 @@ export function MyForumPostsView() {
                   </h2>
                 </Link>
 
-                {/* Status Notice Alert */}
                 {isPending && (
                   <div className="mt-3.5 rounded-xl bg-amber-50/80 border border-amber-200/70 p-3 text-xs text-amber-800 flex items-center gap-2">
                     <svg className="w-4 h-4 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -347,15 +332,12 @@ export function MyForumPostsView() {
                   </div>
                 )}
 
-                {/* Snippet preview */}
                 <div className="mt-2.5 max-w-[68ch] border-l-2 border-slate-200 pl-3 sm:mt-3">
                   <ForumContent post={post} preview={160} />
                 </div>
 
-                {/* Footer Metrics */}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
                   <div className="flex items-center gap-4">
-                    {/* Views */}
                     <span className="inline-flex items-center gap-1.5" title="Lượt xem">
                       <svg className="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -364,7 +346,6 @@ export function MyForumPostsView() {
                       <span>{(post.viewCount ?? 0).toLocaleString("vi-VN")} lượt xem</span>
                     </span>
 
-                    {/* Likes */}
                     <span className="inline-flex items-center gap-1.5" title="Lượt thích">
                       <svg className="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
@@ -372,7 +353,6 @@ export function MyForumPostsView() {
                       <span>{(post.likeCount ?? 0).toLocaleString("vi-VN")} thích</span>
                     </span>
 
-                    {/* Shares */}
                     <span className="inline-flex items-center gap-1.5" title="Lượt chia sẻ">
                       <svg className="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -380,7 +360,6 @@ export function MyForumPostsView() {
                       <span>{(post.shareCount ?? 0).toLocaleString("vi-VN")} chia sẻ</span>
                     </span>
 
-                    {/* Comments */}
                     <span className="inline-flex items-center gap-1.5" title="Lượt bình luận">
                       <svg className="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -403,7 +382,6 @@ export function MyForumPostsView() {
             );
           })}
 
-          {/* Pagination */}
           {posts.data && posts.data.pagination.totalPages > 1 && (
             <div className="pt-2">
               <ForumPagination

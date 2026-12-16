@@ -28,7 +28,6 @@ export const ReaderTopBar: React.FC<ReaderTopBarProps> = ({
       }`}
     >
       <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
-        {/* Nút quay lại chi tiết truyện */}
         <Link
           href={`/truyen/${slug}`}
           className={`flex items-center gap-1.5 text-xs sm:text-sm font-semibold ${t.topBackBtn} transition-colors`}
@@ -51,7 +50,6 @@ export const ReaderTopBar: React.FC<ReaderTopBarProps> = ({
           </span>
         </Link>
 
-        {/* Huy hiệu chương */}
         <div
           className={`text-xs font-semibold px-3 py-1 rounded-full border transition-colors ${
             theme === "dark"

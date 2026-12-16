@@ -75,7 +75,6 @@ export function TransactionTable({
 
   return (
     <div className="space-y-4">
-      {/* ─── DESKTOP TABLE (Ẩn trên Mobile) ───────────────────────── */}
       <div className="hidden lg:block bg-white rounded-2xl border border-gray-200 shadow-admin-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="admin-data-table w-full text-left border-collapse text-xs">
@@ -100,7 +99,6 @@ export function TransactionTable({
 
                 return (
                   <tr key={tx._id} className="hover:bg-gray-50/60 transition-colors">
-                    {/* Mã đơn */}
                     <td className="py-4 px-5">
                       <div className="flex items-center gap-1.5 font-mono font-medium text-gray-900">
                         <span>{tx.orderCode}</span>
@@ -126,7 +124,6 @@ export function TransactionTable({
                       )}
                     </td>
 
-                    {/* Người dùng */}
                     <td className="py-4 px-5">
                       <div className="flex items-center gap-2">
                         <div className="w-7 h-7 rounded-full bg-gray-100 text-gray-600 font-medium flex items-center justify-center shrink-0 border border-gray-200 overflow-hidden text-xs">
@@ -153,17 +150,14 @@ export function TransactionTable({
                       </div>
                     </td>
 
-                    {/* Gói nạp */}
                     <td className="py-4 px-5 font-semibold text-gray-800">
                       {tx.packageId?.name || "Gói Xu"}
                     </td>
 
-                    {/* Số tiền */}
                     <td className="py-4 px-5 text-right font-semibold text-gray-900">
                       {formatCurrency(tx.amount)}
                     </td>
 
-                    {/* Xu nhận */}
                     <td className="py-4 px-5 text-center">
                       <div className="inline-flex items-center gap-1 font-medium text-amber-600">
                         <Image src="/icon/coin.svg" alt="Xu" width={14} height={14} className="w-3.5 h-3.5 object-contain" />
@@ -171,7 +165,6 @@ export function TransactionTable({
                       </div>
                     </td>
 
-                    {/* Cổng / Ngân hàng */}
                     <td className="py-4 px-5">
                       <div className="flex items-center gap-1 font-semibold text-gray-800">
                         <span className="text-[#ED1C24] font-semibold text-xs">VN</span>
@@ -182,12 +175,10 @@ export function TransactionTable({
                       </span>
                     </td>
 
-                    {/* Thời gian */}
                     <td className="py-4 px-5 text-gray-600 whitespace-nowrap">
                       {formatDate(tx.createdAt)}
                     </td>
 
-                    {/* Trạng thái */}
                     <td className="py-4 px-5 text-center">
                       <span
                         className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${
@@ -204,7 +195,6 @@ export function TransactionTable({
                       </span>
                     </td>
 
-                    {/* Thao tác */}
                     <td className="py-4 px-5 text-center">
                       <button
                         type="button"
@@ -222,7 +212,6 @@ export function TransactionTable({
         </div>
       </div>
 
-      {/* ─── MOBILE CARDS (Hiển thị trên Mobile & Tablet) ──────────── */}
       <div className="lg:hidden space-y-3">
         {items.map((tx) => {
           const isSuccess = tx.status === "SUCCESS";
@@ -234,7 +223,6 @@ export function TransactionTable({
               key={tx._id}
               className="bg-white rounded-2xl border border-gray-200 p-4 shadow-admin-card space-y-3"
             >
-              {/* Header card: Mã đơn + Trạng thái */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <span className="font-mono font-medium text-xs text-gray-900">
@@ -269,7 +257,6 @@ export function TransactionTable({
                 </span>
               </div>
 
-              {/* Thông tin tiền & xu */}
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs">
                 <div>
                   <span className="text-xs text-gray-400 block font-semibold uppercase">
@@ -288,7 +275,6 @@ export function TransactionTable({
                 </div>
               </div>
 
-              {/* Chi tiết phụ & Người dùng */}
               <div className="flex items-center justify-between text-xs text-gray-600">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <div className="w-5 h-5 rounded-full bg-gray-200 text-gray-700 flex items-center justify-center font-medium text-xs shrink-0">
@@ -301,7 +287,6 @@ export function TransactionTable({
                 <span className="text-xs text-gray-400">{formatDate(tx.createdAt)}</span>
               </div>
 
-              {/* Nút xem chi tiết */}
               <button
                 type="button"
                 onClick={() => onViewDetail(tx)}

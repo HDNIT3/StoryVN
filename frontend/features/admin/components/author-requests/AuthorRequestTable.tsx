@@ -121,7 +121,6 @@ export function AuthorRequestTable({
                   key={req._id}
                   className="hover:bg-gray-50/70 transition-colors group"
                 >
-                  {/* Người dùng */}
                   <td className="py-4 px-5">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-xl bg-admin-brand-100 text-admin-brand-700 font-medium flex items-center justify-center shrink-0 text-sm overflow-hidden border border-admin-brand-200">
@@ -144,7 +143,6 @@ export function AuthorRequestTable({
                     </div>
                   </td>
 
-                  {/* Bút danh đăng ký */}
                   <td className="py-4 px-5">
                     <div className="font-semibold text-admin-brand-600">{req.penName}</div>
                     {req.reason && (
@@ -154,7 +152,6 @@ export function AuthorRequestTable({
                     )}
                   </td>
 
-                  {/* Thông tin ngân hàng */}
                   {canViewBank && <td className="py-4 px-5">
                     {req.bankName ? (
                       <div className="text-xs space-y-0.5">
@@ -166,12 +163,10 @@ export function AuthorRequestTable({
                     )}
                   </td>}
 
-                  {/* Ngày gửi */}
                   <td className="py-4 px-5 text-sm text-gray-500 whitespace-nowrap">
                     {formatDate(req.createdAt)}
                   </td>
 
-                  {/* Trạng thái */}
                   <td className="py-4 px-5 whitespace-nowrap">
                     <span
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${badge.bg} ${badge.text} ${badge.border}`}
@@ -181,10 +176,8 @@ export function AuthorRequestTable({
                     </span>
                   </td>
 
-                  {/* Thao tác */}
                   <td className="py-4 px-5 text-right whitespace-nowrap">
                     <div className="inline-flex items-center gap-1.5">
-                      {/* Xem chi tiết */}
                       <button
                         onClick={() => onViewDetail(req)}
                         className="w-8 h-8 rounded-lg border border-gray-200 bg-white text-gray-700 hover:bg-gray-900 hover:text-white hover:border-gray-900 flex items-center justify-center transition-all cursor-pointer shadow-admin-card "
@@ -196,7 +189,6 @@ export function AuthorRequestTable({
                         </svg>
                       </button>
 
-                      {/* Duyệt / Từ chối nếu đang PENDING */}
                       {req.status === "PENDING" && (
                         <>
                           <button

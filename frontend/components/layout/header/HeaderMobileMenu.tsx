@@ -49,7 +49,6 @@ export function HeaderMobileMenu({
 }: HeaderMobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  // Prevent background scroll while the drawer or search panel is open.
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     if (isOpen || searchOpen) {
@@ -60,7 +59,6 @@ export function HeaderMobileMenu({
     };
   }, [isOpen, searchOpen]);
 
-  // Close on Escape key press
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
@@ -79,7 +77,6 @@ export function HeaderMobileMenu({
 
   return (
     <div className="flex shrink-0 items-center min-[1180px]:hidden">
-      {/* Mobile / Tablet Toggle Button */}
       <button
         type="button"
         onClick={() => setIsOpen(true)}
@@ -100,20 +97,16 @@ export function HeaderMobileMenu({
       {/* Keep search mounted outside the drawer so closing it preserves the query. */}
       <HeaderSearch hideTrigger open={searchOpen} onOpenChange={setSearchOpen} />
 
-      {/* Drawer Overlay */}
       {isOpen &&
         createPortal(
           <div className="fixed inset-0 z-[80] overflow-hidden min-[1180px]:hidden">
-            {/* Backdrop */}
             <div
               className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity duration-200"
               onClick={() => setIsOpen(false)}
               aria-hidden="true"
             />
 
-            {/* Drawer Sidebar */}
             <div className="fixed top-0 right-0 bottom-0 z-10 flex h-screen h-[100dvh] w-full max-w-[320px] flex-col overflow-y-auto border-l border-white/70 bg-white/95 p-4 shadow-[0_30px_80px_-30px_rgba(14,165,233,0.45)] backdrop-blur-xl animate-in slide-in-from-right duration-250 sm:max-w-sm sm:p-5">
-            {/* Drawer Header */}
             <div className="mb-3.5 flex shrink-0 items-center justify-between border-b border-slate-100 pb-3.5">
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 shrink-0 overflow-hidden rounded-xl border border-white/80 shadow-[0_6px_18px_-10px_rgba(14,165,233,0.8)] ring-1 ring-slate-100">
@@ -144,7 +137,6 @@ export function HeaderMobileMenu({
               </button>
             </div>
 
-            {/* User Profile / Auth Area */}
             {isLoggedIn && user ? (
               <div className="mb-4 space-y-3 rounded-2xl border border-sky-100/80 bg-gradient-to-br from-sky-50/70 to-white p-3.5">
                 <div className="flex items-center gap-3">
@@ -169,7 +161,6 @@ export function HeaderMobileMenu({
                   </div>
                 </div>
 
-                {/* Mobile Wallet & Bookmark row */}
                 <div className="flex items-center gap-2 pt-1 border-t border-zinc-200/60">
                   {wallet && (
                     <div className="flex flex-1 items-center justify-between rounded-xl border border-amber-200/80 bg-gradient-to-r from-amber-100 to-yellow-50 px-3 py-1.5">
@@ -213,7 +204,6 @@ export function HeaderMobileMenu({
                     </Link>
                   )}
 
-                  {/* Notification Bell - mobile */}
                   <NotificationBell size="sm" mobileDrawerMode={true} />
                 </div>
               </div>
@@ -242,7 +232,6 @@ export function HeaderMobileMenu({
               </div>
             )}
 
-            {/* Mobile Search */}
             <div className="mb-3">
               <button
                 type="button"
@@ -259,7 +248,6 @@ export function HeaderMobileMenu({
               </button>
             </div>
 
-            {/* Mobile Nav Links */}
             <nav className="flex flex-col gap-1 flex-1">
               {navItems.map((item) => {
                 const isActive = activeNavId === item.id;
@@ -283,7 +271,6 @@ export function HeaderMobileMenu({
                 );
               })}
 
-              {/* Account Quick Links if Logged In */}
               {isLoggedIn && user && (
                 <>
                   <div className="my-2 border-t border-zinc-100" />

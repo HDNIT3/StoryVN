@@ -12,15 +12,12 @@ export class GeminiEmbeddingService {
     { expires: number; value: Promise<number[]> }
   >();
 
-  // Inject cấu hình để đọc model và API key của Gemini.
   constructor(private readonly config: ConfigService) {}
 
-  // Kiểm tra Gemini đã có API key để các luồng gọi quyết định có thể dùng embedding.
   get enabled(): boolean {
     return Boolean(this.config.get<string>('GEMINI_API_KEY')?.trim());
   }
 
-  // Tạo vector cho truy vấn hoặc truyện. Chỉ cache embedding của truy vấn.
   embed(text: string, taskType: EmbeddingTask): Promise<number[]> {
     if (taskType === 'RETRIEVAL_DOCUMENT')
       return this.requestEmbedding(text, taskType);
@@ -40,7 +37,6 @@ export class GeminiEmbeddingService {
     return value;
   }
 
-  // Gọi Gemini với timeout theo loại tác vụ, rồi kiểm tra số chiều và chuẩn hóa vector.
   private async requestEmbedding(
     text: string,
     taskType: EmbeddingTask,

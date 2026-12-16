@@ -86,7 +86,6 @@ export const ChapterCommentSection: React.FC<ChapterCommentSectionProps> = ({
         </h3>
       </div>
 
-      {/* Input box */}
       <div className="mb-6">
         <CommentInputBox
           onSubmit={handlePostComment}
@@ -95,7 +94,6 @@ export const ChapterCommentSection: React.FC<ChapterCommentSectionProps> = ({
         />
       </div>
 
-      {/* Danh sách bình luận */}
       {isTargetLoading && <p role="status" className="text-sm text-zinc-500">Đang tải bình luận từ thông báo...</p>}
       {isTargetUnavailable && <p role="status" className="text-sm text-zinc-500">Bình luận từ thông báo không còn khả dụng.</p>}
       {isLoading ? (
@@ -136,7 +134,6 @@ export const ChapterCommentSection: React.FC<ChapterCommentSectionProps> = ({
         </div>
       )}
 
-      {/* Phân trang */}
       {pagination && pagination.totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 pt-6">
           <button

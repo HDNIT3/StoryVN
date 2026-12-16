@@ -241,10 +241,6 @@ export class CommentsService {
     return { parentComment, effectiveParentId, effectiveReplyToUserId };
   }
 
-  /**
-   * Tạo bình luận mới (hỗ trợ bình luận truyện, bình luận chương, bài viết diễn đàn, hoặc reply)
-   * Mặc định bình luận hiện ra luôn (status: VISIBLE)
-   */
   async createComment(
     userId: string,
     dto: CreateCommentDto,
@@ -267,7 +263,6 @@ export class CommentsService {
       replyCount: 0,
     });
 
-    // Tăng số lượng bình luận của Story hoặc ForumPost
     if (dto.storyId) {
       await this.storyModel.findByIdAndUpdate(dto.storyId, {
         $inc: { 'stats.commentCount': 1 },
@@ -278,14 +273,12 @@ export class CommentsService {
       });
     }
 
-    // Nếu là reply -> tăng replyCount của comment cha
     if (effectiveParentId) {
       await this.commentModel.findByIdAndUpdate(effectiveParentId, {
         $inc: { replyCount: 1 },
       });
     }
 
-    // Gửi thông báo bất đồng bộ
     if (story) {
       this.sendCommentNotification(
         userId,
@@ -330,10 +323,6 @@ export class CommentsService {
     };
   }
 
-  /**
-   * Lấy danh sách bình luận gốc của truyện hoặc chương
-   * Quản lý/Admin/Tác giả truyện có thể thấy cả bình luận bị HIDDEN để bật lại
-   */
   async getStoryComments(
     storyId: string,
     query: QueryCommentsDto,
@@ -354,7 +343,7 @@ export class CommentsService {
 
     const filter: any = {
       storyId: new Types.ObjectId(storyId),
-      parentId: null, // Chỉ lấy bình luận gốc cấp 1
+      parentId: null,
     };
 
     if (canModerate) {
@@ -401,7 +390,6 @@ export class CommentsService {
       this.commentModel.countDocuments(filter),
     ]);
 
-    // Format nội dung cho bình luận đã xóa và gắn cờ tác giả chính của truyện
     const storyAuthorIdStr = story.authorId?.toString();
     const formattedItems = items.map((item) => {
       const commenterId = (item.userId as any)?._id
@@ -426,9 +414,6 @@ export class CommentsService {
     };
   }
 
-  /**
-   * Lấy danh sách bình luận gốc của bài viết diễn đàn
-   */
   async getForumPostComments(
     forumPostId: string,
     query: QueryCommentsDto,
@@ -506,9 +491,6 @@ export class CommentsService {
     };
   }
 
-  /**
-   * Lấy danh sách câu trả lời (replies) của một bình luận cha
-   */
   async getCommentReplies(
     parentId: string,
     query: QueryRepliesDto,
@@ -585,9 +567,6 @@ export class CommentsService {
     };
   }
 
-  /**
-   * Chỉnh sửa nội dung bình luận (chỉ chính chủ mới được sửa)
-   */
   async updateComment(
     userId: string,
     commentId: string,
@@ -641,23 +620,19 @@ export class CommentsService {
       throw new ForbiddenException(ErrorCode.COMMENT_FORBIDDEN);
     }
 
-    // Nếu bình luận gốc có replies con -> soft delete
     if (comment.replyCount > 0) {
       comment.status = CommentStatus.DELETED;
       await comment.save();
     } else {
-      // Nếu không có replies con -> xóa bản ghi
       await this.commentModel.findByIdAndDelete(commentId);
     }
 
-    // Nếu đây là câu trả lời con -> giảm replyCount của comment cha
     if (comment.parentId) {
       await this.commentModel.findByIdAndUpdate(comment.parentId, {
         $inc: { replyCount: -1 },
       });
     }
 
-    // Giảm commentCount của Story hoặc ForumPost
     if (comment.storyId) {
       await this.storyModel.findByIdAndUpdate(comment.storyId, {
         $inc: { 'stats.commentCount': -1 },
@@ -671,9 +646,6 @@ export class CommentsService {
     return true;
   }
 
-  /**
-   * Admin, Quản lý hoặc Tác giả của truyện/bài viết ẩn hoặc cho hiện lại bình luận
-   */
   async toggleCommentVisibility(
     userId: string,
     userRole: UserRole,
@@ -718,7 +690,6 @@ export class CommentsService {
     const isAdminOrManager =
       userRole === UserRole.ADMIN || userRole === UserRole.MANAGER;
 
-    // Chỉ Admin, Quản lý, hoặc chính Tác giả của truyện/bài viết mới có quyền ẩn/hiện
     if (!isTargetOwner && !isAdminOrManager) {
       throw new ForbiddenException(
         'Chỉ Tác giả hoặc Quản trị viên mới có quyền ẩn hoặc hiện lại bình luận này',
@@ -736,9 +707,6 @@ export class CommentsService {
       .lean()) as any;
   }
 
-  /**
-   * Helper gửi thông báo khi có bình luận hoặc phản hồi mới trên bài viết diễn đàn
-   */
   private async sendForumCommentNotification(
     actorId: string,
     forumPost: any,
@@ -775,9 +743,6 @@ export class CommentsService {
     }
   }
 
-  /**
-   * Helper gửi thông báo khi có bình luận hoặc phản hồi mới
-   */
   private async sendCommentNotification(
     actorId: string,
     story: any,
@@ -786,7 +751,6 @@ export class CommentsService {
     chapterId?: string | null,
   ): Promise<void> {
     if (parentComment || comment.replyToUserId) {
-      // Thông báo cho người được trả lời (nếu không tự trả lời chính mình)
       const targetUserId = comment.replyToUserId
         ? comment.replyToUserId.toString()
         : parentComment?.userId.toString();
@@ -803,7 +767,6 @@ export class CommentsService {
         });
       }
     } else {
-      // Thông báo cho Tác giả truyện (nếu không tự bình luận truyện mình)
       const authorId = story.authorId.toString();
       if (authorId !== actorId) {
         await this.notificationsService.create({
@@ -820,9 +783,6 @@ export class CommentsService {
     }
   }
 
-  /**
-   * Lấy chi tiết một bình luận theo ID (phục vụ điều hướng thông báo và xem chi tiết)
-   */
   async getCommentById(
     commentId: string,
     currentUser?: { _id: any; role?: UserRole },
@@ -867,9 +827,6 @@ export class CommentsService {
     };
   }
 
-  /**
-   * [Admin/Manager] Lấy danh sách tất cả bình luận với bộ lọc và phân trang
-   */
   async adminGetComments(
     query: AdminQueryCommentsDto,
   ): Promise<PaginatedResult<any>> {
@@ -940,9 +897,6 @@ export class CommentsService {
     };
   }
 
-  /**
-   * [Admin/Manager] Lấy thống kê số lượng bình luận theo trạng thái
-   */
   async adminGetCommentCounts(): Promise<{
     total: number;
     visible: number;
@@ -959,9 +913,6 @@ export class CommentsService {
     return { total, visible, hidden, deleted };
   }
 
-  /**
-   * [Admin/Manager] Cập nhật trạng thái bình luận (VISIBLE, HIDDEN, DELETED)
-   */
   async adminUpdateCommentStatus(
     commentId: string,
     status: CommentStatus,
@@ -1018,9 +969,6 @@ export class CommentsService {
       .lean();
   }
 
-  /**
-   * [Admin/Manager] Xóa vĩnh viễn bình luận khỏi database
-   */
   async adminDeleteCommentPermanent(commentId: string): Promise<boolean> {
     if (!Types.ObjectId.isValid(commentId)) {
       throw new BadRequestException('ID bình luận không hợp lệ');

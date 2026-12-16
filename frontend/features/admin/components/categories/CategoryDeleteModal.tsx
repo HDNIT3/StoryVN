@@ -23,16 +23,13 @@ export function CategoryDeleteModal({
 
   return (
     <div className="admin-dialog-overlay fixed inset-0 z-[70] flex items-center justify-center p-4">
-      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-gray-900/40 transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Dialog */}
       <div className="admin-dialog relative bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-sm overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200">
         <div className="p-6 text-center">
-          {/* Danger Icon */}
           <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4">
             <svg
               className="w-6 h-6"
@@ -58,7 +55,6 @@ export function CategoryDeleteModal({
           </p>
         </div>
 
-        {/* Footer Actions */}
         <div className="admin-dialog-footer px-6 py-4 bg-gray-50/70 border-t border-gray-100 flex items-center justify-center gap-2.5">
           <Button
             type="button"

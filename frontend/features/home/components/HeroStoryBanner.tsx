@@ -7,10 +7,6 @@ import { useQuery } from "@tanstack/react-query";
 import { storyService } from "@/features/stories";
 import type { FilteredStoryItem } from "@/features/stories";
 
-/* ─────────────────────────────────────────────────────────────
-   Helpers & Icons
-   ───────────────────────────────────────────────────────────── */
-
 function formatNumber(num?: number): string {
   if (!num) return "0";
   return new Intl.NumberFormat("vi-VN").format(num);
@@ -74,10 +70,6 @@ const PROGRESS_LABELS: Record<string, string> = {
   ON_HOLD: "Tạm ngưng",
 };
 
-/* ─────────────────────────────────────────────────────────────
-   Hero carousel
-   ───────────────────────────────────────────────────────────── */
-
 type HeroStory = Pick<FilteredStoryItem, '_id' | 'slug' | 'title' | 'coverUrl' | 'author' | 'genres'> & {
   description?: string;
   progressState?: FilteredStoryItem['progressState'];
@@ -101,7 +93,6 @@ export function HeroStoryBanner({
 
   const hasExternalProps = externalStories !== undefined;
 
-  // Lấy các truyện mới nhất từ backend (chỉ gọi khi không truyền sẵn từ HomeView)
   const { data, isLoading: queryIsLoading } = useQuery({
     queryKey: ["stories", "hero-banner-newest"],
     queryFn: async () => {
@@ -111,7 +102,7 @@ export function HeroStoryBanner({
       });
       return res.data?.items || [];
     },
-    staleTime: 1000 * 60 * 5, // 5 phút
+    staleTime: 1000 * 60 * 5,
     enabled: !hasExternalProps,
   });
 
@@ -124,7 +115,6 @@ export function HeroStoryBanner({
     setActiveIndex((prev) => (prev + 1) % total);
   }, [total]);
 
-  // Tự động chuyển slide sau mỗi 5 giây (nếu không hover)
   useEffect(() => {
     if (total <= 1 || isPaused) return;
 
@@ -163,7 +153,7 @@ export function HeroStoryBanner({
   }
 
   if (total === 0) {
-    return null; // Không có truyện mới thì ẩn banner
+    return null;
   }
 
   const current = stories[activeIndex] || stories[0];
@@ -182,7 +172,6 @@ export function HeroStoryBanner({
       aria-roledescription="carousel"
       aria-label={personalized ? 'Truyện nổi bật dành cho bạn' : 'Truyện mới nhất nổi bật'}
     >
-      {/* Mesh gradient + lưới chấm siêu mảnh bên trong khung */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 hidden overflow-hidden rounded-[2rem] sm:block"
@@ -195,9 +184,7 @@ export function HeroStoryBanner({
 
       <div className="relative z-10 rounded-[calc(2rem-1px)] bg-white/90 px-5 py-7 sm:bg-white/60 sm:px-9 sm:py-9 sm:backdrop-blur-xl lg:px-12">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-6 xl:gap-8">
-          {/* ─── CỘT TRÁI: THÔNG TIN TRUYỆN ───────────────────── */}
           <div className="space-y-4 lg:col-span-7 xl:col-span-8">
-            {/* Kicker + trạng thái */}
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/80 px-3.5 py-1.5 text-sm font-bold text-sky-600 shadow-[0_10px_30px_-22px_rgba(14,165,233,0.9)] backdrop-blur-md">
                 <span className="relative flex h-1.5 w-1.5">
@@ -212,7 +199,6 @@ export function HeroStoryBanner({
               </span>
             </div>
 
-            {/* Tiêu đề: tối đa 2 hàng */}
             <div className="flex min-h-[2.3em] items-center text-2xl sm:text-4xl md:text-5xl">
               <h2 className="line-clamp-2 w-full py-1 font-extrabold leading-[1.25] tracking-tight text-slate-900 transition-colors">
                 <Link href={`/truyen/${current.slug}`} className="hover:underline underline-offset-4">
@@ -221,7 +207,6 @@ export function HeroStoryBanner({
               </h2>
             </div>
 
-            {/* Tác giả + thể loại */}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm sm:text-base">
               <div className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-white/80 bg-white/70 px-3 py-1.5 backdrop-blur-md">
                 <span className="shrink-0 text-slate-400">Tác giả</span>
@@ -238,7 +223,6 @@ export function HeroStoryBanner({
               ))}
             </div>
 
-            {/* Thống kê — có xử lý dữ liệu 0 */}
             <div className="flex flex-wrap items-center gap-2 text-sm">
               {viewCount > 0 ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/80 px-3 py-1.5 font-semibold tabular-nums text-slate-600 backdrop-blur-md">
@@ -270,7 +254,6 @@ export function HeroStoryBanner({
               ) : null}
             </div>
 
-            {/* Tóm tắt: giới hạn 2 hàng */}
             <div className="flex min-h-[3.25em] items-center text-base sm:text-lg">
               <p className="line-clamp-2 w-full max-w-[65ch] py-0.5 leading-relaxed text-slate-600">
                 {current.description?.replace(/<[^>]*>?/gm, "") ||
@@ -278,7 +261,6 @@ export function HeroStoryBanner({
               </p>
             </div>
 
-            {/* CTA */}
             <div className="flex flex-wrap items-center gap-3 pt-1 sm:pt-2">
               <Link
                 href={`/truyen/${current.slug}`}
@@ -297,7 +279,6 @@ export function HeroStoryBanner({
             </div>
           </div>
 
-          {/* ─── CỘT PHẢI: BÌA TRUYỆN + AMBIENT GLOW ───────────── */}
           <div className="flex justify-center lg:col-span-5 lg:justify-end xl:col-span-4">
             <div className="sm:animate-float-soft relative">
               <div
@@ -331,10 +312,8 @@ export function HeroStoryBanner({
                     </div>
                   )}
 
-                  {/* Gáy sách highlight sáng */}
                   <div className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-slate-900/20 via-white/40 to-transparent" />
 
-                  {/* Nhãn kính mờ gradient trên bìa */}
                   <div className="absolute top-3 right-3 flex items-center gap-1 rounded-full bg-gradient-to-r from-sky-500 to-indigo-500 px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-sky-500/30">
                     <FlameIcon className="h-3 w-3" />
                     <span>{personalized ? 'Gợi ý' : 'Mới nhất'}</span>
@@ -345,7 +324,6 @@ export function HeroStoryBanner({
           </div>
         </div>
 
-        {/* ─── Danh sách truyện + chấm chuyển ─────────── */}
         <div className="mt-6 border-t border-white/70 pt-5">
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
             {stories.map((story, idx) => {
@@ -379,7 +357,6 @@ export function HeroStoryBanner({
             })}
           </div>
 
-          {/* Chấm chuyển truyện */}
           <div className="mt-3 flex items-center justify-center gap-1.5 px-2">
             {stories.map((_, i) => (
               <button

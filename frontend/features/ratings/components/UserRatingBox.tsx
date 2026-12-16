@@ -165,7 +165,6 @@ export const UserRatingBox: React.FC<UserRatingBoxProps> = ({
     }
   };
 
-  // Nếu người dùng đã đánh giá và không ở chế độ chỉnh sửa -> hiển thị card tóm tắt đánh giá của họ
   if (existingRating && !isEditing) { return ratingSummary(existingRating, isDeleting, handleDelete, setIsEditing); }
 
   return (

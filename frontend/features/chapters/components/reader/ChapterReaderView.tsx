@@ -146,7 +146,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
     } catch {}
   };
 
-  // Close popup settings on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement | null;
@@ -190,10 +189,8 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
   const story = chapter?.story;
   const chapterId = chapter?._id;
 
-  // Đọc truyện bằng giọng nói tiếng Việt (Web Speech API, miễn phí)
   const tts = useSpeechReader(chapter?.content);
 
-  // Record reading history (if authenticated)
   const { mutate: recordReading } = useRecordReading();
   const unlockChapterMutation = useUnlockChapter();
 
@@ -216,7 +213,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
     try {
       const res = await unlockChapterMutation.mutateAsync(chapterId);
       setUnlockResult(res.data);
-      // Cập nhật tức thì nội dung chương vào bộ nhớ đệm để hiển thị ngay không cần tải lại trang
       queryClient.setQueryData(
         [...chapterKeys.reading(slug, chapterNumber), user?._id ?? "guest"],
         (old: Awaited<ReturnType<typeof chapterService.getChapterReadingBySlugAndNumber>> | undefined) => {
@@ -238,7 +234,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
     }
   };
 
-  // Lấy số lượng bình luận của chương hiện tại
   const { data: commentsRes } = useStoryComments(story?._id || "", {
     page: 1,
     limit: 1,
@@ -273,7 +268,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
     };
   }, [showChapterModal]);
 
-  // Keyboard navigation shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -307,7 +301,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
     if (commentLink) setShowComments(true);
   }
 
-  // Scroll to top on chapter change (nếu có commentId thì tự động mở khung bình luận)
   useEffect(() => {
     if (typeof window !== "undefined") {
       const urlParams = new URLSearchParams(window.location.search);
@@ -372,7 +365,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
         showComments ? "lg:pr-[420px] xl:pr-[460px]" : ""
       }`}
     >
-      {/* Top bar (Thanh điều hướng đầu trang gọn gàng, không lặp lại nút cài đặt/nghe) */}
       <ReaderTopBar
         slug={slug}
         storyTitle={story?.title}
@@ -380,7 +372,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
         theme={theme}
       />
 
-      {/* Bộ công cụ đọc truyện cố định bên trái (Desktop & Mobile) */}
       {chapterId && (
         <ReaderSideToolbar
           slug={slug}
@@ -431,7 +422,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
         />
       )}
 
-      {/* Main Reading Container */}
       <main className="max-w-3xl mx-auto px-4 sm:px-6">
         <ReaderContent
           slug={slug}
@@ -456,7 +446,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
           onSelectBlock={tts.playFromBlock}
         />
 
-        {/* Bottom Navigation */}
         <ReaderNavigation
           slug={slug}
           chapterNumber={chapter.chapterNumber}
@@ -472,7 +461,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
           }}
         />
 
-        {/* Nút mở khung bình luận cạnh phải + Khung bình luận trực tiếp cuối chương + Báo cáo chương */}
         {story?._id && chapter?._id && (
           <div className="mt-8 mb-16 space-y-6">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -576,7 +564,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
         />
       )}
 
-      {/* Khung bình luận cạnh phải (Kiểu YouTube Shorts) */}
       {story?._id && chapter?._id && (
         <ReaderCommentDrawer
           isOpen={showComments}
@@ -590,7 +577,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
         />
       )}
 
-      {/* Modal mục lục */}
       <ReaderChapterModal
         isOpen={showChapterModal}
         onClose={() => setShowChapterModal(false)}
@@ -602,7 +588,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
         theme={theme}
       />
 
-      {/* Modal xác nhận mua chương & kết quả giao dịch (Task 1) */}
       <ReaderUnlockModal
         isOpen={showUnlockModal}
         storyTitle={story?.title}

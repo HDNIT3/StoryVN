@@ -60,7 +60,6 @@ export function StoryRevisionDetailViewer({
 
   return (
     <div className="flex flex-col h-[750px]">
-      {/* Header of Detail */}
       <div className="p-4 sm:p-5 border-b border-zinc-200 bg-zinc-50/50">
         <div className="space-y-3">
           <div className="min-w-0">
@@ -89,7 +88,6 @@ export function StoryRevisionDetailViewer({
             </h2>
           </div>
 
-          {/* Hành động theo trạng thái bản sửa */}
           <div className="flex flex-wrap items-center gap-2">
             {selectedRevision.isActive &&
               selectedRevision.status === "PENDING_REVIEW" && (
@@ -154,7 +152,6 @@ export function StoryRevisionDetailViewer({
           </div>
         </div>
 
-        {/* Metadata Chips */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3.5 pt-3 border-t border-zinc-200 text-xs">
           <div>
             <span className="text-zinc-400 block text-[11px]">Trạng thái:</span>
@@ -182,7 +179,6 @@ export function StoryRevisionDetailViewer({
           </div>
         </div>
 
-        {/* Rejection Note */}
         {selectedRevision.status === "REJECTED" &&
           selectedRevision.rejectReason && (
             <div className="mt-3 bg-rose-50 border border-rose-200 rounded-md p-2.5 text-xs text-rose-800">
@@ -191,7 +187,6 @@ export function StoryRevisionDetailViewer({
           )}
       </div>
 
-      {/* Body */}
       <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
         <div className="flex flex-col sm:flex-row gap-4">
           {selectedRevision.coverUrl && (

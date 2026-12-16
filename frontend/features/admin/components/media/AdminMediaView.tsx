@@ -40,7 +40,6 @@ export const AdminMediaView: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      {/* Top Header Bar */}
       <MediaFilterBar
         total={total}
         isFetching={isFetching}
@@ -49,7 +48,6 @@ export const AdminMediaView: React.FC = () => {
         onRefresh={() => refetch()}
       />
 
-      {/* Main Grid Content */}
       <MediaGrid
         items={items}
         isLoading={isLoading}
@@ -60,7 +58,6 @@ export const AdminMediaView: React.FC = () => {
         onPreview={setPreviewItem}
       />
 
-      {/* Pagination Footer */}
       {total > 0 && (
         <div className="pt-3 border-t border-zinc-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-600">
           <div className="flex items-center gap-3">
@@ -69,7 +66,6 @@ export const AdminMediaView: React.FC = () => {
               <strong className="text-zinc-900">{total}</strong> ảnh)
             </span>
 
-            {/* Per-page selector */}
             <div className="flex items-center gap-1.5 text-zinc-500">
               <span>Hiển thị:</span>
               <select
@@ -85,7 +81,6 @@ export const AdminMediaView: React.FC = () => {
             </div>
           </div>
 
-          {/* Page Buttons */}
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -104,7 +99,6 @@ export const AdminMediaView: React.FC = () => {
               ‹ Trước
             </button>
 
-            {/* Page number chips */}
             {Array.from({ length: totalPages })
               .map((_, i) => i + 1)
               .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 2)
@@ -149,7 +143,6 @@ export const AdminMediaView: React.FC = () => {
         </div>
       )}
 
-      {/* Lightbox Preview Modal */}
       <MediaPreviewModal
         item={previewItem}
         onClose={() => setPreviewItem(null)}

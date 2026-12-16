@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { toast } from "@/lib/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -76,6 +77,7 @@ export function NotificationBell({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: notificationKeys.all });
     },
+    onError: (err) => toast.error(getApiErrorMessage(err, "Không thể đánh dấu thông báo đã đọc.")),
   });
 
   const markAllMutation = useMutation({
@@ -83,6 +85,7 @@ export function NotificationBell({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: notificationKeys.all });
     },
+    onError: (err) => toast.error(getApiErrorMessage(err, "Không thể đánh dấu tất cả thông báo đã đọc.")),
   });
 
   const deleteOneMutation = useMutation({
@@ -90,6 +93,7 @@ export function NotificationBell({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: notificationKeys.all });
     },
+    onError: (err) => toast.error(getApiErrorMessage(err, "Không thể xóa thông báo.")),
   });
 
   const deleteReadMutation = useMutation({
@@ -98,8 +102,8 @@ export function NotificationBell({
       toast.success(result.message ?? "Đã xóa thông báo đã đọc.");
       return queryClient.invalidateQueries({ queryKey: notificationKeys.all });
     },
-    onError: () => {
-      toast.error("Không thể xóa thông báo đã đọc. Vui lòng thử lại.");
+    onError: (err) => {
+      toast.error(getApiErrorMessage(err, "Không thể xóa thông báo đã đọc. Vui lòng thử lại."));
     },
   });
 
@@ -164,7 +168,6 @@ export function NotificationBell({
       ref={dropdownRef}
       className={`relative inline-block shrink-0 ${className}`}
     >
-      {/* Bell Button */}
       <button
         id="notification-bell-btn"
         type="button"
@@ -212,10 +215,8 @@ export function NotificationBell({
         )}
       </button>
 
-      {/* Dropdown Panel */}
       {isOpen && (
         <>
-          {/* Mobile backdrop to easily close on tap outside */}
           <div
             className="fixed inset-0 z-[65] bg-black/20 backdrop-blur-[1px] sm:hidden"
             onClick={() => setIsOpen(false)}

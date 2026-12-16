@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import { useEffect, useRef, useState } from "react";
 import {
   useMyNotifications,
@@ -48,8 +49,8 @@ function useAuthorNotificationsPanelState() {
       try {
         await markRead.mutateAsync(notification._id);
         setSelected({ ...notification, isRead: true });
-      } catch {
-        toast.error("Không thể đánh dấu đã đọc. Vui lòng thử lại.");
+      } catch (err) {
+        toast.error(getApiErrorMessage(err, "Không thể đánh dấu đã đọc. Vui lòng thử lại."));
       }
     }
   }

@@ -74,7 +74,7 @@ export function trimRevisions<T extends RevisionLike>(
 
   let excess = revisions.length - max;
   for (let i = 0; i < revisions.length && excess > 0; ) {
-    if (i === protectedIndex) {
+    if (i === protectedIndex || revisions[i].status === RevisionStatus.SCHEDULED) {
       i++;
       continue;
     }

@@ -26,9 +26,6 @@ export function sanitizeReturnUrl(value: string | null | undefined): string {
   }
 }
 
-/**
- * Đọc returnUrl từ query của trang đăng nhập (ví dụ "/dang-nhap?returnUrl=...").
- */
 export function getLoginReturnUrl(): string {
   if (typeof window === "undefined") return FALLBACK_RETURN_URL;
   const params = new URLSearchParams(window.location.search);

@@ -24,7 +24,7 @@ import {
 } from '../../../common/utils/revision.util.js';
 import { NotificationsService } from '../../notifications/notifications.service.js';
 import { NotificationType } from '../../notifications/schemas/notification.schema.js';
-import { Story, StoryDocument } from '../../stories/schemas/story.schema.js';
+import { Story, StoryDocument, StoryStatus, StoryVisibility } from '../../stories/schemas/story.schema.js';
 import {
   Chapter,
   ChapterDocument,
@@ -82,12 +82,6 @@ export class AdminChaptersService {
     }
   }
 
-  /**
-   * Helper cập nhật thống kê hiển thị cho độc giả trong Story:
-   * - stats.chapterCount: số chương PUBLISHED đã được duyệt.
-   * - stats.wordCount: tổng số từ của các chương đang hiển thị cho độc giả.
-   * Đồng thời điền wordCount cho các chương cũ chưa từng được tính.
-   */
   private async updateStoryStats(
     storyId: Types.ObjectId,
   ): Promise<{ chapterCount: number; wordCount: number }> {
@@ -119,10 +113,6 @@ export class AdminChaptersService {
     chapter.wordCount = countWords(snapshot.content || '');
   }
 
-  /**
-   * Lấy danh sách tất cả chương dành cho Admin/Manager
-   * Hỗ trợ lọc theo storyId, status, tìm kiếm theo tiêu đề chương/tên truyện, phân trang, sắp xếp
-   */
   async findAll(query: AdminQueryChaptersDto): Promise<PaginatedResult<any>> {
     const filter: Record<string, any> = {};
     const andConditions: any[] = [];
@@ -152,7 +142,6 @@ export class AdminChaptersService {
     if (query.search?.trim()) {
       const searchRegex = new RegExp(escapeRegex(query.search.trim()), 'i');
 
-      // Tìm các truyện khớp từ khóa để lọc chương thuộc truyện đó
       const matchedStories = await this.storyModel
         .find({
           $or: [{ title: searchRegex }, { slug: searchRegex }],
@@ -194,7 +183,6 @@ export class AdminChaptersService {
     const [rawItems, totalItems] = await Promise.all([
       this.chapterModel
         .find(filter)
-        // Danh sách không lấy toàn bộ text content dài để tối ưu băng thông
         .select('-content +revisions')
         .populate({
           path: 'storyId',
@@ -230,9 +218,6 @@ export class AdminChaptersService {
     };
   }
 
-  /**
-   * Lấy số lượng thống kê chương theo từng tab trạng thái
-   */
   async getCounts(storyId?: string): Promise<{
     all: number;
     pending: number;
@@ -282,9 +267,6 @@ export class AdminChaptersService {
     return { all, pending, published, rejected, draft, hidden };
   }
 
-  /**
-   * Xem chi tiết chương truyện (kèm toàn bộ nội dung, thông tin truyện và tác giả)
-   */
   async findById(id: string): Promise<any> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
@@ -320,9 +302,74 @@ export class AdminChaptersService {
     };
   }
 
-  /**
-   * Phê duyệt chương truyện (chuyển sang PUBLISHED và gửi thông báo cho tác giả)
-   */
+  // Các chương trước phải đã duyệt. Chờ phát hành nếu còn chương đã hẹn giờ.
+  private async checkPreviousChapters(chapter: ChapterDocument) {
+    const unapprovedPrevChapter = await this.chapterModel
+      .findOne({
+        storyId: chapter.storyId,
+        chapterNumber: { $lt: chapter.chapterNumber },
+        status: { $ne: ChapterStatus.PUBLISHED },
+      })
+      .sort({ chapterNumber: 1 })
+      .lean();
+
+    if (unapprovedPrevChapter && unapprovedPrevChapter.status !== ChapterStatus.SCHEDULED) {
+      const statusLabels: Record<string, string> = {
+        [ChapterStatus.PENDING_REVIEW]: 'Đang chờ duyệt',
+        [ChapterStatus.DRAFT]: 'Bản nháp',
+        [ChapterStatus.REJECTED]: 'Bị từ chối',
+        [ChapterStatus.HIDDEN]: 'Tạm ẩn',
+      };
+      const prevStatusLabel =
+        statusLabels[unapprovedPrevChapter.status] || 'Chưa xuất bản';
+
+      throw new BadRequestException(
+        `Không thể phê duyệt Chương ${chapter.chapterNumber} vì Chương ${unapprovedPrevChapter.chapterNumber} chưa được xuất bản (đang ở trạng thái: ${prevStatusLabel}). Vui lòng phê duyệt các chương trước theo đúng thứ tự liên tục.`,
+      );
+    }
+
+    const prevCount = await this.chapterModel.countDocuments({
+      storyId: chapter.storyId,
+      chapterNumber: { $lt: chapter.chapterNumber },
+      status: { $in: [ChapterStatus.PUBLISHED, ChapterStatus.SCHEDULED] },
+    });
+
+    if (prevCount !== chapter.chapterNumber - 1) {
+      throw new BadRequestException(
+        `Không thể phê duyệt Chương ${chapter.chapterNumber} vì danh sách chương trước đó không liên tục (thiếu chương). Vui lòng kiểm tra lại thứ tự chương của tác phẩm.`,
+      );
+    }
+
+    return Boolean(unapprovedPrevChapter);
+  }
+
+  private shouldWaitForSchedule(chapter: ChapterDocument, story: StoryDocument) {
+    if (!chapter.publishAt) return false;
+    return chapter.publishAt > new Date() || story.status !== StoryStatus.PUBLISHED ||
+      story.visibility !== StoryVisibility.PUBLIC || story.hiddenByModerator;
+  }
+
+  private async confirmSchedule(chapter: ChapterDocument, authorId: Types.ObjectId, reviewerId: string, message: string) {
+    await this.saveModeration(chapter);
+    await this.notificationsService.create({
+      userId: String(authorId), type: NotificationType.MODERATION,
+      title: 'Đã duyệt chương ' + chapter.chapterNumber,
+      message, storyId: String(chapter.storyId), chapterId: String(chapter._id), actorId: reviewerId,
+    }).catch(() => undefined);
+    return { message, chapter: await this.findById(String(chapter._id)) };
+  }
+  private async approveScheduledRevision(chapter: ChapterDocument, authorId: Types.ObjectId, reviewerId: string) {
+    const revision = getActiveRevision(chapter.revisions);
+    if (chapter.status !== ChapterStatus.PUBLISHED || revision?.status !== RevisionStatus.PENDING_REVIEW) {
+      throw new ConflictException('Chỉ hẹn cập nhật cho chương đang xuất bản có bản sửa chờ duyệt.');
+    }
+    revision.status = RevisionStatus.SCHEDULED;
+    revision.reviewerId = new Types.ObjectId(reviewerId);
+    revision.reviewedAt = new Date();
+    revision.updatedAt = revision.reviewedAt;
+    return this.confirmSchedule(chapter, authorId, reviewerId, 'Bản sửa đã duyệt và đang chờ đến giờ cập nhật.');
+  }
+
   async approveChapter(id: string, reviewerId: string): Promise<any> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
@@ -337,12 +384,14 @@ export class AdminChaptersService {
 
     const revisions = (chapter.revisions || []) as any[];
 
-    // Trường hợp A: Chương đã có bản chính thức và đang có bản chỉnh sửa chờ duyệt
     const pendingRevision = getLatestRevisionWithStatus(revisions, [
       RevisionStatus.PENDING_REVIEW,
     ]);
 
+    const waitForSchedule = this.shouldWaitForSchedule(chapter, story);
+    if (pendingRevision && waitForSchedule) return this.approveScheduledRevision(chapter, story.authorId, reviewerId);
     if (pendingRevision) {
+      chapter.publishAt = null;
       this.applyChapterSnapshot(
         chapter,
         this.cloneChapterSnapshot(pendingRevision.snapshot),
@@ -383,46 +432,15 @@ export class AdminChaptersService {
       };
     }
 
-    // Trường hợp B: Duyệt chương mới / chương chưa PUBLISHED
-    // RÀNG BUỘC NGHIỆP VỤ: Kiểm tra toàn bộ các chương trước đó. Tất cả phải đã ở trạng thái PUBLISHED!
-    const unapprovedPrevChapter = await this.chapterModel
-      .findOne({
-        storyId: chapter.storyId,
-        chapterNumber: { $lt: chapter.chapterNumber },
-        status: { $ne: ChapterStatus.PUBLISHED },
-      })
-      .sort({ chapterNumber: 1 })
-      .lean();
-
-    if (unapprovedPrevChapter) {
-      const statusLabels: Record<string, string> = {
-        [ChapterStatus.PENDING_REVIEW]: 'Đang chờ duyệt',
-        [ChapterStatus.DRAFT]: 'Bản nháp',
-        [ChapterStatus.REJECTED]: 'Bị từ chối',
-        [ChapterStatus.HIDDEN]: 'Tạm ẩn',
-      };
-      const prevStatusLabel =
-        statusLabels[unapprovedPrevChapter.status] || 'Chưa xuất bản';
-
-      throw new BadRequestException(
-        `Không thể phê duyệt Chương ${chapter.chapterNumber} vì Chương ${unapprovedPrevChapter.chapterNumber} chưa được xuất bản (đang ở trạng thái: ${prevStatusLabel}). Vui lòng phê duyệt các chương trước theo đúng thứ tự liên tục.`,
-      );
-    }
-
-    // Kiểm tra tính liên tục (không bị khuyết số chương trước đó)
-    const prevCount = await this.chapterModel.countDocuments({
-      storyId: chapter.storyId,
-      chapterNumber: { $lt: chapter.chapterNumber },
-      status: ChapterStatus.PUBLISHED,
-    });
-
-    if (prevCount !== chapter.chapterNumber - 1) {
-      throw new BadRequestException(
-        `Không thể phê duyệt Chương ${chapter.chapterNumber} vì danh sách chương trước đó không liên tục (thiếu chương). Vui lòng kiểm tra lại thứ tự chương của tác phẩm.`,
-      );
-    }
-
+    const waitingForPrevious = await this.checkPreviousChapters(chapter);
     const now = new Date();
+    if (waitingForPrevious || waitForSchedule) {
+      chapter.status = ChapterStatus.SCHEDULED;
+      chapter.rejectReason = null;
+      chapter.notifyFollowersPending = false;
+      return this.confirmSchedule(chapter, story.authorId, reviewerId, 'Chương đã duyệt và đang chờ phát hành.');
+    }
+    chapter.publishAt = null;
     chapter.status = ChapterStatus.PUBLISHED;
     chapter.rejectReason = null;
 
@@ -431,7 +449,6 @@ export class AdminChaptersService {
       chapter.notifyFollowersPending = true;
     }
 
-    // Tạo mốc bản chính thức nếu chương chưa từng có bản APPROVED
     if (!hasRevisionWithStatus(revisions, RevisionStatus.APPROVED)) {
       revisions.push({
         snapshot: {
@@ -452,7 +469,6 @@ export class AdminChaptersService {
 
     await this.updateStoryStats(story._id);
 
-    // Phát hành và thông báo chương mới tới người theo dõi nếu đủ điều kiện (liên tục & đã đến giờ phát hành)
     try {
       await this.chapterReleaseService?.releaseAndNotifyStoryChapters(
         story._id,
@@ -462,7 +478,6 @@ export class AdminChaptersService {
       // Không để lỗi thông báo làm hỏng luồng phê duyệt
     }
 
-    // Gửi thông báo tới tác giả truyện
     try {
       await this.notificationsService.create({
         userId: story.authorId.toString(),
@@ -474,7 +489,6 @@ export class AdminChaptersService {
         actorId: reviewerId,
       });
     } catch {
-      // Bỏ qua lỗi gửi notification nếu có
     }
 
     return {
@@ -483,9 +497,6 @@ export class AdminChaptersService {
     };
   }
 
-  /**
-   * Hủy duyệt / Từ chối duyệt chương truyện (chuyển sang REJECTED kèm lý do và gửi thông báo)
-   */
   async rejectChapter(
     id: string,
     reviewerId: string,
@@ -502,7 +513,6 @@ export class AdminChaptersService {
       throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
     }
 
-    // Trường hợp A: Từ chối bản chỉnh sửa của chương đã có bản chính thức
     const revisions = (chapter.revisions || []) as any[];
     const pendingRevision = getLatestRevisionWithStatus(revisions, [
       RevisionStatus.PENDING_REVIEW,
@@ -541,7 +551,6 @@ export class AdminChaptersService {
 
     await this.updateStoryStats(story._id);
 
-    // Gửi thông báo từ chối tới tác giả
     try {
       await this.notificationsService.create({
         userId: story.authorId.toString(),
@@ -553,7 +562,6 @@ export class AdminChaptersService {
         actorId: reviewerId,
       });
     } catch {
-      // Bỏ qua lỗi gửi notification nếu có
     }
 
     return {
@@ -562,9 +570,6 @@ export class AdminChaptersService {
     };
   }
 
-  /**
-   * Gỡ duyệt chương truyện (chuyển từ PUBLISHED về DRAFT kèm lý do tùy chọn và gửi thông báo)
-   */
   async unpublishChapter(
     id: string,
     reviewerId: string,
@@ -586,7 +591,6 @@ export class AdminChaptersService {
       throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
     }
 
-    // RÀNG BUỘC NGHIỆP VỤ: Không thể gỡ duyệt nếu có chương phía sau vẫn đang xuất bản
     const publishedLaterChapter = await this.chapterModel
       .findOne({
         storyId: chapter.storyId,
@@ -603,6 +607,8 @@ export class AdminChaptersService {
     }
 
     const reason = dto?.reason?.trim() || null;
+    chapter.$where = { status: chapter.status, updatedAt: chapter.updatedAt };
+    chapter.publishAt = null;
     chapter.status = ChapterStatus.DRAFT;
 
     chapter.notifyFollowersPending = false;
@@ -612,7 +618,7 @@ export class AdminChaptersService {
 
     // Đóng bản chỉnh sửa đang chờ duyệt để tránh trạng thái treo
     for (const revision of (chapter.revisions || []) as any[]) {
-      if (revision.status === RevisionStatus.PENDING_REVIEW) {
+      if ([RevisionStatus.PENDING_REVIEW, RevisionStatus.SCHEDULED].includes(revision.status)) {
         revision.status = RevisionStatus.DRAFT;
         revision.updatedAt = new Date();
       }
@@ -622,7 +628,6 @@ export class AdminChaptersService {
 
     await this.updateStoryStats(story._id);
 
-    // Gửi thông báo gỡ duyệt
     try {
       await this.notificationsService.create({
         userId: story.authorId.toString(),
@@ -636,7 +641,6 @@ export class AdminChaptersService {
         actorId: reviewerId,
       });
     } catch {
-      // Bỏ qua lỗi
     }
 
     return {
@@ -645,9 +649,6 @@ export class AdminChaptersService {
     };
   }
 
-  /**
-   * Ẩn chương truyện (chuyển sang HIDDEN và gửi thông báo)
-   */
   async hideChapter(
     id: string,
     reviewerId: string,
@@ -670,15 +671,17 @@ export class AdminChaptersService {
     }
 
     const reason = dto?.reason?.trim() || null;
+    if (chapter.status !== ChapterStatus.PUBLISHED) throw new ConflictException('Chỉ ẩn được chương đã đăng.');
+    chapter.$where = { status: chapter.status, updatedAt: chapter.updatedAt };
+    chapter.publishAt = null;
     chapter.status = ChapterStatus.HIDDEN;
     chapter.notifyFollowersPending = false;
     if (reason) {
       chapter.rejectReason = reason;
     }
 
-    // Đóng bản chỉnh sửa đang chờ duyệt khi chương bị ẩn
     for (const revision of (chapter.revisions || []) as any[]) {
-      if (revision.status === RevisionStatus.PENDING_REVIEW) {
+      if ([RevisionStatus.PENDING_REVIEW, RevisionStatus.SCHEDULED].includes(revision.status)) {
         revision.status = RevisionStatus.DRAFT;
         revision.updatedAt = new Date();
       }
@@ -701,7 +704,6 @@ export class AdminChaptersService {
         actorId: reviewerId,
       });
     } catch {
-      // Bỏ qua lỗi gửi notification
     }
 
     return {
@@ -710,9 +712,6 @@ export class AdminChaptersService {
     };
   }
 
-  /**
-   * Mở lại chương truyện bị ẩn (chuyển về PUBLISHED nếu đã từng xuất bản hoặc DRAFT)
-   */
   async unhideChapter(id: string, reviewerId: string): Promise<any> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
@@ -728,6 +727,8 @@ export class AdminChaptersService {
       throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
     }
 
+    if (chapter.status !== ChapterStatus.HIDDEN) throw new ConflictException('Chương không ở trạng thái tạm ẩn.');
+    chapter.$where = { status: ChapterStatus.HIDDEN, updatedAt: chapter.updatedAt };
     chapter.status = ChapterStatus.PUBLISHED;
     chapter.rejectReason = null;
     if (!chapter.followerNotifiedAt) {
@@ -743,7 +744,6 @@ export class AdminChaptersService {
         { bumpStoryUpdatedAt: true },
       );
     } catch {
-      // Bỏ qua lỗi phát hành/thông báo người theo dõi
     }
 
     try {
@@ -757,7 +757,6 @@ export class AdminChaptersService {
         actorId: reviewerId,
       });
     } catch {
-      // Bỏ qua lỗi
     }
 
     return {
@@ -766,9 +765,6 @@ export class AdminChaptersService {
     };
   }
 
-  /**
-   * Chuyển chương truyện (bị từ chối) quay lại chờ duyệt (chuyển sang PENDING_REVIEW và gửi thông báo)
-   */
   async resetPendingChapter(id: string, reviewerId: string): Promise<any> {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
@@ -787,7 +783,9 @@ export class AdminChaptersService {
     }
 
     const revisions = (chapter.revisions || []) as any[];
-    // Chương đã có bản chính thức: chỉ đưa bản chỉnh sửa bị từ chối về chờ duyệt
+    if (chapter.status === ChapterStatus.SCHEDULED || getActiveRevision(revisions)?.status === RevisionStatus.SCHEDULED) {
+      throw new ConflictException('Chương đang chờ phát hành.');
+    }
     if (hasRevisionWithStatus(revisions, RevisionStatus.APPROVED)) {
       const rejectedRevision = getLatestRevisionWithStatus(revisions, [
         RevisionStatus.REJECTED,
@@ -820,7 +818,6 @@ export class AdminChaptersService {
         actorId: reviewerId,
       });
     } catch {
-      // Bỏ qua lỗi gửi notification nếu có
     }
 
     return {

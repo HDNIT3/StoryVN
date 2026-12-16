@@ -23,7 +23,6 @@ import { HeaderActions } from "./HeaderActions";
 import { HeaderMobileMenu } from "./HeaderMobileMenu";
 import { BrandMark } from "../BrandMark";
 
-// ─── Logo ─────────────────────────────────────────────────────────
 function HeaderLogo({
   title = DEFAULT_LOGO.title ?? "Story",
   suffix = DEFAULT_LOGO.suffix ?? "VN",
@@ -38,7 +37,6 @@ function HeaderLogo({
       className={`inline-flex items-center gap-1.5 sm:gap-2 shrink-0 ${className}`}
       aria-label={`${title}${suffix} - ${subtitle}`}
     >
-      {/* Brand Icon Box */}
       <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-white/80 shadow-[0_6px_18px_-8px_rgba(14,165,233,0.75)] ring-1 ring-slate-100 sm:h-10 sm:w-10 xl:h-11 xl:w-11">
         <Image
           src={iconSrc}
@@ -50,7 +48,6 @@ function HeaderLogo({
         />
       </div>
 
-      {/* Brand Typography */}
       <span className="select-none text-xl font-extrabold leading-none tracking-tight text-slate-900 sm:text-2xl xl:text-[28px]">
         {title}
         <span className="bg-gradient-to-r from-sky-500 to-indigo-500 bg-clip-text text-transparent">
@@ -61,7 +58,6 @@ function HeaderLogo({
   );
 }
 
-// ─── Header shell ─────────────────────────────────────────────────
 export function Header({
   logo = DEFAULT_LOGO,
   navItems = DEFAULT_NAV_ITEMS,
@@ -89,7 +85,6 @@ export function Header({
         />
       )}
       <div className="relative mx-auto flex h-16 w-full max-w-7xl min-w-0 items-center justify-between gap-2 px-4 sm:h-20 sm:gap-3 sm:px-6 lg:gap-4 lg:px-8">
-        {/* Left Side: Logo & Desktop Navigation */}
         <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5 lg:gap-3">
           {logo === DEFAULT_LOGO ? <BrandMark tagline="Chào trở lại" /> : <HeaderLogo {...logo} />}
 
@@ -102,12 +97,10 @@ export function Header({
           </div>
         </div>
 
-        {/* Center: Search Bar (fluidly shrinks without forcing overflow) */}
         <div className="hidden min-w-0 flex-1 items-center md:flex md:min-w-52">
           <HeaderSearch className="w-full" {...search} />
         </div>
 
-        {/* Right Side: User Actions & Mobile Menu */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-2 md:gap-3">
           <HeaderActions
             isLoggedIn={isLoggedIn}
@@ -141,23 +134,16 @@ export function Header({
   );
 }
 
-// ─── Auth-aware wrapper ───────────────────────────────────────────
-/**
- * SmartHeader: đọc trạng thái đăng nhập từ AuthContext,
- * tự động cập nhật khi user login/logout và active menu item theo URL.
- */
 export function SmartHeader() {
   const { user, isAuthenticated, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
-  // Số truyện đã lưu, dùng cho badge tủ truyện trên header
   const { data: followedStories } = useFollowedStories(
     { limit: 1 },
     isAuthenticated
   );
 
-  // Số dư Xu thật của người dùng, hiển thị trên header
   const { data: walletData } = useMyWallet(isAuthenticated);
   const bookmark = {
     count: followedStories?.pagination.totalItems ?? 0,

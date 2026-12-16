@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import {
@@ -44,9 +45,7 @@ export function useCreateSupportTicket() {
     },
     onError: (err: unknown) => {
       const msg =
-        err instanceof Error
-          ? err.message
-          : "Không thể gửi yêu cầu hỗ trợ. Vui lòng thử lại.";
+        getApiErrorMessage(err, "Không thể gửi yêu cầu hỗ trợ. Vui lòng thử lại.");
       toast.error(msg);
     },
   });
@@ -85,7 +84,7 @@ export function useUserReplySupportTicket() {
     },
     onError: (err: unknown) => {
       toast.error(
-        err instanceof Error ? err.message : "Không thể gửi phản hồi bổ sung."
+        getApiErrorMessage(err, "Không thể gửi phản hồi bổ sung.")
       );
     },
   });
@@ -140,7 +139,7 @@ export function useAdminReplySupportTicket() {
     },
     onError: (err: unknown) => {
       toast.error(
-        err instanceof Error ? err.message : "Không thể gửi phản hồi phiếu hỗ trợ."
+        getApiErrorMessage(err, "Không thể gửi phản hồi phiếu hỗ trợ.")
       );
     },
   });
@@ -171,7 +170,7 @@ export function useAdminUpdateSupportTicketStatus() {
     },
     onError: (err: unknown) => {
       toast.error(
-        err instanceof Error ? err.message : "Không thể cập nhật phiếu hỗ trợ."
+        getApiErrorMessage(err, "Không thể cập nhật phiếu hỗ trợ.")
       );
     },
   });

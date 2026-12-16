@@ -3,48 +3,28 @@
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { authService } from "../services/auth.service";
+import { getApiErrorMessage } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import type { RegisterStep } from "../types";
-
-function getErrorMessage(err: unknown, fallback: string): string {
-  if (err instanceof Error) {
-    if (err.message.includes("Failed to fetch")) {
-      return "Website chưa hoạt động vui lòng chờ";
-    }
-    return err.message || fallback;
-  }
-  if (typeof err === "object" && err !== null && "message" in err) {
-    const msg = String((err as { message: unknown }).message);
-    if (msg.includes("Failed to fetch")) {
-      return "Website chưa hoạt động vui lòng chờ";
-    }
-    return msg || fallback;
-  }
-  return fallback;
-}
 
 export function useRegister() {
   const router = useRouter();
 
-  // Form states
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(true);
 
-  // Flow states
   const [step, setStep] = useState<RegisterStep>("form");
   const [otp, setOtp] = useState("");
   const [countdown, setCountdown] = useState(0);
 
-  // UI / Feedback states
   const [isLoading, setIsLoading] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [backendMessage, setBackendMessage] = useState("");
   const [backendError, setBackendError] = useState("");
 
-  // Countdown timer for resend OTP
   useEffect(() => {
     if (step !== "otp" || countdown <= 0) return;
 
@@ -55,7 +35,6 @@ export function useRegister() {
     return () => clearInterval(timer);
   }, [step, countdown]);
 
-  // Step 1: Submit registration details to receive OTP
   const handleRegisterSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setBackendError("");
@@ -88,7 +67,7 @@ export function useRegister() {
       setStep("otp");
       setCountdown(60);
     } catch (err: unknown) {
-      const errorMsg = getErrorMessage(err, "Đã có lỗi xảy ra khi đăng ký!");
+      const errorMsg = getApiErrorMessage(err, "Đã có lỗi xảy ra khi đăng ký!");
       setBackendError(errorMsg);
       toast.error(errorMsg);
     } finally {
@@ -96,7 +75,6 @@ export function useRegister() {
     }
   };
 
-  // Step 2: Verify OTP
   const handleVerifyOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setBackendError("");
@@ -126,7 +104,7 @@ export function useRegister() {
 
       router.push(targetUrl);
     } catch (err: unknown) {
-      const errorMsg = getErrorMessage(err, "Mã OTP không chính xác hoặc đã hết hạn!");
+      const errorMsg = getApiErrorMessage(err, "Mã OTP không chính xác hoặc đã hết hạn!");
       setBackendError(errorMsg);
       toast.error(errorMsg);
     } finally {
@@ -134,7 +112,6 @@ export function useRegister() {
     }
   };
 
-  // Resend OTP
   const handleResendOtp = useCallback(async () => {
     if (countdown > 0 || isResending) return;
 
@@ -152,7 +129,7 @@ export function useRegister() {
       setCountdown(60);
       setOtp("");
     } catch (err: unknown) {
-      const errorMsg = getErrorMessage(err, "Không thể gửi lại mã OTP lúc này!");
+      const errorMsg = getApiErrorMessage(err, "Không thể gửi lại mã OTP lúc này!");
       setBackendError(errorMsg);
       toast.error(errorMsg);
     } finally {
@@ -160,7 +137,6 @@ export function useRegister() {
     }
   }, [countdown, isResending, email]);
 
-  // Back to registration form to change details/email
   const handleBackToForm = () => {
     setStep("form");
     setBackendError("");

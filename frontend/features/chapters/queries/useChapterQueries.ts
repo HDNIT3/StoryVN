@@ -101,7 +101,7 @@ export function useCreateChapter() {
       queryClient.invalidateQueries({ queryKey: ["author"] });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Tạo chương thất bại!";
+      const msg = getApiErrorMessage(err, "Tạo chương thất bại!");
       toast.error(msg);
     },
   });
@@ -165,7 +165,7 @@ export function useRestoreChapterRevision() {
       queryClient.invalidateQueries({ queryKey: ["author"] });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Khôi phục bản sửa thất bại!";
+      const msg = getApiErrorMessage(err, "Khôi phục bản sửa thất bại!");
       toast.error(msg);
     },
   });
@@ -186,7 +186,7 @@ export function useDeleteChapter() {
       queryClient.invalidateQueries({ queryKey: ["author"] });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Xóa chương thất bại!";
+      const msg = getApiErrorMessage(err, "Xóa chương thất bại!");
       toast.error(msg);
     },
   });
@@ -211,7 +211,7 @@ export function useReorderChapters() {
       queryClient.invalidateQueries({ queryKey: chapterKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Sắp xếp thứ tự chương thất bại!";
+      const msg = getApiErrorMessage(err, "Sắp xếp thứ tự chương thất bại!");
       toast.error(msg);
     },
   });
@@ -232,8 +232,8 @@ export function useBulkSubmitChapters() {
       queryClient.invalidateQueries({ queryKey: ["author"] });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Gửi phê duyệt hàng loạt thất bại!";
-      toast.error(msg);
+      const msg = getApiErrorMessage(err, "Không thể gửi duyệt các chương đã chọn. Vui lòng tải lại danh sách và thử lại.");
+      toast.error(msg, { duration: 8000 });
     },
   });
 }

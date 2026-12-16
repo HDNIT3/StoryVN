@@ -1,4 +1,3 @@
-/** Kết quả trả về sau khi tải ảnh lên thành công từ Backend */
 export interface UploadResult {
   url: string;
   path: string;
@@ -10,7 +9,6 @@ export interface UploadResult {
   storage: "cloud" | "local";
 }
 
-/** Phản hồi từ API upload ảnh */
 export interface UploadApiResponse {
   success: boolean;
   message: string;

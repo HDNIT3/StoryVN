@@ -59,7 +59,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
     }
   };
 
-  // Theme styling cho thanh công cụ
   const themeClasses = {
     vintage: {
       dockBg:
@@ -94,7 +93,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
 
   return (
     <>
-      {/* ─── DESKTOP TOOLBAR (Cố định bên trái nội dung đọc) ────────────── */}
       <aside
         data-reader-toolbar="true"
         aria-label="Bộ công cụ đọc truyện"
@@ -104,7 +102,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
             : "left-3 xl:left-[max(1rem,calc(50vw-24rem-5.5rem))]"
         } top-1/2 -translate-y-1/2 z-40 max-h-[calc(100dvh-5rem)] flex-col items-center p-1.5 rounded-2xl border backdrop-blur-md transition-all select-none ${themeClasses.dockBg}`}
       >
-        {/* 1. Nút Mục lục / Phân chương */}
         <div className="relative group">
           <button
             type="button"
@@ -137,7 +134,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
           </span>
         </div>
 
-        {/* 2. Nút Phát thanh / Nghe truyện (TTS) */}
         <div className="relative group" ref={ttsRef}>
           <button
             type="button"
@@ -179,7 +175,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
             </span>
           )}
 
-          {/* Popover điều khiển phát thanh gắn ngay cạnh toolbar */}
           {showTts && (
             <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 z-50 animate-in fade-in zoom-in-95 duration-150">
               {ttsContent}
@@ -187,7 +182,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
           )}
         </div>
 
-        {/* 3. Nút Bình luận (Mở khung bình luận bên phải kiểu YouTube Shorts) */}
         <div className="relative group">
           <button
             type="button"
@@ -216,7 +210,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
               Bình luận
             </span>
 
-            {/* Huy hiệu số bình luận */}
             {commentCount > 0 && !showComments && (
               <span
                 className={`absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 text-[9px] font-bold rounded-full flex items-center justify-center shadow-xs ring-1 ring-white ${themeClasses.badge}`}
@@ -235,10 +228,8 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
           </span>
         </div>
 
-        {/* Đường phân cách */}
         <div className={`w-6 h-[1px] my-1 ${themeClasses.divider}`} />
 
-        {/* 4. Nút Cài đặt giao diện đọc */}
         <div className="relative group" ref={settingsRef}>
           <button
             type="button"
@@ -274,7 +265,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
             </span>
           )}
 
-          {/* Popover cài đặt hiển thị ngay cạnh toolbar */}
           {showSettings && (
             <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 z-50 animate-in fade-in zoom-in-95 duration-150">
               {settingsContent}
@@ -282,7 +272,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
           )}
         </div>
 
-        {/* 5. Nút Lên đầu trang */}
         <div className="relative group">
           <button
             type="button"
@@ -316,7 +305,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
         </div>
       </aside>
 
-      {/* ─── MOBILE POPUP PANEL CHO TTS (NGHE) & CÀI ĐẶT ─────────────────── */}
       {(showTts || showSettings) && (
         <div
           data-reader-toolbar="true"
@@ -351,17 +339,14 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
         </div>
       )}
 
-      {/* ─── MOBILE TOOLBAR (Cố định góc trái phía dưới trên Mobile/Tablet) ──── */}
       <div
         data-reader-toolbar="true"
         className="lg:hidden fixed left-3 bottom-20 z-40 select-none touch-manipulation"
       >
-        {/* Thanh công cụ mở rộng */}
         {isMobileOpen ? (
           <div
             className={`flex flex-col items-center p-1.5 rounded-2xl border backdrop-blur-md shadow-2xl animate-in slide-in-from-left duration-200 ${themeClasses.dockBg}`}
           >
-            {/* Phân chương */}
             <button
               type="button"
               onClick={() => {
@@ -387,7 +372,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
               <span className="text-[10px] font-semibold mt-0.5">Chương</span>
             </button>
 
-            {/* Phát thanh (TTS) */}
             <button
               type="button"
               onClick={() => {
@@ -421,7 +405,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
               )}
             </button>
 
-            {/* Bình luận */}
             <button
               type="button"
               onClick={() => {
@@ -456,7 +439,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
               )}
             </button>
 
-            {/* Cài đặt */}
             <button
               type="button"
               onClick={() => {
@@ -484,7 +466,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
               <span className="text-[10px] font-semibold mt-0.5">Cài đặt</span>
             </button>
 
-            {/* Lên đầu */}
             <button
               type="button"
               onClick={() => {
@@ -510,7 +491,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
               <span className="text-[9px] font-semibold mt-0.5">Lên đầu</span>
             </button>
 
-            {/* Nút đóng / thu gọn */}
             <button
               type="button"
               onClick={() => setIsMobileOpen(false)}
@@ -533,7 +513,6 @@ export const ReaderSideToolbar: React.FC<ReaderSideToolbarProps> = ({
             </button>
           </div>
         ) : (
-          /* Nút thu gọn dạng Pill nổi bên mép trái màn hình */
           <button
             type="button"
             onClick={() => setIsMobileOpen(true)}

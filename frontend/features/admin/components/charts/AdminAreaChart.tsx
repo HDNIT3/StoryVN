@@ -5,10 +5,10 @@ import { AdminChartTooltip } from "./AdminChartTooltip";
 import { useChartAxis } from "./useChartAxis";
 
 export interface AreaChartDataPoint {
-  label: string; // e.g. "12/11"
-  value: number; // main value e.g. 500000
-  secondaryValue?: number; // e.g. 12 transactions
-  tooltipTitle?: string; // e.g. "12/11/2026"
+  label: string;
+  value: number;
+  secondaryValue?: number;
+  tooltipTitle?: string;
 }
 
 interface AdminAreaChartProps {
@@ -90,16 +90,13 @@ export function AdminAreaChart({
 
   const colors = COLOR_MAP[colorScheme] || COLOR_MAP.indigo;
 
-  // Tìm min và max value
   const values = data.map((d) => d.value);
   const rawMax = values.reduce((max, value) => Math.max(max, value), 0);
 
-  // Thêm padding cho min max
   const maxVal = rawMax === 0 ? 100 : Math.ceil(rawMax * 1.15);
   const minVal = 0;
   const range = maxVal - minVal || 1;
 
-  // Kích thước SVG
   const svgWidth = chartWidthPx;
   const svgHeight = height;
   const padLeft = 60;
@@ -110,14 +107,12 @@ export function AdminAreaChart({
   const chartWidth = svgWidth - padLeft - padRight;
   const chartHeight = svgHeight - padTop - padBottom;
 
-  // Tính tọa độ các điểm
   const points = data.map((d, index) => {
     const x = padLeft + (index / (data.length - 1 || 1)) * chartWidth;
     const y = padTop + chartHeight - ((d.value - minVal) / range) * chartHeight;
     return { x, y, data: d, index };
   });
 
-  // Tạo đường Bezier cong mượt
   let pathD = `M ${points[0].x} ${points[0].y}`;
   for (let i = 0; i < points.length - 1; i++) {
     const curr = points[i];
@@ -129,17 +124,14 @@ export function AdminAreaChart({
     pathD += ` C ${cpX1} ${cpY1}, ${cpX2} ${cpY2}, ${next.x} ${next.y}`;
   }
 
-  // Tạo đường Area đóng đáy
   const areaD = `${pathD} L ${points[points.length - 1].x} ${padTop + chartHeight} L ${points[0].x} ${padTop + chartHeight} Z`;
 
-  // Các nấc trục Y (4 nấc)
   const yTicks = [0, 0.33, 0.66, 1].map((pct) => {
     const val = minVal + pct * range;
     const y = padTop + chartHeight - pct * chartHeight;
     return { val, y };
   });
 
-  // Định dạng số
   const defaultFormat = (val: number) => {
     if (val >= 1_000_000) {
       return (val / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
@@ -192,7 +184,6 @@ export function AdminAreaChart({
             </filter>
           </defs>
 
-          {/* Lưới trục Y và nhãn */}
           {yTicks.map((tick, i) => (
             <g key={i}>
               <line
@@ -215,7 +206,6 @@ export function AdminAreaChart({
             </g>
           ))}
 
-          {/* Trục X nhãn ngày */}
           {showXAxisLabels && points.map((p, i) => {
             if (!tickIndices.has(i)) return null;
             return (
@@ -231,10 +221,8 @@ export function AdminAreaChart({
             );
           })}
 
-          {/* Vùng gradient mượt */}
           <path d={areaD} fill={`url(#area-grad-${colorScheme})`} />
 
-          {/* Đường nét chính cong spline */}
           <path
             d={pathD}
             fill="none"
@@ -244,7 +232,6 @@ export function AdminAreaChart({
             strokeLinejoin="round"
           />
 
-          {/* Cột dọc khi Hover */}
           {activePoint && (
             <g>
               <line
@@ -257,7 +244,6 @@ export function AdminAreaChart({
                 strokeDasharray="4 4"
                 opacity={0.8}
               />
-              {/* Vòng tròn điểm phát sáng */}
               <circle
                 cx={activePoint.x}
                 cy={activePoint.y}
@@ -270,7 +256,6 @@ export function AdminAreaChart({
             </g>
           )}
 
-          {/* Điểm tương tác vô hình trên toàn bộ chiều cao */}
           {points.map((p, i) => (
             <rect
               key={i}
@@ -285,7 +270,6 @@ export function AdminAreaChart({
           ))}
         </svg>
 
-        {/* Floating Tooltip HTML Overlay */}
         {activePoint && (
           <AdminChartTooltip anchorPercent={(activePoint.x / svgWidth) * 100}>
               <div className="text-xs text-gray-300 font-semibold mb-1">

@@ -128,7 +128,6 @@ export function CommentTable({
                   key={comment._id}
                   className="hover:bg-gray-50/60 transition-colors"
                 >
-                  {/* Người bình luận */}
                   <td className="py-4 px-5 align-top">
                     <div className="flex items-center gap-2.5">
                       <div className="relative w-8 h-8 rounded-full overflow-hidden bg-gray-200 border border-gray-300 shrink-0">
@@ -158,7 +157,6 @@ export function CommentTable({
 
           {commentLocationCell(comment)}
 
-                  {/* Nội dung */}
                   <td className="py-4 px-5 align-top">
                     {replyTo && (
                       <div className="inline-flex items-center gap-1 text-xs text-admin-brand-600 bg-admin-brand-50/70 px-1.5 py-0.2 rounded mb-1 border border-admin-brand-100">
@@ -176,12 +174,10 @@ export function CommentTable({
                     )}
                   </td>
 
-                  {/* Ngày đăng */}
                   <td className="py-4 px-5 align-top whitespace-nowrap text-sm text-gray-500">
                     {new Date(comment.createdAt).toLocaleDateString("vi-VN")}
                   </td>
 
-                  {/* Trạng thái */}
                   <td className="py-4 px-5 align-top whitespace-nowrap">
                     <span
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${
@@ -209,7 +205,6 @@ export function CommentTable({
                     </span>
                   </td>
 
-                  {/* Thao tác */}
                   <td className="py-4 px-5 align-top whitespace-nowrap text-right">
                     <div className="flex items-center justify-end gap-1">
                       <button
@@ -224,7 +219,6 @@ export function CommentTable({
                         </svg>
                       </button>
 
-                      {/* Nút Ẩn / Hiện */}
                       {comment.status === "VISIBLE" ? (
                         <button
                           type="button"
@@ -252,7 +246,6 @@ export function CommentTable({
                         </button>
                       )}
 
-                      {/* Xóa vĩnh viễn */}
                       <button
                         type="button"
                         disabled={isUpdating}

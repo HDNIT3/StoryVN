@@ -13,9 +13,6 @@ export interface ApiResponse<T> {
 }
 
 export const readingHistoryService = {
-  /**
-   * Ghi nhận một lần đọc chương (gọi khi người dùng mở chương).
-   */
   async recordReading(
     chapterId: string
   ): Promise<ApiResponse<RecordReadingHistoryResult>> {
@@ -24,9 +21,6 @@ export const readingHistoryService = {
     });
   },
 
-  /**
-   * Lấy danh sách lịch sử đọc gom theo truyện (mỗi truyện 1 dòng, mới đọc nhất trước)
-   */
   async getMyHistory(
     params?: QueryReadingHistoryParams
   ): Promise<ApiResponse<PaginatedReadingHistory>> {
@@ -50,9 +44,6 @@ export const readingHistoryService = {
     return api.get<ApiResponse<PaginatedReadingHistory>>(endpoint);
   },
 
-  /**
-   * Lấy chi tiết lịch sử đọc của 1 truyện (mỗi chương 1 dòng, đã gộp trùng).
-   */
   async getMyStoryHistory(
     storyId: string
   ): Promise<ApiResponse<ReadingHistoryStoryDetail | null>> {

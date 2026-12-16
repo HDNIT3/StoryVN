@@ -77,7 +77,6 @@ function useWalletViewState() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  // URL tab synchronization: ?tab=nap hoặc ?tab=tieu
   const tabParam = searchParams.get("tab");
   const [activeTab, setActiveTab] = useState<"nap" | "tieu">(
     tabParam === "tieu" ? "tieu" : "nap"
@@ -98,7 +97,6 @@ function useWalletViewState() {
     router.replace(`/vi?${params.toString()}`, { scroll: false });
   };
 
-  // ─── Wallet Balance ───
   const {
     data: wallet,
     isLoading: isWalletLoading,
@@ -106,7 +104,6 @@ function useWalletViewState() {
     refetch: refetchWallet,
   } = useMyWallet();
 
-  // ─── Tab 1: Nạp Xu State & Query ───
   const [rechargeSearchInput, setRechargeSearchInput] = useState("");
   const debouncedRechargeSearch = useDebounce(rechargeSearchInput, 400);
   const [rechargeStatus, setRechargeStatus] = useState<TransactionStatus | "">("");
@@ -135,7 +132,6 @@ function useWalletViewState() {
   const rechargeTotalPages = rechargePagination?.totalPages ?? 1;
   const isFilteringRecharge = Boolean(rechargeSearchInput.trim() || rechargeStatus);
 
-  // ─── Tab 2: Tiêu Xu (Mở khóa chương) State & Query ───
   const [spentSearchInput, setSpentSearchInput] = useState("");
   const debouncedSpentSearch = useDebounce(spentSearchInput, 400);
   const [spentPage, setSpentPage] = useState(1);
@@ -221,7 +217,6 @@ function walletRechargeTab(view: ReturnType<typeof useWalletViewState>) {
 const { activeTab, rechargeTotal, rechargeStatus, setRechargeStatus, setRechargePage, rechargeSearchInput, setRechargeSearchInput, isFilteringRecharge, rechargePage, rechargeTotalPages } = view;
 return (activeTab === "nap" && (
         <section className="space-y-4">
-          {/* Header & Filter Bar for Recharge */}
           <div className="rounded-2xl border border-zinc-200/90 bg-white p-4 sm:p-6 shadow-2xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -244,9 +239,7 @@ return (activeTab === "nap" && (
               </Link>
             </div>
 
-            {/* Filter controls */}
             <div className="flex flex-col sm:flex-row gap-3 pt-1 border-t border-zinc-100">
-              {/* Status pills */}
               <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
                 {STATUS_TABS.map((tab) => {
                   const isSelected = rechargeStatus === tab.value;
@@ -270,7 +263,6 @@ return (activeTab === "nap" && (
                 })}
               </div>
 
-              {/* Search input */}
               <div className="relative flex-1 min-w-[200px]">
                 <input
                   type="text"
@@ -312,10 +304,8 @@ return (activeTab === "nap" && (
             </div>
           </div>
 
-          {/* List of recharge transactions */}
           {walletRechargeResults(view)}
 
-          {/* Recharge Pagination */}
           <PaymentHistoryPaginationBar
             page={rechargePage}
             totalPages={rechargeTotalPages}
@@ -413,7 +403,6 @@ function walletSpentTab(view: ReturnType<typeof useWalletViewState>) {
 const { activeTab, spentTotal, spentSearchInput, setSpentSearchInput, setSpentPage, isFilteringSpent, spentTotalPages, spentPage } = view;
 return (activeTab === "tieu" && (
         <section className="space-y-4">
-          {/* Header & Search Bar for Spent */}
           <div className="rounded-2xl border border-zinc-200/90 bg-white p-4 sm:p-6 shadow-2xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -436,7 +425,6 @@ return (activeTab === "tieu" && (
               </Link>
             </div>
 
-            {/* Search input for chapters */}
             <div className="flex items-center gap-3 pt-1 border-t border-zinc-100">
               <div className="relative flex-1">
                 <input
@@ -478,10 +466,8 @@ return (activeTab === "tieu" && (
             </div>
           </div>
 
-          {/* List of Chapter Purchases */}
           {walletSpentResults(view)}
 
-          {/* Spent Pagination */}
           {spentTotalPages > 1 && (
             <div className="flex items-center justify-between gap-4 border-t border-zinc-200/80 pt-4">
               <span className="text-xs text-zinc-500 tabular-nums sm:text-sm">
@@ -590,7 +576,6 @@ return (isWalletLoading ? (
             </div>
           </section>
 
-          {/* Quick Stat Cards */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <WalletStatCard
               label="Tổng Xu đã tiêu"
@@ -636,7 +621,6 @@ export function WalletView() {
  const { activeTab, handleTabChange, rechargeTotal, spentTotal } = view;
  return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
         className="flex select-none items-center gap-2 text-xs font-medium text-zinc-500"
@@ -653,13 +637,10 @@ export function WalletView() {
         <span className="font-semibold text-zinc-900">Ví của tôi</span>
       </nav>
 
-      {/* Main Wallet Hero Section */}
       {walletOverview(view)}
 
-      {/* ─── 2 TABS SELECTION: NẠP VÀ TIÊU ─── */}
       <div className="border-b border-zinc-200">
         <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto no-scrollbar">
-          {/* Tab 1: Nạp Xu */}
           <button
             type="button"
             onClick={() => handleTabChange("nap")}
@@ -692,7 +673,6 @@ export function WalletView() {
             </span>
           </button>
 
-          {/* Tab 2: Tiêu Xu (Mở khóa chương) */}
           <button
             type="button"
             onClick={() => handleTabChange("tieu")}
@@ -727,10 +707,8 @@ export function WalletView() {
         </div>
       </div>
 
-      {/* ─── TAB 1: NẠP XU CONTENT ─── */}
       {walletRechargeTab(view)}
 
-      {/* ─── TAB 2: TIÊU XU (MỞ KHÓA CHƯƠNG) CONTENT ─── */}
       {walletSpentTab(view)}
     </div>
   );

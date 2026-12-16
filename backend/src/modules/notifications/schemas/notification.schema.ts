@@ -62,11 +62,13 @@ export class Notification {
 
 export const NotificationSchema = SchemaFactory.createForClass(Notification);
 
-// Compound index: lấy notifications cho 1 user, sort theo thời gian
+NotificationSchema.index(
+  { storyId: 1, createdAt: -1 },
+  { partialFilterExpression: { type: NotificationType.NEW_CHAPTER } },
+);
+
 NotificationSchema.index({ userId: 1, createdAt: -1 });
-// Index cho unread count
 NotificationSchema.index({ userId: 1, isRead: 1 });
-// Index hỗ trợ đánh dấu đã đọc nhanh các thông báo chương mới theo truyện / chương
 NotificationSchema.index({
   userId: 1,
   type: 1,

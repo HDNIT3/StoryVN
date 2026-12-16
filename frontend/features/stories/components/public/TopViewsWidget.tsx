@@ -27,7 +27,6 @@ export const TopViewsWidget: React.FC<TopViewsWidgetProps> = ({
 
   return (
     <div className="bg-white rounded-2xl border border-zinc-200/80 p-5 shadow-xs sticky top-24">
-      {/* Header Widget */}
       <div className="mb-4 pb-3 border-b border-zinc-100 space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="text-base sm:text-lg font-bold text-zinc-900">
@@ -64,7 +63,6 @@ export const TopViewsWidget: React.FC<TopViewsWidgetProps> = ({
         )}
       </div>
 
-      {/* Danh sách 6 truyện nổi bật */}
       {isLoading ? (
         <div className="space-y-3.5">
           {[1, 2, 3, 4, 5, 6].map((i) => (

@@ -10,6 +10,7 @@ import { adminChapterService } from "../services/admin-chapter.service";
 import { adminKeys } from "./admin.keys";
 import { chapterKeys } from "@/features/chapters";
 import { toast } from "@/lib/toast";
+import { getApiErrorMessage } from "@/lib/api";
 import type { QueryAdminChaptersParams } from "@/features/chapters";
 
 export function useAdminChapters(params: QueryAdminChaptersParams) {
@@ -73,8 +74,7 @@ export function useApproveChapter() {
       queryClient.invalidateQueries({ queryKey: chapterKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Phê duyệt chương thất bại";
-      toast.error(msg);
+      toast.error(getApiErrorMessage(err, "Phê duyệt chương thất bại"), { duration: 8000 });
     },
   });
 }
@@ -95,8 +95,7 @@ export function useRejectChapter() {
       queryClient.invalidateQueries({ queryKey: chapterKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Từ chối chương thất bại";
-      toast.error(msg);
+      toast.error(getApiErrorMessage(err, "Từ chối chương thất bại"), { duration: 8000 });
     },
   });
 }
@@ -119,8 +118,7 @@ export function useUnpublishChapter() {
       queryClient.invalidateQueries({ queryKey: chapterKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Gỡ xuất bản thất bại";
-      toast.error(msg);
+      toast.error(getApiErrorMessage(err, "Gỡ xuất bản thất bại"), { duration: 8000 });
     },
   });
 }
@@ -143,8 +141,7 @@ export function useHideChapter() {
       queryClient.invalidateQueries({ queryKey: chapterKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Ẩn chương thất bại";
-      toast.error(msg);
+      toast.error(getApiErrorMessage(err, "Ẩn chương thất bại"), { duration: 8000 });
     },
   });
 }
@@ -165,8 +162,7 @@ export function useUnhideChapter() {
       queryClient.invalidateQueries({ queryKey: chapterKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Mở lại chương thất bại";
-      toast.error(msg);
+      toast.error(getApiErrorMessage(err, "Mở lại chương thất bại"), { duration: 8000 });
     },
   });
 }
@@ -187,8 +183,7 @@ export function useResetPendingChapter() {
       queryClient.invalidateQueries({ queryKey: chapterKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Khôi phục chờ duyệt thất bại";
-      toast.error(msg);
+      toast.error(getApiErrorMessage(err, "Khôi phục chờ duyệt thất bại"), { duration: 8000 });
     },
   });
 }

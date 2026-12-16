@@ -40,7 +40,6 @@ export function RatingDetailModal({
         className="admin-dialog bg-white rounded-2xl max-w-xl w-full border border-gray-200 shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-3rem)] animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="admin-dialog-header flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/50">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">
@@ -63,9 +62,7 @@ export function RatingDetailModal({
           </button>
         </div>
 
-        {/* Content body */}
         <div className="admin-dialog-body p-6 overflow-y-auto space-y-5 text-xs sm:text-sm">
-          {/* Người đánh giá */}
           <div className="p-4 rounded-2xl bg-gray-50/80 border border-gray-200 flex items-center gap-3.5">
             <div className="relative w-11 h-11 rounded-full overflow-hidden bg-gray-200 border border-gray-300 shrink-0">
               {user?.avatarUrl ? (
@@ -92,7 +89,6 @@ export function RatingDetailModal({
             </div>
           </div>
 
-          {/* Tác phẩm được đánh giá */}
           <div className="p-3.5 rounded-xl border border-gray-200 bg-white">
             <span className="text-xs font-medium text-gray-500 block mb-1">
               Tác phẩm được đánh giá
@@ -113,7 +109,6 @@ export function RatingDetailModal({
             )}
           </div>
 
-          {/* Điểm sao */}
           <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/70 flex items-center justify-between">
             <div>
               <span className="text-xs font-medium text-amber-900 block">Số sao đánh giá</span>
@@ -131,7 +126,6 @@ export function RatingDetailModal({
             </div>
           </div>
 
-          {/* Nội dung nhận xét */}
           <div>
             <span className="text-xs font-medium text-gray-500 block mb-2">
               Nội dung bài viết nhận xét
@@ -141,7 +135,6 @@ export function RatingDetailModal({
             </div>
           </div>
 
-          {/* Thời gian & Trạng thái */}
           <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t border-gray-100">
             <div>
               <span>Ngày gửi: </span>
@@ -170,7 +163,6 @@ export function RatingDetailModal({
           </div>
         </div>
 
-        {/* Footer actions */}
         <div className="admin-dialog-footer flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50/50">
           <button
             type="button"

@@ -66,10 +66,8 @@ export function UserCoinPackagesView() {
 
   return (
     <div className="min-h-screen bg-slate-50/70 pt-6 pb-12 sm:pt-8 sm:pb-16 px-4 sm:px-6 lg:px-8">
-      {/* ─── Header: Căn trái, có Logo Xu đàng hoàng, giãn trên dưới vừa vặn ─── */}
       <div className="max-w-5xl mx-auto mb-6 sm:mb-7">
         <div className="flex items-center gap-3">
-          {/* Logo Xu đàng hoàng */}
           <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-yellow-500 p-0.5 shadow-md shadow-amber-500/20 shrink-0">
             <div className="w-full h-full rounded-[10px] bg-gradient-to-b from-amber-50 to-amber-100 flex items-center justify-center p-1.5 border border-amber-200/80">
               <Image
@@ -95,9 +93,7 @@ export function UserCoinPackagesView() {
         </p>
       </div>
 
-      {/* ─── Main Content Container (Căn cùng độ rộng max-w-5xl) ───────── */}
       <div className="max-w-5xl mx-auto">
-        {/* Loading Skeleton: Card nhỏ gọn */}
         {isLoading && (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5">
             {Array.from({ length: 8 }).map((_, i) => (
@@ -113,7 +109,6 @@ export function UserCoinPackagesView() {
           </div>
         )}
 
-        {/* Error State */}
         {isError && (
           <div className="bg-white rounded-lg p-6 border border-rose-200 text-center shadow-2xs max-w-sm mx-auto">
             <div className="w-10 h-10 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center mx-auto mb-2.5">
@@ -132,7 +127,6 @@ export function UserCoinPackagesView() {
           </div>
         )}
 
-        {/* Empty State */}
         {!isLoading && !isError && (!packages || packages.length === 0) && (
           <div className="bg-white rounded-lg p-8 border border-slate-200 text-center shadow-2xs max-w-sm mx-auto">
             <div className="w-12 h-12 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-2.5 border border-amber-200">
@@ -149,7 +143,6 @@ export function UserCoinPackagesView() {
           </div>
         )}
 
-        {/* Danh sách các gói nạp: Card nhỏ gọn, sắc sảo và thẩm mỹ */}
         {!isLoading && packages && packages.length > 0 && (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5">
             {packages.map((pkg) => {
@@ -167,7 +160,6 @@ export function UserCoinPackagesView() {
                       : "bg-white border border-slate-200 hover:border-amber-400 shadow-2xs hover:shadow-md hover:-translate-y-1"
                   }`}
                 >
-                  {/* Badge HOT / Nổi bật ở góc trên bên phải */}
                   {isFeatured && (
                     <div className="absolute top-0 right-0">
                       <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-bl text-[9px] font-black uppercase tracking-wider bg-linear-to-r from-amber-500 to-orange-500 text-white shadow-2xs">
@@ -176,7 +168,6 @@ export function UserCoinPackagesView() {
                     </div>
                   )}
 
-                  {/* Phần trên: Tên gói */}
                   <div>
                     <div className="flex items-start justify-between gap-1 pr-10">
                       <h3
@@ -187,7 +178,6 @@ export function UserCoinPackagesView() {
                       </h3>
                     </div>
 
-                    {/* Khối hiển thị Tổng Xu: Compact, kèm icon Xu chuẩn */}
                     <div className="my-2.5 p-2.5 rounded-md bg-linear-to-br from-amber-50/90 to-orange-50/60 border border-amber-200/80 text-center relative transition-colors group-hover:border-amber-300">
                       <div className="flex items-center justify-center gap-1.5">
                         <div className="relative w-5 h-5 shrink-0">
@@ -205,7 +195,6 @@ export function UserCoinPackagesView() {
                         <span className="text-[11px] font-extrabold text-amber-700 uppercase">Xu</span>
                       </div>
 
-                      {/* Phân rã Xu cơ bản + Thưởng */}
                       <div className="mt-1.5 pt-1.5 border-t border-amber-200/50 flex items-center justify-center gap-1.5 text-[10px] sm:text-[11px]">
                         <span className="text-slate-600">
                           Gốc: <strong>{pkg.coinAmount.toLocaleString("vi-VN")}</strong>
@@ -220,7 +209,6 @@ export function UserCoinPackagesView() {
                     </div>
                   </div>
 
-                  {/* Phần dưới: Giá tiền & Nút hành động */}
                   <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-1.5">
                     <div>
                       <span className="block text-[9px] uppercase font-bold text-slate-400 leading-none mb-0.5">
@@ -257,7 +245,6 @@ export function UserCoinPackagesView() {
         )}
       </div>
 
-      {/* ─── Modal xác nhận nạp Xu ─────────────────────────────────── */}
       <CoinPackagePurchaseModal
         isOpen={isPurchaseModalOpen}
         pkg={selectedPkg}

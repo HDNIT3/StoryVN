@@ -26,8 +26,6 @@ import { CoinPackagesService } from '../services/coin-packages.service.js';
 export class CoinPackagesController {
   constructor(private readonly coinPackagesService: CoinPackagesService) {}
 
-  // ─── ADMIN ENDPOINTS ────────────────────────────────────────────────────────
-
   @ApiBearerAuth()
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
@@ -133,8 +131,6 @@ export class CoinPackagesController {
       message: result.message,
     };
   }
-
-  // ─── USER / PUBLIC ENDPOINTS ────────────────────────────────────────────────
 
   @ApiOperation({ summary: 'Lấy danh sách gói nạp đang hoạt động (cho User/Công khai)' })
   @Get()

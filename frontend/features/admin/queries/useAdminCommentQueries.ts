@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { adminCommentService } from "../services/admin-comment.service";
@@ -44,7 +45,7 @@ export function useUpdateCommentStatus() {
       queryClient.invalidateQueries({ queryKey: ["admin", "comments"] });
     },
     onError: (err: { message?: string }) => {
-      toast.error(err?.message || "Cập nhật trạng thái bình luận thất bại");
+      toast.error(getApiErrorMessage(err, "Cập nhật trạng thái bình luận thất bại"));
     },
   });
 }
@@ -60,7 +61,7 @@ export function useDeleteCommentPermanent() {
       queryClient.invalidateQueries({ queryKey: ["admin", "comments"] });
     },
     onError: (err: { message?: string }) => {
-      toast.error(err?.message || "Xóa bình luận thất bại");
+      toast.error(getApiErrorMessage(err, "Xóa bình luận thất bại"));
     },
   });
 }

@@ -8,9 +8,6 @@ import type {
 } from "../types/rating.types";
 
 export const adminRatingService = {
-  /**
-   * Lấy danh sách đánh giá (phân trang, lọc, tìm kiếm)
-   */
   async getRatings(
     params?: QueryAdminRatingsParams
   ): Promise<ApiResponse<AdminRatingsListResponse>> {
@@ -30,16 +27,10 @@ export const adminRatingService = {
     return api.get<ApiResponse<AdminRatingsListResponse>>(endpoint);
   },
 
-  /**
-   * Thống kê số lượng đánh giá theo trạng thái và điểm TB
-   */
   async getCounts(): Promise<ApiResponse<AdminRatingCounts>> {
     return api.get<ApiResponse<AdminRatingCounts>>("/admin/ratings/counts");
   },
 
-  /**
-   * Cập nhật trạng thái đánh giá (VISIBLE, HIDDEN, DELETED)
-   */
   async updateStatus(
     ratingId: string,
     status: AdminRatingStatus
@@ -50,9 +41,6 @@ export const adminRatingService = {
     );
   },
 
-  /**
-   * Xóa vĩnh viễn đánh giá
-   */
   async deletePermanent(ratingId: string): Promise<ApiResponse<void>> {
     return api.delete<ApiResponse<void>>(`/admin/ratings/${ratingId}`);
   },

@@ -47,7 +47,6 @@ export const SameGenreStoriesWidget: React.FC<SameGenreStoriesWidgetProps> = ({
         </div>
       </div>
 
-      {/* Danh sách gợi ý */}
       {sameGenreStories.length > 0 ? (
         <div className="space-y-3">
           {sameGenreStories.map((item) => (
@@ -102,7 +101,6 @@ export const SameGenreStoriesWidget: React.FC<SameGenreStoriesWidgetProps> = ({
         </div>
       )}
 
-      {/* Khám phá thêm thể loại */}
       <div className="mt-6 pt-5 border-t border-zinc-100">
         <div className="text-xs font-bold text-zinc-800 mb-2.5">
           Khám phá thêm thể loại

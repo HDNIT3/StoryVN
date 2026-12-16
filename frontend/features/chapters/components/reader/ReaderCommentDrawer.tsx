@@ -35,7 +35,6 @@ export const ReaderCommentDrawer: React.FC<ReaderCommentDrawerProps> = ({
   const [page, setPage] = useState<number>(1);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Lắng nghe phím ESC để đóng khung bình luận
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
@@ -112,7 +111,6 @@ export const ReaderCommentDrawer: React.FC<ReaderCommentDrawerProps> = ({
   }[theme];
 
   return (
-    /* Khung bình luận cạnh phải màn hình (Không dùng lớp mờ backdrop để người đọc vừa xem truyện vừa chat/bình luận) */
     <aside
       ref={containerRef}
       aria-label="Khung bình luận chương"
@@ -122,7 +120,6 @@ export const ReaderCommentDrawer: React.FC<ReaderCommentDrawerProps> = ({
         isOpen ? "translate-x-0 pointer-events-auto" : "translate-x-full pointer-events-none"
       } ${themeClasses.panelBg}`}
     >
-      {/* Header khung bình luận */}
       <div
         className={`flex items-center justify-between px-4 sm:px-5 py-3.5 shrink-0 ${themeClasses.headerBg}`}
       >
@@ -161,7 +158,6 @@ export const ReaderCommentDrawer: React.FC<ReaderCommentDrawerProps> = ({
           </div>
         </div>
 
-        {/* Nút đóng (X) */}
         <button
           type="button"
           onClick={onClose}
@@ -185,7 +181,6 @@ export const ReaderCommentDrawer: React.FC<ReaderCommentDrawerProps> = ({
         </button>
       </div>
 
-      {/* Khung nhập bình luận (cố định ở đầu danh sách như Shorts) */}
       <div className={`p-4 shrink-0 select-text ${themeClasses.inputBg}`}>
         <CommentInputBox
           onSubmit={handlePostComment}
@@ -194,7 +189,6 @@ export const ReaderCommentDrawer: React.FC<ReaderCommentDrawerProps> = ({
         />
       </div>
 
-      {/* Danh sách bình luận cuộn dọc */}
       <div className="min-h-0 flex-1 overflow-y-auto p-4 space-y-3.5 select-text custom-scrollbar">
         {isTargetLoading && <p role="status" className={`text-sm ${themeClasses.subText}`}>Đang tải bình luận từ thông báo...</p>}
         {isTargetUnavailable && <p role="status" className={`text-sm ${themeClasses.subText}`}>Bình luận từ thông báo không còn khả dụng.</p>}
@@ -238,7 +232,6 @@ export const ReaderCommentDrawer: React.FC<ReaderCommentDrawerProps> = ({
           </div>
         )}
 
-        {/* Phân trang danh sách */}
         {pagination && pagination.totalPages > 1 && (
           <div className="flex items-center justify-between gap-2 pt-3 pb-1 border-t border-inherit/20 text-xs">
             <button
