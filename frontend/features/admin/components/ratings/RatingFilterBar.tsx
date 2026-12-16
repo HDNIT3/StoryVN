@@ -40,9 +40,7 @@ export function RatingFilterBar({
     <div className="admin-filter-bar bg-white rounded-2xl border border-gray-200 p-4 space-y-4 shadow-admin-card">
       <ModerationFilterTabs currentTab={currentTab} onTabChange={onTabChange} counts={counts} onRefresh={onRefresh} isRefreshing={isRefreshing} />
 
-      {/* Filter controls: Search, Star filter, and Sort */}
       <div className="flex flex-col sm:flex-row gap-3 items-center justify-between flex-wrap">
-        {/* Search */}
         <div className="relative w-full sm:w-72">
           <svg
             className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -66,9 +64,7 @@ export function RatingFilterBar({
           />
         </div>
 
-        {/* Right filters: Star and Sort */}
         <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-          {/* Star filter */}
           <div className="flex items-center gap-1.5 text-xs">
             <span className="text-gray-500 font-medium">Số sao:</span>
             <select
@@ -85,7 +81,6 @@ export function RatingFilterBar({
             </select>
           </div>
 
-          {/* Sort */}
           <div className="flex items-center gap-1.5 text-xs">
             <span className="text-gray-500 font-medium">Sắp xếp:</span>
             <select

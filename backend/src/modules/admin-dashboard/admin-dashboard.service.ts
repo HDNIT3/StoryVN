@@ -172,13 +172,11 @@ export class AdminDashboardService {
     const range = resolveDateRange(allTime ? { days: 1 } : rangeQuery);
     const startOfToday = range.start;
     
-    // Đầu tháng này và đầu tháng trước để tính tăng trưởng
     const startOfThisMonth = range.start;
     const previousRange = previousDateRange(range);
     const startOfLastMonth = previousRange.start;
     const withinRange = (field: string) => allTime ? {} : dateRangeMatch(field, range);
 
-    // 1. DOANH THU & GIAO DỊCH
     const [
       totalRevenueResult,
       revenueTodayResult,
@@ -187,7 +185,6 @@ export class AdminDashboardService {
       txStatusCounts,
       coinStatsResult,
     ] = await Promise.all([
-      // Tổng doanh thu giao dịch thành công
       this.transactionModel.aggregate([
         { $match: { status: TransactionStatus.SUCCESS, ...withinRange('createdAt') } },
         {
@@ -199,7 +196,6 @@ export class AdminDashboardService {
           },
         },
       ]),
-      // Doanh thu hôm nay
       this.transactionModel.aggregate([
         {
           $match: {
@@ -215,7 +211,6 @@ export class AdminDashboardService {
           },
         },
       ]),
-      // Doanh thu tháng này
       this.transactionModel.aggregate([
         {
           $match: {
@@ -230,7 +225,6 @@ export class AdminDashboardService {
           },
         },
       ]),
-      // Doanh thu tháng trước
       allTime ? Promise.resolve([]) : this.transactionModel.aggregate([
         {
           $match: {
@@ -246,7 +240,6 @@ export class AdminDashboardService {
           },
         },
       ]),
-      // Đếm số lượng theo từng trạng thái giao dịch
       this.transactionModel.aggregate([
         { $match: withinRange('createdAt') },
         {
@@ -257,7 +250,6 @@ export class AdminDashboardService {
           },
         },
       ]),
-      // Thống kê coin nạp
       this.transactionModel.aggregate([
         { $match: { status: TransactionStatus.SUCCESS, ...withinRange('createdAt') } },
         {
@@ -282,7 +274,6 @@ export class AdminDashboardService {
 
     const txStatusMap = summarizeTransactionStatuses(txStatusCounts);
 
-    // 2. NGƯỜI DÙNG & TÁC GIẢ
     const [
       totalUsers,
       activeUsers,
@@ -311,7 +302,6 @@ export class AdminDashboardService {
 
     let userGrowthToday = dashboardGrowth(newUsersToday, newUsersYesterday);
 
-    // 3. TRUYỆN & CHƯƠNG & KIỂM DUYỆT
     const [
       totalStories,
       publishedStories,
@@ -350,7 +340,6 @@ export class AdminDashboardService {
 
     const totalFollows = storyStatsAgg[0]?.totalFollows || 0;
 
-    // 4. BÌNH LUẬN & ĐÁNH GIÁ
     const [
       totalComments,
       visibleComments,
@@ -378,8 +367,6 @@ export class AdminDashboardService {
 
     const { ratingDistribution, averageRatingScore } = summarizeRatingDistribution(ratingStarsAgg);
 
-    // 5. TIME-SERIES CHARTS (Theo từng ngày trong N ngày gần nhất)
-    // Lấy doanh thu theo ngày
     const revenueByDayAgg = await this.transactionModel.aggregate([
       {
         $match: {
@@ -399,7 +386,6 @@ export class AdminDashboardService {
       },
     ]);
 
-    // Lấy đăng ký user mới theo ngày
     const userGrowthByDayAgg = await this.userModel.aggregate([
       {
         $match: {
@@ -416,7 +402,6 @@ export class AdminDashboardService {
       },
     ]);
 
-    // Lấy lượt xem theo ngày từ StoryDailyView
     const viewsByDayAgg = await this.storyDailyViewModel.aggregate([
       {
         $match: {
@@ -454,7 +439,6 @@ export class AdminDashboardService {
     ]))) : [];
     const chartTimeline = buildOverviewTimeline({ allTime, range, firstActivity, revenueByDayMap, userByDayMap, viewsByDayMap });
 
-    // 6. PHÂN BỐ THỂ LOẠI (Category / Genre Distribution)
     const genreDistributionAgg = await this.storyModel.aggregate([
       { $match: withinRange('createdAt') },
       { $unwind: '$genreIds' },
@@ -467,7 +451,6 @@ export class AdminDashboardService {
       { $sort: { count: -1 } },
     ]);
 
-    // Populate tên thể loại
     const genreIds = genreDistributionAgg.map((g) => g._id);
     const genresList = await this.genreModel.find({ _id: { $in: genreIds } }).lean();
     const genreNameMap = new Map<string, string>();
@@ -485,7 +468,6 @@ export class AdminDashboardService {
       };
     });
 
-    // 7. TOP TRUYỆN XEM NHIỀU & NỔI BẬT NHẤT
     const topViews = await this.storyDailyViewModel.aggregate([
       { $match: allTime ? {} : { date: { $gte: range.startDate, $lte: range.endDate } } },
       { $group: { _id: '$storyId', views: { $sum: '$views' } } },
@@ -511,7 +493,6 @@ export class AdminDashboardService {
       ratingCount: s.stats?.ratingCount || 0,
     }));
 
-    // 8. 6 GIAO DỊCH NẠP GẦN NHẤT
     const recentTransactionsRaw = await this.transactionModel
       .find(withinRange('createdAt'))
       .populate('userId', 'displayName email avatarUrl')
@@ -540,7 +521,6 @@ export class AdminDashboardService {
       },
     }));
 
-    // 9. DANH SÁCH VIỆC CẦN XỬ LÝ GẤP (URGENT PENDING QUEUE)
     const [urgentPendingStories, urgentPendingChapters, urgentAuthorRequests] = await Promise.all([
       this.storyModel
         .find({ status: StoryStatus.PENDING_REVIEW, ...withinRange('createdAt') })

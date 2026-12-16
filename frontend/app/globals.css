@@ -61,7 +61,6 @@ body {
   scrollbar-width: none;
 }
 
-/* Typography Enhancements & Measure Helpers */
 .text-balance {
   text-wrap: balance;
 }
@@ -70,7 +69,6 @@ body {
   max-width: 65ch;
 }
 
-/* Toast Notifications Animation */
 @keyframes toastSlideIn {
   0% {
     transform: translate3d(120%, 0, 0) scale(0.92);
@@ -114,7 +112,6 @@ body {
   animation: toastProgress 4000ms linear forwards;
 }
 
-/* Bell Ring / Shake Animation khi có thông báo mới */
 @keyframes bellRing {
   0%, 100% {
     transform: rotate(0deg);
@@ -132,7 +129,6 @@ body {
   animation: bellRing 1.2s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
 }
 
-/* Tiptap / ProseMirror Editor Custom Styles */
 .ProseMirror {
   outline: none !important;
   border: none !important;
@@ -208,9 +204,6 @@ body {
   font-family: var(--font-be-vietnam-pro), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Đọc truyện bằng giọng nói — tô sáng đoạn/câu đang đọc
-   ───────────────────────────────────────────────────────────── */
 .tts-reading-block {
   background-color: rgba(250, 204, 21, 0.16);
   box-shadow: inset 3px 0 0 rgba(217, 119, 6, 0.55);
@@ -218,11 +211,7 @@ body {
   transition: background-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Ultra-Bright Modern Light Mode — hiệu ứng dùng cho trang chủ
-   ───────────────────────────────────────────────────────────── */
 
-/* Ánh sáng quét ngang khi hover (dùng cho CTA gradient) */
 @keyframes shimmerSweep {
   0% {
     transform: translateX(-140%) skewX(-14deg);
@@ -259,7 +248,6 @@ body {
   animation: shimmerSweep 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Bìa truyện lơ lửng rất nhẹ */
 @keyframes floatSoft {
   0%,
   100% {
@@ -274,7 +262,6 @@ body {
   animation: floatSoft 7s ease-in-out infinite;
 }
 
-/* Nền lưới chấm siêu mảnh cho khung Hero */
 .bg-dot-grid {
   background-image: radial-gradient(rgba(14, 165, 233, 0.18) 1px, transparent 1px);
   background-size: 22px 22px;
@@ -287,7 +274,6 @@ body {
   }
 }
 
-/* TailAdmin-inspired admin shell. Page content keeps its existing styles. */
 .admin-crm-bg {
   background: #fbf6ee;
 }
@@ -296,7 +282,6 @@ body {
   background: #ffffff;
 }
 
-/* Glassmorphism & Elevated Surfaces */
 .glass-surface {
   background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(14px);
@@ -312,7 +297,6 @@ body {
   box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
 }
 
-/* Smooth micro-interactions */
 .hover-lift {
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -330,7 +314,6 @@ body {
   transform: scale(0.97);
 }
 
-/* Custom Sleek Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -367,7 +350,6 @@ body {
 
 
 
-/* Hiệu ứng tích xanh xoay mượt mà cho trang thanh toán */
 @keyframes checkSpinDraw {
   0% {
     stroke-dashoffset: 166;
@@ -416,7 +398,6 @@ body {
   animation: checkPathDraw 0.45s 0.5s cubic-bezier(0.65, 0, 0.45, 1) forwards;
 }
 
-/* TailAdmin visual tokens. These utilities are used only by the admin components. */
 @theme {
   --color-admin-brand-50: var(--color-sky-50);
   --color-admin-brand-100: var(--color-sky-100);
@@ -432,7 +413,6 @@ body {
   --shadow-admin-card: 0 1px 2px rgb(16 24 40 / 3%);
 }
 
-/* Shared components used by admin and manager; public pages keep their own styles. */
 .admin-crm-bg {
   --admin-brand: #52775b;
   --admin-brand-soft: #edf2e9;
@@ -477,7 +457,6 @@ body {
   letter-spacing: 0;
 }
 
-/* Shared visual rules for every management page and its existing dialogs. */
 .admin-page-content .admin-page-title {
   font-size: 1.625rem;
   line-height: 1.3;

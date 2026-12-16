@@ -19,9 +19,6 @@ export interface ApiResponse<T = unknown> {
 }
 
 export const followsService = {
-  /**
-   * Toggle theo dõi / bỏ theo dõi
-   */
   toggleFollow(
     payload: ToggleFollowPayload
   ): Promise<ApiResponse<ToggleFollowResult>> {
@@ -55,9 +52,6 @@ export const followsService = {
     );
   },
 
-  /**
-   * Kiểm tra trạng thái follow của một đối tượng cụ thể
-   */
   checkStatus(
     targetType: FollowTargetType,
     targetId: string
@@ -67,9 +61,6 @@ export const followsService = {
     );
   },
 
-  /**
-   * Kiểm tra trạng thái follow hàng loạt
-   */
   checkBatchStatus(
     targetType: FollowTargetType,
     targetIds: string[]
@@ -80,9 +71,6 @@ export const followsService = {
     );
   },
 
-  /**
-   * Lấy danh sách truyện đang theo dõi
-   */
   getFollowedStories(
     params?: QueryFollowedStoriesParams
   ): Promise<ApiResponse<PaginatedFollowedStories>> {
@@ -98,9 +86,6 @@ export const followsService = {
     return api.get<ApiResponse<PaginatedFollowedStories>>(endpoint);
   },
 
-  /**
-   * Lấy danh sách tác giả đang theo dõi
-   */
   getFollowedAuthors(
     params?: QueryFollowedAuthorsParams
   ): Promise<ApiResponse<PaginatedFollowedAuthors>> {
@@ -115,9 +100,6 @@ export const followsService = {
     return api.get<ApiResponse<PaginatedFollowedAuthors>>(endpoint);
   },
 
-  /**
-   * Lấy danh sách cập nhật chương mới của các truyện đang theo dõi
-   */
   getFollowedUpdates(
     params?: QueryFollowedUpdatesParams
   ): Promise<ApiResponse<PaginatedFollowedStoryUpdates>> {
@@ -135,18 +117,12 @@ export const followsService = {
     return api.get<ApiResponse<PaginatedFollowedStoryUpdates>>(endpoint);
   },
 
-  /**
-   * Lấy số lượng truyện / chương mới chưa đọc hoặc chưa xem trong tủ truyện
-   */
   getFollowedUpdatesUnreadCount(): Promise<ApiResponse<FollowedUpdatesSummary>> {
     return api.get<ApiResponse<FollowedUpdatesSummary>>(
       "/follows/updates/unread-count"
     );
   },
 
-  /**
-   * Đánh dấu đã xem chương mới cho 1 truyện hoặc toàn bộ tủ truyện
-   */
   markFollowedUpdatesRead(
     storyId?: string
   ): Promise<ApiResponse<{ updatedCount: number; seenAt: string }>> {

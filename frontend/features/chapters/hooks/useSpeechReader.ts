@@ -5,7 +5,6 @@ import { parseChapterBlocks } from "@/lib/utils/htmlToPlainText";
 
 export type TtsStatus = "idle" | "loading" | "playing" | "paused" | "done";
 
-/** Các mức tốc độ cho phép. */
 export const TTS_SPEED_OPTIONS = [0.75, 1, 1.25, 1.5, 2] as const;
 
 /**
@@ -19,20 +18,16 @@ interface TtsChunk {
   text: string;
   /** Văn bản đã lọc bỏ ngoặc kép / ký tự lạ (dành riêng cho giọng đọc phát âm). */
   spokenText: string;
-  /** Chỉ số đoạn văn tương ứng. */
   blockIndex: number;
 }
 
 export interface UseSpeechReaderResult {
-  /** Chương có nội dung để đọc hay không. */
   ready: boolean;
   status: TtsStatus;
   currentIndex: number;
   totalChunks: number;
   speed: number;
-  /** Đoạn văn đang được đọc (để tô sáng). */
   activeBlockIndex: number;
-  /** Câu đang được đọc (để tô sáng chính xác từng câu). */
   activeText: string;
   /** Đang trong phiên đọc (kể cả tạm dừng) — dùng để bật/tắt tô sáng. */
   highlighting: boolean;
@@ -41,36 +36,25 @@ export interface UseSpeechReaderResult {
   stop: () => void;
   next: () => void;
   prev: () => void;
-  /** Bắt đầu nghe từ đoạn văn cụ thể (người dùng bấm chọn đoạn). */
   playFromBlock: (blockIndex: number) => void;
   setSpeed: (speed: number) => void;
 }
 
-/**
- * Loại bỏ dấu ngoặc kép và các ký tự đặc biệt khiến Google TTS phát âm thành chữ "ngoặc kép", "dấu ngoặc kép".
- */
 export function cleanTextForSpeech(text: string): string {
   if (!text) return "";
 
   return text
-    // Bỏ tất cả các loại dấu ngoặc kép đôi
     .replace(/["“”«»„‟″`]/g, " ")
     // Bỏ dấu nháy đơn bao quanh lời thoại hoặc đứng độc lập
     .replace(/(^|[\s.,!?;:…])['‘]([^'’]+)['’]([\s.,!?;:…]|$)/g, "$1$2$3")
     .replace(/['‘’]/g, " ")
     // Bỏ các ký tự chia đoạn truyện (ví dụ: ***, ---, ===) tránh phát âm "sao sao sao"
     .replace(/[*=\-_~]{2,}/g, " ")
-    // Bỏ các ký hiệu ngoặc không cần đọc to
     .replace(/[()[\]{}<>]/g, " ")
-    // Gộp khoảng trắng thừa
     .replace(/[ \t\f\v]+/g, " ")
     .trim();
 }
 
-/**
- * Tách một đoạn văn bản thành các câu hoặc mệnh đề ngắn vừa phải,
- * không ngắt lìa dấu ngoặc kép hay để sót các mẩu rác chỉ có dấu câu.
- */
 function splitSpeechSentence(raw: string): string[] {
   const chunks: string[] = [];
   let sentence = raw.trim();
@@ -108,7 +92,6 @@ function splitSpeechSentence(raw: string): string[] {
 export function splitIntoChunks(text: string): string[] {
   if (!text) return [];
 
-  // Tách câu theo dấu chấm, chấm than, hỏi chấm, ba chấm (giữ lại dấu đóng ngoặc kép/đơn đi kèm)
   const rawSentences =
     text.match(/[^.!?…\n]+(?:[.!?…]+["”'’»)]*)?/g) ?? [text];
   const chunks: string[] = [];
@@ -134,12 +117,6 @@ function buildTtsUrl(text: string): string {
   return `/api/tts?text=${encodeURIComponent(text)}`;
 }
 
-/**
- * Đọc nội dung chương bằng giọng tiếng Việt kết hợp thông minh:
- * 1. Ưu tiên âm thanh tự nhiên từ Google Translate TTS (/api/tts).
- * 2. Tự động dự phòng sang Web Speech API (window.speechSynthesis) khi mạng lỗi hoặc Google rate-limit.
- * 3. Chống kẹt/đơ audio: luôn tiếp tục câu kế tiếp, không bao giờ ngưng giữa chừng.
- */
 function revokeCachedSpeechAudio(promise: Promise<string>): void {
   promise.then((url) => URL.revokeObjectURL(url)).catch(() => {});
 }
@@ -169,7 +146,6 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
   const audioCacheRef = useRef<Map<string, Promise<string>>>(new Map());
   const playChunkRef = useRef<(index: number) => void>(() => {});
 
-  // Tách khối đoạn văn và câu thông minh
   const chunks = useMemo(() => {
     const blocks = parseChapterBlocks(content);
     const result: TtsChunk[] = [];
@@ -192,7 +168,6 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
     return result;
   }, [content]);
 
-  // Chuyển chương → đưa trạng thái về đầu ngay trong render
   if (contentKey !== content) {
     setContentKey(content);
     setStatus("idle");
@@ -258,13 +233,9 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
     [getAudioUrl]
   );
 
-  /**
-   * Phát âm bằng Web Speech API dự phòng (chạy trực tiếp trên trình duyệt, không cần mạng ngoài).
-   */
   const playFallbackSpeech = useCallback(
     (spokenText: string, safeIndex: number, generation: number) => {
       if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-        // Trình duyệt không hỗ trợ Web Speech -> chuyển sang câu tiếp theo sau 300ms
         setTimeout(() => {
           if (generation === generationRef.current) {
             playChunkRef.current(safeIndex + 1);
@@ -279,7 +250,6 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
         utterance.lang = "vi-VN";
         utterance.rate = speedRef.current;
 
-        // Chọn giọng tiếng Việt nếu có sẵn trong hệ điều hành/trình duyệt
         const voices = window.speechSynthesis.getVoices();
         const viVoice = voices.find(
           (v) => v.lang === "vi-VN" || v.lang.startsWith("vi")
@@ -299,7 +269,6 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
         window.speechSynthesis.speak(utterance);
         setStatus("playing");
 
-        // Watchdog dự phòng cho Web Speech
         clearWatchdog();
         const estSeconds = Math.max(3, (spokenText.length / 12) / speedRef.current) + 2;
         watchdogTimerRef.current = setTimeout(() => {
@@ -351,7 +320,6 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
 
       setStatus("loading");
 
-      // Thử lấy audio chất lượng từ Google TTS trước
       getAudioUrl(spokenText)
         .then((url) => {
           if (generation !== generationRef.current) return;
@@ -369,7 +337,6 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
           audio.onerror = () => {
             clearWatchdog();
             if (generation !== generationRef.current) return;
-            // Nếu phát MP3 lỗi, chuyển sang Web Speech fallback
             playFallbackSpeech(spokenText, safeIndex, generation);
           };
 
@@ -396,7 +363,6 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
     playChunkRef.current = playChunk;
   }, [playChunk]);
 
-  // Đổi chương → dừng phát và dọn cache âm thanh
   useEffect(() => {
     generationRef.current += 1;
     clearWatchdog();
@@ -420,7 +386,6 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
     audioCacheRef.current.clear();
   }, [clearWatchdog, content]);
 
-  // Dọn dẹp khi rời trang
   useEffect(() => {
     const cache = audioCacheRef.current;
     return () => {
@@ -493,9 +458,6 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
     setStatus("idle");
   }, [clearWatchdog]);
 
-  /**
-   * Phát từ một đoạn văn (blockIndex) do người dùng chọn trên giao diện đọc.
-   */
   const playFromBlock = useCallback(
     (blockIndex: number) => {
       const list = chunksRef.current;
@@ -506,7 +468,6 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
         window.speechSynthesis.cancel();
       }
 
-      // Tìm mẩu đầu tiên thuộc đoạn văn này
       let targetIndex = list.findIndex((c) => c.blockIndex === blockIndex);
       if (targetIndex === -1) {
         targetIndex = list.findIndex((c) => c.blockIndex >= blockIndex);
@@ -525,7 +486,6 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
     [clearWatchdog, playChunk]
   );
 
-  /** Chuyển sang mẩu kế tiếp. */
   const next = useCallback(() => {
     const list = chunksRef.current;
     if (indexRef.current < list.length - 1) {
@@ -543,7 +503,6 @@ export function useSpeechReader(content?: string | null): UseSpeechReaderResult 
     }
   }, [clearWatchdog, playChunk]);
 
-  /** Quay lại mẩu phía trước. */
   const prev = useCallback(() => {
     const target = Math.max(0, indexRef.current - 1);
     clearWatchdog();

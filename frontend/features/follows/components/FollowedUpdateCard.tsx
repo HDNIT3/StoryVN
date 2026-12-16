@@ -36,7 +36,6 @@ export function FollowedUpdateCard({ item }: FollowedUpdateCardProps) {
       }`}
     >
       <div className="flex flex-col sm:flex-row gap-4">
-        {/* Bìa truyện */}
         <Link
           href={`/truyen/${story.slug}`}
           className="relative w-20 h-28 sm:w-22 sm:h-30 shrink-0 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200 shadow-2xs group-hover:opacity-95 transition-opacity self-start"
@@ -68,10 +67,8 @@ export function FollowedUpdateCard({ item }: FollowedUpdateCardProps) {
           </span>
         </Link>
 
-        {/* Nội dung cập nhật */}
         <div className="min-w-0 flex-1 flex flex-col justify-between gap-3">
           <div className="space-y-2">
-            {/* Dòng tiêu đề & trạng thái mới */}
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -94,7 +91,6 @@ export function FollowedUpdateCard({ item }: FollowedUpdateCardProps) {
                   )}
                 </div>
 
-                {/* Tác giả + tiến độ đọc */}
                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
                   <span className="inline-flex items-center gap-1">
                     <span>Tác giả:</span>
@@ -129,7 +125,6 @@ export function FollowedUpdateCard({ item }: FollowedUpdateCardProps) {
               </div>
             </div>
 
-            {/* Chương mới nhất */}
             <div className="rounded-xl bg-zinc-50/90 border border-zinc-100 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0 flex items-center gap-2 text-xs sm:text-sm">
                 <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400 shrink-0">
@@ -147,7 +142,6 @@ export function FollowedUpdateCard({ item }: FollowedUpdateCardProps) {
               </span>
             </div>
 
-            {/* Các chương gần đây */}
             {recentNewChapters.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                 {recentNewChapters.map((chap) => (
@@ -178,7 +172,6 @@ export function FollowedUpdateCard({ item }: FollowedUpdateCardProps) {
             )}
           </div>
 
-          {/* Hành động */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-100">
             <Link
               href={`/truyen/${story.slug}`}

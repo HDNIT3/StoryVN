@@ -25,9 +25,6 @@ export const chapterService = {
   async bulkWithdrawChapters(chapterIds: string[]) {
     return api.post<ApiResponse<{ withdrawnCount: number; message: string }>>("/chapters/bulk-withdraw", { chapterIds });
   },
-  /**
-   * Lấy danh sách chương của tác phẩm (UC-16)
-   */
   async getChapters(
     params: QueryChaptersParams
   ): Promise<ApiResponse<StoryChaptersResponse>> {
@@ -44,23 +41,14 @@ export const chapterService = {
     );
   },
 
-  /**
-   * Lấy chi tiết một chương truyện (UC-16)
-   */
   async getChapterDetail(id: string): Promise<ApiResponse<ChapterItem>> {
     return api.get<ApiResponse<ChapterItem>>(`/chapters/${id}`);
   },
 
-  /**
-   * Lấy lịch sử các bản sửa đổi của chương (UC-15 & UC-16)
-   */
   async getChapterHistory(id: string): Promise<ApiResponse<ChapterRevisionItem[]>> {
     return api.get<ApiResponse<ChapterRevisionItem[]>>(`/chapters/${id}/history`);
   },
 
-  /**
-   * Khôi phục một bản sửa cũ thành bản nháp mới (phải duyệt lại)
-   */
   async restoreChapterRevision(
     id: string,
     revisionId: string
@@ -71,9 +59,6 @@ export const chapterService = {
     );
   },
 
-  /**
-   * Lấy danh sách tất cả lịch sử chỉnh sửa chương của tác giả (UC-15 & UC-16)
-   */
   async getAllChapterHistory(params?: {
     storyId?: string;
     chapterId?: string;
@@ -109,18 +94,12 @@ export const chapterService = {
     >(`/chapters/history?${searchParams.toString()}`);
   },
 
-  /**
-   * Tạo chương mới (UC-14 & UC-15)
-   */
   async createChapter(
     payload: CreateChapterPayload
   ): Promise<ApiResponse<ChapterItem>> {
     return api.post<ApiResponse<ChapterItem>>("/chapters", payload);
   },
 
-  /**
-   * Chỉnh sửa chương truyện (UC-15 & UC-16)
-   */
   async updateChapter(
     id: string,
     payload: UpdateChapterPayload
@@ -128,9 +107,6 @@ export const chapterService = {
     return api.patch<ApiResponse<ChapterItem>>(`/chapters/${id}`, payload);
   },
 
-  /**
-   * Gửi duyệt hàng loạt các chương truyện
-   */
   async bulkSubmitChapters(
     chapterIds: string[]
   ): Promise<ApiResponse<{ submittedCount: number; message: string }>> {
@@ -140,9 +116,6 @@ export const chapterService = {
     );
   },
 
-  /**
-   * Xóa chương truyện (UC-16)
-   */
   async deleteChapter(
     id: string
   ): Promise<ApiResponse<{ success: boolean; message: string }>> {
@@ -151,9 +124,6 @@ export const chapterService = {
     );
   },
 
-  /**
-   * Sắp xếp lại thứ tự các chương (UC-16)
-   */
   async reorderChapters(
     storyId: string,
     payload: ReorderChaptersPayload
@@ -164,9 +134,6 @@ export const chapterService = {
     );
   },
 
-  /**
-   * Xem thống kê chi tiết các chương trong truyện (UC-16)
-   */
   async getStoryChaptersStats(
     storyId: string
   ): Promise<ApiResponse<ChapterStatsData>> {
@@ -175,9 +142,6 @@ export const chapterService = {
     );
   },
 
-  /**
-   * Lấy danh sách chương theo slug truyện (công khai, mọi role)
-   */
   async getChaptersBySlug(
     slug: string,
     params?: { page?: number; limit?: number; order?: "asc" | "desc" }
@@ -197,9 +161,6 @@ export const chapterService = {
     return api.get(`/chapters/story/${slug}${qs ? `?${qs}` : ""}`);
   },
 
-  /**
-   * Lấy danh sách ID các chương mà người dùng đã mua / mở khóa
-   */
   async getPurchasedChapters(
     storyId?: string
   ): Promise<ApiResponse<PurchasedChaptersResponse>> {
@@ -207,9 +168,6 @@ export const chapterService = {
     return api.get<ApiResponse<PurchasedChaptersResponse>>(`/chapters/purchased${qs}`);
   },
 
-  /**
-   * Lấy lịch sử mua / mở khóa chương truyện của người dùng (kèm phân trang, tìm kiếm)
-   */
   async getChapterPurchaseHistory(
     params?: { page?: number; limit?: number; search?: string; storyId?: string }
   ): Promise<ApiResponse<ChapterPurchaseHistoryResponse>> {
@@ -225,9 +183,6 @@ export const chapterService = {
     );
   },
 
-  /**
-   * Kiểm tra trạng thái mở khóa của một chương truyện
-   */
   async checkChapterUnlockStatus(
     id: string
   ): Promise<ApiResponse<ChapterUnlockStatusResponse>> {
@@ -236,9 +191,6 @@ export const chapterService = {
     );
   },
 
-  /**
-   * Mua / mở khóa chương trả phí bằng Xu (Task 1)
-   */
   async unlockChapter(
     id: string
   ): Promise<ApiResponse<UnlockChapterResponse>> {
@@ -248,9 +200,6 @@ export const chapterService = {
     );
   },
 
-  /**
-   * Lấy chi tiết nội dung chương để đọc theo slug truyện và số chương
-   */
   async getChapterReadingBySlugAndNumber(
     slug: string,
     chapterNumber: number | string

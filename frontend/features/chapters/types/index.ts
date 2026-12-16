@@ -1,6 +1,7 @@
 export type ChapterStatus =
   | 'DRAFT'
   | 'PENDING_REVIEW'
+  | 'SCHEDULED'
   | 'PUBLISHED'
   | 'HIDDEN'
   | 'REJECTED';
@@ -17,7 +18,7 @@ export interface ChapterRevisionItem {
   isFree: boolean;
   coinPrice: number;
   requirePreviousChapter: boolean;
-  status: 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'REJECTED';
+  status: 'DRAFT' | 'PENDING_REVIEW' | 'APPROVED' | 'SCHEDULED' | 'REJECTED';
   isActive?: boolean;
   wordCount?: number;
   rejectReason?: string | null;
@@ -41,6 +42,7 @@ export interface ChapterItem {
   isUnlocked?: boolean;
   viewCount: number;
   wordCount?: number;
+  publishAt?: string | null;
   publishedAt?: string | null;
   waitingForChapter?: number | null;
   rejectReason?: string | null;
@@ -138,6 +140,7 @@ export interface PurchasedChaptersResponse {
 }
 
 export interface CreateChapterPayload {
+  publishAt?: string | null;
   storyId: string;
   chapterNumber?: number;
   title: string;
@@ -149,6 +152,9 @@ export interface CreateChapterPayload {
 }
 
 export interface UpdateChapterPayload {
+  publishAt?: string | null;
+  expectedUpdatedAt?: string;
+  scheduleAction?: 'RESCHEDULE' | 'PUBLISH_NOW' | 'CANCEL_TO_DRAFT';
   chapterNumber?: number;
   title?: string;
   content?: string;

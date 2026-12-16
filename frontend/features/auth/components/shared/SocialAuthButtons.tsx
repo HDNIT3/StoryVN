@@ -5,6 +5,7 @@ import { useGoogleLogin } from "@react-oauth/google";
 import { authService } from "../../services/auth.service";
 import { useAuth } from "@/lib/context/AuthContext";
 import { useRouter } from "next/navigation";
+import { getApiErrorMessage } from "@/lib/api";
 import { toast } from "@/lib/toast";
 import { getLoginReturnUrl } from "@/lib/utils/returnUrl";
 
@@ -34,19 +35,7 @@ export function SocialAuthButtons() {
         router.push(returnUrl);
         router.refresh();
       } catch (err: unknown) {
-        let msg = "Đăng nhập Google thất bại, vui lòng thử lại";
-        if (err instanceof Error && !err.message.includes("Failed to fetch")) {
-          msg = err.message;
-        } else if (
-          typeof err === "object" &&
-          err !== null &&
-          "message" in err &&
-          typeof (err as { message: unknown }).message === "string"
-        ) {
-          const m = (err as { message: string }).message;
-          if (!m.includes("Failed to fetch")) msg = m;
-        }
-        toast.error(msg);
+        toast.error(getApiErrorMessage(err, "Đăng nhập Google thất bại, vui lòng thử lại"));
       } finally {
         setIsGoogleLoading(false);
       }
@@ -59,7 +48,6 @@ export function SocialAuthButtons() {
 
   return (
     <div className="space-y-4">
-      {/* Clean Divider */}
       <div className="relative flex items-center justify-center my-5">
         <div className="border-t border-zinc-200/80 w-full" />
         <span className="bg-white px-3 text-[11px] font-bold tracking-wider text-zinc-400 uppercase whitespace-nowrap">
@@ -68,7 +56,6 @@ export function SocialAuthButtons() {
         <div className="border-t border-zinc-200/80 w-full" />
       </div>
 
-      {/* Google Button */}
       <button
         type="button"
         id="btn-google-login"

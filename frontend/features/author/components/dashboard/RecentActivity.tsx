@@ -36,7 +36,6 @@ export function RecentActivity({
 }: RecentActivityProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
-      {/* Latest Comments */}
       <div className="bg-white rounded-md border border-slate-200/90 shadow-xs overflow-hidden min-w-0">
         <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-4 border-b border-slate-100">
           <h3 className="text-sm sm:text-base font-bold text-slate-800 flex items-center gap-2 truncate">

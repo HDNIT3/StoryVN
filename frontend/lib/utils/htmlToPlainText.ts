@@ -56,9 +56,6 @@ export function normalizeWhitespace(input: string): string {
     .trim();
 }
 
-/**
- * Bóc thẻ HTML, đổi thẻ khối thành xuống dòng, giải mã entity và gộp khoảng trắng thừa.
- */
 export function htmlToPlainText(content?: string | null): string {
   if (!content) return "";
 
@@ -79,9 +76,6 @@ export function htmlToPlainText(content?: string | null): string {
   return normalizeWhitespace(decodeEntities(withLineBreaks));
 }
 
-/**
- * Thẻ selector để query block trong DOM (giữ tương thích).
- */
 export const CONTENT_BLOCK_SELECTOR =
   "p, [data-block-index], h1, h2, h3, h4, h5, h6, li, blockquote, pre";
 
@@ -90,11 +84,8 @@ export function looksLikeHtml(content: string): boolean {
 }
 
 export interface ChapterBlock {
-  /** Chỉ số thứ tự của đoạn văn (0, 1, 2, ...). */
   index: number;
-  /** Nội dung HTML an toàn của đoạn văn dùng để render giao diện. */
   html: string;
-  /** Văn bản thuần của đoạn văn dùng cho TTS và highlight. */
   text: string;
 }
 
@@ -155,7 +146,6 @@ function htmlChapterSegments(cleanSource: string): ContentSegment[] {
 
 function plainChapterSegments(cleanSource: string): ContentSegment[] {
   const rawSegments: ContentSegment[] = [];
-  // Văn bản thuần:
   // Kiểm tra xem văn bản có phân đoạn bằng \n\n không.
   // Nếu có \n\n thì tách bằng \n\n+. Nếu không có \n\n (chỉ có \n đơn lẻ) thì tách theo \n+.
   const hasDoubleNewlines = /\n\s*\n/.test(cleanSource);
@@ -181,7 +171,6 @@ function plainChapterSegments(cleanSource: string): ContentSegment[] {
 export function parseChapterBlocks(content?: string | null): ChapterBlock[] {
   if (!content) return [];
 
-  // Chuẩn hoá xuống dòng và ký tự ẩn
   const cleanSource = content
     .replace(/\r\n/g, "\n")
     .replace(/\r/g, "\n")
@@ -193,7 +182,6 @@ export function parseChapterBlocks(content?: string | null): ChapterBlock[] {
     ? htmlChapterSegments(cleanSource)
     : plainChapterSegments(cleanSource);
 
-  // Đánh chỉ số thứ tự 0, 1, 2, ...
   return rawSegments.map((seg, idx) => ({
     index: idx,
     html: seg.html,
@@ -201,9 +189,6 @@ export function parseChapterBlocks(content?: string | null): ChapterBlock[] {
   }));
 }
 
-/**
- * Trích xuất mảng text thuần của các đoạn văn (tương thích ngược với các nơi cũ).
- */
 export function extractContentBlocks(content?: string | null): string[] {
   return parseChapterBlocks(content).map((b) => b.text);
 }

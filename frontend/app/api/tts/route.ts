@@ -21,10 +21,6 @@ const SILENT_MP3_BASE64 =
   "//NAxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV";
 const SILENT_MP3_BUFFER = Buffer.from(SILENT_MP3_BASE64, "base64");
 
-/**
- * Cầu nối lấy âm thanh đọc tiếng Việt miễn phí từ Google Translate.
- * Đặt ở server để tránh CORS và giấu chi tiết dịch vụ bên ngoài.
- */
 export async function GET(request: NextRequest) {
   const rawText = (request.nextUrl.searchParams.get("text") ?? "").trim();
 
@@ -49,7 +45,6 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  // Cắt ngắn nếu vượt quá giới hạn an toàn để không bị Google 404/403
   const safeText = text.length > MAX_TEXT_LENGTH ? text.slice(0, MAX_TEXT_LENGTH).trim() : text;
 
   const target = new URL(GOOGLE_TTS_ENDPOINT);

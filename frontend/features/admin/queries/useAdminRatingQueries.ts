@@ -1,3 +1,4 @@
+import { getApiErrorMessage } from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { adminRatingService } from "../services/admin-rating.service";
@@ -44,7 +45,7 @@ export function useUpdateRatingStatus() {
       queryClient.invalidateQueries({ queryKey: ["admin", "ratings"] });
     },
     onError: (err: { message?: string }) => {
-      toast.error(err?.message || "Cập nhật trạng thái đánh giá thất bại");
+      toast.error(getApiErrorMessage(err, "Cập nhật trạng thái đánh giá thất bại"));
     },
   });
 }
@@ -60,7 +61,7 @@ export function useDeleteRatingPermanent() {
       queryClient.invalidateQueries({ queryKey: ["admin", "ratings"] });
     },
     onError: (err: { message?: string }) => {
-      toast.error(err?.message || "Xóa đánh giá thất bại");
+      toast.error(getApiErrorMessage(err, "Xóa đánh giá thất bại"));
     },
   });
 }

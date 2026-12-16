@@ -32,14 +32,12 @@ export const AdminTagsView: React.FC = () => {
   );
   const [showCharts, setShowCharts] = useState(false);
 
-  // Modal State
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [selectedTag, setSelectedTag] = useState<TagItem | null>(null);
 
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [tagToDelete, setTagToDelete] = useState<TagItem | null>(null);
 
-  // Queries & Mutations
   const isActiveParam =
     statusFilter === "ACTIVE" ? true : statusFilter === "INACTIVE" ? false : undefined;
 
@@ -52,7 +50,6 @@ export const AdminTagsView: React.FC = () => {
     sortOrder: "desc",
   });
 
-  // Query tất cả thẻ tag để tính toán số liệu thống kê cho StatCards
   const { data: allTagsData } = useTags({
     page: 1,
     limit: 100,
@@ -72,7 +69,6 @@ export const AdminTagsView: React.FC = () => {
   const activeCount = allItems.filter((t) => t.isActive).length;
   const inactiveCount = allItems.filter((t) => !t.isActive).length;
 
-  // Xử lý đổi filter hoặc search -> reset về trang 1
   const handleSearchChange = (val: string) => {
     setSearch(val);
     setPage(1);
@@ -83,25 +79,21 @@ export const AdminTagsView: React.FC = () => {
     setPage(1);
   };
 
-  // Mở modal tạo mới
   const handleOpenCreate = () => {
     setSelectedTag(null);
     setFormModalOpen(true);
   };
 
-  // Mở modal chỉnh sửa
   const handleOpenEdit = (tag: TagItem) => {
     setSelectedTag(tag);
     setFormModalOpen(true);
   };
 
-  // Mở modal xác nhận xóa
   const handleOpenDelete = (tag: TagItem) => {
     setTagToDelete(tag);
     setDeleteModalOpen(true);
   };
 
-  // Xử lý submit form (Tạo mới hoặc Sửa)
   const handleFormSubmit = async (formData: {
     name: string;
     slug?: string;
@@ -117,7 +109,6 @@ export const AdminTagsView: React.FC = () => {
     }
   };
 
-  // Xử lý xác nhận xóa
   const handleConfirmDelete = async () => {
     if (!tagToDelete) return;
     try {
@@ -129,7 +120,6 @@ export const AdminTagsView: React.FC = () => {
     }
   };
 
-  // Xử lý nạp dữ liệu tag mẫu
   const handleSeed = async () => {
     const confirmed = await confirmAction({
       title: "Thêm thẻ tag mẫu?",
@@ -143,7 +133,6 @@ export const AdminTagsView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Tiêu đề & Nút hành động */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="admin-page-title text-2xl font-semibold text-gray-900 tracking-tight">
@@ -222,7 +211,6 @@ export const AdminTagsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <AdminStatCard
           label="Tổng thẻ tag"
@@ -272,7 +260,6 @@ export const AdminTagsView: React.FC = () => {
         />
       </div>
 
-      {/* Biểu đồ phân bổ trạng thái thẻ tag */}
       {showCharts && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 animate-in fade-in duration-300">
           <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card">
@@ -305,7 +292,6 @@ export const AdminTagsView: React.FC = () => {
         </div>
       )}
 
-      {/* Thanh tìm kiếm & Bộ lọc */}
       <TagFilterBar
         search={search}
         onSearchChange={handleSearchChange}
@@ -316,7 +302,6 @@ export const AdminTagsView: React.FC = () => {
         onRefresh={() => refetch()}
       />
 
-      {/* Bảng danh sách thẻ tag */}
       <TagTable
         items={items}
         isLoading={isLoading}
@@ -326,14 +311,12 @@ export const AdminTagsView: React.FC = () => {
         onDelete={handleOpenDelete}
       />
 
-      {/* Phân trang */}
       <TagPagination
         page={page}
         totalPages={totalPages}
         onPageChange={setPage}
       />
 
-      {/* Modal Tạo mới / Chỉnh sửa */}
       <TagFormModal
         open={formModalOpen}
         tag={selectedTag}
@@ -345,7 +328,6 @@ export const AdminTagsView: React.FC = () => {
         onSubmit={handleFormSubmit}
       />
 
-      {/* Modal Xác nhận xóa */}
       <TagDeleteModal
         open={deleteModalOpen}
         tag={tagToDelete}

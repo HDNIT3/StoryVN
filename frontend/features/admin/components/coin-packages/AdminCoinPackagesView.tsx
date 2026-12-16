@@ -32,14 +32,12 @@ export function AdminCoinPackagesView() {
   const [featuredFilter, setFeaturedFilter] = useState<"ALL" | "FEATURED" | "NORMAL">("ALL");
   const [showCharts, setShowCharts] = useState(false);
 
-  // Modals state
   const [formModalOpen, setFormModalOpen] = useState(false);
   const [selectedPkg, setSelectedPkg] = useState<CoinPackageItem | null>(null);
 
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [pkgToDelete, setPkgToDelete] = useState<CoinPackageItem | null>(null);
 
-  // Status toggle state
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
   const isActiveParam =
@@ -47,7 +45,6 @@ export function AdminCoinPackagesView() {
   const isFeaturedParam =
     featuredFilter === "FEATURED" ? true : featuredFilter === "NORMAL" ? false : undefined;
 
-  // Query dữ liệu bảng chính
   const { data, isLoading } = useAdminCoinPackages({
     page,
     limit: 10,
@@ -58,7 +55,6 @@ export function AdminCoinPackagesView() {
     sortOrder: "asc",
   });
 
-  // Query tất cả gói để tính StatCards
   const { data: allData } = useAdminCoinPackages({
     all: true,
   });
@@ -156,7 +152,6 @@ export function AdminCoinPackagesView() {
 
   return (
     <div className="space-y-6">
-      {/* Header bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="admin-page-title text-2xl sm:text-2xl font-semibold text-gray-900 tracking-tight flex items-center gap-2.5">
@@ -202,7 +197,6 @@ export function AdminCoinPackagesView() {
         </div>
       </div>
 
-      {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <AdminStatCard
           label="Tổng số gói nạp"
@@ -249,7 +243,6 @@ export function AdminCoinPackagesView() {
         />
       </div>
 
-      {/* Biểu đồ so sánh mệnh giá & Xu thưởng các gói */}
       {showCharts && (
         <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card animate-in fade-in duration-300">
           <AdminBarChart
@@ -271,7 +264,6 @@ export function AdminCoinPackagesView() {
         </div>
       )}
 
-      {/* Filter Bar */}
       <CoinPackageFilterBar
         search={search}
         statusFilter={statusFilter}
@@ -282,7 +274,6 @@ export function AdminCoinPackagesView() {
         onReset={handleResetFilters}
       />
 
-      {/* Data Table */}
       <CoinPackageTable
         items={items}
         isLoading={isLoading}
@@ -294,7 +285,6 @@ export function AdminCoinPackagesView() {
         isTogglingId={togglingId}
       />
 
-      {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-2 pt-2 text-xs text-gray-500">
           <div>
@@ -346,7 +336,6 @@ export function AdminCoinPackagesView() {
         </div>
       )}
 
-      {/* Modals */}
       <CoinPackageFormModal
         open={formModalOpen}
         pkg={selectedPkg}

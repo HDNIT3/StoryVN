@@ -83,7 +83,6 @@ export function AdminReportsView() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
@@ -124,7 +123,6 @@ export function AdminReportsView() {
         </button>
       </div>
 
-      {/* Filter Bar */}
       <div className="admin-filter-bar rounded-2xl border border-gray-200 bg-white p-4 shadow-admin-card space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -180,7 +178,6 @@ export function AdminReportsView() {
         </div>
       </div>
 
-      {/* Table */}
       <div className="rounded-2xl border border-gray-200 bg-white shadow-admin-card overflow-hidden">
         {reportsQuery.isPending ? (
           <div className="p-16 text-center text-sm text-gray-500">
@@ -335,7 +332,6 @@ export function AdminReportsView() {
           </div>
         )}
 
-        {/* Pagination */}
         {pagination && pagination.totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t border-gray-100 text-xs text-gray-500">
             <span>

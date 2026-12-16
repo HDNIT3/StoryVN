@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import {
   useQuery,
   useMutation,
@@ -170,7 +171,7 @@ export function useRestoreStoryRevision() {
       queryClient.invalidateQueries({ queryKey: ["author"] });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Không thể khôi phục bản sửa";
+      const msg = getApiErrorMessage(err, "Không thể khôi phục bản sửa");
       toast.error(msg);
     },
   });
@@ -200,7 +201,7 @@ export function useCreateStory() {  const queryClient = useQueryClient();
       queryClient.invalidateQueries({ queryKey: ["author"] });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Không thể tạo tác phẩm";
+      const msg = getApiErrorMessage(err, "Không thể tạo tác phẩm");
       toast.error(msg);
     },
   });
@@ -233,7 +234,7 @@ export function useUpdateStory() {
       queryClient.invalidateQueries({ queryKey: ["author"] });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Không thể cập nhật tác phẩm";
+      const msg = getApiErrorMessage(err, "Không thể cập nhật tác phẩm");
       toast.error(msg);
     },
   });

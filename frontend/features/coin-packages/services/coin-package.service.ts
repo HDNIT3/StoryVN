@@ -10,16 +10,10 @@ import type {
 } from "../types";
 
 export const coinPackageService = {
-  /**
-   * Lấy danh sách gói nạp đang hoạt động dành cho User (sắp xếp theo sortOrder)
-   */
   getActivePackages() {
     return api.get<CoinPackageApiResponse<CoinPackageItem[]>>("/coin-packages");
   },
 
-  /**
-   * Lấy danh sách gói nạp cho Admin (phân trang, tìm kiếm, lọc isActive, isFeatured, sắp xếp)
-   */
   findAdminAll(params?: QueryCoinPackageParams) {
     const searchParams = new URLSearchParams();
     if (params?.page) searchParams.append("page", params.page.toString());
@@ -42,23 +36,14 @@ export const coinPackageService = {
     return api.get<CoinPackageApiResponse<PaginatedCoinPackages>>(endpoint);
   },
 
-  /**
-   * Lấy chi tiết gói nạp theo ID
-   */
   findById(id: string) {
     return api.get<CoinPackageApiResponse<CoinPackageItem>>(`/coin-packages/${id}`);
   },
 
-  /**
-   * Tạo mới gói nạp Xu
-   */
   create(payload: CreateCoinPackagePayload) {
     return api.post<CoinPackageApiResponse<CoinPackageItem>>("/coin-packages", payload);
   },
 
-  /**
-   * Cập nhật thông tin gói nạp
-   */
   update(id: string, payload: UpdateCoinPackagePayload) {
     return api.patch<CoinPackageApiResponse<CoinPackageItem>>(
       `/coin-packages/${id}`,
@@ -66,9 +51,6 @@ export const coinPackageService = {
     );
   },
 
-  /**
-   * Bật/tắt trạng thái hoạt động của gói nạp
-   */
   toggleStatus(id: string) {
     return api.patch<CoinPackageApiResponse<CoinPackageItem>>(
       `/coin-packages/${id}/toggle-status`,
@@ -76,16 +58,10 @@ export const coinPackageService = {
     );
   },
 
-  /**
-   * Xóa gói nạp
-   */
   delete(id: string) {
     return api.delete<CoinPackageApiResponse<null>>(`/coin-packages/${id}`);
   },
 
-  /**
-   * Nạp danh sách gói nạp mặc định (Seed data)
-   */
   seed() {
     return api.post<CoinPackageApiResponse<SeedCoinPackageResult>>(
       "/coin-packages/admin/seed"

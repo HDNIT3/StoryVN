@@ -21,7 +21,6 @@ export function RegisterView() {
 
   return (
     <div className="h-screen max-h-screen w-full flex flex-col lg:flex-row overflow-hidden bg-white">
-      {/* 1. Left Column: Brand Celestial Showcase (Hidden on Mobile, 44-45% on Desktop) */}
       <div className="hidden lg:flex lg:w-[45%] xl:w-[44%] h-full max-h-screen shrink-0 overflow-hidden">
         <AuthBrandPanel
           title={
@@ -37,9 +36,7 @@ export function RegisterView() {
         />
       </div>
 
-      {/* 2. Right Column: Authentication Form Container (55-56% on Desktop) */}
       <div className="w-full lg:w-[55%] xl:w-[56%] h-full max-h-screen flex flex-col justify-between p-6 sm:p-10 lg:p-12 xl:p-16 overflow-y-auto bg-white">
-        {/* Top Navigation: Về trang chủ + Mobile Logo */}
         <div className="w-full max-w-xl mx-auto flex items-center justify-between mb-6">
           <Link
             href="/"
@@ -49,7 +46,6 @@ export function RegisterView() {
             <span>Về trang chủ</span>
           </Link>
 
-          {/* Mobile Logo with Official StoryVN Icon */}
           <Link href="/" className="lg:hidden flex items-center gap-2">
             <div className="relative w-7 h-7 rounded-lg overflow-hidden border border-zinc-200 shadow-2xs">
               <Image
@@ -66,12 +62,9 @@ export function RegisterView() {
           </Link>
         </div>
 
-        {/* Form Center Box */}
         <div className="w-full max-w-xl mx-auto my-auto space-y-6">
-          {/* Step Progress Indicator */}
           <StepIndicator currentStep={step} />
 
-          {/* Page Title & Description (Step 1 only - Step 2 has its own centered title) */}
           {step === "form" && (
             <AuthHeader
               title="Đăng Ký Tài Khoản"
@@ -80,10 +73,8 @@ export function RegisterView() {
             />
           )}
 
-          {/* Alert Banner */}
           <AuthAlert message={backendMessage} error={backendError} />
 
-          {/* Step 1: Info Form | Step 2: OTP Form */}
           {step === "form" ? (
             <>
               <RegisterForm {...registerState} />
@@ -99,7 +90,6 @@ export function RegisterView() {
           )}
         </div>
 
-        {/* Bottom spacer for clean balance */}
         <div className="w-full h-4" />
       </div>
     </div>

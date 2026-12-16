@@ -12,7 +12,6 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
 
   return (
     <div className="flex items-center justify-between max-w-xs mx-auto mb-6">
-      {/* Step 1: Info */}
       <div className="flex items-center gap-2">
         <div
           className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
@@ -37,7 +36,6 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
         </div>
       </div>
 
-      {/* Connector line */}
       <div className="flex-1 mx-3 h-0.5 bg-zinc-200 rounded-full relative overflow-hidden">
         <div
           className={`h-full bg-sky-500 transition-all duration-300 ${
@@ -46,7 +44,6 @@ export function StepIndicator({ currentStep }: StepIndicatorProps) {
         />
       </div>
 
-      {/* Step 2: OTP */}
       <div className="flex items-center gap-2">
         <div
           className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all ${

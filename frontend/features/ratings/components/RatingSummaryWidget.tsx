@@ -21,7 +21,6 @@ export const RatingSummaryWidget: React.FC<RatingSummaryWidgetProps> = ({
   return (
     <div className="bg-zinc-50/80 rounded-2xl p-5 border border-zinc-200/70">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-        {/* Điểm tổng quan */}
         <div className="md:col-span-4 flex flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-zinc-200/80 pb-5 md:pb-0 pr-0 md:pr-4">
           <div className="text-4xl sm:text-5xl font-black text-amber-500 tracking-tight">
             {avg > 0 ? avg.toFixed(1) : "0.0"}
@@ -45,7 +44,6 @@ export const RatingSummaryWidget: React.FC<RatingSummaryWidgetProps> = ({
           </p>
         </div>
 
-        {/* Breakdown từng sao */}
         <div className="md:col-span-8 space-y-2">
           {[5, 4, 3, 2, 1].map((star) => {
             const starCount = breakdown[star] || 0;
@@ -79,7 +77,6 @@ export const RatingSummaryWidget: React.FC<RatingSummaryWidgetProps> = ({
         </div>
       </div>
 
-      {/* Filter Chips */}
       <div className="mt-5 pt-4 border-t border-zinc-200/70 flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold text-zinc-500 mr-1">Lọc:</span>
         <button

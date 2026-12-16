@@ -41,9 +41,6 @@ export class WalletService {
     private readonly userModel: Model<UserDocument>,
   ) {}
 
-  /**
-   * Lấy ví của người dùng, tự động khởi tạo ví mới (0 Xu) nếu chưa có
-   */
   async getOrCreateWallet(userId: string): Promise<WalletDocument> {
     this.assertValidUserId(userId);
     const userObjectId = new Types.ObjectId(userId);
@@ -67,17 +64,11 @@ export class WalletService {
     }
   }
 
-  /**
-   * Thông tin ví của chính người dùng đang đăng nhập
-   */
   async getMyWallet(userId: string): Promise<WalletSummary> {
     const wallet = await this.getOrCreateWallet(userId);
     return this.toSummary(wallet);
   }
 
-  /**
-   * Cộng Xu vào ví (nạp Xu, thưởng...)
-   */
   async credit(userId: string, amount: number): Promise<WalletSummary> {
     const coinAmount = this.normalizeAmount(amount);
     const wallet = await this.getOrCreateWallet(userId);
@@ -132,22 +123,22 @@ export class WalletService {
     return this.toSummary(updated);
   }
 
-  /**
-   * Cộng Xu từ một giao dịch thanh toán VNPay đã thành công
-   */
-  async creditFromPayment(input: CreditFromPaymentInput): Promise<WalletSummary> {
+  async creditFromPayment(input: CreditFromPaymentInput, session: ClientSession): Promise<WalletSummary> {
     const coinAmount = Math.round(input.totalCoin);
 
     if (!Number.isFinite(coinAmount) || coinAmount <= 0) {
       throw new BadRequestException(ErrorCode.WALLET_INVALID_AMOUNT);
     }
 
-    return this.credit(input.userId, coinAmount);
+    this.assertValidUserId(input.userId);
+    const wallet = await this.walletModel.findOneAndUpdate(
+      { userId: new Types.ObjectId(input.userId) },
+      { $inc: { balance: coinAmount } },
+      { upsert: true, returnDocument: 'after', session },
+    ).exec();
+    return this.toSummary(wallet);
   }
 
-  /**
-   * Admin: danh sách ví người dùng (tìm kiếm, phân trang, sắp xếp)
-   */
   async adminGetWallets(
     query: QueryWalletsDto,
   ): Promise<PaginatedResult<Record<string, unknown>>> {
@@ -189,9 +180,6 @@ export class WalletService {
     };
   }
 
-  /**
-   * Admin: cộng/trừ Xu thủ công cho một người dùng
-   */
   async adminAdjustWallet(
     userId: string,
     dto: AdjustWalletDto,

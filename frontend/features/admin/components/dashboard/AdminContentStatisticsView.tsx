@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import React, { useState } from "react";
 import Link from "next/link";
 import {
@@ -214,8 +215,8 @@ function useAdminContentStatisticsViewState({ title = "Truyện & tác giả", o
         },
         format,
       );
-    } catch {
-      toast.error("Không thể xuất thống kê. Vui lòng thử lại.");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, "Không thể xuất thống kê. Vui lòng thử lại."));
     } finally {
       setExporting(false);
     }

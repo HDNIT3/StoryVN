@@ -30,7 +30,7 @@ export function useAdminDashboardOverview(daysOrRange: number | { startDate?: st
       const res = await adminDashboardService.getOverview(daysOrRange);
       return res.data;
     },
-    staleTime: 60 * 1000, // Giữ tươi trong 1 phút
+    staleTime: 60 * 1000,
     refetchOnWindowFocus: true,
   });
 }

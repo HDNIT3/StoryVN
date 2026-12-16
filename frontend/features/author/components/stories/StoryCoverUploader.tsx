@@ -39,7 +39,6 @@ export function StoryCoverUploader({
         <h2 className="text-base font-bold text-zinc-900">
           Ảnh bìa tác phẩm
         </h2>
-        {/* Tab chuyển đổi chế độ nạp ảnh */}
         <div className="inline-flex p-0.5 bg-zinc-100 rounded-lg text-xs font-semibold">
           <button
             type="button"
@@ -66,7 +65,6 @@ export function StoryCoverUploader({
         </div>
       </div>
 
-      {/* Preview Box - Chuẩn tỉ lệ 2:3 */}
       <div className="w-full max-w-[200px] mx-auto aspect-[2/3] rounded-lg overflow-hidden border border-zinc-200 bg-zinc-100 flex items-center justify-center relative shadow-2xs group">
         {previewUrl && !imageLoadError ? (
           <>
@@ -110,7 +108,6 @@ export function StoryCoverUploader({
         )}
       </div>
 
-      {/* Chế độ 1: Tải tệp từ máy */}
       {coverSourceType === "file" && (
         <div className="space-y-2.5">
           <input
@@ -169,7 +166,6 @@ export function StoryCoverUploader({
         </div>
       )}
 
-      {/* Chế độ 2: Dán liên kết URL ảnh */}
       {coverSourceType === "url" && (
         <div className="space-y-2.5">
           <div className="space-y-1.5">

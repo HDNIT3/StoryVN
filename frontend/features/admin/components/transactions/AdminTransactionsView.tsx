@@ -71,7 +71,6 @@ export function AdminTransactionsView() {
 
   return (
     <div className="space-y-6">
-      {/* ─── Header trang ────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
@@ -88,7 +87,6 @@ export function AdminTransactionsView() {
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          {/* Nút Ẩn/Hiện Biểu Đồ */}
           <button
             type="button"
             onClick={() => setShowCharts(!showCharts)}
@@ -100,7 +98,6 @@ export function AdminTransactionsView() {
             <span>{showCharts ? "Ẩn biểu đồ" : "Xem biểu đồ"}</span>
           </button>
 
-          {/* Nút Làm mới dữ liệu */}
           <button
             type="button"
             onClick={() => refetch()}
@@ -114,7 +111,6 @@ export function AdminTransactionsView() {
         </div>
       </div>
 
-      {/* ─── Khối Biểu Đồ Thống Kê Giao Dịch Thực Tế ──────────────── */}
       {showCharts && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 animate-in fade-in duration-300">
           <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card">
@@ -157,9 +153,7 @@ export function AdminTransactionsView() {
         </div>
       )}
 
-      {/* ─── 4 Thẻ Thống Kê Nhanh (KPIs) ──────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Tổng doanh thu */}
         <AdminStatCard
           label="Tổng Doanh Thu"
           value={formatCurrency(stats.totalRevenue)}
@@ -171,7 +165,6 @@ export function AdminTransactionsView() {
           color="border-emerald-200 text-emerald-800"
         />
 
-        {/* Giao dịch thành công */}
         <AdminStatCard
           label="Đã Thanh Toán (Thành công)"
           value={stats.successCount}
@@ -189,7 +182,6 @@ export function AdminTransactionsView() {
           }
         />
 
-        {/* Đang chờ xử lý */}
         <AdminStatCard
           label="Đang Chờ Xác Nhận"
           value={stats.pendingCount}
@@ -204,7 +196,6 @@ export function AdminTransactionsView() {
           isActive={status === "PENDING"}
         />
 
-        {/* Giao dịch thất bại / hủy */}
         <AdminStatCard
           label="Thất Bại / Đã Hủy"
           value={stats.failedCount}
@@ -219,7 +210,6 @@ export function AdminTransactionsView() {
         />
       </div>
 
-      {/* ─── Thanh Lọc & Tìm Kiếm ─────────────────────────────────── */}
       <TransactionFilterBar
         search={search}
         onSearchChange={handleSearchChange}
@@ -228,14 +218,12 @@ export function AdminTransactionsView() {
         onReset={handleReset}
       />
 
-      {/* ─── Bảng Dữ Liệu Giao Dịch ───────────────────────────────── */}
       <TransactionTable
         items={items}
         isLoading={isLoading}
         onViewDetail={handleViewDetail}
       />
 
-      {/* ─── Phân Trang ───────────────────────────────────────────── */}
       {meta.totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-xs text-gray-500">
           <span>
@@ -290,7 +278,6 @@ export function AdminTransactionsView() {
         </div>
       )}
 
-      {/* ─── Modal Chi Tiết Giao Dịch ─────────────────────────────── */}
       <TransactionDetailModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}

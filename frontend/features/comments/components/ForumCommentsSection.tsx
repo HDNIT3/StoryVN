@@ -64,7 +64,6 @@ export const ForumCommentsSection: React.FC<ForumCommentsSectionProps> = ({
       id="forum-comments"
       className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-9 space-y-6"
     >
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
@@ -108,7 +107,6 @@ export const ForumCommentsSection: React.FC<ForumCommentsSectionProps> = ({
         </div>
       </div>
 
-      {/* Input box */}
       <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 sm:p-5">
         <CommentInputBox
           onSubmit={handlePostComment}
@@ -117,7 +115,6 @@ export const ForumCommentsSection: React.FC<ForumCommentsSectionProps> = ({
         />
       </div>
 
-      {/* Comments list */}
       {isTargetLoading && <p role="status" className="text-sm text-slate-500">Đang tải bình luận từ thông báo...</p>}
       {isTargetUnavailable && <p role="status" className="text-sm text-slate-500">Bình luận từ thông báo không còn khả dụng.</p>}
       {isLoading ? (
@@ -167,7 +164,6 @@ export const ForumCommentsSection: React.FC<ForumCommentsSectionProps> = ({
         </div>
       )}
 
-      {/* Pagination */}
       {pagination && pagination.totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 pt-3">
           <button

@@ -83,12 +83,10 @@ function PaymentReturnContent() {
     }
   };
 
-  // Loading ban đầu: Hiệu ứng xoay tròn xanh hiện đại giống các web thanh toán
   if (isLoading) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xl p-8 max-w-xl w-full text-center space-y-5">
-          {/* Dual-tone blue spinner */}
           <div className="relative w-20 h-20 mx-auto">
             <div className="absolute inset-0 rounded-full bg-blue-100/60 animate-ping opacity-30" />
             <div className="w-20 h-20 rounded-full border-[3.5px] border-blue-100 border-t-blue-600 border-r-blue-500 animate-spin" />
@@ -109,7 +107,6 @@ function PaymentReturnContent() {
     );
   }
 
-  // Lỗi không tìm thấy đơn hàng
   if (errorMsg || !transaction) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center p-4">
@@ -146,11 +143,8 @@ function PaymentReturnContent() {
 
   return (
     <div className="min-h-[calc(100vh-140px)] py-6 px-4 sm:px-6 flex items-center justify-center">
-      {/* Khung biên lai chuẩn 1 màn hình PC - Bố cục dọc nguyên bản với icon tích ở đầu, nền trắng sạch sẽ */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xl max-w-xl w-full p-6 sm:p-7 transition-all">
-        {/* ─── Header: Icon ở đầu + Tiêu đề + Mô tả 1 dòng ─────────── */}
         <div className="text-center">
-          {/* 1. KHI THÀNH CÔNG: Hiệu ứng xoay tích xanh nhạt ở đầu */}
           {isSuccess && (
             <div className="relative w-16 h-16 mx-auto animate-badge-spring flex items-center justify-center">
               <div className="absolute inset-0 rounded-full bg-emerald-100/60 animate-ping opacity-25" />
@@ -188,7 +182,6 @@ function PaymentReturnContent() {
             </div>
           )}
 
-          {/* 2. KHI ĐANG CHỜ (PENDING): Vòng xoay xanh công nghệ ở đầu */}
           {isPending && (
             <div className="relative w-16 h-16 mx-auto flex items-center justify-center">
               <div className="absolute inset-0 rounded-full bg-blue-100/70 animate-ping opacity-30" />
@@ -203,7 +196,6 @@ function PaymentReturnContent() {
             </div>
           )}
 
-          {/* 3. KHI THẤT BẠI: Icon đỏ cảnh báo ở đầu */}
           {isFailed && (
             <div className="relative w-16 h-16 mx-auto flex items-center justify-center">
               <div className="w-16 h-16 rounded-full bg-rose-50 border border-rose-200 shadow-2xs flex items-center justify-center text-rose-500">
@@ -214,7 +206,6 @@ function PaymentReturnContent() {
             </div>
           )}
 
-          {/* Tiêu đề & mô tả đúng 1 dòng duy nhất */}
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-3">
             {isSuccess && "Thanh toán thành công!"}
             {isFailed && "Thanh toán không thành công"}
@@ -227,7 +218,6 @@ function PaymentReturnContent() {
             {isPending && "Cổng VNPay đang xử lý giao dịch. Vui lòng bấm 'Tải lại' nếu vừa hoàn tất."}
           </p>
 
-          {/* Hộp nổi bật Số tiền & Xu nhận được (ngang, gọn gàng) */}
           <div className="mt-4 p-3 rounded-xl bg-slate-50/90 border border-slate-200/80 flex items-center justify-around">
             <div className="text-center">
               <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">
@@ -254,7 +244,6 @@ function PaymentReturnContent() {
           </div>
         </div>
 
-        {/* ─── Chi Tiết Hóa Đơn (2 Cột Gọn Gàng) ────────────────────── */}
         <div className="mt-5 pt-4 border-t border-slate-100">
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
@@ -276,7 +265,6 @@ function PaymentReturnContent() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs bg-slate-50/60 p-3.5 rounded-xl border border-slate-200/70">
-            {/* Mã đơn hàng + nút copy */}
             <div className="flex items-center justify-between sm:block">
               <span className="text-slate-500 block text-[11px]">Mã đơn hàng:</span>
               <div className="flex items-center gap-1.5 mt-0.5">
@@ -298,13 +286,11 @@ function PaymentReturnContent() {
               </div>
             </div>
 
-            {/* Gói nạp */}
             <div className="flex items-center justify-between sm:block">
               <span className="text-slate-500 block text-[11px]">Gói nạp Xu:</span>
               <span className="font-bold text-slate-900 mt-0.5 block">{transaction.packageName}</span>
             </div>
 
-            {/* Phương thức */}
             <div className="flex items-center justify-between sm:block">
               <span className="text-slate-500 block text-[11px]">Phương thức:</span>
               <div className="flex items-center gap-1 font-semibold text-slate-800 mt-0.5">
@@ -314,7 +300,6 @@ function PaymentReturnContent() {
               </div>
             </div>
 
-            {/* Mã GD VNPay */}
             <div className="flex items-center justify-between sm:block">
               <span className="text-slate-500 block text-[11px]">Mã GD VNPay:</span>
               <span className="font-mono text-slate-700 mt-0.5 block">
@@ -322,7 +307,6 @@ function PaymentReturnContent() {
               </span>
             </div>
 
-            {/* Ngân hàng */}
             <div className="flex items-center justify-between sm:block">
               <span className="text-slate-500 block text-[11px]">Ngân hàng thanh toán:</span>
               <span className="font-medium text-slate-700 mt-0.5 block">
@@ -330,7 +314,6 @@ function PaymentReturnContent() {
               </span>
             </div>
 
-            {/* Thời gian */}
             <div className="flex items-center justify-between sm:block">
               <span className="text-slate-500 block text-[11px]">Thời gian thực hiện:</span>
               <span className="text-slate-700 mt-0.5 block">{formatDate(transaction.createdAt)}</span>
@@ -338,9 +321,7 @@ function PaymentReturnContent() {
           </div>
         </div>
 
-        {/* ─── Nút Hành Động ───────────────────────────────────────── */}
         <div className="mt-5 space-y-2.5">
-          {/* Nút Refresh nếu đang PENDING */}
           {isPending && (
             <button
               type="button"

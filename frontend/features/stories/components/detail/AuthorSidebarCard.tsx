@@ -28,12 +28,10 @@ export const AuthorSidebarCard: React.FC<AuthorSidebarCardProps> = ({
 
   return (
     <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm relative overflow-hidden p-6 text-center">
-      {/* Trang trí background nhẹ */}
       <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-100/30 rounded-full blur-2xl pointer-events-none -mr-16 -mt-16" />
       <div className="absolute bottom-0 left-0 w-40 h-40 bg-teal-100/30 rounded-full blur-2xl pointer-events-none -ml-16 -mb-16" />
 
       <div className="relative flex flex-col items-center">
-        {/* Avatar */}
         <div className="w-20 h-20 rounded-full bg-gradient-to-br from-emerald-400 via-teal-300 to-sky-300 p-[3px] shadow-md">
           <div className="relative w-full h-full rounded-full overflow-hidden bg-emerald-50 border-2 border-white flex items-center justify-center text-emerald-800 text-2xl font-black">
             {avatar ? (
@@ -51,7 +49,6 @@ export const AuthorSidebarCard: React.FC<AuthorSidebarCardProps> = ({
           </div>
         </div>
 
-        {/* Thông tin tác giả */}
         <div className="mt-3.5 inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60 shadow-2xs">
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />

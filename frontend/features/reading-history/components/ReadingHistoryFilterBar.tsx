@@ -114,10 +114,8 @@ export function ReadingHistoryFilterBar({
         </Link>
       </div>
 
-      {/* Thanh tìm kiếm & bộ lọc */}
       <div className="pt-4 border-t border-zinc-100 space-y-3.5">
         <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-          {/* Ô tìm kiếm */}
           <div className="relative flex-1">
             <input
               type="text"
@@ -146,7 +144,6 @@ export function ReadingHistoryFilterBar({
             )}
           </div>
 
-          {/* Trạng thái & Sắp xếp */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-1.5">
               {STATUS_TABS.map((tab) => {
@@ -184,7 +181,6 @@ export function ReadingHistoryFilterBar({
           </div>
         </div>
 
-        {/* Bộ lọc chi tiết */}
         <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-zinc-100">
           <select
             value={genre}
@@ -244,7 +240,6 @@ export function ReadingHistoryFilterBar({
           )}
         </div>
 
-        {/* Active filter tags */}
         {isFiltering && (
           <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
             <span className="text-zinc-400 font-medium">Đang lọc:</span>

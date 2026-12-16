@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/context/AuthContext";
@@ -27,7 +28,7 @@ export function ForumPostForm({ post }: { post?: ForumPost }) {
     saveLock.current = true;
     setSaving(true); setError(""); mutation.reset();
     try { const html = await editorRef.current.prepare(); await mutation.mutateAsync(post ? { type: "update", id: post._id, input: { title: title.trim(), content: html, contentFormat: "html" } } : { type: "create", input: { title: title.trim(), content: html, contentFormat: "html" } }); router.push("/tai-khoan/bai-viet"); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Không thể lưu bài viết. Nội dung được giữ nguyên, vui lòng thử lại."); }
+    catch (cause) { setError(getApiErrorMessage(cause, "Không thể lưu bài viết. Nội dung được giữ nguyên, vui lòng thử lại.")); }
     finally { editorRef.current?.unlock(); saveLock.current = false; setSaving(false); }
   }
   const busy = saving || mutation.isPending;

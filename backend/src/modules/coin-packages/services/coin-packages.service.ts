@@ -35,7 +35,6 @@ export class CoinPackagesService {
   async create(dto: CreateCoinPackageDto): Promise<CoinPackageDocument> {
     const trimmedName = dto.name.trim();
 
-    // Kiểm tra tên trùng lặp (không phân biệt hoa thường)
     const existingName = await this.coinPackageModel.findOne({
       name: { $regex: new RegExp(`^${escapeRegex(trimmedName)}$`, 'i') },
     });
@@ -48,7 +47,6 @@ export class CoinPackagesService {
     const totalCoin = coinAmount + bonusCoin;
     validatePackageEconomics(dto.price, totalCoin, this.getEconomics());
 
-    // Xử lý thứ tự hiển thị: bắt đầu từ 1, không trùng lặp
     let targetOrder = dto.sortOrder && dto.sortOrder >= 1 ? dto.sortOrder : 0;
     if (!targetOrder) {
       const maxPkg = await this.coinPackageModel.findOne().sort({ sortOrder: -1 }).exec();
@@ -149,7 +147,6 @@ export class CoinPackagesService {
       const currentOrder = pkg.sortOrder;
 
       if (targetOrder !== currentOrder) {
-        // Hoán đổi vị trí với gói nạp đang giữ targetOrder (nếu có)
         const existingAtTarget = await this.coinPackageModel.findOne({
           _id: { $ne: id },
           sortOrder: targetOrder,

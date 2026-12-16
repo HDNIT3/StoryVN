@@ -94,7 +94,6 @@ function StoryActionModalForm({
   return (
     <div className="admin-dialog-overlay fixed inset-0 z-[70] overflow-y-auto bg-gray-950/50 flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div className="admin-dialog bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-gray-200 overflow-hidden">
-        {/* Header */}
         <div className="admin-dialog-header px-6 py-4.5 border-b border-gray-100 flex items-center justify-between bg-gray-50/70">
           <div className="flex items-center gap-2.5">
             <span className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${config.badgeColor}`}>
@@ -113,13 +112,11 @@ function StoryActionModalForm({
           </button>
         </div>
 
-        {/* Form Body */}
         <form onSubmit={handleSubmit} className="admin-dialog-form admin-dialog-body p-6 space-y-4">
           <p className="text-sm text-gray-600 leading-relaxed">
             {config.description}
           </p>
 
-          {/* Gợi ý lý do mẫu */}
           <div>
             <p className="text-xs font-medium text-gray-500 mb-1.5">
               Gợi ý lý do nhanh (bấm để điền):
@@ -141,7 +138,6 @@ function StoryActionModalForm({
             </div>
           </div>
 
-          {/* Textarea nhập lý do */}
           <div>
             <label className="block text-xs font-medium text-gray-700 uppercase tracking-wider mb-1.5">
               Lý do ghi chú {config.requireReason ? <span className="text-rose-500">*</span> : "(không bắt buộc)"}
@@ -165,7 +161,6 @@ function StoryActionModalForm({
             )}
           </div>
 
-          {/* Footer buttons */}
           <div className="admin-dialog-footer pt-2 flex items-center justify-end gap-2.5">
             <button
               type="button"

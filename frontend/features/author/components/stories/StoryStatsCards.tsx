@@ -23,7 +23,6 @@ export function StoryStatsCards({ counts }: StoryStatsCardsProps) {
 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
-      {/* Card 1 */}
       <div className="bg-white rounded-lg p-4 border border-zinc-200 shadow-2xs">
         <span className="text-xs font-medium text-zinc-500 uppercase tracking-wider">
           Tác phẩm tạo trong kỳ
@@ -39,7 +38,6 @@ export function StoryStatsCards({ counts }: StoryStatsCardsProps) {
         </div>
       </div>
 
-      {/* Card 2 */}
       <div className="bg-white rounded-lg p-4 border border-zinc-200 shadow-2xs">
         <span className="text-xs font-medium text-zinc-500 uppercase tracking-wider">
           Đang xuất bản
@@ -56,7 +54,6 @@ export function StoryStatsCards({ counts }: StoryStatsCardsProps) {
         </div>
       </div>
 
-      {/* Card 3 */}
       <div className="bg-white rounded-lg p-4 border border-zinc-200 shadow-2xs">
         <span className="text-xs font-medium text-zinc-500 uppercase tracking-wider">
           Chờ duyệt / Nháp
@@ -77,7 +74,6 @@ export function StoryStatsCards({ counts }: StoryStatsCardsProps) {
         </div>
       </div>
 
-      {/* Card 4 */}
       <div className="bg-white rounded-lg p-4 border border-zinc-200 shadow-2xs">
         <span className="text-xs font-medium text-zinc-500 uppercase tracking-wider">
           Lượt đọc trong kỳ

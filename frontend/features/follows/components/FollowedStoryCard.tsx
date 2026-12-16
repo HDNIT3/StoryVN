@@ -44,10 +44,8 @@ export function FollowedStoryCard({ item }: FollowedStoryCardProps) {
 
   return (
     <article className="group relative flex flex-col justify-between bg-white rounded-2xl border border-zinc-200/90 shadow-2xs hover:border-zinc-300 hover:shadow-xs transition-all duration-200 p-4 sm:p-5 overflow-hidden">
-      {/* Thân thẻ chính */}
       <div className="flex flex-col gap-3.5">
         <div className="flex gap-4 items-start">
-          {/* Bìa truyện dạng sách thanh lịch */}
           <Link
             href={`/truyen/${item.slug}`}
             className="relative w-22 h-30 sm:w-24 sm:h-34 shrink-0 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200 shadow-2xs group-hover:opacity-95 transition-opacity"
@@ -68,7 +66,6 @@ export function FollowedStoryCard({ item }: FollowedStoryCardProps) {
               </span>
             )}
 
-            {/* Nhãn tiến độ đáy ảnh bìa */}
             <span
               className={`absolute bottom-0 inset-x-0 py-0.5 text-center text-[10px] font-bold tracking-wider uppercase text-white ${isCompleted
                   ? "bg-emerald-600/90"
@@ -79,10 +76,8 @@ export function FollowedStoryCard({ item }: FollowedStoryCardProps) {
             </span>
           </Link>
 
-          {/* Thông tin truyện */}
           <div className="min-w-0 flex-1 flex flex-col justify-between">
             <div>
-              {/* Tên truyện */}
               <Link
                 href={`/truyen/${item.slug}`}
                 className="font-serif text-base sm:text-lg font-bold text-zinc-900 group-hover:text-emerald-700 transition-colors line-clamp-2 leading-snug tracking-tight"
@@ -90,7 +85,6 @@ export function FollowedStoryCard({ item }: FollowedStoryCardProps) {
                 {item.title}
               </Link>
 
-              {/* Tác giả */}
               <div className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
                 <span>Tác giả:</span>
                 {authorUsername ? (
@@ -107,7 +101,6 @@ export function FollowedStoryCard({ item }: FollowedStoryCardProps) {
                 )}
               </div>
 
-              {/* Mô tả tóm tắt ngắn */}
               <p className="mt-2 text-xs text-zinc-500 line-clamp-2 leading-relaxed">
                 {item.description || "Tác phẩm chưa có mô tả tóm tắt nội dung."}
               </p>
@@ -115,7 +108,6 @@ export function FollowedStoryCard({ item }: FollowedStoryCardProps) {
           </div>
         </div>
 
-        {/* Thông số thống kê */}
         <div className="grid grid-cols-3 gap-2 py-2 px-3 rounded-xl bg-zinc-50 border border-zinc-100 text-center text-xs">
           <div>
             <span className="text-[11px] text-zinc-400 block font-normal">Chương</span>
@@ -142,7 +134,6 @@ export function FollowedStoryCard({ item }: FollowedStoryCardProps) {
           </div>
         </div>
 
-        {/* Thông tin ngày theo dõi & chương mới */}
         <div className="space-y-1.5">
           {(item.unreadChapterCount ?? 0) > 0 ? (
             <Link
@@ -206,7 +197,6 @@ export function FollowedStoryCard({ item }: FollowedStoryCardProps) {
         </div>
       </div>
 
-      {/* Chân thẻ: Nút Đọc ngay & Nút Bỏ theo dõi */}
       <div className="flex items-center justify-between gap-3 mt-4 pt-3.5 border-t border-zinc-100">
         <Link
           href={`/truyen/${item.slug}`}
@@ -245,7 +235,6 @@ export function FollowedStoryCard({ item }: FollowedStoryCardProps) {
               className="p-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors cursor-pointer group/btn"
               aria-label="Hủy theo dõi truyện"
             >
-              {/* Standard Bookmark Icon */}
               <svg
                 className="w-4 h-4 fill-current transition-colors"
                 viewBox="0 0 24 24"

@@ -33,6 +33,16 @@ export class PaymentsController {
     private readonly configService: ConfigService,
   ) {}
 
+  @ApiOperation({ summary: 'Kiểm tra và tiếp tục đơn nạp VNPay của tôi' })
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard)
+  @Post('transactions/:orderCode/resume')
+  @HttpCode(HttpStatus.OK)
+  async resumePayment(@CurrentUser('_id') userId: string, @Param('orderCode') orderCode: string) {
+    const data = await this.paymentsService.resumePayment(String(userId), orderCode);
+    return { success: true, data };
+  }
+
   @ApiOperation({ summary: 'Tạo URL thanh toán VNPay Sandbox cho gói Xu' })
   @ApiBearerAuth()
   @UseGuards(AuthGuard)

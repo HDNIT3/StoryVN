@@ -219,7 +219,6 @@ export function PublicAuthorDetailView({ slug }: PublicAuthorDetailViewProps) {
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-stone-800 pb-16 pt-4 sm:pt-8 transition-colors">
       <div className="max-w-6xl mx-auto px-3.5 sm:px-6 space-y-6">
-        {/* Profile Card Header */}
         <AuthorProfileHeader
           author={author}
           isFollowedDemo={isFollowing}
@@ -233,7 +232,6 @@ export function PublicAuthorDetailView({ slug }: PublicAuthorDetailViewProps) {
           effectiveFollowerCount={effectiveFollowerCount}
         />
 
-        {/* Navigation Tabs */}
         <div className="flex items-center gap-1 border-b border-[#EDE7DF] overflow-x-auto scrollbar-none">
           <button
             type="button"
@@ -286,7 +284,6 @@ export function PublicAuthorDetailView({ slug }: PublicAuthorDetailViewProps) {
           )}
         </div>
 
-        {/* Tab contents */}
         {activeNavTab === "stories" && (
           <AuthorStoriesTab
             author={author}
@@ -365,7 +362,6 @@ export function PublicAuthorDetailView({ slug }: PublicAuthorDetailViewProps) {
         )}
       </div>
 
-      {/* Donate Modal */}
       <AuthorDonateModal
         isOpen={showDonateModal}
         onClose={() => setShowDonateModal(false)}

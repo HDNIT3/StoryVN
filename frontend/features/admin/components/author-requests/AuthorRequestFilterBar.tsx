@@ -20,7 +20,6 @@ export function AuthorRequestFilterBar({
 }: Props) {
   return (
     <div className="admin-filter-bar bg-white p-4 rounded-2xl border border-gray-200 shadow-admin-card flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-      {/* Ô tìm kiếm */}
       <div className="relative flex-1 max-w-md">
         <svg
           className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -52,7 +51,6 @@ export function AuthorRequestFilterBar({
         )}
       </div>
 
-      {/* Tổng số & Nút làm mới */}
       <div className="flex items-center justify-between sm:justify-end gap-3">
         <span className="text-xs text-gray-500 font-medium">
           Tìm thấy <strong className="text-gray-800">{totalItems}</strong> yêu cầu

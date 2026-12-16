@@ -25,10 +25,6 @@ export class RateLimitGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest<Request>();
 
-    if (req.originalUrl?.includes('/api/docs')) {
-      return true;
-    }
-
     const customLimit = this.reflector.getAllAndOverride<{
       limit: number;
       ttl: number;
@@ -37,13 +33,7 @@ export class RateLimitGuard implements CanActivate {
     const limit = customLimit?.limit ?? 60;
     const ttl = customLimit?.ttl ?? 60;
 
-    const forwarded = req.headers['x-forwarded-for'];
-    const ip =
-      (typeof forwarded === 'string'
-        ? forwarded.split(',')[0].trim()
-        : req.ip) ||
-      req.socket?.remoteAddress ||
-      '127.0.0.1';
+    const ip = req.ip || req.socket?.remoteAddress || '127.0.0.1';
 
     const key = `rate_limit:${ip}:${req.method}:${req.path}`;
     const allowed = await this.redisService.checkRateLimit(key, limit, ttl);

@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import {
   useQuery,
   useMutation,
@@ -73,7 +74,7 @@ export function useUpdateUserStatus() {
       queryClient.invalidateQueries({ queryKey: adminKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Không thể cập nhật trạng thái";
+      const msg = getApiErrorMessage(err, "Không thể cập nhật trạng thái");
       toast.error(msg);
     },
   });
@@ -92,7 +93,7 @@ export function useUpdateUserRole() {
       queryClient.invalidateQueries({ queryKey: adminKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Không thể cập nhật vai trò";
+      const msg = getApiErrorMessage(err, "Không thể cập nhật vai trò");
       toast.error(msg);
     },
   });
@@ -138,7 +139,7 @@ export function useReviewAuthorRequest() {
       queryClient.invalidateQueries({ queryKey: adminKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Xử lý yêu cầu thất bại";
+      const msg = getApiErrorMessage(err, "Xử lý yêu cầu thất bại");
       toast.error(msg);
     },
   });

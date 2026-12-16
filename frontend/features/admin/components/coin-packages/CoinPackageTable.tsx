@@ -66,7 +66,6 @@ export function CoinPackageTable({
           </thead>
           <tbody className="divide-y divide-gray-100 text-gray-700">
             {isLoading && items.length === 0 ? (
-              // Loading skeleton
               Array.from({ length: 5 }).map((_, i) => (
                 <tr key={i} className="animate-pulse">
                   <td className="py-4 px-5 text-center">
@@ -132,12 +131,10 @@ export function CoinPackageTable({
                     key={pkg._id}
                     className="hover:bg-gray-50/70 transition-colors group"
                   >
-                    {/* STT */}
                     <td className="py-4 px-5 text-center text-gray-400 font-mono text-sm">
                       {index}
                     </td>
 
-                    {/* Tên gói & mô tả */}
                     <td className="py-4 px-5">
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-gray-900">{pkg.name}</span>
@@ -149,19 +146,16 @@ export function CoinPackageTable({
                       </div>
                     </td>
 
-                    {/* Giá tiền */}
                     <td className="py-4 px-5 text-right">
                       <span className="font-medium text-admin-brand-700 bg-admin-brand-50/60 px-2 py-1 rounded-lg">
                         {formatCurrency(pkg.price)}
                       </span>
                     </td>
 
-                    {/* Xu cơ bản */}
                     <td className="py-4 px-5 text-center font-medium text-gray-700">
                       {pkg.coinAmount.toLocaleString("vi-VN")}
                     </td>
 
-                    {/* Xu thưởng */}
                     <td className="py-4 px-5 text-center">
                       {pkg.bonusCoin > 0 ? (
                         <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/60">
@@ -172,7 +166,6 @@ export function CoinPackageTable({
                       )}
                     </td>
 
-                    {/* Tổng Xu */}
                     <td className="py-4 px-5 text-center">
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold text-amber-800 bg-amber-100 border border-amber-200/80 shadow-admin-card">
                         <span className="text-amber-500 text-xs">🪙</span>
@@ -180,12 +173,10 @@ export function CoinPackageTable({
                       </span>
                     </td>
 
-                    {/* Thứ tự */}
                     <td className="py-4 px-5 text-center font-mono text-sm text-gray-500">
                       {pkg.sortOrder}
                     </td>
 
-                    {/* Trạng thái Bật/Tắt */}
                     <td className="py-4 px-5 text-center">
                       <button
                         type="button"
@@ -204,12 +195,10 @@ export function CoinPackageTable({
                       </button>
                     </td>
 
-                    {/* Ngày tạo */}
                     <td className="py-4 px-5 text-sm text-gray-500">
                       {formatDate(pkg.createdAt)}
                     </td>
 
-                    {/* Thao tác */}
                     <td className="py-4 px-5 text-right">
                       <div className="inline-flex items-center gap-1">
                         <button

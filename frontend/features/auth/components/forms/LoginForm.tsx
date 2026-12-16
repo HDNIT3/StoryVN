@@ -101,7 +101,6 @@ export function LoginForm({
         }
       />
 
-      {/* Quên mật khẩu */}
       <div className="flex items-center justify-end text-xs pt-1">
         <Link
           href="/quen-mat-khau"

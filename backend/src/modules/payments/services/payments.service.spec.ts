@@ -24,6 +24,8 @@ describe('VNPay callback binding', () => {
     const query: any = { exec: vi.fn().mockResolvedValue(transaction) };
     query.populate = vi.fn().mockReturnValue(query);
     model = {
+      db: { transaction: (run: (session: object) => Promise<unknown>) => run({}) },
+      updateMany: vi.fn(),
       findOne: vi.fn().mockReturnValue(query),
       findOneAndUpdate: vi.fn().mockReturnValue({ exec: vi.fn().mockImplementation(async () => {
         if (transaction.status !== TransactionStatus.PENDING) return null;
@@ -63,7 +65,7 @@ describe('VNPay callback binding', () => {
     await service.handleVnpayReturn(query);
     await service.handleVnpayReturn(query);
     expect(await service.handleVnpayIpn(query)).toEqual({ RspCode: '02', Message: 'Order already confirmed' });
-    expect(wallet.creditFromPayment).toHaveBeenCalledExactlyOnceWith({ userId, totalCoin: 100, orderCode: 'ORDER_B' });
+    expect(wallet.creditFromPayment).toHaveBeenCalledExactlyOnceWith({ userId, totalCoin: 100, orderCode: 'ORDER_B' }, expect.any(Object));
   });
 
   it('does not mutate a transaction with a tampered signature', async () => {

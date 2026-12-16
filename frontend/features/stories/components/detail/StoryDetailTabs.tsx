@@ -50,7 +50,6 @@ export const StoryDetailTabs: React.FC<StoryDetailTabsProps> = ({
 
   return (
     <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
-      {/* Header các tab */}
       <div className="flex border-b border-slate-200/80 px-4 sm:px-8 bg-slate-50/70 overflow-x-auto scrollbar-none gap-2 sm:gap-4 pt-2">
         <button
           type="button"
@@ -107,11 +106,9 @@ export const StoryDetailTabs: React.FC<StoryDetailTabsProps> = ({
         </button>
       </div>
 
-      {/* Nội dung từng tab */}
       <div className="p-6 sm:p-8">
         {activeTab === "about" && (
           <div className="space-y-6">
-            {/* Tóm tắt truyện */}
             <div>
               <h3 className="text-base font-bold text-slate-900 mb-3">Tóm tắt nội dung</h3>
               {story.description ? (
@@ -123,7 +120,6 @@ export const StoryDetailTabs: React.FC<StoryDetailTabsProps> = ({
               )}
             </div>
 
-            {/* Lời nhắn tác giả */}
             {story.authorNote && (
               <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-amber-900 shadow-2xs">
                 <div className="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1.5 flex items-center gap-1.5">
@@ -136,7 +132,6 @@ export const StoryDetailTabs: React.FC<StoryDetailTabsProps> = ({
               </div>
             )}
 
-            {/* Từ khóa / Tags */}
             {story.tags && story.tags.length > 0 && (
               <div className="pt-4 border-t border-slate-100">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">

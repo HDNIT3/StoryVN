@@ -65,7 +65,6 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
 
   return (
     <div className="bg-white rounded-2xl border border-zinc-200/80 p-4 sm:p-5 transition-colors hover:border-zinc-300 flex flex-col sm:flex-row gap-4 sm:gap-5">
-      {/* Bìa truyện */}
       <div className="relative w-28 h-38 sm:w-32 sm:h-44 shrink-0 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200/60 shadow-2xs self-center sm:self-start">
         <span className="absolute top-2 left-2 z-10 bg-zinc-900/90 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded shadow-xs">
           Mới
@@ -90,10 +89,8 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
         )}
       </div>
 
-      {/* Nội dung truyện ở giữa */}
       <div className="flex-1 min-w-0 flex flex-col justify-between">
         <div>
-          {/* Tiêu đề */}
           <Link
             href={`/truyen/${story.slug}`}
             className="text-base sm:text-lg font-bold text-zinc-900 hover:text-emerald-700 transition-colors line-clamp-2 leading-snug mb-2 font-sans"
@@ -101,7 +98,6 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
             {story.title}
           </Link>
 
-          {/* Metadata hàng 1 */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-600 mb-1.5">
             <span className="bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded font-medium">
               {primaryGenre}
@@ -114,18 +110,15 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
             </span>
           </div>
 
-          {/* Cập nhật gần nhất */}
           <div className="text-[11px] sm:text-xs text-zinc-400 mb-2.5">
             Cập nhật gần nhất: {formatDateTime(story.updatedAt)}
           </div>
 
-          {/* Mô tả tóm tắt */}
           <p className="text-xs sm:text-sm text-zinc-600 line-clamp-2 leading-relaxed mb-3">
             {story.description || "Tác phẩm chưa có mô tả tóm tắt."}
           </p>
         </div>
 
-        {/* Tag thể loại phía dưới */}
         <div className="flex flex-wrap items-center gap-1.5">
           {story.genres?.map((g) => (
             <span
@@ -148,7 +141,6 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
         </div>
       </div>
 
-      {/* Cột thống kê & Nút thao tác bên phải */}
       <div className="sm:w-40 shrink-0 flex flex-col justify-between gap-3 sm:items-end border-t sm:border-t-0 sm:border-l sm:border-zinc-100 pt-3 sm:pt-0 sm:pl-3 text-xs">
         <div className="space-y-1.5 text-zinc-600 sm:text-right w-full">
           <div className="flex sm:justify-end items-center gap-1.5 text-zinc-700">
@@ -179,7 +171,6 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
           </div>
         </div>
 
-        {/* Nút Đọc ngay & Bookmark */}
         <div className="flex items-center gap-2">
           <Link
             href={`/truyen/${story.slug}`}

@@ -29,7 +29,7 @@ function ImageCropperDialog({
   imageSrc,
   onClose,
   onCropComplete,
-  aspectRatio = 2 / 3, // Chuẩn bìa truyện 2:3
+  aspectRatio = 2 / 3,
   outputWidth = 600,
 }: ImageCropperDialogProps) {
   const [view, setView] = useState({
@@ -46,11 +46,9 @@ function ImageCropperDialog({
   const imgRef = useRef<HTMLImageElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  // Kích thước khung crop hiển thị trên giao diện (ví dụ: rộng 260px, cao 390px chuẩn 2:3)
   const cropBoxWidth = 260;
-  const cropBoxHeight = Math.round(cropBoxWidth / aspectRatio); // 390px
+  const cropBoxHeight = Math.round(cropBoxWidth / aspectRatio);
 
-  // Phóng ảnh vừa khít khung crop (cover): ảnh luôn phủ kín khung, không lộ nền trắng
   const baseScale =
     naturalSize.width > 0 && naturalSize.height > 0
       ? Math.max(cropBoxWidth / naturalSize.width, cropBoxHeight / naturalSize.height)
@@ -175,7 +173,6 @@ function ImageCropperDialog({
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
-    // Quy đổi khung crop trên màn hình về đúng vùng pixel trên ảnh gốc
     const scaleX = naturalSize.width / displayWidth;
     const scaleY = naturalSize.height / displayHeight;
 
@@ -257,7 +254,6 @@ function ImageCropperDialog({
         className="bg-white rounded-xl max-w-md w-full shadow-2xl border border-zinc-200 overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="px-4 py-3 border-b border-zinc-200 flex items-center justify-between bg-zinc-50/70">
           <div>
             <h3 className="text-sm font-bold text-zinc-900">
@@ -276,12 +272,10 @@ function ImageCropperDialog({
           </button>
         </div>
 
-        {/* Viewport & Crop Stage */}
         <div
           ref={containerRef}
           className="relative bg-zinc-900 p-6 flex items-center justify-center overflow-hidden select-none touch-none min-h-[440px]"
         >
-          {/* Vùng Crop Box cố định tỉ lệ 2:3 */}
           <div
             style={{ width: `${cropBoxWidth}px`, height: `${cropBoxHeight}px` }}
             className="relative rounded-md overflow-hidden shadow-2xl border-2 border-white ring-2 ring-black/40 cursor-grab active:cursor-grabbing touch-none"
@@ -290,7 +284,6 @@ function ImageCropperDialog({
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
           >
-            {/* Ảnh đang được dịch chuyển và zoom */}
             <div
               className="absolute inset-0 flex items-center justify-center pointer-events-none"
               style={{
@@ -326,7 +319,6 @@ function ImageCropperDialog({
               </div>
             )}
 
-            {/* Lưới bố cục 1/3 (Rule of thirds grid) */}
             <div className="absolute inset-0 pointer-events-none grid grid-cols-3 grid-rows-3 border border-white/30">
               <div className="border-r border-b border-white/25" />
               <div className="border-r border-b border-white/25" />
@@ -339,14 +331,12 @@ function ImageCropperDialog({
               <div />
             </div>
 
-            {/* Nhãn tỉ lệ */}
             <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-black/60 backdrop-blur-xs text-[10px] text-white font-medium pointer-events-none">
               Tỉ lệ 2:3
             </span>
           </div>
         </div>
 
-        {/* Controls: Zoom slider & Reset */}
         <div className="p-4 bg-zinc-50 border-t border-zinc-200 space-y-3">
           <div className="flex items-center gap-3">
             <span className="text-xs text-zinc-500 font-medium">Thu phóng:</span>
@@ -390,7 +380,6 @@ function ImageCropperDialog({
           </div>
         </div>
 
-        {/* Footer Buttons */}
         <div className="px-4 py-3 border-t border-zinc-200 bg-white flex items-center justify-end gap-2">
           <button
             type="button"

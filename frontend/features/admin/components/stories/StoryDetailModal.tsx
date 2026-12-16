@@ -115,7 +115,6 @@ export function StoryDetailModal({
   return (
     <div className="admin-dialog-overlay fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-5 bg-gray-950/50 animate-in fade-in duration-150">
       <div role="dialog" aria-modal="true" aria-labelledby="story-detail-title" className="admin-dialog bg-white rounded-2xl max-w-5xl w-full max-h-[calc(100dvh-3rem)] flex flex-col border border-gray-200 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
-        {/* Header Modal */}
         <div className="admin-dialog-header px-6 py-5 sm:px-8 border-b border-gray-200 flex items-center justify-between gap-4 shrink-0 bg-white">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-admin-brand-50 text-admin-brand-500 flex items-center justify-center shrink-0">
@@ -144,9 +143,7 @@ export function StoryDetailModal({
           </button>
         </div>
 
-        {/* Nội dung chi tiết có cuộn */}
         <div className="admin-dialog-body min-h-0 min-h-0 flex-1 overflow-y-auto overscroll-contain bg-gray-50/50 p-5 sm:p-8 space-y-6">
-          {/* Cảnh báo lý do nếu bị từ chối hoặc bị ẩn */}
           {story.rejectReason && (
             <div className="p-3 bg-rose-50 border border-rose-200 rounded-md flex items-start gap-2 text-xs">
               <svg className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -159,7 +156,6 @@ export function StoryDetailModal({
             </div>
           )}
 
-          {/* Bản sửa đang chờ duyệt của tác phẩm đã xuất bản */}
           {isPendingRevisionReview && (
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-md flex items-start gap-2 text-xs">
               <svg className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -174,14 +170,11 @@ export function StoryDetailModal({
             </div>
           )}
 
-          {/* Phần trên: Bìa truyện + Thông tin chính */}
           <div className="flex flex-col sm:flex-row gap-6 items-start rounded-xl border border-gray-200 bg-white p-5 sm:p-6">
-            {/* Ảnh bìa an toàn */}
             <div className="w-32 sm:w-40 h-44 sm:h-56 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-200 shadow-admin-card relative mx-auto sm:mx-0">
               <StoryCoverLarge src={displayCoverUrl} alt={displayTitle} />
             </div>
 
-            {/* Chi tiết thông tin */}
             <div className="flex-1 min-w-0 space-y-5 w-full">
               <div>
                 <h4 className="text-2xl font-semibold text-gray-900 leading-snug break-words">
@@ -192,9 +185,7 @@ export function StoryDetailModal({
                 </p>
               </div>
 
-              {/* Các huy hiệu trạng thái */}
               <div className="flex flex-wrap items-center gap-1.5">
-                {/* Trạng thái kiểm duyệt */}
                 <span
                   className={`px-2.5 py-1 rounded-full text-xs font-medium border ${
                     story.status === "PENDING_REVIEW"
@@ -218,7 +209,6 @@ export function StoryDetailModal({
                   </span>
                 )}
 
-                {/* Hiển thị */}
                 <span
                   className={`px-2.5 py-1 rounded-full text-xs font-medium border ${
                     isPrivate
@@ -229,14 +219,12 @@ export function StoryDetailModal({
                   {isPrivate ? "Riêng tư (Bị ẩn)" : "Công khai"}
                 </span>
 
-                {/* Độ tuổi */}
                 {story.ageRating && (
                   <span className="px-2.5 py-1 rounded-full text-xs font-semibold border bg-amber-50 text-amber-700 border-amber-200">
                     Độ tuổi: {story.ageRating}
                   </span>
                 )}
 
-                {/* Tiến độ */}
                 {story.progressState && (
                   <span className="px-2.5 py-1 rounded-full text-xs font-semibold border bg-blue-50 text-blue-700 border-blue-200">
                     {story.progressState === "ONGOING" && "Đang ra"}
@@ -246,7 +234,6 @@ export function StoryDetailModal({
                 )}
               </div>
 
-              {/* Tác giả */}
               <div className="py-3 border-y border-gray-100 flex items-center gap-3">
                 <AuthorAvatarModal src={author?.avatarUrl} name={authorName} />
                 <div className="min-w-0">
@@ -264,7 +251,6 @@ export function StoryDetailModal({
                 </div>
               </div>
 
-              {/* Thống kê tác phẩm */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-left">
                 <div className="rounded-lg bg-gray-50 px-3 py-3">
                   <p className="text-xs text-gray-400">Chương</p>
@@ -292,7 +278,6 @@ export function StoryDetailModal({
                 </div>
               </div>
 
-              {/* Thống kê lượt xem theo chu kỳ (Ngày / Tuần / Tháng / Năm) */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-left">
                 <div className="rounded-lg bg-gray-50 px-3 py-3">
                   <p className="text-xs font-semibold text-admin-brand-600">Hôm nay</p>
@@ -322,7 +307,6 @@ export function StoryDetailModal({
             </div>
           </div>
 
-          {/* Thể loại & Tag */}
           <div>
             <p className="text-sm font-semibold text-gray-800 mb-3">
               Thể loại & Thẻ tag
@@ -352,7 +336,6 @@ export function StoryDetailModal({
             </div>
           </div>
 
-          {/* Giới thiệu nội dung truyện */}
           <div>
             <p className="text-sm font-semibold text-gray-800 mb-3">
               Giới thiệu tác phẩm
@@ -362,7 +345,6 @@ export function StoryDetailModal({
             </div>
           </div>
 
-          {/* Lời nhắn của tác giả */}
           {displayAuthorNote && (
             <div>
               <p className="text-sm font-semibold text-gray-800 mb-3">
@@ -375,7 +357,6 @@ export function StoryDetailModal({
           )}
         </div>
 
-        {/* Footer Modal: Các nút hành động */}
         <div className="admin-dialog-footer px-6 py-5 sm:px-8 border-t border-gray-200 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
           <button
             type="button"
@@ -386,7 +367,6 @@ export function StoryDetailModal({
           </button>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* Phê duyệt / Từ chối (Nếu đang chờ duyệt) */}
             {(isPending || isPendingRevisionReview) && (
               <>
                 <button
@@ -412,7 +392,6 @@ export function StoryDetailModal({
               </>
             )}
 
-            {/* Gỡ duyệt (Nếu đang xuất bản) */}
             {isPublished && (
               <button
                 type="button"
@@ -426,7 +405,6 @@ export function StoryDetailModal({
               </button>
             )}
 
-            {/* Ẩn / Mở lại công khai */}
             {isPrivate ? (
               <button
                 type="button"

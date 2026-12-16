@@ -30,10 +30,10 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 1000 * 60 * 2, // Dữ liệu giữ trạng thái fresh trong 2 phút
-            gcTime: 1000 * 60 * 10,   // Dọn dẹp cache sau 10 phút không hoạt động
-            refetchOnWindowFocus: false, // Không tự refetch khi chuyển qua lại tab
-            retry: 1, // Thử lại tối đa 1 lần nếu lỗi mạng
+            staleTime: 1000 * 60 * 2,
+            gcTime: 1000 * 60 * 10,
+            refetchOnWindowFocus: false,
+            retry: 1,
           },
         },
       })
@@ -57,7 +57,6 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
   );
 }
 
-// Lắng nghe thông báo SSE thời gian thực khi user đã đăng nhập
 function RealtimeNotificationListener() {
   useRealtimeNotifications();
   return null;

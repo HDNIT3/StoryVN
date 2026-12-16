@@ -26,9 +26,6 @@ export const authorService = {
     const path = storyId ? `/authors/me/stories/${encodeURIComponent(storyId)}/analytics` : '/authors/me/analytics';
     return api.get<ApiResponse<AuthorAnalyticsData>>(`${path}${params.size ? `?${params}` : ''}`);
   },
-  /**
-   * Lấy thống kê tổng quan studio của tác giả đang đăng nhập
-   */
   getAuthorOverview(range?: { startDate?: string; endDate?: string }) {
     const params = new URLSearchParams();
     if (range?.startDate !== undefined) params.set("startDate", range.startDate);
@@ -37,16 +34,10 @@ export const authorService = {
     return api.get<ApiResponse<AuthorOverviewData>>(`/authors/me/overview${query}`);
   },
 
-  /**
-   * Lấy thống kê cộng đồng tác giả StoryVN (số tác giả, truyện, chương)
-   */
   getCommunityStats() {
     return api.get<ApiResponse<AuthorCommunityStats>>("/authors/stats");
   },
 
-  /**
-   * Lấy danh sách tác giả (kèm tìm kiếm, lọc theo thể loại, tiến độ, tiểu sử, sắp xếp & phân trang)
-   */
   getAuthorsList(params?: QueryAuthorsParams) {
     const searchParams = new URLSearchParams();
     if (params?.page) searchParams.append("page", params.page.toString());
@@ -64,18 +55,12 @@ export const authorService = {
     return api.get<ApiResponse<PaginatedAuthorsList>>(endpoint);
   },
 
-  /**
-   * Lấy thông tin hồ sơ công khai của tác giả theo slug
-   */
   getPublicProfile(slug: string) {
     return api.get<ApiResponse<{ author: PublicAuthorProfile }>>(
       `/authors/${encodeURIComponent(slug)}`
     );
   },
 
-  /**
-   * Lấy danh sách tác phẩm công khai của tác giả (lọc tiến độ, sắp xếp, phân trang)
-   */
   getPublicStories(slug: string, params?: QueryAuthorPublicStoriesParams) {
     const searchParams = new URLSearchParams();
     if (params?.page) searchParams.append("page", params.page.toString());
@@ -93,9 +78,6 @@ export const authorService = {
     return api.get<ApiResponse<PaginatedAuthorStories>>(endpoint);
   },
 
-  /**
-   * Lấy lịch sử nhận xu và báo cáo doanh thu studio của tác giả ("Xu đến từ đâu")
-   */
   getAuthorRevenueHistory(params?: QueryAuthorRevenueParams) {
     const searchParams = new URLSearchParams();
     if (params?.page) searchParams.append("page", params.page.toString());

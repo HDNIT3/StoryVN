@@ -4,7 +4,7 @@ import React from "react";
 import type { ChapterStatus } from "@/features/chapters";
 import { ModerationStats } from "../common/ModerationStats";
 
-export type ChapterFilterTab = "ALL" | ChapterStatus;
+export type ChapterFilterTab = "ALL" | Exclude<ChapterStatus, "SCHEDULED">;
 
 interface Props {
   currentFilter: ChapterFilterTab;

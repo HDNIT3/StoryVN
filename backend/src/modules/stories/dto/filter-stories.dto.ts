@@ -4,15 +4,15 @@ import { PaginationQueryDto } from '../../../common/dto/pagination.dto.js';
 import { StoryProgressState } from '../schemas/story.schema.js';
 
 export enum StorySortOption {
-  NEWEST_PUBLISHED = 'published', // Mới xuất bản
-  LATEST_UPDATED = 'updated',     // Mới cập nhật
-  MOST_VIEWED = 'views',          // Lượt xem/đọc cao nhất
-  VIEWS_TODAY = 'viewsToday',     // Lượt đọc hôm nay
-  VIEWS_WEEK = 'viewsWeek',       // Lượt đọc tuần này (7 ngày)
-  VIEWS_MONTH = 'viewsMonth',     // Lượt đọc tháng này (30 ngày)
-  VIEWS_YEAR = 'viewsYear',       // Lượt đọc năm nay (365 ngày)
-  CHAPTER_COUNT = 'chapters',     // Nhiều chương nhất
-  TOP_RATED = 'rating',           // Đánh giá cao nhất
+  NEWEST_PUBLISHED = 'published',
+  LATEST_UPDATED = 'updated',
+  MOST_VIEWED = 'views',
+  VIEWS_TODAY = 'viewsToday',
+  VIEWS_WEEK = 'viewsWeek',
+  VIEWS_MONTH = 'viewsMonth',
+  VIEWS_YEAR = 'viewsYear',
+  CHAPTER_COUNT = 'chapters',
+  TOP_RATED = 'rating',
 }
 
 export enum StoryViewTimeFrame {

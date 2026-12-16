@@ -30,7 +30,6 @@ export const MediaPreviewModal: React.FC<MediaPreviewModalProps> = ({
         className="admin-dialog bg-white rounded-xl max-w-2xl w-full max-h-[calc(100dvh-3rem)] flex flex-col shadow-2xl border border-zinc-200 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
         <div className="admin-dialog-header px-4 py-3 border-b border-zinc-200 flex items-center justify-between bg-zinc-50/70">
           <div className="min-w-0 pr-3">
             <h3 className="admin-dialog-title text-sm font-semibold text-zinc-900 truncate">
@@ -65,7 +64,6 @@ export const MediaPreviewModal: React.FC<MediaPreviewModalProps> = ({
           </button>
         </div>
 
-        {/* Image Preview Container */}
         <div className="admin-dialog-body flex-1 overflow-auto p-4 bg-zinc-950 flex items-center justify-center min-h-[300px] max-h-[60vh]">
           <img
             src={item.url}
@@ -74,7 +72,6 @@ export const MediaPreviewModal: React.FC<MediaPreviewModalProps> = ({
           />
         </div>
 
-        {/* Modal Footer & Copy URL */}
         <div className="admin-dialog-footer p-3 border-t border-zinc-200 bg-zinc-50 flex items-center justify-between gap-3">
           <input
             type="text"

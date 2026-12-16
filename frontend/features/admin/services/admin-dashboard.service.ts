@@ -18,10 +18,6 @@ export const adminDashboardService = {
     if (range.authorId) query.set("authorId", range.authorId);
     return api.get<AdminDashboardApiResponse<AdminContentStatistics>>(`/admin/dashboard/content${query.size ? `?${query}` : ""}`);
   },
-  /**
-   * Lấy dữ liệu tổng quan thống kê và chuỗi thời gian cho Dashboard Quản Trị
-   * Omitted dates request all-time data.
-   */
   getOverview(daysOrRange: number | { startDate?: string; endDate?: string } = {}) {
     const query = typeof daysOrRange === "number"
       ? `days=${daysOrRange}`

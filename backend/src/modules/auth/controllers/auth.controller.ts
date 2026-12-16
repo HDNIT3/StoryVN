@@ -30,7 +30,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) { }
 
   @ApiOperation({ summary: 'Đăng ký tài khoản mới (gửi mã OTP qua email)' })
-  @RateLimit(5, 60) // 3 lần/phút - chống spam đăng ký
+  @RateLimit(5, 60)
   @Post('register')
   @HttpCode(HttpStatus.OK)
   async register(@Body() dto: RegisterDto) {
@@ -45,7 +45,7 @@ export class AuthController {
   }
 
   @ApiOperation({ summary: 'Gửi lại mã OTP đăng ký' })
-  @RateLimit(5, 60) // 3 lần/phút - chống spam OTP
+  @RateLimit(5, 60)
   @Post('resend-register-otp')
   @HttpCode(HttpStatus.OK)
   async resendOtp(@Body() dto: ResendOtpDto) {
@@ -53,7 +53,7 @@ export class AuthController {
   }
 
   @ApiOperation({ summary: 'Đăng nhập bằng email và mật khẩu' })
-  @RateLimit(10, 60) // 10 lần/phút - chống brute-force
+  @RateLimit(10, 60)
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Body() dto: LoginDto) {
@@ -61,7 +61,7 @@ export class AuthController {
   }
 
   @ApiOperation({ summary: 'Đăng nhập bằng tài khoản Google' })
-  @RateLimit(10, 60) // 10 lần/phút
+  @RateLimit(10, 60)
   @Post('google')
   @HttpCode(HttpStatus.OK)
   async googleLogin(@Body() dto: GoogleLoginDto) {
@@ -90,7 +90,7 @@ export class AuthController {
   }
 
   @ApiOperation({ summary: 'Yêu cầu đổi / đặt lại mật khẩu (gửi OTP qua email)' })
-  @RateLimit(3, 60) // 3 lần/phút - chống spam email reset
+  @RateLimit(3, 60)
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
@@ -106,7 +106,7 @@ export class AuthController {
   }
 
   @ApiOperation({ summary: 'Đặt lại mật khẩu với mã OTP' })
-  @RateLimit(5, 60) // 5 lần/phút
+  @RateLimit(5, 60)
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)
   async resetPassword(@Body() dto: ResetPasswordDto) {

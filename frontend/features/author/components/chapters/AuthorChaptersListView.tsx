@@ -27,7 +27,6 @@ function useAuthorChaptersListViewState() {
   const searchParams = useSearchParams();
   const storyParam = searchParams.get("story");
 
-  // Fetch author's stories
   const { data: storiesData, isLoading: isLoadingStories, isError: storiesError, refetch: refetchStories } = useMyStories({
     limit: 100,
     sortBy: "updatedAt",
@@ -37,11 +36,9 @@ function useAuthorChaptersListViewState() {
   const currentStory = selectedChapterStory(stories, storyParam);
   const selectedStoryId = currentStory?._id || currentStory?.id || "";
 
-  // Filters
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [searchKeyword, setSearchKeyword] = useState<string>("");
 
-  // Fetch chapters for selected story
   const {
     data: chaptersData,
     isLoading: isLoadingChapters,
@@ -60,7 +57,6 @@ function useAuthorChaptersListViewState() {
   const chapters = useMemo(() => chaptersData?.items || [], [chaptersData]);
   const stats = chaptersData?.stats;
 
-  // Filtered chapters client-side search
   const filteredChapters = useMemo(() => {
     if (!searchKeyword.trim()) return chapters;
     const kw = searchKeyword.toLowerCase().trim();
@@ -71,14 +67,12 @@ function useAuthorChaptersListViewState() {
     );
   }, [chapters, searchKeyword]);
 
-  // Mutations
   const updateChapterMutation = useUpdateChapter();
   const deleteChapterMutation = useDeleteChapter();
   const reorderChaptersMutation = useReorderChapters();
   const bulkSubmitMutation = useBulkSubmitChapters();
   const bulkWithdrawMutation = useBulkWithdrawChapters();
 
-  // Bulk Selection States
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
   const submittableChapters = useMemo(() => {
@@ -121,7 +115,6 @@ function useAuthorChaptersListViewState() {
     try { await bulkWithdrawMutation.mutateAsync(selectedIds); setSelectedIds([]); } catch { /* mutation displays errors */ }
   };
 
-  // Preview Modal
   const [previewChapter, setPreviewChapter] = useState<ChapterItem | null>(null);
   const previewChapterId = previewChapter ? (previewChapter._id || previewChapter.id || "") : "";
   const {
@@ -130,10 +123,8 @@ function useAuthorChaptersListViewState() {
     isError: isPreviewError,
   } = useChapterDetail(previewChapterId, Boolean(previewChapterId));
 
-  // Delete Confirm Modal
   const [chapterToDelete, setChapterToDelete] = useState<ChapterItem | null>(null);
 
-  // Reorder Modal
   const [isReorderOpen, setIsReorderOpen] = useState(false);
   const [reorderList, setReorderList] = useState<ChapterItem[]>([]);
 
@@ -156,7 +147,7 @@ function useAuthorChaptersListViewState() {
 
     const lastLockedIndex = reorderList.reduce(
       (maxIdx, ch, idx) =>
-        ch.status === "PUBLISHED" || ch.status === "HIDDEN" ? idx : maxIdx,
+        ch.status === "PUBLISHED" || ch.status === "HIDDEN" || ch.status === "SCHEDULED" ? idx : maxIdx,
       -1
     );
     if (index <= lastLockedIndex || targetIndex <= lastLockedIndex) return;
@@ -203,7 +194,6 @@ export function AuthorChaptersListView() {
  const { router, storiesData, isLoadingStories, storiesError, refetchStories, stories, currentStory, selectedStoryId, statusFilter, setStatusFilter, searchKeyword, setSearchKeyword, chaptersData, isLoadingChapters, chaptersError, refetchChapters, chapters, stats, filteredChapters, deleteChapterMutation, reorderChaptersMutation, bulkSubmitMutation, bulkWithdrawMutation, selectedIds, setSelectedIds, isAllSelected, handleToggleSelectAll, handleToggleSelect, canSubmitSelection, canWithdrawSelection, handleBulkSubmit, handleBulkWithdraw, previewChapter, setPreviewChapter, previewDetail, isLoadingPreview, isPreviewError, chapterToDelete, setChapterToDelete, isReorderOpen, setIsReorderOpen, reorderList, handleOpenReorder, handleMoveChapter, handleSaveReorder, handleQuickSubmitReview, handleConfirmDelete } = view;
  return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight flex items-center gap-2">
@@ -259,7 +249,6 @@ export function AuthorChaptersListView() {
         </div>
       </div>
 
-      {/* Story Selector with Rich Image Search */}
       {isLoadingStories ? (
         <div className="bg-white rounded-lg border border-zinc-200 p-6 animate-pulse">
           <div className="h-5 bg-zinc-200 rounded w-1/4 mb-3" />
@@ -318,7 +307,6 @@ export function AuthorChaptersListView() {
               </div>
             </div>
 
-            {/* Quick Stats overview */}
             {stats && (
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-2.5 shrink-0">
                 <div className="bg-zinc-50 border border-zinc-200 rounded-md p-2.5 text-center sm:min-w-[85px]">
@@ -349,7 +337,6 @@ export function AuthorChaptersListView() {
         </div>
       )}
 
-      {/* Chapters Table Area */}
       {selectedStoryId && (
         <div className="bg-white rounded-lg border border-zinc-200 shadow-2xs overflow-hidden">
           <AuthorChapterFilterBar
@@ -380,35 +367,39 @@ export function AuthorChaptersListView() {
       )}
 
       {selectedIds.length > 0 && !canSubmitSelection && !canWithdrawSelection && <p role="status" className="text-sm text-amber-700">Hãy chọn riêng nhóm chương nháp để gửi duyệt hoặc nhóm chương đang chờ để rút yêu cầu.</p>}
-      {/* Floating Bulk Action Bar */}
       {selectedIds.length > 0 && (
-        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100vw-2rem)] sm:w-auto max-w-md bg-zinc-900/95 backdrop-blur-md text-white px-4 sm:px-5 py-2.5 rounded-xl shadow-xl flex items-center justify-between sm:justify-center gap-3 sm:gap-4 border border-zinc-700/80 animate-in fade-in slide-in-from-bottom-4">
-          <span className="text-xs font-semibold whitespace-nowrap">
-            Đã chọn <strong className="text-sky-400 font-bold">{selectedIds.length}</strong> chương
+        <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-max max-w-[calc(100vw-1rem)] rounded-xl border border-zinc-300 bg-white/95 px-2 py-2 sm:px-4 shadow-lg shadow-ink/15 backdrop-blur-md flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:gap-x-3 text-xs font-semibold text-ink whitespace-nowrap animate-in fade-in slide-in-from-bottom-4">
+          <span className="mr-auto pl-1 sm:mr-1 sm:border-r sm:border-zinc-200 sm:pr-4">
+            Đã chọn <strong className="text-sky-700 font-bold">{selectedIds.length}</strong> chương
           </span>
-          <div className="h-4 w-px bg-zinc-700 hidden sm:block" />
-          <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setSelectedIds([])}
+            className="min-[560px]:order-last min-h-9 px-2 rounded-lg text-zinc-600 hover:bg-zinc-100 hover:text-ink transition-colors cursor-pointer"
+          >
+            Bỏ chọn
+          </button>
+          <div className="flex w-full flex-wrap items-center justify-center gap-2 min-[560px]:w-auto">
             <button
               type="button"
               disabled={!canSubmitSelection || bulkSubmitMutation.isPending || bulkWithdrawMutation.isPending}
               onClick={handleBulkSubmit}
-              className="px-3.5 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-md text-xs font-semibold transition shadow-xs disabled:opacity-50 cursor-pointer whitespace-nowrap"
+              className="min-h-9 px-2 sm:px-3.5 rounded-lg bg-jade text-white enabled:hover:bg-sky-700 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:bg-zinc-100 disabled:text-zinc-500"
             >
               {bulkSubmitMutation.isPending ? "Đang gửi duyệt..." : `Gửi duyệt (${selectedIds.length})`}
             </button>
-            <button type="button" disabled={!canWithdrawSelection || bulkSubmitMutation.isPending || bulkWithdrawMutation.isPending} onClick={handleBulkWithdraw} className="px-3 py-1.5 border rounded-md disabled:opacity-40">Rút yêu cầu duyệt</button>
             <button
               type="button"
-              onClick={() => setSelectedIds([])}
-              className="text-xs text-zinc-400 hover:text-white transition cursor-pointer whitespace-nowrap"
+              disabled={!canWithdrawSelection || bulkSubmitMutation.isPending || bulkWithdrawMutation.isPending}
+              onClick={handleBulkWithdraw}
+              className="min-h-9 px-2 sm:px-3.5 rounded-lg border border-sky-300 bg-sky-50 text-sky-800 enabled:hover:bg-sky-100 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:border-zinc-200 disabled:bg-zinc-100 disabled:text-zinc-500"
             >
-              Bỏ chọn
+              Rút yêu cầu duyệt
             </button>
           </div>
         </div>
       )}
 
-      {/* Preview Modal */}
       <AuthorChapterPreviewModal
         previewChapter={previewChapter}
         previewDetail={previewDetail}
@@ -417,7 +408,6 @@ export function AuthorChaptersListView() {
         onClose={() => setPreviewChapter(null)}
       />
 
-      {/* Reorder Modal */}
       <AuthorChapterReorderModal
         isOpen={isReorderOpen}
         reorderList={reorderList}
@@ -427,7 +417,6 @@ export function AuthorChaptersListView() {
         onClose={() => setIsReorderOpen(false)}
       />
 
-      {/* Delete Modal */}
       <AuthorChapterDeleteModal
         chapterToDelete={chapterToDelete}
         chapters={chapters}

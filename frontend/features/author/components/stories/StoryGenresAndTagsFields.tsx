@@ -25,7 +25,6 @@ export function StoryGenresAndTagsFields({
         Thể loại & Thẻ Tag
       </h2>
 
-      {/* Thể loại */}
       <div>
         <div className="flex items-center justify-between mb-2">
           <label className="block text-sm font-semibold text-zinc-800">
@@ -71,7 +70,6 @@ export function StoryGenresAndTagsFields({
         </div>
       </div>
 
-      {/* Thẻ Tag */}
       <div>
         <div className="flex items-center justify-between mb-2">
           <label className="block text-sm font-semibold text-zinc-800">

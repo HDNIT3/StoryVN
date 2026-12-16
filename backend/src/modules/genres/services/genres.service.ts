@@ -32,7 +32,6 @@ export class GenresService {
     const trimmedName = dto.name.trim();
     const slug = dto.slug?.trim() ? toSlug(dto.slug) : toSlug(trimmedName);
 
-    // Kiểm tra trùng tên thể loại (không phân biệt hoa thường)
     const existingName = await this.genreModel.findOne({
       name: { $regex: new RegExp(`^${escapeRegex(trimmedName)}$`, 'i') },
     });
@@ -40,7 +39,6 @@ export class GenresService {
       throw new ConflictException(ErrorCode.CATEGORY_NAME_EXISTS);
     }
 
-    // Kiểm tra trùng slug
     const existingSlug = await this.genreModel.findOne({ slug });
     if (existingSlug) {
       throw new ConflictException(ErrorCode.CATEGORY_SLUG_EXISTS);

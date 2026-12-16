@@ -8,9 +8,6 @@ import type {
 } from "@/features/stories";
 
 export const adminStoryService = {
-  /**
-   * Lấy danh sách tác phẩm cho Admin (phân trang, lọc status, visibility, search, genreId, sắp xếp)
-   */
   async findAll(
     params?: QueryAdminStoriesParams
   ): Promise<StoryApiResponse<PaginatedAdminStories>> {
@@ -31,9 +28,6 @@ export const adminStoryService = {
     return api.get<StoryApiResponse<PaginatedAdminStories>>(endpoint);
   },
 
-  /**
-   * Lấy thống kê số lượng truyện theo từng tab (all, pending, published, rejected, draft, hidden)
-   */
   async getCounts(params?: QueryAdminStoriesParams): Promise<StoryApiResponse<AdminStoryCounts>> {
     const query = new URLSearchParams();
     if (params?.startDate) query.set("startDate", params.startDate);
@@ -43,16 +37,10 @@ export const adminStoryService = {
     return api.get<StoryApiResponse<AdminStoryCounts>>(`/admin/stories/counts?${query}`);
   },
 
-  /**
-   * Xem chi tiết tác phẩm theo ID
-   */
   async findById(id: string): Promise<StoryApiResponse<AdminStoryItem>> {
     return api.get<StoryApiResponse<AdminStoryItem>>(`/admin/stories/${id}`);
   },
 
-  /**
-   * Phê duyệt tác phẩm (chuyển sang PUBLISHED và gửi thông báo)
-   */
   async approve(id: string): Promise<StoryApiResponse<AdminStoryItem>> {
     return api.patch<StoryApiResponse<AdminStoryItem>>(
       `/admin/stories/${id}/approve`,
@@ -60,9 +48,6 @@ export const adminStoryService = {
     );
   },
 
-  /**
-   * Từ chối duyệt tác phẩm kèm lý do (chuyển sang REJECTED và gửi thông báo)
-   */
   async reject(
     id: string,
     reason: string
@@ -73,9 +58,6 @@ export const adminStoryService = {
     );
   },
 
-  /**
-   * Gỡ duyệt tác phẩm (chuyển PUBLISHED về DRAFT và gửi thông báo)
-   */
   async unpublish(
     id: string,
     reason?: string
@@ -86,9 +68,6 @@ export const adminStoryService = {
     );
   },
 
-  /**
-   * Cấm / Ẩn tác phẩm khỏi chế độ công khai
-   */
   async hide(
     id: string,
     reason?: string
@@ -99,9 +78,6 @@ export const adminStoryService = {
     );
   },
 
-  /**
-   * Mở lại hiển thị công khai cho tác phẩm
-   */
   async unhide(id: string): Promise<StoryApiResponse<AdminStoryItem>> {
     return api.patch<StoryApiResponse<AdminStoryItem>>(
       `/admin/stories/${id}/unhide`,

@@ -26,7 +26,6 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     roles: ["ADMIN", "MANAGER"], section: "finance",
     icon: <span className="w-5 text-center text-lg" aria-hidden="true">₫</span>,
   },
-  // Nhóm 0: Tổng quan
   {
     id: "tong-quan",
     label: "Tổng quan",
@@ -38,7 +37,6 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     ),
   },
 
-  // Nhóm 1: Nội dung & Kiểm duyệt
   {
     id: "thong-ke-truyen",
     label: "Truyện & tác giả",
@@ -130,7 +128,6 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     ),
   },
 
-  // Nhóm 2: Phân loại & Media
   {
     id: "the-loai",
     label: "Quản lý thể loại",
@@ -162,7 +159,6 @@ const SIDEBAR_ITEMS: SidebarItem[] = [
     ),
   },
 
-  // Nhóm 3: Người dùng & Tài chính
   {
     id: "nguoi-dung",
     label: "Quản lý người dùng",
@@ -263,7 +259,6 @@ export function AdminSidebar({
           mobileOpen ? "translate-x-0 w-[290px]" : "-translate-x-full lg:translate-x-0"
         } ${collapsed ? "lg:w-[90px]" : "lg:w-[290px]"}`}
       >
-        {/* Header Logo + Collapse */}
         <div className={`flex items-center justify-between px-5 pt-6 pb-5 ${collapsed ? "lg:flex-col lg:px-2 lg:gap-2.5 lg:items-center" : ""}`}>
           <Link
             href="/"
@@ -336,7 +331,6 @@ export function AdminSidebar({
           </button>
         </div>
 
-        {/* Navigation list */}
         <nav className="flex-1 px-5 py-4 overflow-y-auto space-y-6">
           {[
             {
@@ -425,7 +419,6 @@ export function AdminSidebar({
             );
           })}
 
-          {/* Account Group */}
           <div className="pt-2 border-t border-slate-200/70">
             <p className={`text-xs font-normal text-gray-400 uppercase tracking-wide mb-2 ${collapsed ? "lg:text-center px-1" : "px-3"}`}>
               {collapsed ? "···" : "Tài khoản"}

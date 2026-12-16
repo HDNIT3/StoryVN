@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { notificationService } from "../services/notification.service";
 import { notificationKeys } from "./notification.keys";
@@ -26,7 +27,7 @@ export function useUnreadNotificationsCount(enabled = true) {
       return res.data?.unreadCount ?? 0;
     },
     enabled,
-    refetchInterval: 1000 * 60, // 1 phút
+    refetchInterval: 1000 * 60,
   });
 }
 
@@ -57,7 +58,7 @@ export function useMarkAllNotificationsAsRead() {
       queryClient.invalidateQueries({ queryKey: notificationKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Thao tác thất bại";
+      const msg = getApiErrorMessage(err, "Không thể đánh dấu tất cả thông báo đã đọc.");
       toast.error(msg);
     },
   });
@@ -75,7 +76,7 @@ export function useDeleteNotification() {
       queryClient.invalidateQueries({ queryKey: notificationKeys.all });
     },
     onError: (err: unknown) => {
-      const msg = err instanceof Error ? err.message : "Không thể xóa thông báo";
+      const msg = getApiErrorMessage(err, "Không thể xóa thông báo");
       toast.error(msg);
     },
   });

@@ -127,14 +127,12 @@ function ToastCard({ item }: { item: ToastItem }) {
       }`}
       role="alert"
     >
-      {/* Icon Badge */}
       <div
         className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm ${style.iconWrap}`}
       >
         {TOAST_ICONS[item.type] || TOAST_ICONS.info}
       </div>
 
-      {/* Main Content */}
       <div className="flex-1 min-w-0 pr-1">
         <div className="flex items-center gap-2 mb-1">
           <span
@@ -149,7 +147,6 @@ function ToastCard({ item }: { item: ToastItem }) {
         </p>
       </div>
 
-      {/* Dismiss Button */}
       <button
         type="button"
         onClick={handleDismiss}
@@ -161,7 +158,6 @@ function ToastCard({ item }: { item: ToastItem }) {
         </svg>
       </button>
 
-      {/* 4s Countdown Progress Bar */}
       <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-zinc-100 dark:bg-zinc-800/80 overflow-hidden">
         <div
           className={`h-full ${style.progressBar} animate-toast-progress`}

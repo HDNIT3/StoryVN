@@ -40,7 +40,6 @@ export function AuthorProfileHeader({
 
       <div className="px-5 sm:px-7 md:px-8 pt-5 sm:pt-6 pb-5 sm:pb-7 md:pb-8">
         <div className="flex flex-col md:flex-row items-center md:items-start gap-6 lg:gap-8 relative z-10">
-        {/* Avatar */}
         <div className="relative w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full border-2 border-[#FAF7F2] shadow-md ring-2 ring-[#8B1E2D]/10 overflow-hidden shrink-0 bg-[#8B1E2D]/5 flex items-center justify-center">
           {author.avatarUrl ? (
             <Image
@@ -58,9 +57,7 @@ export function AuthorProfileHeader({
           )}
         </div>
 
-        {/* Info */}
         <div className="flex-1 w-full text-center md:text-left space-y-3.5">
-          {/* Badge & Meta */}
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 sm:gap-2.5">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#8B1E2D]/10 text-[#8B1E2D] border border-[#8B1E2D]/20">
               <svg className="w-3.5 h-3.5 text-[#8B1E2D]" viewBox="0 0 20 20" fill="currentColor">
@@ -87,19 +84,16 @@ export function AuthorProfileHeader({
             )}
           </div>
 
-          {/* Pen name */}
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-stone-900 tracking-tight font-serif">
             {author.penName}
           </h1>
 
-          {/* Bio */}
           {author.biography && (
             <p className="text-sm sm:text-base text-stone-600 leading-relaxed max-w-3xl">
               {author.biography}
             </p>
           )}
 
-          {/* Website & Socials */}
           {(author.website || (author.socialLinks && Object.keys(author.socialLinks).length > 0)) && (
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-0.5">
               {author.website && (
@@ -136,7 +130,6 @@ export function AuthorProfileHeader({
             </div>
           )}
 
-          {/* Action buttons */}
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-2">
             <button
               type="button"
@@ -188,7 +181,6 @@ export function AuthorProfileHeader({
             )}
           </div>
 
-          {/* Stats Chips */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-3">
             <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#EDE7DF] text-center sm:text-left">
               <span className="text-[11px] font-medium text-stone-500 block uppercase tracking-wider">

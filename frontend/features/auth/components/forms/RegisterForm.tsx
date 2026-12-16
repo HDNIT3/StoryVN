@@ -58,7 +58,6 @@ export function RegisterForm({
         }
       />
 
-      {/* Email */}
       <AuthInput
         id="email"
         name="email"
@@ -76,7 +75,6 @@ export function RegisterForm({
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        {/* Password */}
         <AuthInput
           id="password"
           name="password"
@@ -113,7 +111,6 @@ export function RegisterForm({
           }
         />
 
-        {/* Confirm Password */}
         <AuthInput
           id="confirm_password"
           name="confirm_password"
@@ -151,7 +148,6 @@ export function RegisterForm({
         />
       </div>
 
-      {/* Terms checkbox */}
       <div className="pt-1">
         <label className="flex items-start gap-2.5 cursor-pointer select-none text-xs text-zinc-600 leading-relaxed">
           <input
@@ -191,7 +187,6 @@ export function RegisterForm({
         )}
       </div>
 
-      {/* Submit Button */}
       <div className="pt-1">
         <button
           id="btn-register-submit"

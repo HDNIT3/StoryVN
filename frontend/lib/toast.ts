@@ -2,7 +2,7 @@ export type ToastType = "success" | "error" | "warning" | "info";
 
 export interface ToastOptions {
   title?: string;
-  duration?: number; // mặc định 4000ms (4 giây)
+  duration?: number;
 }
 
 export interface ToastItem {
@@ -41,7 +41,7 @@ class ToastManager {
     }
 
     const id = Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
-    const duration = options?.duration ?? 4000;
+    const duration = options?.duration ?? (type === "error" && message.length > 60 ? 8000 : 4000);
 
     const newToast: ToastItem = {
       id,
@@ -51,7 +51,6 @@ class ToastManager {
       duration,
     };
 
-    // Giữ tối đa 4 thông báo mới nhất trên màn hình
     this.toasts = [...this.toasts.slice(-3), newToast];
     this.notify();
 

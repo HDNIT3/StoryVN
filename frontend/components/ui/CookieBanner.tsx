@@ -33,7 +33,6 @@ export function CookieBanner() {
       className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 max-w-sm sm:max-w-md bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-2xl rounded-2xl p-4 sm:p-5 text-slate-700 animate-in fade-in slide-in-from-bottom-5 duration-300 ring-1 ring-black/5"
     >
       <div className="flex items-start gap-3.5">
-        {/* Cookie icon */}
         <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200/60 text-xl shadow-2xs">
           🍪
         </div>

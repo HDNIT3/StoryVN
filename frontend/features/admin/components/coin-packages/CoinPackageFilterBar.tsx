@@ -28,7 +28,6 @@ export function CoinPackageFilterBar({
 
   return (
     <div className="admin-filter-bar bg-white p-4 rounded-2xl border border-gray-200 shadow-admin-card flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-      {/* Ô tìm kiếm */}
       <div className="relative flex-1 max-w-md">
         <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -59,9 +58,7 @@ export function CoinPackageFilterBar({
         )}
       </div>
 
-      {/* Nhóm bộ lọc */}
       <div className="flex flex-wrap items-center gap-2">
-        {/* Lọc Trạng thái */}
         <div className="flex items-center bg-gray-100/80 p-1 rounded-xl text-xs font-medium text-gray-600">
           <button
             onClick={() => onStatusFilterChange("ALL")}
@@ -97,7 +94,6 @@ export function CoinPackageFilterBar({
           </button>
         </div>
 
-        {/* Lọc Gói nổi bật */}
         <div className="flex items-center bg-gray-100/80 p-1 rounded-xl text-xs font-medium text-gray-600">
           <button
             onClick={() => onFeaturedFilterChange("ALL")}
@@ -121,7 +117,6 @@ export function CoinPackageFilterBar({
           </button>
         </div>
 
-        {/* Nút reset */}
         {isFiltered && (
           <button
             onClick={onReset}

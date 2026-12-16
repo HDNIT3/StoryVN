@@ -1,6 +1,6 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { type ClientSession, Model, Types } from 'mongoose';
 import { filter, interval, map, merge, Observable, Subject } from 'rxjs';
 import { buildPaginationMeta, PaginatedResult } from '../../common/dto/pagination.dto.js';
 import {
@@ -9,6 +9,7 @@ import {
   UserRole,
   UserStatus,
 } from '../users/schemas/user.schema.js';
+import { ChapterNotificationStream } from './chapter-notification-stream.js';
 import { CreateNotificationDto } from './dto/create-notification.dto.js';
 import { QueryNotificationsDto } from './dto/query-notifications.dto.js';
 import {
@@ -43,9 +44,24 @@ export interface NotificationPopulatedRefs {
 }
 
 @Injectable()
-export class NotificationsService {
+export class NotificationsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(NotificationsService.name);
   private readonly notificationSubject = new Subject<NotificationStreamEvent>();
+
+  private chapterStream?: ChapterNotificationStream;
+
+  async onModuleInit() {
+    const db = this.notificationModel.db.db;
+    if (!db) throw new Error('Không thể kết nối cơ sở dữ liệu thông báo.');
+    this.chapterStream = new ChapterNotificationStream(db.collection(this.notificationModel.collection.name), doc => {
+      this.notificationSubject.next({ targetUserIds: [String(doc.userId)], notification: doc });
+    });
+    await this.chapterStream.start();
+  }
+
+  async onModuleDestroy() {
+    await this.chapterStream?.close();
+  }
 
   /** Publish a notification already committed by a financial transaction. */
   async publishPersisted(id: string): Promise<void> {
@@ -62,9 +78,6 @@ export class NotificationsService {
     private userModel: Model<UserDocument>,
   ) { }
 
-  /**
-   * Tạo stream SSE cho 1 user
-   */
   getNotificationStream(userId: string): Observable<{ data: any }> {
     const userStream = this.notificationSubject.asObservable().pipe(
       filter((event) => event.targetUserIds.includes(userId)),
@@ -87,9 +100,6 @@ export class NotificationsService {
     return merge(userStream, heartbeat);
   }
 
-  /**
-   * Tạo một thông báo mới (dùng nội bộ bởi các service khác)
-   */
   async create(dto: CreateNotificationDto): Promise<NotificationDocument> {
     const notification = new this.notificationModel({
       userId: new Types.ObjectId(dto.userId),
@@ -116,7 +126,6 @@ export class NotificationsService {
       // fallback to saved
     }
 
-    // Phát sự kiện realtime
     this.notificationSubject.next({
       targetUserIds: [saved.userId.toString()],
       notification: notificationForEvent,
@@ -165,16 +174,15 @@ export class NotificationsService {
     return notificationForEvent;
   }
 
-  /**
-   * Tạo nhiều thông báo cùng lúc (batch insert)
-   */
   async createMany(
     dtos: CreateNotificationDto[],
     populatedRefs?: NotificationPopulatedRefs,
+    chapterWrite?: { session: ClientSession; createdAt: Date },
   ): Promise<void> {
     if (!dtos || dtos.length === 0) return;
 
     const docs = dtos.map((dto) => ({
+      ...(chapterWrite && { createdAt: chapterWrite.createdAt }),
       userId: new Types.ObjectId(dto.userId),
       type: dto.type,
       title: dto.title,
@@ -189,9 +197,13 @@ export class NotificationsService {
     const BATCH_SIZE = 500;
     for (let i = 0; i < docs.length; i += BATCH_SIZE) {
       const batch = docs.slice(i, i + BATCH_SIZE);
+      if (chapterWrite) {
+        // Only the change stream can publish these events, after commit on the primary.
+        await this.notificationModel.insertMany(batch, { session: chapterWrite.session });
+        continue;
+      }
       const inserted = await this.notificationModel.insertMany(batch);
 
-      // Phát sự kiện realtime cho từng recipient
       for (const doc of inserted as any[]) {
         const notificationForEvent = this.notificationForBatchEvent(doc, populatedRefs);
 
@@ -203,9 +215,6 @@ export class NotificationsService {
     }
   }
 
-  /**
-   * Tạo thông báo NEW_CHAPTER gửi tới tất cả độc giả đang theo dõi truyện khi chương mới phát hành
-   */
   async notifyFollowersNewChapter(params: {
     followerIds: (string | Types.ObjectId)[];
     story: {
@@ -220,7 +229,7 @@ export class NotificationsService {
       chapterNumber: number;
       title: string;
     };
-  }): Promise<number> {
+  }, session: ClientSession): Promise<number> {
     const authorIdStr = params.story.authorId
       ? String(params.story.authorId)
       : null;
@@ -238,7 +247,20 @@ export class NotificationsService {
     const title = `Chương mới: ${params.story.title}`;
     const message = `Chương ${params.chapter.chapterNumber}: "${params.chapter.title}" vừa được phát hành. Bấm để đọc ngay!`;
 
-    const dtos: CreateNotificationDto[] = uniqueFollowerIds.map((userId) => ({
+    const storyId = new Types.ObjectId(String(params.story._id));
+    const type = NotificationType.NEW_CHAPTER;
+    const existing = await this.notificationModel.distinct('userId', {
+      type, storyId, chapterId: new Types.ObjectId(String(params.chapter._id)),
+    }).session(session);
+    const delivered = new Set(existing.map(String));
+    const missing = uniqueFollowerIds.filter(id => !delivered.has(id));
+    if (!missing.length) return 0;
+
+    // Keep inbox ordering stable even with equal timestamps or clock skew across servers.
+    const previous = await this.notificationModel.findOne({ type, storyId })
+      .sort({ createdAt: -1 }).select('createdAt').session(session).lean();
+    const createdAt = new Date(Math.max(Date.now(), (previous?.createdAt?.getTime() ?? 0) + 1));
+    const dtos: CreateNotificationDto[] = missing.map((userId) => ({
       userId,
       type: NotificationType.NEW_CHAPTER,
       title,
@@ -249,33 +271,10 @@ export class NotificationsService {
       referenceId: String(params.chapter._id),
     }));
 
-    try {
-      await this.createMany(dtos, {
-        story: {
-          _id: params.story._id,
-          title: params.story.title,
-          slug: params.story.slug,
-          coverUrl: params.story.coverUrl ?? null,
-        },
-        chapter: {
-          _id: params.chapter._id,
-          chapterNumber: params.chapter.chapterNumber,
-          title: params.chapter.title,
-        },
-      });
-      return uniqueFollowerIds.length;
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      this.logger.error(
-        `Không thể gửi thông báo chương mới (story=${String(params.story._id)}, chapter=${String(params.chapter._id)}): ${msg}`,
-      );
-      return 0;
-    }
+    await this.createMany(dtos, undefined, { session, createdAt });
+    return missing.length;
   }
 
-  /**
-   * Đánh dấu đã đọc các thông báo NEW_CHAPTER (khi đọc chương hoặc đánh dấu đã xem trong Tủ truyện)
-   */
   async markNewChapterNotificationsAsRead(
     userId: string,
     filter: {
@@ -311,9 +310,6 @@ export class NotificationsService {
     return result.modifiedCount ?? 0;
   }
 
-  /**
-   * Tạo thông báo MODERATION gửi tới Admin/Manager khi có người dùng gửi đơn đăng ký tác giả
-   */
   async notifyNewAuthorRequestToAdmins(
     adminAndManagerIds: string[],
     applicantName: string,
@@ -344,9 +340,6 @@ export class NotificationsService {
     }
   }
 
-  /**
-   * Tạo thông báo MODERATION: kết quả xét duyệt đơn tác giả
-   */
   async notifyAuthorRequestResult(
     targetUserId: string,
     approved: boolean,
@@ -376,10 +369,6 @@ export class NotificationsService {
     }
   }
 
-  /**
-   * Tạo thông báo MODERATION gửi tới toàn bộ Admin/Manager đang hoạt động
-   * khi Tác giả gửi duyệt truyện hoặc chương.
-   */
   async notifyModerationToModerators(
     title: string,
     message: string,
@@ -417,9 +406,6 @@ export class NotificationsService {
     }
   }
 
-  /**
-   * Lấy danh sách thông báo của user với phân trang
-   */
   async findAllForUser(
     userId: string,
     query: QueryNotificationsDto,
@@ -453,9 +439,6 @@ export class NotificationsService {
     };
   }
 
-  /**
-   * Đếm số thông báo chưa đọc của user
-   */
   async countUnread(userId: string): Promise<{ unreadCount: number }> {
     const unreadCount = await this.notificationModel.countDocuments({
       userId: new Types.ObjectId(userId),
@@ -464,9 +447,6 @@ export class NotificationsService {
     return { unreadCount };
   }
 
-  /**
-   * Đánh dấu một thông báo là đã đọc
-   */
   async markOneAsRead(notificationId: string, userId: string): Promise<NotificationDocument> {
     const notification = await this.notificationModel.findOneAndUpdate(
       {
@@ -484,9 +464,6 @@ export class NotificationsService {
     return notification;
   }
 
-  /**
-   * Đánh dấu tất cả thông báo chưa đọc của user là đã đọc
-   */
   async markAllAsRead(userId: string): Promise<{ modifiedCount: number }> {
     const result = await this.notificationModel.updateMany(
       { userId: new Types.ObjectId(userId), isRead: false },
@@ -495,9 +472,6 @@ export class NotificationsService {
     return { modifiedCount: result.modifiedCount };
   }
 
-  /**
-   * Xóa một thông báo của user
-   */
   async deleteOne(notificationId: string, userId: string): Promise<void> {
     const result = await this.notificationModel.deleteOne({
       _id: new Types.ObjectId(notificationId),
@@ -509,9 +483,6 @@ export class NotificationsService {
     }
   }
 
-  /**
-   * Xóa tất cả thông báo đã đọc của user
-   */
   async deleteAllRead(userId: string): Promise<{ deletedCount: number }> {
     const result = await this.notificationModel.deleteMany({
       userId: new Types.ObjectId(userId),

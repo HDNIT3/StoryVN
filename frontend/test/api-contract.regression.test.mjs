@@ -126,9 +126,29 @@ test('refresh 400/401/403 retain conditional logout behavior and original expiry
   }
 });
 
+test('long errors allow more reading time and respect explicit durations', () => {
+  const code = ts.transpileModule(fs.readFileSync(new URL('../lib/toast.ts', import.meta.url), 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const exports = {};
+  vm.runInNewContext(code, { exports });
+  const { toast } = exports;
+  let items;
+  const unsubscribe = toast.subscribe(value => { items = value; });
+  toast.error('a'.repeat(60));
+  toast.error('b'.repeat(61));
+  toast.success('c'.repeat(61));
+  toast.error('d'.repeat(61), { duration: 10000 });
+  assert.deepEqual(Array.from(items, item => item.duration), [4000, 8000, 4000, 10000]);
+  unsubscribe();
+});
+
 test('API error-message helper retains array filtering, original strings and fallback selection', () => {
   const { getApiErrorMessage } = setup(async () => json(200, {}));
   assert.equal(getApiErrorMessage({ message: ' QA ' }, 'fallback'), ' QA ');
+  assert.equal(getApiErrorMessage({ statusCode: 409, message: 'Tên thẻ đã tồn tại.' }, 'fallback'), 'Tên thẻ đã tồn tại.');
+  assert.equal(getApiErrorMessage({ statusCode: 500, message: 'private server details' }, 'fallback'), 'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.');
+  assert.equal(getApiErrorMessage({ message: 'Failed to fetch' }, 'fallback'), 'fallback');
   assert.equal(getApiErrorMessage({ message: ['First', '', 123, '  ', 'Second'] }, 'fallback'), 'First, Second');
   for (const error of [null, undefined, 'text', {}, { message: '' }, { message: [' ', 1] }]) assert.equal(getApiErrorMessage(error, 'fallback'), 'fallback');
 });

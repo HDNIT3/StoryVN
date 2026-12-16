@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import React, { useState, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -13,7 +14,6 @@ import { ForumContent } from "./ForumContent";
 
 type AdminFilterTab = "ALL" | ForumPostStatus;
 
-// Modal xem báo cáo & chi tiết bài viết
 function PostDetailAndReportsModal({
   post,
   range,
@@ -51,7 +51,6 @@ function PostDetailAndReportsModal({
         className="admin-dialog bg-white rounded-2xl max-w-3xl w-full border border-gray-200 shadow-2xl overflow-hidden flex flex-col max-h-[calc(100dvh-3rem)] animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
         <div className="admin-dialog-header flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/60">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-admin-brand-50 text-admin-brand-600 flex items-center justify-center shadow-admin-card">
@@ -88,7 +87,6 @@ function PostDetailAndReportsModal({
           </div>
         </div>
 
-        {/* Modal Tabs */}
         <div className="flex items-center gap-4 px-6 border-b border-gray-100 text-xs font-semibold">
           <button
             type="button"
@@ -117,11 +115,9 @@ function PostDetailAndReportsModal({
           </button>
         </div>
 
-        {/* Modal Body */}
         <div className="admin-dialog-body flex-1 overflow-y-auto p-6 space-y-6">
           {activeTab === "CONTENT" ? (
             <>
-              {/* Author & Meta */}
               <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-gray-50/80 border border-gray-100">
                 <div className="flex items-center gap-3">
                   <div className="relative w-10 h-10 rounded-full overflow-hidden border border-gray-200">
@@ -158,7 +154,6 @@ function PostDetailAndReportsModal({
                 </div>
               </div>
 
-              {/* Title & Rich Content */}
               <div>
                 <h2 className="text-xl font-bold leading-tight text-gray-900 [overflow-wrap:anywhere] [text-wrap:wrap]">{post.title}</h2>
                 <div className="mt-4 max-w-[68ch] rounded-2xl border border-gray-200 bg-white p-4 shadow-admin-card sm:p-5">
@@ -213,7 +208,6 @@ function PostDetailAndReportsModal({
           )}
         </div>
 
-        {/* Modal Action Footer */}
         <div className="admin-dialog-footer flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-gray-100 bg-gray-50/50">
           <div className="text-xs text-gray-500">
             Hành động duyệt sẽ cập nhật trạng thái hiển thị cho bài viết ngay lập tức.
@@ -300,7 +294,6 @@ export function AdminForumView() {
 
   const stats = statsQuery.data;
 
-  // Filter items client-side by search query (title or author display name)
   const filteredPosts = (posts.data?.items ?? []).filter((post) => {
     if (!search.trim()) return true;
     const q = search.trim().toLowerCase();
@@ -327,7 +320,7 @@ export function AdminForumView() {
     try {
       await exportForum("admin", dateRange.range, statusParam);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không thể xuất Excel");
+      toast.error(getApiErrorMessage(error, "Không thể xuất Excel"));
     } finally {
       exportLock.current = false;
       setExporting(false);
@@ -344,7 +337,6 @@ export function AdminForumView() {
 
   return (
     <div className="space-y-6">
-      {/* Header & Breadcrumb - Khớp hoàn toàn AdminStoriesView & AdminCommentsView */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
@@ -372,7 +364,6 @@ export function AdminForumView() {
         </div>
       </div>
 
-      {/* DateRangeToolbar */}
       <DateRangeToolbar
         dateRange={dateRange}
         exporting={exporting}
@@ -380,9 +371,7 @@ export function AdminForumView() {
         exportDisabled={busy || posts.isFetching || posts.isError || !posts.data}
       />
 
-      {/* Admin Stat Cards - Khớp form dáng chuẩn AdminStatCards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Tổng bài viết */}
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-admin-card flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-admin-brand-50 text-admin-brand-600 flex items-center justify-center shrink-0">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -397,7 +386,6 @@ export function AdminForumView() {
           </div>
         </div>
 
-        {/* Card 2: Chờ duyệt */}
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-admin-card flex items-center gap-4 relative">
           <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -418,7 +406,6 @@ export function AdminForumView() {
           </div>
         </div>
 
-        {/* Card 3: Đang hiển thị */}
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-admin-card flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -433,7 +420,6 @@ export function AdminForumView() {
           </div>
         </div>
 
-        {/* Card 4: Tổng tương tác */}
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-admin-card flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-admin-brand-50 text-admin-brand-600 flex items-center justify-center shrink-0">
             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -453,10 +439,8 @@ export function AdminForumView() {
         </div>
       </div>
 
-      {/* Filter Bar: Tabs & Search */}
       <div className="admin-filter-bar bg-white rounded-2xl p-4 border border-gray-200 shadow-admin-card space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          {/* Status Tabs */}
           <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
             {tabs.map((item) => {
               const active = tab === item.key;
@@ -485,7 +469,6 @@ export function AdminForumView() {
             })}
           </div>
 
-          {/* Search Box */}
           <div className="relative min-w-[240px] max-w-sm">
             <svg
               className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
@@ -506,7 +489,6 @@ export function AdminForumView() {
         </div>
       </div>
 
-      {/* Main Table View */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-admin-card overflow-hidden">
         {posts.isPending ? (
           <div className="p-16 text-center text-sm text-gray-500">
@@ -564,7 +546,6 @@ export function AdminForumView() {
 
                   return (
                     <tr key={post._id} className="hover:bg-gray-50/70 transition">
-                      {/* Author */}
                       <td className="py-4 px-5">
                         <div className="flex items-center gap-2.5">
                           <div className="relative w-8 h-8 rounded-full overflow-hidden border border-gray-200 shrink-0">
@@ -580,7 +561,6 @@ export function AdminForumView() {
                         </div>
                       </td>
 
-                      {/* Title & Preview */}
                       <td className="py-4 px-5">
                         <button
                           type="button"
@@ -596,7 +576,6 @@ export function AdminForumView() {
                         </button>
                       </td>
 
-                      {/* Interactions */}
                       <td className="py-4 px-5 text-center">
                         <div className="inline-flex items-center gap-3 text-xs text-gray-500">
                           <span className="flex items-center gap-1" title="Lượt xem">
@@ -627,7 +606,6 @@ export function AdminForumView() {
                         </div>
                       </td>
 
-                      {/* Reports */}
                       <td className="py-4 px-5 text-center">
                         {reportCount > 0 ? (
                           <button
@@ -645,20 +623,16 @@ export function AdminForumView() {
                         )}
                       </td>
 
-                      {/* Date */}
                       <td className="py-4 px-5 text-sm text-gray-500">
                         {new Date(post.createdAt).toLocaleDateString("vi-VN")}
                       </td>
 
-                      {/* Status */}
                       <td className="py-4 px-5 text-center">
                         <ForumStatus status={post.status} />
                       </td>
 
-                      {/* Actions */}
                       <td className="py-4 px-5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {/* Approve (VISIBLE) */}
                           {post.status !== "VISIBLE" && (
                             <button
                               type="button"
@@ -673,7 +647,6 @@ export function AdminForumView() {
                             </button>
                           )}
 
-                          {/* Reject (REJECTED) */}
                           {post.status !== "REJECTED" && (
                             <button
                               type="button"
@@ -688,7 +661,6 @@ export function AdminForumView() {
                             </button>
                           )}
 
-                          {/* Hide (HIDDEN) */}
                           {post.status === "VISIBLE" && (
                             <button
                               type="button"
@@ -703,7 +675,6 @@ export function AdminForumView() {
                             </button>
                           )}
 
-                          {/* View Detail Modal */}
                           <button
                             type="button"
                             onClick={() => setSelectedPost(post)}
@@ -725,7 +696,6 @@ export function AdminForumView() {
           </div>
         )}
 
-        {/* Pagination */}
         {posts.data && posts.data.pagination.totalPages > 1 && (
           <div className="p-4 border-t border-gray-100">
             <ForumPagination
@@ -738,7 +708,6 @@ export function AdminForumView() {
         )}
       </div>
 
-      {/* Detail & Reports Modal */}
       <PostDetailAndReportsModal
         post={selectedPost}
         range={dateRange.range}

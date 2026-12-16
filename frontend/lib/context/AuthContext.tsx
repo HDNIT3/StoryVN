@@ -138,7 +138,6 @@ async function fetchCurrentProfile(isCurrent: () => boolean, options?: { silentA
       }
 }
 
-// ─── Provider ────────────────────────────────────────────────────
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -146,7 +145,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const initializedRef = useRef(false);
   const authGenerationRef = useRef(0);
 
-  // Fetch current profile từ API (tự refresh thầm lặng nếu accessToken sắp/đã hết hạn nhưng còn refreshToken)
   const fetchProfile = useCallback(
     async (generation: number, options?: {
       silentAuthFailure?: boolean;
@@ -178,7 +176,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
   }, [fetchProfile]);
 
-  // Lắng nghe event auth:logout (khi 401 không refresh được)
   useEffect(() => {
     const handler = () => {
       authGenerationRef.current += 1;
@@ -191,7 +188,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("auth:logout", handler);
   }, [queryClient]);
 
-  // Đồng bộ đăng nhập / đăng xuất giữa các tab
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (event.key !== TOKEN_KEY && event.key !== null) return;

@@ -80,15 +80,12 @@ export function TaxonomyFormModal({
 
   return (
     <div className="admin-dialog-overlay fixed inset-0 z-[70] flex items-center justify-center p-4">
-      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-gray-900/40 transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Dialog */}
       <div className={`admin-dialog relative bg-white rounded-2xl shadow-xl border border-gray-200 w-full ${config.width} overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200`}>
-        {/* Header */}
         <div className="admin-dialog-header px-6 py-4 border-b border-gray-100 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-admin-brand-50 text-admin-brand-600 flex items-center justify-center border border-admin-brand-100/60">
@@ -118,7 +115,6 @@ export function TaxonomyFormModal({
           </button>
         </div>
 
-        {/* Form Body */}
         <form onSubmit={handleSubmit}>
           <div className={config.bodyClass}>
             {error && (
@@ -127,7 +123,6 @@ export function TaxonomyFormModal({
               </div>
             )}
 
-            {/* Tên Thể Loại */}
             <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                 {config.nameLabel} <span className="text-red-500">*</span>
@@ -145,7 +140,6 @@ export function TaxonomyFormModal({
               </p>
             </div>
 
-            {/* Slug URL */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-semibold text-gray-700">
@@ -176,7 +170,6 @@ export function TaxonomyFormModal({
               </p>
             </div>
 
-            {/* Mô tả thể loại */}
             {kind === "category" && <div>
               <label className="block text-xs font-semibold text-gray-700 mb-1.5">
                 Mô tả chi tiết (Tùy chọn)
@@ -190,7 +183,6 @@ export function TaxonomyFormModal({
               />
             </div>}
 
-            {/* Trạng thái hoạt động */}
             <div className={config.activeClass}>
               <label className="flex items-center gap-3 cursor-pointer">
                 <input
@@ -206,7 +198,6 @@ export function TaxonomyFormModal({
             </div>
           </div>
 
-          {/* Footer Actions */}
           <div className="admin-dialog-footer px-6 py-4 bg-gray-50/70 border-t border-gray-100 flex items-center justify-end gap-2.5">
             <Button
               type="button"

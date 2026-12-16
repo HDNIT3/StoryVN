@@ -28,7 +28,6 @@ export function AuthorBenefitsSidebar() {
         Trở thành tác giả trên StoryVN để tiếp cận hàng ngàn bạn đọc yêu mến tiểu thuyết, xây dựng cộng đồng người theo dõi và phát triển tác phẩm của riêng bạn.
       </p>
 
-      {/* Benefits banner */}
       <div className="bg-gradient-to-br from-sky-500 to-blue-600 rounded-xl p-4 sm:p-5 text-white space-y-3 shadow-xs">
         <h2 className="font-bold text-sm sm:text-base flex items-center gap-2">
           <span>✨</span> Quyền lợi khi là Tác giả

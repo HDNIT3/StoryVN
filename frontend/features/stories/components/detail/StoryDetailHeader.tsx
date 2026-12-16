@@ -179,12 +179,10 @@ export const StoryDetailHeader: React.FC<StoryDetailHeaderProps> = ({
 
   return (
     <div className="bg-white rounded-3xl p-6 sm:p-8 md:p-10 border border-slate-200/90 shadow-sm relative overflow-hidden">
-      {/* Background radial glow */}
       <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-emerald-100/40 via-sky-100/20 to-transparent rounded-full blur-3xl pointer-events-none -mr-24 -mt-24" />
       <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-amber-50/30 rounded-full blur-3xl pointer-events-none -mb-20" />
 
       <div className="relative flex flex-col sm:flex-row gap-6 sm:gap-8 md:gap-10 items-start">
-        {/* Ảnh bìa dạng bìa sách 3D */}
         <div className="w-full sm:w-56 shrink-0 flex flex-col items-center">
           <div className="relative w-44 sm:w-56 aspect-[3/4] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xl shadow-slate-900/10 ring-1 ring-black/5 hover:-translate-y-1 transition-all duration-300">
             {story.coverUrl ? (
@@ -213,7 +211,6 @@ export const StoryDetailHeader: React.FC<StoryDetailHeaderProps> = ({
           </div>
         </div>
 
-        {/* Thông tin chi tiết */}
         <div className="flex-1 min-w-0">
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-[1.3] py-0.5 break-words">
             {story.title}
@@ -224,7 +221,6 @@ export const StoryDetailHeader: React.FC<StoryDetailHeaderProps> = ({
             <AuthorLink author={story.author} />
           </div>
 
-          {/* Thể loại */}
           <div className="mt-4 flex flex-wrap gap-2">
             {story.genres && story.genres.length > 0 ? (
               story.genres.map((genre) => (
@@ -241,7 +237,6 @@ export const StoryDetailHeader: React.FC<StoryDetailHeaderProps> = ({
             )}
           </div>
 
-          {/* Thống kê đa thông số */}
           <div className="mt-6 grid grid-cols-2 sm:grid-cols-5 gap-3 p-3.5 sm:p-4 rounded-2xl bg-slate-50/80 border border-slate-200/70 shadow-2xs">
             <div className="text-center">
               <div className="text-xs text-slate-500 font-medium">Lượt đọc</div>
@@ -283,7 +278,6 @@ export const StoryDetailHeader: React.FC<StoryDetailHeaderProps> = ({
             </div>
           </div>
 
-          {/* Meta ngày tháng */}
           <div className="mt-5 text-xs text-slate-500 space-y-1.5 border-t border-slate-100 pt-4">
             <div className="flex items-center gap-2">
               <span className="w-24 text-slate-400">Ngày đăng:</span>
@@ -301,7 +295,6 @@ export const StoryDetailHeader: React.FC<StoryDetailHeaderProps> = ({
               <progress aria-label="Tiến độ đọc" value={readingContext.progressPercent} max={100} className="mt-2 h-1.5 w-full accent-emerald-600" />
             </div>
           )}
-          {/* Nút thao tác CTA */}
           <div role="group" aria-label="Thao tác truyện" className="mt-6 flex flex-wrap items-center justify-start gap-3 [&>*]:whitespace-nowrap">
             {firstChapter ? (
               <Link

@@ -152,7 +152,6 @@ export class SupportService {
       ],
     });
 
-    // Gửi thông báo realtime tới toàn bộ Admin / Manager đang hoạt động
     this.notifyModeratorsNewTicket(
       ticketCode,
       senderName,
@@ -458,7 +457,6 @@ export class SupportService {
     ticket.lastRepliedAt = new Date();
     await ticket.save();
 
-    // Đồng thời gửi thông báo realtime trong hệ thống nếu phiếu gắn với tài khoản người dùng
     let targetUserId = ticket.userId ? ticket.userId.toString() : null;
     if (!targetUserId) {
       const matchedUser = await this.users

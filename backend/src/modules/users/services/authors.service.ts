@@ -221,16 +221,11 @@ export class AuthorsService {
     private readonly chapterUnlockModel?: Model<ChapterUnlockDocument>,
   ) {}
 
-  /**
-   * Định danh tác giả thông minh:
-   * Chấp nhận slug, bút danh hoặc ObjectId
-   */
   private async resolveAuthorUser(identifier: string): Promise<any | null> {
     if (!identifier) return null;
     const raw = identifier.trim();
     if (!raw) return null;
 
-    // 1. Kiểm tra ObjectId hợp lệ
     if (Types.ObjectId.isValid(raw)) {
       const objId = new Types.ObjectId(raw);
       const userById = await this.userModel
@@ -274,7 +269,6 @@ export class AuthorsService {
         .exec();
     }
 
-    // 3. Tìm theo AuthorProfile.penName (bút danh có dấu hoặc không dấu)
     const profileByPenName = await this.authorProfileModel
       .findOne({
         penName: { $regex: new RegExp(`^${escaped}$`, 'i') },
@@ -292,7 +286,6 @@ export class AuthorsService {
         .exec();
     }
 
-    // 4. Tìm theo Slug của bút danh (ví dụ: gõ "nhi-can" -> tìm ra bút danh "Nhĩ Căn", "hdnit" -> "HDNIT")
     const targetSlug = toSlug(raw);
     if (targetSlug) {
       const allProfiles = await this.authorProfileModel.find({}).lean().exec();
@@ -311,7 +304,6 @@ export class AuthorsService {
       }
     }
 
-    // 5. Tìm theo User.displayName
     const userByDisplayName = await this.userModel
       .findOne({
         displayName: { $regex: new RegExp(`^${escaped}$`, 'i') },
@@ -325,9 +317,6 @@ export class AuthorsService {
     return null;
   }
 
-  /**
-   * Lấy thông tin công khai của tác giả theo slug hoặc bút danh
-   */
   async getAuthorPublicProfile(identifier: string) {
     const user = await this.resolveAuthorUser(identifier);
 
@@ -340,7 +329,6 @@ export class AuthorsService {
       .lean()
       .exec();
 
-    // Thống kê số lượng tác phẩm công khai theo tiến độ
     const progressCounts = await this.storyModel.aggregate([
       {
         $match: {
@@ -370,7 +358,6 @@ export class AuthorsService {
       if (item._id === StoryProgressState.ON_HOLD) onHoldCount = item.count;
     });
 
-    // Thống kê tổng lượt xem và đánh giá từ toàn bộ tác phẩm đã xuất bản
     const storyStatsAggregate = await this.storyModel.aggregate([
       {
         $match: {
@@ -425,7 +412,6 @@ export class AuthorsService {
       ? Number(ratingStats[0].average.toFixed(2))
       : null;
 
-    // Thông tin tài khoản ngân hàng để phục vụ độc giả ủng hộ (Donate / Tip)
     const donateInfo = {
       bankName: authorProfile?.bankName || null,
       bankAccountNumber: authorProfile?.bankAccountNumber || null,
@@ -458,9 +444,6 @@ export class AuthorsService {
     };
   }
 
-  /**
-   * Lấy danh sách tác phẩm công khai của tác giả (phân trang + lọc trạng thái + sắp xếp)
-   */
   async getAuthorPublicStories(
     identifier: string,
     query: QueryAuthorStoriesDto,
@@ -553,12 +536,6 @@ export class AuthorsService {
     };
   }
 
-  /**
-   * Thống kê cộng đồng sáng tác (Header Stats):
-   * - totalAuthors: Số tác giả đã đăng truyện
-   * - totalStories: Số tác phẩm đang lưu giữ
-   * - totalChapters: Số chương đã xuất bản
-   */
   async getCommunityStats() {
     const [publishedAuthorIds, totalStories, chaptersResult] =
       await Promise.all([
@@ -684,7 +661,6 @@ export class AuthorsService {
     query: QueryAuthorsDto,
     authorIdFilter: Types.ObjectId[] | null,
   ) {
-    // 2. Loại bỏ các tài khoản User bị BANNED
     const bannedUsers = await this.userModel
       .find({ status: UserStatus.BANNED })
       .select('_id')
@@ -692,7 +668,6 @@ export class AuthorsService {
       .exec();
     const bannedUserIds = bannedUsers.map((u) => u._id);
 
-    // 3. Xây dựng bộ lọc chính trên AuthorProfile
     const profileFilter: any = {
       status: AuthorProfileStatus.ACTIVE,
     };
@@ -708,7 +683,6 @@ export class AuthorsService {
       };
     }
 
-    // Lọc theo tiểu sử (hasBio)
     if (query.hasBio === AuthorBioFilter.YES) {
       profileFilter.biography = { $exists: true, $nin: ['', null] };
     } else if (query.hasBio === AuthorBioFilter.NO) {
@@ -723,15 +697,11 @@ export class AuthorsService {
     return profileFilter;
   }
 
-  /**
-   * Lấy danh sách tác giả công khai (kèm bộ lọc tìm kiếm, thể loại, tiến độ, tiểu sử, sắp xếp & phân trang)
-   */
   async getAuthorsList(query: QueryAuthorsDto): Promise<PaginatedResult<any>> {
     const page = Math.max(Number(query.page) || 1, 1);
     const limit = Math.min(Math.max(Number(query.limit) || 12, 1), 50);
     const skip = (page - 1) * limit;
 
-    // 1. Lọc theo thể loại & trạng thái tiến độ truyện (nếu có)
     let authorIdFilter: Types.ObjectId[] | null = null;
 
     if (query.genreId) {
@@ -758,7 +728,6 @@ export class AuthorsService {
 
     const profileFilter = await this.publicAuthorFilter(query, authorIdFilter);
 
-    // 4. Sắp xếp (Sorting)
     const sort: any = {};
     let customOrderUserIds: string[] | null = null;
 
@@ -888,7 +857,6 @@ export class AuthorsService {
       };
     }
 
-    // 5. Nạp thông tin User và Top thể loại cho các tác giả ở trang hiện tại
     const targetUserIds = profiles.map((p) => p.userId);
 
     const [users, stories] = await Promise.all([
@@ -924,7 +892,6 @@ export class AuthorsService {
       const user = userMap.get(p.userId.toString());
       const authorStories = storiesByAuthor.get(p.userId.toString()) || [];
 
-      // Tính top thể loại của tác giả
       const genreCounts = new Map<string, { genre: any; count: number }>();
       let latestStoryUpdate: Date | null = null;
       let totalViewsFromStories = 0;
@@ -1104,13 +1071,6 @@ export class AuthorsService {
     ]);
   }
 
-  /**
-   * Lấy thống kê tổng quan Studio cho tác giả đang đăng nhập:
-   * - Số liệu 4 thẻ chính (Tác phẩm, Chương, Lượt đọc, Doanh thu Xu) + tăng trưởng thực tế
-   * - Số liệu tương tác thực tế (Đánh giá/Lượt thích, Lượt theo dõi, Bình luận)
-   * - Biểu đồ Lượt đọc và Doanh thu Xu theo 7 ngày, 30 ngày, 90 ngày
-   * - Bình luận mới nhất trên truyện của tác giả & thông báo gần đây
-   */
   async getAuthorOverview(userId: string, query?: DateRangeQueryDto) {
     const authorObjId = new Types.ObjectId(userId);
     const range = resolveDateRange(query);
@@ -1153,7 +1113,6 @@ export class AuthorsService {
     const calcGrowthPercent = (current: number, previous: number) =>
       range.allTime ? 0 : calculateGrowthPercent(current, previous);
 
-    // 1. Thống kê tổng quan
     const cohortStories = stories.filter((s) => inRange(s.createdAt));
     const totalStories = cohortStories.length;
     const publishedStories = cohortStories.filter(
@@ -1191,7 +1150,6 @@ export class AuthorsService {
 
     const ratingAverage = overviewRatingAverage(stories);
 
-    // 2. Xây dựng chuỗi thời gian 180 ngày (90 ngày hiện tại + 90 ngày kỳ trước) theo chuẩn giờ VN
     const toDateKey = (d: Date): string => toVnDateKey(d);
     const toDateLabel = (d: Date): string => formatDateKeyLabel(toVnDateKey(d));
 
@@ -1233,7 +1191,6 @@ export class AuthorsService {
             .exec()
         : [];
 
-    // Ghi nhận lượt đọc theo ngày từ bảng story_daily_views (chuẩn xác cho cả khách + thành viên)
     const dailyViewsByDate = new Map<string, number>();
     const recordedDailyViewsByStory = new Map<string, number>();
 
@@ -1321,7 +1278,6 @@ export class AuthorsService {
     const coins90Total = sumCoins(last90Days);
     const coins90Prev = sumCoins(prev90Days);
 
-    // Lượt đọc & xu trong tháng hiện tại (từ ngày 01 tháng này)
     const startOfMonthKey = toDateKey(startOfMonth);
     const startOfPrevMonthKey = toDateKey(startOfPrevMonth);
 
@@ -1362,7 +1318,6 @@ export class AuthorsService {
     const totalViews = sumReads(all180Days);
     const walletBalance = wallet?.balance ?? 0;
 
-    // 3. Định dạng danh sách bình luận mới nhất
     const recentComments = recentCommentsRaw.map((c: any) => {
       const commenter =
         c.userId && typeof c.userId === 'object' ? c.userId : null;
@@ -1544,11 +1499,6 @@ export class AuthorsService {
     };
   }
 
-  /**
-   * Lấy lịch sử nhận xu và thống kê chi tiết doanh thu tác giả ("Xu đến từ đâu")
-   * Cung cấp danh sách mở khóa kèm thông tin độc giả, chương, truyện, thời gian mở khóa
-   * và bảng phân bổ doanh thu theo từng tác phẩm.
-   */
   async getAuthorRevenueHistory(
     userId: string,
     options?: {
@@ -1577,7 +1527,6 @@ export class AuthorsService {
     const limit = Math.min(50, Math.max(1, Number(options?.limit) || 20));
     const skip = (page - 1) * limit;
 
-    // 1. Lấy danh sách truyện của tác giả
     const authorStories = await this.storyModel
       .find({ authorId: authorObjId })
       .select('_id title slug coverUrl stats')
@@ -1589,7 +1538,6 @@ export class AuthorsService {
 
     let targetStoryIds = authorStories.map((s) => s._id);
 
-    // Lọc theo tác phẩm nếu có
     if (storyId !== undefined) {
       const normalizedStoryId = new Types.ObjectId(storyId).toHexString();
       const filtered = targetStoryIds.filter(
@@ -1620,7 +1568,6 @@ export class AuthorsService {
       };
     }
 
-    // 2. Lấy danh sách chương của các tác phẩm này
     const chapters = await this.chapterModel
       .find({ storyId: { $in: targetStoryIds } })
       .select('_id storyId chapterNumber title coinPrice isFree')
@@ -1648,7 +1595,6 @@ export class AuthorsService {
       };
     }
 
-    // 3. Tính tổng kết doanh thu toàn bộ tác phẩm của tác giả (hoặc truyện đang lọc)
     let breakdownAgg: any[] = [];
     try {
       breakdownAgg = await this.chapterUnlockModel.aggregate([
@@ -1665,7 +1611,6 @@ export class AuthorsService {
       breakdownAgg = [];
     }
 
-    // Gom theo truyện để hiển thị "Xu đến từ đâu"
     const storyStatsMap = new Map<
       string,
       {
@@ -1679,7 +1624,6 @@ export class AuthorsService {
       }
     >();
 
-    // Khởi tạo các truyện
     targetStoryIds.forEach((sIdObj) => {
       const sId = sIdObj.toString();
       const st = storyMap.get(sId);
@@ -1724,7 +1668,6 @@ export class AuthorsService {
       }))
       .sort((a, b) => b.totalCoins - a.totalCoins);
 
-    // 4. Lọc bản ghi lịch sử theo từ khóa tìm kiếm (tên chương, số chương, tên độc giả)
     const filter: any = { chapterId: { $in: chapterIds } };
 
     if (search) {

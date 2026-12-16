@@ -28,7 +28,6 @@ export const ReaderNavigation: React.FC<ReaderNavigationProps> = ({
   return (
     <footer className={`border-t ${t.divider} pt-8 pb-16`}>
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        {/* Nút Chương trước */}
         {prevChapter ? (
           <Link
             href={`/truyen/${slug}/chuong/${prevChapter.chapterNumber}`}
@@ -52,7 +51,6 @@ export const ReaderNavigation: React.FC<ReaderNavigationProps> = ({
           </button>
         )}
 
-        {/* Nút mở Modal Mục lục & Nút cuộn lên đầu */}
         <div className="flex items-center gap-2 w-full sm:w-auto justify-center">
           <button
             type="button"
@@ -78,7 +76,6 @@ export const ReaderNavigation: React.FC<ReaderNavigationProps> = ({
           </button>
         </div>
 
-        {/* Nút Chương sau */}
         {nextChapter ? (
           <Link
             href={`/truyen/${slug}/chuong/${nextChapter.chapterNumber}`}

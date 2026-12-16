@@ -64,7 +64,6 @@ export function RevenueChart({
     const rawMax = data.reduce((max, d) => Math.max(max, d.value), 0);
     const maxVal = rawMax > 0 ? rawMax : 100;
 
-    // Y grid
     ctx.fillStyle = "#94a3b8";
     ctx.font = "11px Inter,system-ui,sans-serif";
     ctx.textAlign = "right";
@@ -80,7 +79,6 @@ export function RevenueChart({
       ctx.stroke();
     }
 
-    // Bars
     const gap = cW / Math.max(data.length, 1);
     const barW = Math.min(Math.max(gap * 0.6, 2), 24);
     data.forEach((d, i) => {
@@ -110,7 +108,6 @@ export function RevenueChart({
       ctx.fill();
     });
 
-    // X labels
     ctx.fillStyle = "#94a3b8";
     ctx.font = "10px Inter,system-ui,sans-serif";
     ctx.textAlign = "center";
@@ -135,18 +132,15 @@ export function RevenueChart({
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-5 min-w-0">
-      {/* Header */}
       <div className="flex items-center justify-between gap-2 mb-4">
         <h3 className="text-[15px] font-bold text-zinc-900 truncate">Doanh thu xu</h3>
         <span className="text-xs text-zinc-500">Theo khoảng thời gian đã chọn</span>
       </div>
 
-      {/* Canvas */}
       <div className="w-full h-[200px] mb-4">
         <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 
-      {/* Summary */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-zinc-100">
         <div className="flex items-center gap-2.5 min-w-0">
           <svg

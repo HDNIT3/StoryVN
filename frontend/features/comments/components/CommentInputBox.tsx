@@ -63,7 +63,6 @@ export const CommentInputBox: React.FC<CommentInputBoxProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="flex gap-3 items-start">
-      {/* Avatar */}
       <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-zinc-100 border border-zinc-200 shrink-0">
         {user?.avatarUrl ? (
           <Image
@@ -80,7 +79,6 @@ export const CommentInputBox: React.FC<CommentInputBoxProps> = ({
         )}
       </div>
 
-      {/* Input container */}
       <div className="flex-1 min-w-0 bg-white rounded-2xl border border-zinc-200 p-2.5 sm:p-3 focus-within:border-emerald-500 transition-colors shadow-2xs">
         {replyToName && (
           <div className="text-[11px] font-semibold text-emerald-700 mb-1.5 flex items-center justify-between">

@@ -125,9 +125,7 @@ function CoinPackageForm({
         if (e.target === e.currentTarget && !isLoading) onClose();
       }}
     >
-      {/* Modal Container */}
       <div className="admin-dialog bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-150">
-        {/* Header */}
         <div className="admin-dialog-header flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/60">
           <div>
             <h3 className="admin-dialog-title text-xl font-semibold text-gray-900">
@@ -151,7 +149,6 @@ function CoinPackageForm({
           </button>
         </div>
 
-        {/* Body Form */}
         <form onSubmit={handleSubmit} className="admin-dialog-form admin-dialog-body p-6">
           {error && (
             <div className="mb-4 p-3 bg-rose-50 text-rose-700 text-xs rounded-lg flex items-center gap-2">
@@ -163,9 +160,7 @@ function CoinPackageForm({
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Cột 1: Thông tin cơ bản & Trạng thái */}
             <div className="space-y-3.5">
-              {/* Tên gói */}
               <div>
                 <label className="block text-xs font-semibold text-gray-700 mb-1">
                   Tên gói nạp <span className="text-rose-500">*</span>
@@ -183,7 +178,6 @@ function CoinPackageForm({
                 />
               </div>
 
-              {/* Toggles: isFeatured & isActive */}
               <div className="space-y-2 pt-1">
                 <label className="flex items-center justify-between p-2.5 rounded-lg bg-gray-50 hover:bg-gray-100/70 cursor-pointer transition-colors">
                   <div>
@@ -216,9 +210,7 @@ function CoinPackageForm({
               </div>
             </div>
 
-            {/* Cột 2: Mệnh giá & Xu */}
             <div className="space-y-3.5">
-              {/* Giá tiền & Thứ tự */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">
@@ -271,7 +263,6 @@ function CoinPackageForm({
                 </div>
               </div>
 
-              {/* Xu cơ bản & Xu thưởng */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1">
@@ -315,7 +306,6 @@ function CoinPackageForm({
                 </div>
               </div>
 
-              {/* Box Tổng Xu nhận được */}
               <div className="p-3 bg-amber-50 rounded-lg border border-amber-200/80 flex items-center justify-between">
                 <div>
                   <span className="text-xs font-semibold text-amber-900 block">
@@ -350,7 +340,6 @@ function CoinPackageForm({
             </>}
           </div>
 
-          {/* Footer Actions */}
           <div className="admin-dialog-footer mt-6 pt-4 border-t border-gray-100 flex items-center justify-end gap-3">
             <Button
               type="button"

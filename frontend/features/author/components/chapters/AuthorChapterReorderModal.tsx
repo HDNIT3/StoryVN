@@ -22,7 +22,7 @@ export function AuthorChapterReorderModal({
 
   const lastLockedIndex = reorderList.reduce(
     (maxIdx, ch, idx) =>
-      ch.status === "PUBLISHED" || ch.status === "HIDDEN" ? idx : maxIdx,
+      ch.status === "PUBLISHED" || ch.status === "HIDDEN" || ch.status === "SCHEDULED" ? idx : maxIdx,
     -1
   );
 

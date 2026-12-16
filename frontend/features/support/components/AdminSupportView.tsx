@@ -118,7 +118,6 @@ function TicketDetailAndReplyModal({
         className="admin-dialog w-full max-w-3xl max-h-[calc(100dvh-3rem)] flex flex-col rounded-2xl border border-gray-200 bg-white shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="admin-dialog-header flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 bg-gray-50/70 px-6 py-4">
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-admin-brand-100 text-admin-brand-700 font-medium">
@@ -166,9 +165,7 @@ function TicketDetailAndReplyModal({
           </button>
         </div>
 
-        {/* Scrollable Body */}
         <div className="admin-dialog-body flex-1 overflow-y-auto p-6 space-y-5">
-          {/* Sender & Quick Controls */}
           <div className="grid gap-3 sm:grid-cols-12 rounded-2xl border border-gray-200 bg-gray-50/70 p-4">
             <div className="sm:col-span-7 flex items-center gap-3 min-w-0">
               <div className="relative h-11 w-11 shrink-0 rounded-full overflow-hidden border border-gray-200 bg-admin-brand-50 flex items-center justify-center font-medium text-admin-brand-700">
@@ -251,7 +248,6 @@ function TicketDetailAndReplyModal({
             </div>
           </div>
 
-          {/* Conversation Thread */}
           <div className="space-y-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-400">
               Lịch sử trao đổi & Phản hồi ({threadMessages.length})
@@ -307,7 +303,6 @@ function TicketDetailAndReplyModal({
             </div>
           </div>
 
-          {/* Reply Composer */}
           <form
             onSubmit={handleSendReply}
             className="admin-dialog-form rounded-2xl border border-admin-brand-200/80 bg-admin-brand-50/30 p-4 sm:p-5 space-y-3.5"
@@ -425,7 +420,6 @@ export function AdminSupportView() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">
@@ -479,7 +473,6 @@ export function AdminSupportView() {
         </div>
       </div>
 
-      {/* KPI Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-5 shadow-admin-card flex items-center gap-4">
           <div className="h-12 w-12 rounded-2xl bg-admin-brand-50 text-admin-brand-600 flex items-center justify-center shrink-0">
@@ -544,7 +537,6 @@ export function AdminSupportView() {
         </div>
       </div>
 
-      {/* Filter Bar */}
       <div className="admin-filter-bar rounded-2xl border border-gray-200 bg-white p-4 shadow-admin-card space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -618,7 +610,6 @@ export function AdminSupportView() {
         </div>
       </div>
 
-      {/* Table */}
       <div className="rounded-2xl border border-gray-200 bg-white shadow-admin-card overflow-hidden">
         {ticketsQuery.isPending ? (
           <div className="p-16 text-center text-sm text-gray-500">
@@ -797,7 +788,6 @@ export function AdminSupportView() {
         )}
       </div>
 
-      {/* Modal */}
       <TicketDetailAndReplyModal
         ticket={selectedTicket}
         onClose={() => setSelectedTicket(null)}

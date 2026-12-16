@@ -53,6 +53,12 @@ export class Transaction {
   @Prop({ type: String, default: null })
   vnpResponseCode?: string | null;
 
+  @Prop({ type: String, select: false })
+  paymentUrl?: string;
+
+  @Prop({ type: Date })
+  expiresAt?: Date;
+
   createdAt?: Date;
   updatedAt?: Date;
 }

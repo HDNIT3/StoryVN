@@ -41,7 +41,6 @@ export function MyStoriesPreview({ stories, onManageChapters, onEdit }: MyStorie
 
   return (
     <div className="mb-7">
-      {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-base font-bold text-zinc-900">Tác phẩm của tôi</h2>
         <Link href="/tac-gia/tac-pham" className="text-[13px] font-semibold text-amber-500 hover:text-amber-600 transition">
@@ -49,7 +48,6 @@ export function MyStoriesPreview({ stories, onManageChapters, onEdit }: MyStorie
         </Link>
       </div>
 
-      {/* Grid */}
       {displayStories.length === 0 ? (
         <div className="bg-white rounded-md border border-dashed border-slate-300 p-8 text-center flex flex-col items-center justify-center">
           <div className="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
@@ -83,7 +81,6 @@ export function MyStoriesPreview({ stories, onManageChapters, onEdit }: MyStorie
                 className="flex flex-col bg-white rounded-md border border-zinc-200 overflow-hidden hover:border-zinc-300 hover:shadow-md transition-shadow"
               >
                 <div className="flex gap-3 p-3">
-                  {/* Cover - giữ đúng tỉ lệ bìa truyện 2:3 */}
                   <div className="relative w-[76px] shrink-0 aspect-[2/3] rounded-lg overflow-hidden bg-zinc-100">
                     {story.coverUrl ? (
                       <img src={story.coverUrl} alt={story.title} className="w-full h-full object-cover" loading="lazy" />
@@ -96,7 +93,6 @@ export function MyStoriesPreview({ stories, onManageChapters, onEdit }: MyStorie
                     )}
                   </div>
 
-                  {/* Info */}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="min-w-0 text-sm font-bold text-zinc-900 leading-snug line-clamp-2">{story.title}</h3>
@@ -137,7 +133,6 @@ export function MyStoriesPreview({ stories, onManageChapters, onEdit }: MyStorie
                   </div>
                 </div>
 
-                {/* Actions */}
                 <div className="mt-auto flex items-center gap-2 px-3 py-2.5 border-t border-zinc-100">
                   <button
                     type="button"

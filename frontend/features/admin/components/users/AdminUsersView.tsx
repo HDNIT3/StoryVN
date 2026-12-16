@@ -25,7 +25,6 @@ import type { RoleFilter, StatusFilter, ConfirmModalState } from "./UserTypes";
 export const AdminUsersView: React.FC = () => {
   const { user: currentUser } = useAuth();
 
-  // Search & Filter State
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("ALL");
@@ -34,7 +33,6 @@ export const AdminUsersView: React.FC = () => {
   const [limit, setLimit] = useState(12);
   const [showCharts, setShowCharts] = useState(true);
 
-  // Modals
   const [selectedUser, setSelectedUser] = useState<AdminUserItem | null>(null);
   const [confirmModal, setConfirmModal] = useState<ConfirmModalState>({
     open: false,
@@ -44,7 +42,6 @@ export const AdminUsersView: React.FC = () => {
     isLoading: false,
   });
 
-  // Query params
   const queryParams: QueryAdminUsersParams = {
     page,
     limit,
@@ -53,7 +50,6 @@ export const AdminUsersView: React.FC = () => {
   if (roleFilter !== "ALL") queryParams.role = roleFilter;
   if (statusFilter !== "ALL") queryParams.status = statusFilter;
 
-  // React Query hooks
   const {
     data: usersData,
     isLoading,
@@ -74,18 +70,15 @@ export const AdminUsersView: React.FC = () => {
   const totalItems = usersData?.pagination?.totalItems ?? 0;
   const totalPages = usersData?.pagination?.totalPages ?? 1;
 
-  // Mutations
   const updateStatusMutation = useUpdateUserStatus();
   const updateRoleMutation = useUpdateUserRole();
 
-  // Search submit
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSearch(searchInput);
     setPage(1);
   };
 
-  // Filter change handlers
   const handleRoleFilterChange = (val: RoleFilter) => {
     setRoleFilter(val);
     setPage(1);
@@ -101,7 +94,6 @@ export const AdminUsersView: React.FC = () => {
     setPage(1);
   };
 
-  // Action openers
   const openBan = (u: AdminUserItem) => {
     setSelectedUser(null);
     setConfirmModal({
@@ -139,7 +131,6 @@ export const AdminUsersView: React.FC = () => {
     });
   };
 
-  // Confirm action
   const handleConfirm = async () => {
     setConfirmModal((prev) => ({ ...prev, isLoading: true }));
     try {
@@ -164,7 +155,6 @@ export const AdminUsersView: React.FC = () => {
     }
   };
 
-  // Stats values
   const totalActive =
     stats?.status?.active ??
     stats?.byStatus?.ACTIVE ??
@@ -185,7 +175,6 @@ export const AdminUsersView: React.FC = () => {
 
   return (
     <div className="space-y-7">
-      {/* Tiêu đề */}
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="admin-page-title text-2xl font-semibold text-gray-900 tracking-tight">
@@ -222,7 +211,6 @@ export const AdminUsersView: React.FC = () => {
         </div>
       </div>
 
-      {/* Stats Cards */}
       <UserStatsCards
         statsLoading={statsLoading}
         totalUsers={stats?.totalUsers ?? 0}
@@ -231,7 +219,6 @@ export const AdminUsersView: React.FC = () => {
         totalBanned={totalBanned}
       />
 
-      {/* Biểu đồ phân tích tài khoản & tăng trưởng người dùng */}
       {showCharts && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 animate-in fade-in duration-300">
           <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card">
@@ -268,7 +255,6 @@ export const AdminUsersView: React.FC = () => {
         </div>
       )}
 
-      {/* Filter + Search */}
       <UserFilterBar
         searchInput={searchInput}
         setSearchInput={setSearchInput}
@@ -284,7 +270,6 @@ export const AdminUsersView: React.FC = () => {
         onStatusFilterChange={handleStatusFilterChange}
       />
 
-      {/* Table */}
       {isUsersError ? (
         <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">
           <p>Không thể tải danh sách người dùng. Vui lòng thử lại.</p>
@@ -311,7 +296,6 @@ export const AdminUsersView: React.FC = () => {
         onUnbanUser={openUnban}
       />}
 
-      {/* Pagination */}
       {!isUsersError && totalPages > 1 && (
         <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
           <button
@@ -367,7 +351,6 @@ export const AdminUsersView: React.FC = () => {
         </div>
       )}
 
-      {/* Detail Modal */}
       {selectedUser && (
         <UserDetailModal
           key={selectedUser._id}
@@ -384,7 +367,6 @@ export const AdminUsersView: React.FC = () => {
         />
       )}
 
-      {/* Confirm Modal */}
       <ConfirmActionModal
         modal={confirmModal}
         onClose={() => setConfirmModal({ open: false, userId: "", displayName: "", action: "ban", isLoading: false })}

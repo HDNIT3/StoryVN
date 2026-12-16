@@ -95,7 +95,7 @@ export function useFollowedStories(
     },
     enabled,
     placeholderData: keepPreviousData,
-    staleTime: 1000 * 30, // 30s
+    staleTime: 1000 * 30,
   });
 }
 
@@ -111,7 +111,7 @@ export function useFollowedAuthors(
     },
     enabled,
     placeholderData: keepPreviousData,
-    staleTime: 1000 * 30, // 30s
+    staleTime: 1000 * 30,
   });
 }
 
@@ -127,7 +127,7 @@ export function useFollowedUpdates(
     },
     enabled,
     placeholderData: keepPreviousData,
-    staleTime: 1000 * 20, // 20s
+    staleTime: 1000 * 20,
   });
 }
 
@@ -139,7 +139,7 @@ export function useFollowedUpdatesUnreadCount(enabled = true) {
       return res?.data ?? DEFAULT_UPDATES_SUMMARY;
     },
     enabled,
-    staleTime: 1000 * 20, // 20s
+    staleTime: 1000 * 20,
   });
 }
 
@@ -180,7 +180,7 @@ export function useFollowStatus(
       return res?.data ?? { isFollowing: false };
     },
     enabled: Boolean(targetId) && enabled,
-    staleTime: 1000 * 60, // 1m
+    staleTime: 1000 * 60,
   });
 }
 
@@ -196,7 +196,7 @@ export function useFollowStatusBatch(
       return res?.data ?? {};
     },
     enabled: Boolean(targetIds.length) && enabled,
-    staleTime: 1000 * 60, // 1m
+    staleTime: 1000 * 60,
   });
 }
 

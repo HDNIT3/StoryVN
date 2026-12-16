@@ -99,9 +99,6 @@ export interface UpdateUserRolePayload {
 }
 
 export const adminUserService = {
-  /**
-   * Lấy danh sách người dùng với phân trang, lọc và tìm kiếm (Admin/Manager)
-   */
   findAll(params?: QueryAdminUsersParams) {
     const searchParams = new URLSearchParams();
     if (params?.page) searchParams.append("page", params.page.toString());
@@ -118,25 +115,16 @@ export const adminUserService = {
     return api.get<AdminUserApiResponse<PaginatedAdminUsers>>(endpoint);
   },
 
-  /**
-   * Lấy thống kê tổng quan người dùng theo vai trò và trạng thái (Admin/Manager)
-   */
   getStats() {
     return api.get<AdminUserApiResponse<AdminUserStats>>("/admin/users/stats");
   },
 
-  /**
-   * Xem chi tiết thông tin một người dùng theo ID (Admin/Manager)
-   */
   findById(id: string) {
     return api.get<AdminUserApiResponse<AdminUserDetail>>(
       `/admin/users/${id}`
     );
   },
 
-  /**
-   * Thay đổi trạng thái tài khoản người dùng: ACTIVE hoặc BANNED (Admin/Manager)
-   */
   updateStatus(id: string, payload: UpdateUserStatusPayload) {
     return api.patch<AdminUserApiResponse<{ user: AdminUserItem }>>(
       `/admin/users/${id}/status`,
@@ -144,9 +132,6 @@ export const adminUserService = {
     );
   },
 
-  /**
-   * Thay đổi vai trò người dùng (Chỉ ADMIN)
-   */
   updateRole(id: string, payload: UpdateUserRolePayload) {
     return api.patch<AdminUserApiResponse<{ user: AdminUserItem }>>(
       `/admin/users/${id}/role`,

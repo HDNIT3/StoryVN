@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { useAuth } from "@/lib/context/AuthContext";
@@ -27,7 +28,7 @@ export function useSubmitReport() {
       queryClient.invalidateQueries({ queryKey: ["forum"] });
     },
     onError: (err: { message?: string }) => {
-      toast.error(err?.message || "Không thể gửi báo cáo vi phạm. Vui lòng thử lại.");
+      toast.error(getApiErrorMessage(err, "Không thể gửi báo cáo vi phạm. Vui lòng thử lại."));
     },
   });
 }
@@ -62,6 +63,6 @@ export function useUpdateReportStatus() {
       toast.success("\u0110\u00e3 c\u1eadp nh\u1eadt tr\u1ea1ng th\u00e1i v\u00e0 l\u01b0u k\u1ebft qu\u1ea3 xem x\u00e9t");
       queryClient.invalidateQueries({ queryKey: reportKeys.all });
     },
-    onError: (error: { message?: string }) => toast.error(error?.message || "Kh\u00f4ng th\u1ec3 c\u1eadp nh\u1eadt b\u00e1o c\u00e1o"),
+    onError: (error: { message?: string }) => toast.error(getApiErrorMessage(error, "Kh\u00f4ng th\u1ec3 c\u1eadp nh\u1eadt b\u00e1o c\u00e1o")),
   });
 }

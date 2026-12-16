@@ -101,7 +101,6 @@ function ChapterActionModalForm({
   return (
     <div className="admin-dialog-overlay fixed inset-0 z-[70] flex items-center justify-center p-4 bg-gray-950/50 animate-in fade-in duration-200">
       <div className="admin-dialog bg-white rounded-2xl max-w-lg w-full border border-gray-200 shadow-xl overflow-hidden animate-in zoom-in-95 duration-200">
-        {/* Header */}
         <div className="admin-dialog-header px-6 py-4 border-b border-gray-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span
@@ -123,7 +122,6 @@ function ChapterActionModalForm({
           </button>
         </div>
 
-        {/* Body */}
         <form onSubmit={handleSubmit} className="admin-dialog-form admin-dialog-body p-6 space-y-4">
           <p className="text-xs text-gray-600 leading-relaxed">
             {config.description}
@@ -152,7 +150,6 @@ function ChapterActionModalForm({
             {error && <p className="text-xs text-rose-500 mt-1 font-medium">{error}</p>}
           </div>
 
-          {/* Gợi ý lý do nhanh */}
           <div>
             <span className="text-xs font-semibold text-gray-500 block mb-1.5">
               Gợi ý lý do mẫu:
@@ -174,7 +171,6 @@ function ChapterActionModalForm({
             </div>
           </div>
 
-          {/* Footer nút hành động */}
           <div className="admin-dialog-footer pt-2 flex items-center justify-end gap-2 border-t border-gray-100 mt-4">
             <button
               type="button"

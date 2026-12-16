@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/api";
 import React, { useState, useRef, useId, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -134,7 +135,6 @@ function useStoryStepFormState({ isEdit = false, initialStory }: StoryStepFormPr
     };
   }, [initialStory]);
 
-  // Basic fields
   const [title, setTitle] = useState(initialSource?.title || "");
   const [slug, setSlug] = useState(initialStory?.slug || "");
   const [description, setDescription] = useState(initialSource?.description || "");
@@ -145,13 +145,11 @@ function useStoryStepFormState({ isEdit = false, initialStory }: StoryStepFormPr
   const [authorNote, setAuthorNote] = useState(initialSource?.authorNote || "");
   const [progressChoice, setProgressChoice] = useState<StoryProgressState>();
 
-  // Genres & Tags
   const [genreSelection, setGenreSelection] = useState<string[] | null>(null);
   const [genreModalOpen, setGenreModalOpen] = useState(false);
   const [tagSelection, setTagSelection] = useState<string[] | null>(null);
   const [tagModalOpen, setTagModalOpen] = useState(false);
 
-  // Cover image
   const [coverSourceType, setCoverSourceType] = useState<"file" | "url">(
     initialSource?.coverUrl ? "url" : "file"
   );
@@ -162,11 +160,9 @@ function useStoryStepFormState({ isEdit = false, initialStory }: StoryStepFormPr
   const [cropperOpen, setCropperOpen] = useState(false);
   const [rawImageSrcToCrop, setRawImageSrcToCrop] = useState<string>("");
 
-  // Submitting states
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
 
-  // Categories & Tags
   const categoriesQuery = useAllCategories();
   const tagsQuery = useTags({ all: true });
   const apiCategories = categoriesQuery.data || [];
@@ -310,7 +306,7 @@ function useStoryStepFormState({ isEdit = false, initialStory }: StoryStepFormPr
         finalCoverUrl = await uploadedStoryCover(selectedFile);
       } catch (err) {
         setIsSubmitting(false);
-        toast.error(err instanceof Error ? err.message : "Tải ảnh bìa thất bại, vui lòng thử lại");
+        toast.error(getApiErrorMessage(err, "Tải ảnh bìa thất bại, vui lòng thử lại"));
         return;
       } finally {
         setIsUploadingImage(false);
@@ -366,7 +362,6 @@ function useStoryStepFormState({ isEdit = false, initialStory }: StoryStepFormPr
       action: "DISCARD",
     });
 
-    // Đưa biểu mẫu về đúng bản đang phát hành sau khi hủy bản sửa
     if (initialStory) {
       setTitle(initialStory.title);
       setDescription(initialStory.description || "");
@@ -460,21 +455,22 @@ return (isEdit && pendingRevision && (
       ));
 }
 
+function storyFormSubtitle(isEdit: boolean, title: string) {
+  return isEdit ? `Tác phẩm: ${title || "..."}` : "Điền thông tin và đăng ký xuất bản tác phẩm";
+}
+
 export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormProps) {
  const view = useStoryStepFormState({ isEdit, initialStory });
  const { fileInputRef, coverInputId, createStoryMutation, updateStoryMutation, storyId, title, slug, setSlug, description, setDescription, ageRating, setAgeRating, setVisibilityChoice, authorNote, setAuthorNote, setProgressChoice, setGenreSelection, genreModalOpen, setGenreModalOpen, setTagSelection, tagModalOpen, setTagModalOpen, coverSourceType, setCoverSourceType, selectedFile, previewUrl, imageUrlInput, imageLoadError, setImageLoadError, cropperOpen, setCropperOpen, rawImageSrcToCrop, setRawImageSrcToCrop, isSubmitting, isUploadingImage, categoriesQuery, tagsQuery, apiCategories, apiTags, selectedGenres, selectedTags, progressState, visibility, settingsChanged, contentChanged, handleTitleChange, handleFileChange, handleCropComplete, handleUrlInputChange, handleRemoveCover, handleSubmit } = view;
  return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-        <div>
+      <div className={isEdit ? "flex flex-wrap items-center gap-2 mb-6" : "flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6"}>
+        <div className={isEdit ? "w-full min-w-0 break-words sm:w-auto sm:flex-1" : undefined}>
           <h1 className="text-xl sm:text-2xl font-bold text-zinc-900 tracking-tight">
             {isEdit ? "Chỉnh sửa tác phẩm" : "Khởi tạo tác phẩm mới"}
           </h1>
           <p className="text-xs text-zinc-500 mt-0.5">
-            {isEdit
-              ? `Tác phẩm: ${title || "..."}`
-              : "Điền thông tin và đăng ký xuất bản tác phẩm"}
+            {storyFormSubtitle(isEdit, title)}
           </p>
         </div>
 
@@ -487,14 +483,14 @@ export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormPro
           </svg>
           <span>Quay lại</span>
         </Link>
+        {isEdit && (initialStory?.slug || storyId) && (
+          <StoryRevisionHistoryPanel href={view.historyHref} />
+        )}
       </div>
 
-      {/* Bản sửa đang mở của tác phẩm đã xuất bản */}
       {storyFormRevisionNotice(view)}
 
-      {/* Main 2-Column Form Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {/* CỘT TRÁI: THÔNG TIN TÁC PHẨM (2 cols) */}
         <div className="lg:col-span-2 space-y-6">
           <StoryBasicInfoFields
             title={title}
@@ -521,7 +517,6 @@ export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormPro
           />
         </div>
 
-        {/* CỘT PHẢI: ẢNH BÌA & XUẤT BẢN (1 col) */}
         <div className="space-y-6">
           <StoryCoverUploader
             coverSourceType={coverSourceType}
@@ -571,13 +566,6 @@ export function StoryStepForm({ isEdit = false, initialStory }: StoryStepFormPro
         </div>
       )}
 
-      {isEdit && (initialStory?.slug || storyId) && (
-        <StoryRevisionHistoryPanel
-          identifier={(initialStory?.slug || storyId) as string}
-        />
-      )}
-
-      {/* Modals */}
       {genreModalOpen && <GenrePickerModal
         isOpen={genreModalOpen}
         onClose={() => setGenreModalOpen(false)}
