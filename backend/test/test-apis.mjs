@@ -15,7 +15,6 @@ async function runTests() {
   const tokensColl = db.collection('refresh_tokens');
 
   const testEmail = 'tester2026@storyvn.com';
-  const testUsername = 'tester2026';
   const testPassword = 'Password123@#';
   const passwordHash = await bcrypt.hash(testPassword, 10);
 
@@ -25,7 +24,6 @@ async function runTests() {
   // Tạo user test mẫu trong DB
   const userInsertRes = await usersColl.insertOne({
     email: testEmail,
-    username: testUsername,
     passwordHash: passwordHash,
     displayName: 'Test Runner',
     avatarUrl: null,
@@ -87,7 +85,7 @@ async function runTests() {
   console.log('Test có token hợp lệ -> Code:', profileRes.status, '| Success:', profileJson.success);
   console.log('Hồ sơ trả về:', {
     email: profileJson.data?.user?.email,
-    username: profileJson.data?.user?.username,
+    displayName: profileJson.data?.user?.displayName,
     role: profileJson.data?.user?.role,
     status: profileJson.data?.user?.status,
   });

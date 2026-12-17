@@ -243,9 +243,9 @@ export function StoryDetailModal({
                   <p className="text-xs text-gray-500 truncate">
                     {author?.email || "Chưa có email"}
                   </p>
-                  {story.authorProfile?.bio && (
+                  {story.authorProfile?.biography && (
                     <p className="text-xs text-gray-400 truncate mt-0.5">
-                      Bio: {story.authorProfile.bio}
+                      Tiểu sử: {story.authorProfile.biography}
                     </p>
                   )}
                 </div>

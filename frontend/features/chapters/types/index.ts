@@ -43,7 +43,7 @@ export interface ChapterItem {
   viewCount: number;
   wordCount?: number;
   publishAt?: string | null;
-  publishedAt?: string | null;
+  releasedAt?: string | null;
   waitingForChapter?: number | null;
   rejectReason?: string | null;
   pendingRevision?: ChapterRevisionItem | null;

@@ -27,7 +27,6 @@ async function testAuthorApis() {
 
   const userRes = await usersColl.insertOne({
     email: userEmail,
-    username: 'user_author_test',
     passwordHash,
     displayName: 'Thành Viên Test',
     avatarUrl: null,
@@ -41,7 +40,6 @@ async function testAuthorApis() {
 
   const adminRes = await usersColl.insertOne({
     email: adminEmail,
-    username: 'admin_author_test',
     passwordHash,
     displayName: 'Quản Trị Viên Test',
     avatarUrl: null,
