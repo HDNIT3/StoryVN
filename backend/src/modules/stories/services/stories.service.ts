@@ -1992,7 +1992,7 @@ export class StoriesService {
         penName: authorProfile?.penName || authorUser?.displayName || 'Tác giả',
         name: authorName,
         avatar: authorUser?.avatarUrl || null,
-        bio: authorProfile?.bio || '',
+        bio: authorProfile?.biography || '',
         storyCount: authorProfile?.storyCount ?? 0,
       },
       publishedAt: story.publishedAt || story.createdAt,
