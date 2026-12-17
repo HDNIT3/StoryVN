@@ -188,7 +188,7 @@ export interface AdminStoryItem extends Omit<StoryItem, "authorId"> {
   authorId?: AdminStoryAuthor | string | null;
   authorProfile?: {
     penName?: string;
-    bio?: string;
+    biography?: string | null;
     storyCount?: number;
     level?: number;
   } | null;
