@@ -2,6 +2,14 @@ import { Type } from 'class-transformer';
 import { IsIn, IsInt, IsMongoId, IsOptional, Matches, Max, Min, ValidateIf } from 'class-validator';
 
 export class RankingsQueryDto {
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  startDate?: string;
+
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  endDate?: string;
+
   @IsIn(['views', 'follows', 'rating', 'purchases', 'revenue'])
   metric: 'views' | 'follows' | 'rating' | 'purchases' | 'revenue' = 'views';
 

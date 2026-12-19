@@ -9,7 +9,8 @@ import {
   type CreateSupportTicketPayload,
   type SupportTicketPriority,
   type SupportTicketStatus,
-  type SupportTopic,
+  type AdminTicketQuery,
+  type SupportFilters,
 } from "../services/support.service";
 
 export const supportKeys = {
@@ -18,15 +19,8 @@ export const supportKeys = {
     [...supportKeys.all, "me", params] as const,
   lookup: (ticketCode: string, email: string) =>
     [...supportKeys.all, "lookup", ticketCode, email] as const,
-  adminStats: () => [...supportKeys.all, "admin-stats"] as const,
-  adminList: (params?: {
-    page?: number;
-    limit?: number;
-    status?: SupportTicketStatus;
-    topic?: SupportTopic;
-    priority?: SupportTicketPriority;
-    search?: string;
-  }) => [...supportKeys.all, "admin-list", params] as const,
+  adminStats: (params?: SupportFilters) => [...supportKeys.all, "admin-stats", params] as const,
+  adminList: (params?: AdminTicketQuery) => [...supportKeys.all, "admin-list", params] as const,
 };
 
 export function useCreateSupportTicket() {
@@ -90,24 +84,18 @@ export function useUserReplySupportTicket() {
   });
 }
 
-export function useAdminSupportStats(enabled = true) {
+export function useAdminSupportStats(enabled = true, params?: SupportFilters) {
   return useQuery({
-    queryKey: supportKeys.adminStats(),
-    queryFn: async () => (await supportService.adminGetStats()).data,
+    queryKey: supportKeys.adminStats(params),
+    queryFn: async () => (await supportService.adminGetStats(params)).data,
     enabled,
     staleTime: 20_000,
   });
 }
 
-export function useAdminSupportTickets(params?: {
-  page?: number;
-  limit?: number;
-  status?: SupportTicketStatus;
-  topic?: SupportTopic;
-  priority?: SupportTicketPriority;
-  search?: string;
-}) {
+export function useAdminSupportTickets(params?: AdminTicketQuery, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: supportKeys.adminList(params),
     queryFn: async () => (await supportService.adminList(params)).data,
   });

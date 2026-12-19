@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEnum, IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsEnum, IsOptional, IsString, Matches } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination.dto.js';
 import { StoryProgressState } from '../schemas/story.schema.js';
 
@@ -25,6 +26,14 @@ export enum StoryViewTimeFrame {
 }
 
 export class FilterStoriesDto extends PaginationQueryDto {
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  startDate?: string;
+
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  endDate?: string;
+
   @ApiPropertyOptional({
     description: 'Từ khóa tìm kiếm theo tên tác phẩm hoặc bút danh tác giả',
   })
@@ -33,24 +42,25 @@ export class FilterStoriesDto extends PaginationQueryDto {
   search?: string;
 
   @ApiPropertyOptional({
-    description: 'Lọc theo Thể loại: truyền slug (vd: "do-thi") hoặc ObjectId của thể loại',
+    description: 'Slug hoặc ObjectId của các thể loại, phân cách bằng dấu phẩy',
   })
   @IsOptional()
   @IsString({ message: 'Thể loại phải là chuỗi' })
   genre?: string;
 
-  @ApiPropertyOptional({ description: 'Slug của thẻ tag, ví dụ "trong-sinh"' })
+  @ApiPropertyOptional({ description: 'Slug của các thẻ, phân cách bằng dấu phẩy' })
   @IsOptional()
-  @IsString({ message: 'Thẻ tag phải là chuỗi' })
+  @IsString({ message: 'Thẻ phải là chuỗi' })
   tag?: string;
 
   @ApiPropertyOptional({
-    enum: StoryProgressState,
-    description: 'Trạng thái tiến độ: ONGOING (Đang ra), COMPLETED (Hoàn thành), ON_HOLD (Tạm ngưng)',
+    type: String,
+    description: 'Các trạng thái phân cách bằng dấu phẩy: ONGOING (Đang ra), COMPLETED (Hoàn thành), ON_HOLD (Tạm ngưng)',
   })
   @IsOptional()
-  @IsEnum(StoryProgressState, { message: 'Trạng thái tiến độ không hợp lệ' })
-  progressState?: StoryProgressState;
+  @Transform(({ value }) => typeof value === 'string' ? value.split(',') : value)
+  @IsEnum(StoryProgressState, { each: true, message: 'Trạng thái tiến độ không hợp lệ' })
+  progressState?: StoryProgressState | StoryProgressState[];
 
   @ApiPropertyOptional({
     enum: StorySortOption,

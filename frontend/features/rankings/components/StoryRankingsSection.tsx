@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { RankingDateFilter, currentRankingDate, type RankingDateMode } from './RankingDateFilter';
-import type { TopViewStoryItem, StoryViewTimeFrame } from '@/features/stories';
+import { PublicDateFilter, type PublicPeriod } from '@/components/statistics/PublicDateFilter';
+import type { TopViewStoryItem } from '@/features/stories';
 import {
   discoveryService,
   type RankingMetric,
@@ -89,19 +89,14 @@ function RankingMetricIcon({ metric }: { metric: RankingMetric }) {
   );
 }
 
-export function StoryRankingsSection() {
+export function StoryRankingsSection({ period, onPeriodChange }: { period: PublicPeriod; onPeriodChange: (value: PublicPeriod) => void }) {
   const [metric, setMetric] = useState<StoryRankingMetric>('views');
-  const [timeFrame, setTimeFrame] = useState<StoryViewTimeFrame>('all');
-  const [dateMode, setDateMode] = useState<RankingDateMode>('month');
-  const [selectedDate, setSelectedDate] = useState(() => currentRankingDate('month'));
+  const { startDate, endDate } = period;
   const [page, setPage] = useState(1);
   const query = useQuery({
-    queryKey: ['stories', 'rankings', metric, timeFrame, dateMode, selectedDate, page],
+    queryKey: ['stories', 'rankings', metric, startDate, endDate, page],
     queryFn: async () =>
-      (await discoveryService.rankings(metric, timeFrame, page, dateMode === 'recent' ? {} : {
-        dateMode,
-        [dateMode === 'day' ? 'date' : dateMode]: selectedDate,
-      })).data,
+      (await discoveryService.rankings(metric, 'all', page, { startDate, endDate })).data,
     staleTime: 60_000,
     retry: 1,
   });
@@ -119,7 +114,7 @@ export function StoryRankingsSection() {
     metric === 'rating'
       ? 'Xếp hạng có cân nhắc số lượt đánh giá; hiển thị điểm trung bình thực tế.'
       : metric === 'follows'
-        ? 'Số người đang theo dõi truyện tại thời điểm hiện tại.'
+        ? (startDate ? 'Số lượt theo dõi còn hiệu lực được tạo trong khoảng thời gian đã chọn.' : 'Số người đang theo dõi truyện.')
         : metric === 'revenue'
             ? 'Xếp theo tổng Xu từ mua chương thành công; hiển thị kèm số lượt mua trong khoảng thời gian đã chọn.'
           : 'Các truyện được đọc nhiều nhất trong khoảng thời gian đã chọn.';
@@ -209,14 +204,9 @@ export function StoryRankingsSection() {
               })}
             </div>
 
-            <div className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-              <RankingDateFilter
-                timeFrame={timeFrame}
-                dateMode={dateMode}
-                selectedDate={selectedDate}
-                onPeriodChange={(period) => { setTimeFrame(period); setDateMode('recent'); setPage(1); }}
-                onDateChange={(mode, date) => { setDateMode(mode); setSelectedDate(date); setPage(1); }}
-              />
+            <div className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/70 px-4 py-3 xl:flex-row xl:items-center xl:justify-between sm:px-5">
+              <PublicDateFilter label="Khoảng thời gian" period={period} quickRanges
+                onApply={(value) => { onPeriodChange(value); setPage(1); }} />
 
               <div className="flex items-center gap-2 self-start text-sm sm:self-auto">
                 <button

@@ -33,7 +33,7 @@ const REPORT_REASONS_BY_TYPE: Record<ReportTargetType, { id: string; label: stri
     { id: "other", label: "Lý do vi phạm khác", desc: "Mô tả cụ thể vấn đề vi phạm bên dưới" },
   ],
   CHAPTER: [
-    { id: "error", label: "Nội dung chương bị lỗi, thiếu chữ hoặc乱 mã", desc: "Chương bị lặp đoạn, mất chữ, lỗi hiển thị hoặc nhầm chương" },
+    { id: "error", label: "Chương bị thiếu chữ, lỗi hiển thị hoặc sai nội dung", desc: "Chương bị lặp đoạn, mất chữ, lỗi hiển thị hoặc nhầm chương" },
     { id: "nsfw", label: "Nội dung không phù hợp / Vi phạm quy tắc cộng đồng", desc: "Ngôn từ nhạy cảm, vi phạm thuần phong mỹ tục" },
     { id: "scam", label: "Gian lận khóa chương trả phí (Xu)", desc: "Chương trả phí nhưng nội dung rỗng, rác hoặc đánh lừa độc giả" },
     { id: "copyright", label: "Sao chép bản dịch / Đạo văn", desc: "Nội dung chương lấy cắp từ nguồn bản quyền khác" },
@@ -82,7 +82,7 @@ const ReportContentForm: React.FC<ReportContentModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!targetId) return;
+    if (!targetId || submitReport.isPending) return;
 
     const categoryLabel = selectedReasonObj ? `[${selectedReasonObj.label}]` : "[Báo cáo vi phạm]";
     const trimmedDetails = details.trim();

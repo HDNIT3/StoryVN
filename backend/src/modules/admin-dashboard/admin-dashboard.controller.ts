@@ -7,6 +7,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { Roles } from '../../common/decorators/roles.decorator.js';
 import { AuthGuard } from '../../common/guards/auth.guard.js';
 import { RolesGuard } from '../../common/guards/roles.guard.js';
@@ -22,6 +23,16 @@ import { ContentStatisticsQueryDto } from './content-statistics-query.dto.js';
 @Controller('admin/dashboard')
 export class AdminDashboardController {
   constructor(private readonly adminDashboardService: AdminDashboardService) {}
+
+  @Get('pending-counts')
+  @ApiOperation({ summary: 'Số việc chờ xử lý theo từng mục quản trị' })
+  async getPendingCounts(@CurrentUser('role') role: UserRole) {
+    return {
+      success: true,
+      message: 'Lấy số việc chờ xử lý thành công',
+      data: await this.adminDashboardService.getPendingCounts(role),
+    };
+  }
 
   @Get('financial-summary')
   @Roles(UserRole.ADMIN)

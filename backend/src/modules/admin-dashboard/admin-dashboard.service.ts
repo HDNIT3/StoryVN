@@ -1,3 +1,6 @@
+import { ForumPost, ForumPostDocument, ForumPostStatus } from '../forum/schemas/forum-post.schema.js';
+import { ContentReport, ContentReportDocument, ContentReportStatus } from '../reports/schemas/content-report.schema.js';
+import { SupportTicket, SupportTicketDocument, SupportTicketStatus } from '../support/schemas/support-ticket.schema.js';
 import { accumulateContentActivity, buildOverviewTimeline, contentStoryRow, dashboardGrowth, summarizeRatingDistribution, summarizeTransactionStatuses } from './dashboard-aggregation.js';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -45,7 +48,28 @@ export class AdminDashboardService {
     private readonly authorProfileModel: Model<AuthorProfileDocument>,
     @InjectModel(WithdrawalRequest.name)
     private readonly withdrawalModel: Model<WithdrawalDocument>,
+    @InjectModel(ForumPost.name) private readonly posts: Model<ForumPostDocument>,
+    @InjectModel(ContentReport.name) private readonly reports: Model<ContentReportDocument>,
+    @InjectModel(SupportTicket.name) private readonly tickets: Model<SupportTicketDocument>,
   ) {}
+
+  async getPendingCounts(role: UserRole) {
+    const [forum, authors, stories, chapters, reports, support, withdrawals, transactions] = await Promise.all([
+      this.posts.countDocuments({ status: ForumPostStatus.PENDING }),
+      this.authorRequestModel.countDocuments({ status: AuthorRequestStatus.PENDING }),
+      this.storyModel.countDocuments({
+        $or: [{ status: StoryStatus.PENDING_REVIEW }, { 'revisions.status': RevisionStatus.PENDING_REVIEW }],
+      }),
+      this.chapterModel.countDocuments({
+        $or: [{ status: ChapterStatus.PENDING_REVIEW }, { 'revisions.status': RevisionStatus.PENDING_REVIEW }],
+      }),
+      this.reports.countDocuments({ status: ContentReportStatus.PENDING }),
+      this.tickets.countDocuments({ status: SupportTicketStatus.OPEN }),
+      this.withdrawalModel.countDocuments({ status: WithdrawalStatus.PENDING }),
+      role === UserRole.ADMIN ? this.transactionModel.countDocuments({ status: TransactionStatus.PENDING }) : undefined,
+    ]);
+    return { forum, authors, stories, chapters, reports, support, withdrawals, transactions };
+  }
 
   async getContentStatistics(query: ContentStatisticsQueryDto = {}) {
     const allTime = query.days === undefined && query.startDate === undefined && query.endDate === undefined;

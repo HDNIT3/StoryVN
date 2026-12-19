@@ -1,3 +1,6 @@
+import { ForumPost, ForumPostSchema } from '../forum/schemas/forum-post.schema.js';
+import { ContentReport, ContentReportSchema } from '../reports/schemas/content-report.schema.js';
+import { SupportTicket, SupportTicketSchema } from '../support/schemas/support-ticket.schema.js';
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { AuthModule } from '../auth/auth.module.js';
@@ -20,6 +23,9 @@ import { AdminDashboardService } from './admin-dashboard.service.js';
 @Module({
   imports: [
     MongooseModule.forFeature([
+      { name: ForumPost.name, schema: ForumPostSchema },
+      { name: ContentReport.name, schema: ContentReportSchema },
+      { name: SupportTicket.name, schema: SupportTicketSchema },
       { name: Transaction.name, schema: TransactionSchema },
       { name: User.name, schema: UserSchema },
       { name: AuthorRequest.name, schema: AuthorRequestSchema },

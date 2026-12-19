@@ -31,13 +31,14 @@ export const storyService = {
     return api.get<StoryApiResponse<MyStoryCounts>>(`/stories/my/counts?${dateRangeParams(range)}`);
   },
   async getStories(
-    params?: FilterStoriesParams
+    params?: FilterStoriesParams,
+    forYou = false,
   ): Promise<StoryApiResponse<PaginatedFilteredStories>> {
-    const searchParams = new URLSearchParams();
+    const searchParams = dateRangeParams(params);
     if (params?.search) searchParams.append("search", params.search);
     if (params?.genre) searchParams.append("genre", params.genre);
     if (params?.tag) searchParams.append("tag", params.tag);
-    if (params?.progressState) searchParams.append("progressState", params.progressState);
+    if (params?.progressState) searchParams.append("progressState", params.progressState.toString());
     if (params?.sortBy) searchParams.append("sortBy", params.sortBy);
     if (params?.timeFrame && params.timeFrame !== "all") {
       searchParams.append("timeFrame", params.timeFrame);
@@ -46,7 +47,8 @@ export const storyService = {
     if (params?.limit) searchParams.append("limit", params.limit.toString());
 
     const queryString = searchParams.toString();
-    const endpoint = queryString ? `/stories?${queryString}` : "/stories";
+    const path = forYou ? "/stories/for-you" : "/stories";
+    const endpoint = queryString ? `${path}?${queryString}` : path;
     return api.get<StoryApiResponse<PaginatedFilteredStories>>(endpoint);
   },
 

@@ -4,6 +4,20 @@ import { IsEnum, IsIn, IsInt, IsOptional, IsString, Min } from 'class-validator'
 import { TransactionStatus } from '../enums/transaction-status.enum.js';
 
 export class QueryTransactionsDto {
+  @ApiPropertyOptional({ example: '2026-01-01' })
+  @IsOptional()
+  @IsString()
+  startDate?: string;
+
+  @ApiPropertyOptional({ example: '2026-03-31' })
+  @IsOptional()
+  @IsString()
+  endDate?: string;
+
+  @IsOptional()
+  @IsIn(['live', 'sandbox', 'unknown'])
+  environment?: 'live' | 'sandbox' | 'unknown';
+
   @ApiPropertyOptional({ example: 1, default: 1 })
   @IsOptional()
   @Transform(({ value }) => (value ? parseInt(value, 10) : 1))
@@ -30,7 +44,7 @@ export class QueryTransactionsDto {
 
   @ApiPropertyOptional({ example: 'createdAt', default: 'createdAt' })
   @IsOptional()
-  @IsIn(['createdAt', 'amount', 'totalCoin', 'status', 'updatedAt'])
+  @IsIn(['reportAt', 'createdAt', 'amount', 'totalCoin', 'status', 'updatedAt'])
   sortBy?: string = 'createdAt';
 
   @ApiPropertyOptional({ example: 'desc', default: 'desc' })

@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import type { FilteredStoryItem, StoryViewTimeFrame } from "@/features/stories";
 import { BookIcon, WordsIcon, EyeIcon, ClockIcon, BookmarkIcon } from "./StoryIcons";
-import { formatDateTime, formatRelativeTime, formatNumber } from "./StoryDateUtils";
+import { formatRelativeTime, formatNumber } from "./StoryDateUtils";
 
 interface StoryListItemCardProps {
   story: FilteredStoryItem;
@@ -24,6 +24,9 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
   onSelectTag,
 }) => {
   const periodViewBadge = React.useMemo(() => {
+    if (story.stats?.viewsInRange !== undefined) {
+      return { label: "kỳ đã chọn", count: story.stats.viewsInRange };
+    }
     if (activeTimeFrame === "today") {
       return {
         label: "hôm nay",
@@ -56,19 +59,11 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
     }
     return null;
   }, [activeTimeFrame, story.stats]);
-  const primaryGenre =
-    story.genres && story.genres.length > 0
-      ? story.genres[0].name
-      : "Chưa phân loại";
   const isCompleted = story.progressState === "COMPLETED";
 
   return (
-    <div className="bg-white rounded-2xl border border-zinc-200/80 p-4 sm:p-5 transition-colors hover:border-zinc-300 flex flex-col sm:flex-row gap-4 sm:gap-5">
-      <div className="relative w-28 h-38 sm:w-32 sm:h-44 shrink-0 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200/60 shadow-2xs self-center sm:self-start">
-        <span className="absolute top-2 left-2 z-10 bg-zinc-900/90 text-emerald-400 text-[10px] font-bold px-2 py-0.5 rounded shadow-xs">
-          Mới
-        </span>
-
+    <div className="bg-white rounded-2xl border border-zinc-200/80 p-3 sm:p-5 transition-colors hover:border-emerald-700/40 grid grid-cols-[auto_minmax(0,1fr)] sm:flex gap-3 sm:gap-5">
+      <div className="relative w-20 h-28 min-[380px]:w-24 min-[380px]:h-34 sm:w-32 sm:h-44 shrink-0 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200/60 shadow-2xs self-start">
         {<StoryCover src={story.coverUrl} title={story.title} className={"object-cover"} sizes={"(max-width: 640px) 112px, 128px"} fill={true} />}
       </div>
 
@@ -82,19 +77,12 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
           </Link>
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-600 mb-1.5">
-            <span className="bg-zinc-100 text-zinc-700 px-2 py-0.5 rounded font-medium">
-              {primaryGenre}
-            </span>
             <span>
               Tác giả:{" "}
               <span className="text-zinc-900 font-medium">
                 {story.author?.name || "Đại Hiệp Mèo"}
               </span>
             </span>
-          </div>
-
-          <div className="text-[11px] sm:text-xs text-zinc-400 mb-2.5">
-            Cập nhật gần nhất: {formatDateTime(story.updatedAt)}
           </div>
 
           <p className="text-xs sm:text-sm text-zinc-600 line-clamp-2 leading-relaxed mb-3">
@@ -124,8 +112,8 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
         </div>
       </div>
 
-      <div className="sm:w-40 shrink-0 flex flex-col justify-between gap-3 sm:items-end border-t sm:border-t-0 sm:border-l sm:border-zinc-100 pt-3 sm:pt-0 sm:pl-3 text-xs">
-        <div className="space-y-1.5 text-zinc-600 sm:text-right w-full">
+      <div className="col-span-full sm:w-40 shrink-0 flex flex-col justify-between gap-3 sm:items-end border-t sm:border-t-0 sm:border-l border-[#e6dbca] pt-3 sm:pt-0 sm:pl-3 text-xs">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:block sm:space-y-1.5 text-zinc-600 sm:text-right w-full">
           <div className="flex sm:justify-end items-center gap-1.5 text-zinc-700">
             <BookIcon className="w-3.5 h-3.5 text-zinc-400" />
             <span className="font-medium">{story.stats?.chapterCount ?? 0} chương</span>
@@ -141,7 +129,7 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
           {periodViewBadge && (
             <div className="flex sm:justify-end">
               <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 text-[10px] font-semibold">
-                +{formatNumber(periodViewBadge.count)} {periodViewBadge.label}
+                +{formatNumber(periodViewBadge.count)} lượt / {periodViewBadge.label}
               </span>
             </div>
           )}
@@ -150,14 +138,14 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
             <span>{formatRelativeTime(story.updatedAt)}</span>
           </div>
           <div className="pt-0.5 sm:text-right font-medium text-emerald-800 text-[11px]">
-            {isCompleted ? "Hoàn thành" : "Đang ra"}
+            {isCompleted ? "Hoàn thành" : story.progressState === "ON_HOLD" ? "Tạm ngưng" : "Đang ra"}
           </div>
         </div>
 
         <div className="flex items-center gap-2">
           <Link
             href={`/truyen/${story.slug}`}
-            className="inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[#0d5c46] px-2.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-[#084232]"
+            className="inline-flex flex-1 sm:flex-none min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-[#0d5c46] px-2.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-[#084232]"
           >
             Đọc ngay
           </Link>

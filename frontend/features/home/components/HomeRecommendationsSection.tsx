@@ -20,9 +20,16 @@ export function HomeRecommendationsSection({ recommendations }: { recommendation
   return (
     <section aria-labelledby="recommendations-heading" className="space-y-4">
       <div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="recommendations-heading" className="text-2xl font-bold text-slate-900">
           {data.personalized ? 'Gợi ý dành cho bạn' : 'Có thể bạn sẽ thích'}
         </h2>
+        {data.personalized && (
+          <Link href="/truyen?view=for-you" className="text-sm font-semibold text-emerald-800 hover:underline">
+            Xem tất cả gợi ý →
+          </Link>
+        )}
+        </div>
         <p className="mt-1 text-sm text-slate-500">
           {data.personalized ? 'Những tác phẩm phù hợp với sở thích đọc của bạn.' : 'Chưa đủ thông tin về sở thích của bạn. Hãy đọc hoặc theo dõi truyện yêu thích để gợi ý phù hợp hơn.'}
         </p>

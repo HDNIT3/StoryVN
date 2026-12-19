@@ -22,10 +22,10 @@ export class AdminSupportController {
   constructor(private readonly supportService: SupportService) {}
 
   @Get('stats')
-  async stats() {
+  async stats(@Query() query: AdminQuerySupportTicketsDto) {
     return {
       success: true,
-      data: await this.supportService.adminGetStats(),
+      data: await this.supportService.adminGetStats(query),
     };
   }
 

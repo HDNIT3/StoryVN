@@ -7,6 +7,8 @@ import {
   RankingsQueryDto,
   RecommendationsQueryDto,
 } from '../dto/discovery.dto.js';
+import { FilterStoriesDto } from '../dto/filter-stories.dto.js';
+import { StoriesService } from '../services/stories.service.js';
 import { DiscoveryService } from '../services/discovery.service.js';
 
 @Controller('stories')
@@ -14,7 +16,21 @@ import { DiscoveryService } from '../services/discovery.service.js';
 @ApiBearerAuth()
 @UseGuards(AuthGuard)
 export class DiscoveryController {
-  constructor(private readonly discovery: DiscoveryService) {}
+  constructor(
+    private readonly discovery: DiscoveryService,
+    private readonly stories: StoriesService,
+  ) {}
+
+  @Get('for-you')
+  @Header('Cache-Control', 'private, no-store')
+  async forYou(
+    @CurrentUser('_id') userId: string,
+    @Query() query: FilterStoriesDto,
+  ) {
+    const profile = await this.discovery.recommendationProfile(String(userId));
+    const results = await this.stories.filterStories(query, profile);
+    return { success: true, data: { ...results, personalized: profile.personalized } };
+  }
 
   @Public()
   @Get('rankings')

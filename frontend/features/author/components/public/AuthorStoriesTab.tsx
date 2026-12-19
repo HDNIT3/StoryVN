@@ -166,11 +166,11 @@ export function AuthorStoriesTab({
           {stories.map((story: AuthorStoryItem) => (
             <article
               key={story._id}
-              className="group flex gap-4 p-3.5 sm:p-4 rounded-xl bg-[#FAF7F2]/60 hover:bg-[#FAF7F2] border border-[#EDE7DF] hover:border-[#8B1E2D]/30 transition-colors shadow-2xs"
+              className="group @container grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 sm:gap-x-4 p-3 sm:p-4 rounded-xl bg-[#FAF7F2]/60 hover:bg-[#FAF7F2] border border-[#EDE7DF] hover:border-[#8B1E2D]/30 transition-colors shadow-2xs"
             >
               <Link
                 href={`/truyen/${story.slug}`}
-                className="relative w-24 sm:w-28 md:w-32 aspect-[3/4] shrink-0 rounded-xl overflow-hidden shadow-2xs border border-[#EDE7DF] bg-stone-100 block group"
+                className="relative w-24 @min-[28rem]:w-32 aspect-[3/4] self-start rounded-xl overflow-hidden shadow-2xs border border-[#EDE7DF] bg-stone-100 block group"
               >
                 {<StoryCover src={story.coverUrl} title={story.title} className={"object-cover"} sizes={"(max-width: 640px) 96px, 128px"} fill={true} />}
 
@@ -195,7 +195,7 @@ export function AuthorStoriesTab({
                 </div>
               </Link>
 
-              <div className="flex-1 min-w-0 flex flex-col justify-between">
+              <div className="contents @min-[28rem]:flex @min-[28rem]:flex-col @min-[28rem]:justify-between">
                 <div className="space-y-1.5">
                   {story.genres && story.genres.length > 0 && (
                     <div className="flex flex-wrap gap-1">
@@ -210,7 +210,7 @@ export function AuthorStoriesTab({
                     </div>
                   )}
 
-                  <h3 className="font-bold text-sm sm:text-base text-stone-900 group-hover:text-[#8B1E2D] transition-colors line-clamp-1 font-serif">
+                  <h3 className="font-bold text-sm sm:text-base text-stone-900 group-hover:text-[#8B1E2D] transition-colors line-clamp-2 @min-[28rem]:line-clamp-1 font-serif">
                     <Link href={`/truyen/${story.slug}`}>{story.title}</Link>
                   </h3>
 
@@ -219,8 +219,8 @@ export function AuthorStoriesTab({
                   </p>
                 </div>
 
-                <div className="pt-2.5 mt-2 border-t border-[#EDE7DF]/80 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 text-xs text-stone-500">
+                <div className="col-span-full pt-2.5 @min-[28rem]:mt-2 border-t border-[#EDE7DF]/80 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-stone-500 whitespace-nowrap">
                     <span className="inline-flex items-center gap-1" title="Lượt đọc">
                       <span>👁️</span>
                       <span className="font-medium text-stone-700">{formatNumber(story.stats?.viewCount || 0)}</span>
@@ -234,7 +234,7 @@ export function AuthorStoriesTab({
 
                   <Link
                     href={`/truyen/${story.slug}`}
-                    className="inline-flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-semibold bg-[#8B1E2D] hover:bg-[#721422] text-white transition-colors shadow-2xs shrink-0"
+                    className="inline-flex @max-[19rem]:w-full items-center justify-center gap-1 px-3 py-2 @min-[28rem]:py-1 rounded-lg text-xs font-semibold bg-[#8B1E2D] hover:bg-[#721422] text-white transition-colors shadow-2xs shrink-0"
                   >
                     <span>Đọc truyện</span>
                     <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">

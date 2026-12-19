@@ -23,7 +23,7 @@
     ]
   },
   "ADMIN/false/true": {
-    "sha256": "2382856e7d95a54311974bb2d5025a653316441459185fdf0e2ac9cfaa31771e",
+    "sha256": "0151072e92ff61b1147e90a603a3448e82e64df567cd4cd9945b545c4ad69284",
     "hrefs": [
       "/quan-ly",
       "/quan-ly/thong-ke-truyen",
@@ -69,7 +69,7 @@
     ]
   },
   "ADMIN/true/true": {
-    "sha256": "cfdd47cca473d1205185942718aa229f90c833aef1f29bddd2f1ed5a6fee8b4b",
+    "sha256": "e2f86285602a4f25ed9daed28e3fb7cd8d4cf6e8f60a8acc99bbc31a30709f18",
     "hrefs": [
       "/quan-ly",
       "/quan-ly/thong-ke-truyen",
@@ -110,7 +110,7 @@
     ]
   },
   "MANAGER/false/true": {
-    "sha256": "6097152885567b3a527e176833b953dd58dbe5f4a93f1bd682279565c04aa7e5",
+    "sha256": "da4e0a75a5a3e9527a51f0bbc93a6993e9eb789f265b793dd03ab8fb08fb9d77",
     "hrefs": [
       "/quan-ly",
       "/quan-ly/dien-dan",
@@ -146,7 +146,7 @@
     ]
   },
   "MANAGER/true/true": {
-    "sha256": "27367b1270b733741cbef74ce98738def86ab9227a8a0eebe95633c51fccbb03",
+    "sha256": "c81db4113de51f377f33787c85da0d559ae432c68700a3dbe27e0d90a9b79048",
     "hrefs": [
       "/quan-ly",
       "/quan-ly/dien-dan",

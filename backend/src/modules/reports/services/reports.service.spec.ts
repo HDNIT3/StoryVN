@@ -18,7 +18,7 @@ describe('ReportsService', () => {
     skip: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(),
     populate: vi.fn().mockReturnThis(), lean: vi.fn(),
   };
-  const reports = { updateOne: vi.fn(), aggregate: vi.fn(), find: vi.fn(), countDocuments: vi.fn() };
+  const reports = { create: vi.fn(), aggregate: vi.fn(), find: vi.fn(), countDocuments: vi.fn() };
   const posts = { exists: vi.fn() };
   const stories = { exists: vi.fn() };
   const chapters = { exists: vi.fn() };
@@ -27,7 +27,7 @@ describe('ReportsService', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    reports.updateOne.mockResolvedValue({});
+    reports.create.mockResolvedValue({});
     reports.aggregate.mockResolvedValue([]);
     reports.find.mockReturnValue(chain);
     reports.countDocuments.mockResolvedValue(0);
@@ -45,23 +45,25 @@ describe('ReportsService', () => {
     );
   });
 
-  it('has one report per user and target, with a bounded trimmed reason', () => {
+  it('allows repeated reports with a bounded trimmed reason', () => {
     expect(ContentReportSchema.get('collection')).toBe('content_reports');
-    expect(ContentReportSchema.indexes()).toContainEqual([
+    expect(ContentReportSchema.indexes()).not.toContainEqual([
       { targetType: 1, targetId: 1, userId: 1 }, { unique: true },
     ]);
     expect(ContentReportSchema.path('reason').options).toMatchObject({ trim: true, minlength: 1, maxlength: 1000 });
   });
 
-  it('upserts once without replacing the first reason or timestamps', async () => {
-    await expect(service.submit(userId, dto)).resolves.toEqual({ reported: true });
-    expect(posts.exists).toHaveBeenCalledWith({ _id: new Types.ObjectId(targetId), status: ForumPostStatus.VISIBLE });
-    expect(reports.updateOne).toHaveBeenCalledWith(
-      { targetType: dto.targetType, targetId: new Types.ObjectId(targetId), userId: new Types.ObjectId(userId) },
-      { $setOnInsert: { reason: 'spam', createdAt: expect.any(Date), updatedAt: expect.any(Date) } },
-      { upsert: true, runValidators: true, timestamps: false },
-    );
-    expect(stories.exists).not.toHaveBeenCalled();
+  it.each(Object.values(ContentReportTargetType))('stores each submission separately for %s', async (targetType) => {
+    const input = { ...dto, targetType };
+    const target = { targetType, targetId: new Types.ObjectId(targetId), userId: new Types.ObjectId(userId) };
+    await expect(service.submit(userId, input)).resolves.toEqual({ reported: true });
+    await expect(service.submit(userId, { ...input, reason: 'Bổ sung' })).resolves.toEqual({ reported: true });
+    expect(reports.create).toHaveBeenNthCalledWith(1, { ...target, reason: 'spam' });
+    expect(reports.create).toHaveBeenNthCalledWith(2, { ...target, reason: 'Bổ sung' });
+    if (targetType === ContentReportTargetType.FORUM_POST) {
+      expect(posts.exists).toHaveBeenCalledWith({ _id: target.targetId, status: ForumPostStatus.VISIBLE });
+      expect(stories.exists).not.toHaveBeenCalled();
+    }
   });
 
   it('accepts only published public stories', async () => {
@@ -78,7 +80,7 @@ describe('ReportsService', () => {
     chapters.exists.mockResolvedValue(null);
     comments.exists.mockResolvedValue(null);
     await expect(service.submit(userId, { ...dto, targetType })).rejects.toBeInstanceOf(NotFoundException);
-    expect(reports.updateOne).not.toHaveBeenCalled();
+    expect(reports.create).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -88,7 +90,7 @@ describe('ReportsService', () => {
     { ...dto, reason: 'x'.repeat(1001) },
   ])('validates direct service submissions: %j', async (input) => {
     await expect(service.submit(userId, input)).rejects.toBeInstanceOf(BadRequestException);
-    expect(reports.updateOne).not.toHaveBeenCalled();
+    expect(reports.create).not.toHaveBeenCalled();
     expect(posts.exists).not.toHaveBeenCalled();
   });
 
@@ -97,11 +99,11 @@ describe('ReportsService', () => {
     expect(posts.exists).not.toHaveBeenCalled();
   });
 
-  it('handles duplicate races but propagates other database failures', async () => {
-    reports.updateOne.mockRejectedValueOnce({ code: 11000 });
-    await expect(service.submit(userId, dto)).resolves.toEqual({ reported: true });
+  it('never reports success for a failed insert', async () => {
+    reports.create.mockRejectedValueOnce({ code: 11000 });
+    await expect(service.submit(userId, dto)).rejects.toMatchObject({ code: 11000 });
     const error = new Error('Database unavailable');
-    reports.updateOne.mockRejectedValueOnce(error);
+    reports.create.mockRejectedValueOnce(error);
     await expect(service.submit(userId, dto)).rejects.toBe(error);
   });
 

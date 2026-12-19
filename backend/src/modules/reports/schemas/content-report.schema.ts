@@ -60,7 +60,6 @@ export class ContentReport {
 }
 
 export const ContentReportSchema = SchemaFactory.createForClass(ContentReport);
-ContentReportSchema.index({ targetType: 1, targetId: 1, userId: 1 }, { unique: true });
 ContentReportSchema.index({ createdAt: -1, _id: -1 });
 ContentReportSchema.index({ status: 1, createdAt: -1 });
 ContentReportSchema.index({ targetType: 1, targetId: 1, createdAt: -1, _id: -1 });
