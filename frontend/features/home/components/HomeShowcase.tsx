@@ -1,5 +1,5 @@
 "use client";
-
+import { StoryCover } from "@/components/ui/StoryCover";
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -165,13 +165,7 @@ export function FeaturedStory({
             className="story-feature-cover"
             aria-label={`Xem truyện ${story.title}`}
           >
-            <Image
-              src={story.coverUrl || "/image/banners/spring-romance.webp"}
-              alt={`Bìa truyện ${story.title}`}
-              fill
-              sizes="(max-width: 767px) 40vw, 300px"
-              className="object-cover"
-            />
+            <StoryCover src={story.coverUrl} title={story.title} className={"object-cover"} sizes={"(max-width: 767px) 40vw, 300px"} fill={true} />
           </Link>
           <div className="story-feature-body">
             <Link href={`/truyen/${story.slug}`}>
@@ -263,12 +257,7 @@ export function HomeRanking() {
                 {position + 1}
               </span>
               <span className="story-ranking-cover">
-                <Image
-                  src={story.coverUrl || "/image/banners/jade-landscape.webp"}
-                  alt=""
-                  fill
-                  sizes="38px"
-                />
+                <StoryCover src={story.coverUrl} title={story.title} sizes={"38px"} fill={true} />
               </span>
               <div className="story-ranking-copy">
                 <h3>{story.title}</h3>
@@ -429,12 +418,7 @@ export function HomeBooks({
               className="story-panel story-book-card"
             >
               <div className="story-book-cover">
-                <Image
-                  src={story.coverUrl || "/image/banners/jade-landscape.webp"}
-                  alt={`Bìa truyện ${story.title}`}
-                  fill
-                  sizes="(max-width: 479px) 45vw, (max-width: 1023px) 23vw, 180px"
-                />
+                <StoryCover src={story.coverUrl} title={story.title} sizes={"(max-width: 479px) 45vw, (max-width: 1023px) 23vw, 180px"} fill={true} />
                 <span className="story-book-label">Mới lên kệ</span>
               </div>
               <div className="story-book-info">

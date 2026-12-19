@@ -59,6 +59,9 @@ export const paymentService = {
       if (params.page) searchParams.append("page", String(params.page));
       if (params.limit) searchParams.append("limit", String(params.limit));
       if (params.status) searchParams.append("status", params.status);
+      if (params.startDate) searchParams.set("startDate", params.startDate);
+      if (params.endDate) searchParams.set("endDate", params.endDate);
+      if (params.environment) searchParams.set("environment", params.environment);
       if (params.search) searchParams.append("search", params.search.trim());
       if (params.sortBy) searchParams.append("sortBy", params.sortBy);
       if (params.sortOrder) searchParams.append("sortOrder", params.sortOrder);

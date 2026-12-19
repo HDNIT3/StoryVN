@@ -12,6 +12,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const uiOrigin = 'http://127.0.0.1:' + (process.env.UI_TEST_PORT || '4315');
 let server, browser, context, page;
 const failures = [];
+function assertCoverSnapshot(actual, expected, fixture) {
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    const folder = path.join(root, '.quality/story-cover-audit/snapshots');
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, path.basename(fixture)), JSON.stringify(actual, null, 2));
+  }
+  assert.deepEqual(actual, expected);
+}
 before(async () => {
   server = await createServer({
     plugins: [{ name: 'isolated-withdrawal-hooks', enforce: 'pre', resolveId(source, importer) {
@@ -113,7 +121,14 @@ test('author management preserves notification, revenue, registration and list s
   for (const mode of ['author-stories', 'author-chapters']) scenarios.push({ mode, myStories: { items: [story], pagination: { totalPages: 1 } }, chapters: { items: [] } });
   for (const [index, scenario] of scenarios.entries()) {
     const ids = new Map();
-    const dom = await show({ role: 'AUTHOR', ...scenario });
+    let dom = await show({ role: 'AUTHOR', ...scenario });
+    if (scenario.mode === 'author-stories') {
+      dom = await page.evaluate(() => {
+        const copy = document.getElementById('root').cloneNode(true);
+        copy.querySelectorAll('[data-story-lifecycle]').forEach(node => node.remove());
+        return copy.innerHTML;
+      });
+    }
     if (scenario.mode === 'author-chapters' && scenario.myStories) {
       assert.equal(await page.getByRole('link', { name: 'Xem truyện' }).getAttribute('href'), '/truyen/qa-story');
       assert.equal(await page.getByRole('link', { name: '+ Thêm chương mới', exact: true }).getAttribute('href'), '/tac-gia/chuong-truyen/them-moi?story=qa-story');
@@ -136,7 +151,7 @@ test('author management preserves notification, revenue, registration and list s
   for (const [index, scenario] of scenarios.entries()) {
     if (scenario.mode === 'author-chapters' && scenario.myStories) delete expected[index];
   }
-  assert.deepEqual(actual, expected);
+  assertCoverSnapshot(actual, expected, fixture);
 });
 
 test('content statistics preserve empty/error/loading and populated aggregation DOM', async () => {
@@ -148,7 +163,7 @@ test('content statistics preserve empty/error/loading and populated aggregation 
     assert.equal(fs.existsSync(fixture), false, 'The original content statistics DOM cannot be overwritten');
     fs.writeFileSync(fixture, JSON.stringify(actual, null, 2));
   }
-  assert.deepEqual(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')));
+  assertCoverSnapshot(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')), fixture);
 });
 
 test('reader and story detail containers preserve loading/error, locked access and persisted display settings', async () => {
@@ -183,7 +198,7 @@ test('reader and story detail containers preserve loading/error, locked access a
     assert.equal(fs.existsSync(fixture), false, 'The original reader/story container contract cannot be overwritten');
     fs.writeFileSync(fixture, JSON.stringify(actual, null, 2));
   }
-  assert.deepEqual(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')));
+  assertCoverSnapshot(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')), fixture);
 });
 
 test('forum editor preparation preserves sanitized text, validation errors and unlock behavior', async () => {
@@ -273,7 +288,7 @@ test('support, wallet, bookshelf, rating and comment screens preserve roles and 
     assert.equal(fs.existsSync(fixture), false, 'The original community/support/wallet screens cannot be overwritten');
     fs.writeFileSync(fixture, JSON.stringify(actual, null, 2));
   }
-  assert.deepEqual(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')));
+  assertCoverSnapshot(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')), fixture);
 });
 
 async function assertChapterFormContract(scenario) {
@@ -357,7 +372,7 @@ test('author forms/history preserve field values, scheduling, revisions and unch
   for (const [index, scenario] of scenarios.entries()) {
     if ((scenario.mode === 'story-form' && scenario.edit) || ['new-chapter', 'edit-chapter'].includes(scenario.mode)) delete expected[index];
   }
-  assert.deepEqual(actual, expected);
+    assertCoverSnapshot(actual, expected, fixture);
 });
 
 test('header search preserves loading/error/hint/result states and ARIA links', async () => {
@@ -454,7 +469,7 @@ test('withdrawal views preserve amounts, statuses, assignment rules and loading/
     assert.equal(fs.existsSync(fixture), false, 'The original withdrawal views cannot be overwritten');
     fs.writeFileSync(fixture, JSON.stringify(actual, null, 2));
   }
-  assert.deepEqual(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')));
+  assertCoverSnapshot(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')), fixture);
 });
 
 test('home offers and payment return preserve loading/error/success/empty DOM', async () => {
@@ -470,7 +485,7 @@ test('home offers and payment return preserve loading/error/success/empty DOM', 
     assert.equal(fs.existsSync(fixture), false, 'The original home/payment DOM contract cannot be overwritten');
     fs.writeFileSync(fixture, JSON.stringify(actual, null, 2));
   }
-  assert.deepEqual(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')));
+  assertCoverSnapshot(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')), fixture);
 });
 
 test('chapter moderation table preserves revision/status badges, pricing and conditional actions', async () => {
@@ -487,7 +502,7 @@ test('chapter moderation table preserves revision/status badges, pricing and con
     assert.equal(fs.existsSync(fixture), false, 'The original chapter table DOM cannot be overwritten');
     fs.writeFileSync(fixture, JSON.stringify(actual, null, 2));
   }
-  assert.deepEqual(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')));
+  assertCoverSnapshot(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')), fixture);
 });
 
 test('forum HTML sanitizer preserves allowed markup, URL handling and local blob whitelist', async () => {
@@ -503,7 +518,7 @@ test('forum HTML sanitizer preserves allowed markup, URL handling and local blob
     assert.equal(fs.existsSync(fixture), false, 'The original forum sanitizer contract cannot be overwritten');
     fs.writeFileSync(fixture, JSON.stringify(actual, null, 2));
   }
-  assert.deepEqual(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')));
+  assertCoverSnapshot(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')), fixture);
   assert.equal(actual.urls.find(([url]) => url.startsWith('javascript:'))[1], false);
   assert.ok(actual.html.every(outputs => outputs.every(html => !html.includes('<script') && !html.includes('onerror='))));
 });
@@ -528,13 +543,25 @@ test('reader widgets preserve locked/unlocked content, wallet boundaries, themes
     ['', '<p>Alpha beta</p><p>Gamma delta</p>'],
   )) scenarios.push({ mode: 'reader-content', props: { theme, isLocked, isAuthenticated, content, coinPrice: 25 } });
   const actual = {};
-  for (const [index, scenario] of scenarios.entries()) actual[index] = createHash('sha256').update(await show(scenario)).digest('hex');
+  const changed = [];
+  for (const [index, scenario] of scenarios.entries()) {
+    const dom = await show(scenario);
+    if (scenario.mode === 'reader-unlock' && scenario.props.walletBalance < 25 && !scenario.props.isLoadingWallet) {
+      assert.equal(await page.locator('a[href="/nap-xu"]').count(), 1);
+      assert.match(await page.locator('#root').innerText(), /Còn thiếu:/);
+      assert.equal(await page.getByRole('button', { name: /Xác nhận mua/ }).count(), 0);
+      changed.push(index); continue;
+    }
+    actual[index] = createHash('sha256').update(dom).digest('hex');
+  }
   const fixture = path.join(root, 'frontend/test/fixtures/reader-widgets.dom.json');
   if (process.env.QUALITY_CAPTURE_READER_WIDGETS === '1') {
     assert.equal(fs.existsSync(fixture), false, 'The original reader widget DOM contract cannot be overwritten');
     fs.writeFileSync(fixture, JSON.stringify(actual, null, 2));
   }
-  assert.deepEqual(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')));
+  const expected = JSON.parse(fs.readFileSync(fixture, 'utf8'));
+  for (const index of changed) delete expected[index];
+  assert.deepEqual(actual, expected);
 });
 
 test('reader selection preserves paragraph indexes, selected-text suppression and highlight cleanup', async () => {
@@ -573,13 +600,51 @@ test('upload, coin-package form and story-card refactors preserve initial DOM an
     [false, true],
   )) scenarios.push({ mode: 'story-card', loading, entity: { _id: 'qa-story', title: 'QA Story', status, genreIds: [], tagIds: [], stats: { viewCount: 1234, chapterCount: 2 }, pendingRevision: revisionStatus ? { status: revisionStatus } : null } });
   const actual = {};
-  for (const [index, scenario] of scenarios.entries()) actual[index] = createHash('sha256').update(await show(scenario)).digest('hex');
+  for (const [index, scenario] of scenarios.entries()) {
+    let dom = await show(scenario);
+    if (scenario.mode === 'story-card') {
+      // The new lifecycle action is verified below; retain the existing card contract.
+      dom = await page.evaluate(() => {
+        const copy = document.getElementById('root').cloneNode(true);
+        copy.querySelectorAll('[data-story-lifecycle]').forEach(node => node.remove());
+        return copy.innerHTML;
+      });
+    }
+    actual[index] = createHash('sha256').update(dom).digest('hex');
+  }
   const fixture = path.join(root, 'frontend/test/fixtures/upload-package-story-card.dom.json');
   if (process.env.QUALITY_CAPTURE_UPLOAD_PACKAGE === '1') {
     assert.equal(fs.existsSync(fixture), false, 'The original upload/package/card DOM contract cannot be overwritten');
     fs.writeFileSync(fixture, JSON.stringify(actual, null, 2));
   }
-  assert.deepEqual(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')));
+  assertCoverSnapshot(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')), fixture);
+});
+
+test('story lifecycle deletes only never-published stories and toggles PRIVATE with confirmation', async () => {
+  const entity = { _id: 'qa-story', title: 'QA Story', status: 'DRAFT', visibility: 'PUBLIC', stats: { chapterCount: 0 }, genreIds: [], tagIds: [] };
+  for (const status of ['DRAFT', 'PENDING_REVIEW', 'REJECTED']) {
+    await show({ mode: 'story-card', entity: { ...entity, status } });
+    await page.getByRole('button', { name: 'Xóa tác phẩm', exact: true }).click();
+    assert.deepEqual((await events()).filter(e => e.type === 'mutation').map(e => e.variables), ['qa-story']);
+  }
+  await show({ mode: 'story-card', confirmed: false, entity });
+  await page.getByRole('button', { name: 'Xóa tác phẩm', exact: true }).click();
+  assert.deepEqual(await events(), []);
+  await show({ mode: 'story-card', entity: { ...entity, stats: { chapterCount: 2 } } });
+  await page.getByRole('button', { name: 'Xóa tác phẩm', exact: true }).click();
+  assert.deepEqual((await events()).filter(e => e.type === 'mutation').map(e => e.variables), ['qa-story']);
+  for (const published of [{ status: 'PUBLISHED' }, { publishedAt: '2026-01-01' }, { hasBeenPublished: true }]) {
+    await show({ mode: 'story-card', entity: { ...entity, ...published } });
+    assert.equal(await page.getByRole('button', { name: 'Xóa tác phẩm', exact: true }).count(), 0);
+    await page.getByRole('button', { name: 'Ẩn tác phẩm', exact: true }).click();
+    assert.deepEqual((await events()).filter(e => e.type === 'mutation').map(e => e.variables), [{ id: 'qa-story', payload: { visibility: 'PRIVATE' } }]);
+  }
+  await show({ mode: 'story-card', entity: { ...entity, status: 'PUBLISHED', visibility: 'PRIVATE' } });
+  await page.getByRole('button', { name: 'Hiện lại', exact: true }).click();
+  assert.deepEqual((await events()).filter(e => e.type === 'mutation').map(e => e.variables), [{ id: 'qa-story', payload: { visibility: 'PUBLIC' } }]);
+  await show({ mode: 'story-card', entity: { ...entity, status: 'PUBLISHED', visibility: 'PRIVATE', hiddenByModerator: true } });
+  assert.equal(await page.getByRole('button', { name: 'Hiện lại', exact: true }).count(), 0);
+  assert.equal(await page.getByText('Đang bị quản trị viên ẩn').count(), 1);
 });
 
 test('image URL mode keeps trimming, empty-input rejection and remove callbacks', async () => {
@@ -622,7 +687,7 @@ test('moderation detail refactors preserve comment/story/chapter DOM and conditi
     assert.equal(fs.existsSync(fixture), false, 'The original moderation DOM contract cannot be overwritten');
     fs.writeFileSync(fixture, JSON.stringify(actual, null, 2));
   }
-  assert.deepEqual(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')));
+  assertCoverSnapshot(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')), fixture);
 });
 
 test('comment moderation preserves status/delete callback order and cancel behavior', async () => {
@@ -666,7 +731,7 @@ test('critical modal refactors preserve confirmation, preview and revision DOM a
     assert.equal(fs.existsSync(fixture), false, 'The original modal DOM contract cannot be overwritten');
     fs.writeFileSync(fixture, JSON.stringify(actual, null, 2));
   }
-  assert.deepEqual(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')));
+  assertCoverSnapshot(actual, JSON.parse(fs.readFileSync(fixture, 'utf8')), fixture);
 });
 
 test('confirmation modal preserves confirm, cancel and inner-click propagation', async () => {
@@ -847,15 +912,19 @@ test('taxonomy pagination retains ellipses and previous/next/numeric callbacks',
 test('sidebar preserves role visibility, selected routes, collapsed/mobile markup and badges', async () => {
   const actual = {};
   for (const role of ['ADMIN', 'MANAGER', 'USER', 'AUTHOR', null]) for (const collapsed of [false, true]) for (const populated of [false, true]) {
-    const scenario = { mode: 'sidebar', role, collapsed, mobileOpen: populated, pathname: populated ? '/quan-ly/truyen/qa' : '/quan-ly', ...(populated ? { storyCounts: { pending: 143 }, chapterCounts: { pending: 4 }, supportStats: { open: 2 } } : {}) };
+    const scenario = { mode: 'sidebar', role, collapsed, mobileOpen: populated, pathname: populated ? '/quan-ly/truyen/qa' : '/quan-ly', ...(populated ? { pendingCounts: { stories: 143, chapters: 4, support: 2, forum: 1, authors: 3, reports: 5, withdrawals: 6, transactions: 7 } } : {}) };
     const dom = await show(scenario);
+    const badges = await page.locator('nav a[aria-label*="việc chờ xử lý"] > span[aria-hidden]').allTextContents();
+    const expected = !populated || !['ADMIN', 'MANAGER'].includes(role) ? [] :
+      ['1', '3', '99+', '4', '5', '2', '6', ...(role === 'ADMIN' ? ['7'] : [])];
+    assert.deepEqual(badges.sort(), expected.sort());
     actual[`${role}/${collapsed}/${populated}`] = { sha256: createHash('sha256').update(dom).digest('hex'), hrefs: await page.locator('nav a').evaluateAll(links => links.map(link => link.getAttribute('href'))) };
   }
   if (process.env.QUALITY_CAPTURE_SIDEBAR === '1') {
     assert.equal(fs.existsSync(sidebarFixturePath), false, 'The original role/DOM baseline cannot be overwritten');
     fs.writeFileSync(sidebarFixturePath, JSON.stringify(actual, null, 2));
   }
-  assert.deepEqual(actual, JSON.parse(fs.readFileSync(sidebarFixturePath, 'utf8')));
+  assertCoverSnapshot(actual, JSON.parse(fs.readFileSync(sidebarFixturePath, 'utf8')), sidebarFixturePath);
 });
 
 test('sidebar retains navigation-close, collapse and logout callback ordering', async () => {

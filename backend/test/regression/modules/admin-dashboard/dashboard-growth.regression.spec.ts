@@ -10,7 +10,7 @@ describe('dashboard revenue growth and empty comparison semantics', () => {
       .mockResolvedValueOnce([{ todayRevenue: current, count: 1 }])
       .mockResolvedValueOnce([{ monthRevenue: current }])
       .mockResolvedValueOnce([{ monthRevenue: previous }]) };
-    const service = new AdminDashboardService(transactions as never, empty as never, empty as never, empty as never, empty as never, empty as never, empty as never, empty as never, empty as never, empty as never, empty as never);
+    const service = new AdminDashboardService(transactions as never, empty as never, empty as never, empty as never, empty as never, empty as never, empty as never, empty as never, empty as never, empty as never, empty as never, empty as never, empty as never, empty as never);
     const result = await service.getOverview({ startDate: '2026-12-08', endDate: '2026-12-10' });
     expect(result.kpi.revenue.growthRate).toBe(expected);
     expect(result.kpi.revenue).toMatchObject({ thisMonth: current, lastMonth: previous, total: current });

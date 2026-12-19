@@ -128,6 +128,33 @@ export const SUPPORT_PRIORITY_CONFIG: Record<
   },
 };
 
+export interface SupportFilters {
+  topic?: SupportTopic;
+  priority?: SupportTicketPriority;
+  search?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface AdminTicketQuery extends SupportFilters {
+  page?: number;
+  limit?: number;
+  status?: SupportTicketStatus;
+}
+
+function supportQuery(params?: AdminTicketQuery) {
+  const sp = new URLSearchParams();
+  if (params?.page) sp.set("page", String(params.page));
+  if (params?.limit) sp.set("limit", String(params.limit));
+  if (params?.status) sp.set("status", params.status);
+  if (params?.topic) sp.set("topic", params.topic);
+  if (params?.priority) sp.set("priority", params.priority);
+  if (params?.search) sp.set("search", params.search);
+  if (params?.startDate) sp.set("startDate", params.startDate);
+  if (params?.endDate) sp.set("endDate", params.endDate);
+  return sp.toString();
+}
+
 export const supportService = {
   createTicket(payload: CreateSupportTicketPayload) {
     return api.post<ApiResponse<SupportTicketItem>>("/support/tickets", payload);
@@ -160,26 +187,13 @@ export const supportService = {
     );
   },
 
-  adminGetStats() {
-    return api.get<ApiResponse<AdminSupportStats>>("/admin/support/tickets/stats");
+  adminGetStats(params?: SupportFilters) {
+    const qs = supportQuery(params);
+    return api.get<ApiResponse<AdminSupportStats>>(`/admin/support/tickets/stats${qs ? "?" + qs : ""}`);
   },
 
-  adminList(params?: {
-    page?: number;
-    limit?: number;
-    status?: SupportTicketStatus;
-    topic?: SupportTopic;
-    priority?: SupportTicketPriority;
-    search?: string;
-  }) {
-    const sp = new URLSearchParams();
-    if (params?.page) sp.set("page", String(params.page));
-    if (params?.limit) sp.set("limit", String(params.limit));
-    if (params?.status) sp.set("status", params.status);
-    if (params?.topic) sp.set("topic", params.topic);
-    if (params?.priority) sp.set("priority", params.priority);
-    if (params?.search) sp.set("search", params.search);
-    const qs = sp.toString();
+  adminList(params?: AdminTicketQuery) {
+    const qs = supportQuery(params);
     return api.get<ApiResponse<PaginatedSupportTickets>>(
       qs ? `/admin/support/tickets?${qs}` : "/admin/support/tickets"
     );

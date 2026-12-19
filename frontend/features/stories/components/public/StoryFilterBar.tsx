@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
+import React from "react";
+import { PublicDateFilter, type PublicPeriod } from "@/components/statistics/PublicDateFilter";
 import type { CategoryItem } from "@/features/categories";
 import type { TagItem } from "@/features/tags";
 import type {
@@ -8,8 +9,8 @@ import type {
   StorySortOption,
   StoryViewTimeFrame,
 } from "@/features/stories";
-import { SearchableStoryFilter } from "./SearchableStoryFilter";
-import { GridIcon, BookmarkIcon, SortIcon, SearchIcon, ChevronDownIcon } from "./StoryIcons";
+import { StoryFilterDialog } from "./StoryFilterDialog";
+import { SearchIcon } from "./StoryIcons";
 
 export const SORT_OPTIONS: { label: string; value: StorySortOption }[] = [
   { label: "Mới xuất bản", value: "published" },
@@ -27,32 +28,25 @@ export const VIEW_TIMEFRAME_OPTIONS: { label: string; value: StoryViewTimeFrame 
   { label: "Năm nay (365 ngày)", value: "year" },
 ];
 
-export const PROGRESS_OPTIONS: { label: string; value: StoryProgressState | "" }[] = [
-  { label: "Tất cả trạng thái", value: "" },
+export const PROGRESS_OPTIONS: { label: string; value: StoryProgressState }[] = [
   { label: "Hoàn thành", value: "COMPLETED" },
   { label: "Đang ra", value: "ONGOING" },
   { label: "Tạm ngưng", value: "ON_HOLD" },
 ];
 
 interface StoryFilterBarProps {
+  forYou: boolean;
+  onChangeView: (forYou: boolean) => void;
   searchInput: string;
   setSearchInput: (val: string) => void;
   selectedGenre: string;
-  setSelectedGenre: (val: string) => void;
   selectedProgress: string;
-  setSelectedProgress: (val: string) => void;
   selectedSort: StorySortOption;
-  setSelectedSort: (val: StorySortOption) => void;
-  selectedTimeFrame: StoryViewTimeFrame;
-  setSelectedTimeFrame: (val: StoryViewTimeFrame) => void;
+  period: PublicPeriod;
   genresData: CategoryItem[];
   selectedTag: string;
   tags: TagItem[];
   isLoadingTags: boolean;
-  currentProgressName: string;
-  currentSortName: string;
-  openDropdown: "genre" | "tag" | "progress" | "sort" | null;
-  setOpenDropdown: (val: "genre" | "tag" | "progress" | "sort" | null) => void;
   onApplyFilter: (overrideParams?: {
     search?: string;
     genre?: string;
@@ -60,222 +54,76 @@ interface StoryFilterBarProps {
     progressState?: string;
     sortBy?: StorySortOption;
     timeFrame?: StoryViewTimeFrame;
+    period?: PublicPeriod;
     page?: number;
   }) => void;
 }
 
 export const StoryFilterBar: React.FC<StoryFilterBarProps> = ({
+  forYou,
+  onChangeView,
   searchInput,
   setSearchInput,
   selectedGenre,
-  setSelectedGenre,
   selectedProgress,
-  setSelectedProgress,
   selectedSort,
-  setSelectedSort,
-  selectedTimeFrame,
-  setSelectedTimeFrame,
+  period,
   genresData,
   selectedTag,
   tags,
   isLoadingTags,
-  currentProgressName,
-  currentSortName,
-  openDropdown,
-  setOpenDropdown,
   onApplyFilter,
 }) => {
-  const filterRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (filterRef.current && !filterRef.current.contains(event.target as Node)) {
-        setOpenDropdown(null);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [setOpenDropdown]);
-
   return (
-    <div
-      ref={filterRef}
-      className="relative bg-white rounded-2xl border border-zinc-200/90 p-5 sm:p-7 shadow-xs mb-6 z-20"
-    >
-      <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
-        <div className="absolute top-0 right-0 w-72 h-44 bg-gradient-to-bl from-emerald-50/60 to-transparent" />
-      </div>
-
-      <div className="relative z-10">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0f3d33] mb-2">
-          Danh sách truyện
-        </h1>
-        <p className="text-xs sm:text-sm text-zinc-500 mb-6">
-          Một kệ sách gọn để bạn lướt nhanh các tác phẩm đang được đăng tải trên StoryVN.
-        </p>
-
-        <div className="flex flex-col lg:flex-row lg:flex-wrap items-stretch lg:items-center gap-2.5 sm:gap-3">
-          <SearchableStoryFilter
-            label="Thể loại"
-            allLabel="Tất cả thể loại"
-            value={genresData.find((genre) => genre._id === selectedGenre)?.slug || selectedGenre}
-            options={genresData.map((genre) => ({ value: genre.slug || genre._id, label: genre.name }))}
-            icon={<GridIcon className="h-4 w-4 shrink-0 text-zinc-400" />}
-            open={openDropdown === "genre"}
-            onOpenChange={(open) => setOpenDropdown(open ? "genre" : null)}
-            onChange={(genre) => { setSelectedGenre(genre); onApplyFilter({ genre }); }}
-          />
-          <SearchableStoryFilter
-            label="Tag"
-            allLabel="Tất cả tag"
-            value={selectedTag}
-            options={[
-              ...(selectedTag && !tags.some((tag) => tag.slug === selectedTag) ? [{ value: selectedTag, label: selectedTag }] : []),
-              ...tags.map((tag) => ({ value: tag.slug, label: tag.name })),
-            ]}
-            loading={isLoadingTags}
-            open={openDropdown === "tag"}
-            onOpenChange={(open) => setOpenDropdown(open ? "tag" : null)}
-            onChange={(tag) => onApplyFilter({ tag })}
-          />
-
-          <div className="relative shrink-0">
-            <button
-              type="button"
-              onClick={() =>
-                setOpenDropdown(openDropdown === "progress" ? null : "progress")
-              }
-              className={`w-full lg:w-auto min-w-[140px] flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl border text-sm font-medium transition-colors bg-white ${selectedProgress
-                  ? "border-emerald-600 text-emerald-800 bg-emerald-50/40"
-                  : "border-zinc-200 text-zinc-700 hover:border-zinc-300"
-                }`}
-            >
-              <span className="flex items-center gap-2 truncate">
-                <BookmarkIcon className="w-4 h-4 text-zinc-400 shrink-0" />
-                <span className="truncate">{currentProgressName}</span>
-              </span>
-              <ChevronDownIcon className="w-4 h-4 text-zinc-400 shrink-0" />
+    <section aria-label="Tìm truyện" className="mb-6">
+      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="font-serif text-3xl font-bold tracking-tight text-[#0f3d33] sm:text-4xl">Kho truyện</h1>
+        <div className="grid grid-cols-2 rounded-xl bg-[#eee7dc] p-1 text-sm font-semibold" role="group" aria-label="Phạm vi tìm kiếm">
+          {[false, true].map((personal) => (
+            <button type="button" key={String(personal)} aria-pressed={personal === forYou}
+              onClick={() => { if (personal !== forYou) onChangeView(personal); }}
+              className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-1 text-stone-700 transition-colors hover:text-emerald-900 aria-pressed:bg-[#0d5c46] aria-pressed:text-white sm:px-5">
+              {personal && <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4" fill="currentColor"><path d="M10 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9M19 0q.5 4 5 5-4.5 1-5 5-.5-4-5-5 4.5-1 5-5"/></svg>}
+              {personal ? "Dành cho bạn" : "Tất cả truyện"}
             </button>
-
-            {openDropdown === "progress" && (
-              <div className="absolute top-full left-0 mt-1.5 w-52 bg-white rounded-xl shadow-lg border border-zinc-200 py-1.5 z-50">
-                {PROGRESS_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => {
-                      setSelectedProgress(opt.value);
-                      onApplyFilter({ progressState: opt.value });
-                    }}
-                    className={`w-full text-left px-3.5 py-2 text-sm transition-colors ${selectedProgress === opt.value
-                        ? "bg-emerald-50 text-emerald-800 font-semibold"
-                        : "text-zinc-700 hover:bg-zinc-50"
-                      }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="relative shrink-0">
-            <button
-              type="button"
-              onClick={() =>
-                setOpenDropdown(openDropdown === "sort" ? null : "sort")
-              }
-              className="w-full lg:w-auto min-w-[155px] flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm font-medium text-zinc-700 hover:border-zinc-300 bg-white transition-colors"
-            >
-              <span className="flex items-center gap-2 truncate">
-                <SortIcon className="w-4 h-4 text-zinc-400 shrink-0" />
-                <span className="truncate">{currentSortName}</span>
-              </span>
-              <ChevronDownIcon className="w-4 h-4 text-zinc-400 shrink-0" />
-            </button>
-
-            {openDropdown === "sort" && (
-              <div className="absolute top-full left-0 mt-1.5 w-56 bg-white rounded-xl shadow-lg border border-zinc-200 py-1.5 z-50">
-                {SORT_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => {
-                      setSelectedSort(opt.value);
-                      onApplyFilter({ sortBy: opt.value });
-                    }}
-                    className={`w-full text-left px-3.5 py-2 text-sm transition-colors ${selectedSort === opt.value
-                        ? "bg-emerald-50 text-emerald-800 font-semibold"
-                        : "text-zinc-700 hover:bg-zinc-50"
-                      }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="relative flex-1 min-w-0 lg:min-w-48">
-            <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  onApplyFilter();
-                }
-              }}
-              placeholder="Tìm kiếm truyện, tác giả..."
-              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-zinc-200 text-sm text-zinc-800 placeholder-zinc-400 bg-white focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 transition-colors"
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onApplyFilter()}
-            className="shrink-0 px-6 py-2.5 bg-[#0d5c46] hover:bg-[#084232] text-white text-sm font-semibold rounded-xl transition-colors cursor-pointer"
-          >
-            Tìm kiếm
-          </button>
-        </div>
-
-        <div className="mt-4 pt-3.5 border-t border-zinc-100 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-zinc-500 mr-1 flex items-center gap-1.5">
-            <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-            </svg>
-            Thống kê lượt đọc theo:
-          </span>
-          {VIEW_TIMEFRAME_OPTIONS.map((tf) => {
-            const isActive =
-              selectedSort === "views" && selectedTimeFrame === tf.value;
-            return (
-              <button
-                key={tf.value}
-                type="button"
-                onClick={() => {
-                  setSelectedSort("views");
-                  setSelectedTimeFrame(tf.value);
-                  onApplyFilter({
-                    sortBy: "views",
-                    timeFrame: tf.value,
-                    page: 1,
-                  });
-                }}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
-                  isActive
-                    ? "bg-[#0d5c46] text-white shadow-2xs"
-                    : "bg-zinc-100 text-zinc-600 hover:bg-emerald-50 hover:text-emerald-800"
-                }`}
-              >
-                {tf.label}
-              </button>
-            );
-          })}
+          ))}
         </div>
       </div>
-    </div>
+      <div className="rounded-2xl border border-[#e6dbca] bg-white p-3 sm:p-5">
+        {forYou && <p className="mb-4 text-sm leading-relaxed text-stone-600">Ưu tiên thể loại và tác giả bạn yêu thích. Truyện đã đọc hết hoặc vừa đọc trong 7 ngày qua sẽ được ẩn.</p>}
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
+          <form role="search" onSubmit={(event) => { event.preventDefault(); onApplyFilter(); }} className="flex min-w-0 flex-1 items-center rounded-xl border border-stone-300 bg-[#faf7f2] p-1 focus-within:border-emerald-700">
+            <SearchIcon className="ml-2 size-4 shrink-0 text-stone-500" />
+            <input type="search" value={searchInput} onChange={(event) => setSearchInput(event.target.value)}
+              aria-label="Tên truyện hoặc tác giả" placeholder="Tên truyện, tác giả…"
+              className="min-w-0 flex-1 bg-transparent px-2 py-1.5 text-base outline-none sm:text-sm" />
+            <button type="submit" aria-label="Tìm kiếm" className="shrink-0 rounded-lg bg-[#0d5c46] px-4 py-2 text-sm font-semibold text-white hover:bg-[#084232]">
+              Tìm<span className="hidden sm:inline"> kiếm</span>
+            </button>
+          </form>
+          <StoryFilterDialog
+            genres={genresData}
+            tags={tags}
+            loadingTags={isLoadingTags}
+            genre={selectedGenre}
+            tag={selectedTag}
+            progressState={selectedProgress}
+            progressOptions={PROGRESS_OPTIONS}
+            sortBy={selectedSort}
+            sortOptions={forYou ? [] : SORT_OPTIONS}
+            onApply={onApplyFilter}
+          />
+
+        </div>
+        <div className="mt-3 border-t border-stone-200 pt-3">
+          <PublicDateFilter
+            label={selectedSort === "views" ? "Thời gian tính lượt đọc" : selectedSort === "updated" ? "Ngày cập nhật" : "Ngày xuất bản"}
+            period={period}
+            quickRanges
+            onApply={(next) => onApplyFilter({ period: next, timeFrame: "all" })}
+          />
+        </div>
+      </div>
+    </section>
   );
 };

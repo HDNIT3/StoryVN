@@ -1,7 +1,7 @@
 import { Injectable, Logger, NotFoundException, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { type ClientSession, Model, Types } from 'mongoose';
-import { filter, interval, map, merge, Observable, Subject } from 'rxjs';
+import { catchError, concatMap, defer, filter, interval, map, merge, Observable, of, Subject } from 'rxjs';
 import { buildPaginationMeta, PaginatedResult } from '../../common/dto/pagination.dto.js';
 import {
   User,
@@ -10,6 +10,7 @@ import {
   UserStatus,
 } from '../users/schemas/user.schema.js';
 import { ChapterNotificationStream } from './chapter-notification-stream.js';
+import { PUBLIC_STORY_FILTER } from '../stories/services/story-access.js';
 import { CreateNotificationDto } from './dto/create-notification.dto.js';
 import { QueryNotificationsDto } from './dto/query-notifications.dto.js';
 import {
@@ -81,6 +82,18 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
   getNotificationStream(userId: string): Observable<{ data: any }> {
     const userStream = this.notificationSubject.asObservable().pipe(
       filter((event) => event.targetUserIds.includes(userId)),
+      concatMap((event) => {
+        const notification = event.notification;
+        if (!notification.storyId || notification.type === NotificationType.MODERATION) return of(event);
+        const storyId = notification.storyId._id ?? notification.storyId;
+        return defer(() => this.notificationModel.db.collection('stories').findOne({
+          _id: new Types.ObjectId(String(storyId)), ...PUBLIC_STORY_FILTER,
+        }, { projection: { _id: 1 } })).pipe(
+          filter((story) => Boolean(story)),
+          map(() => event),
+          catchError(() => of()),
+        );
+      }),
       map((event) => ({
         data: {
           type: 'NOTIFICATION',
@@ -413,6 +426,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     const { type, isRead, page = 1, limit = 20 } = query;
     const filter: Record<string, any> = {
       userId: new Types.ObjectId(userId),
+      ...await this.visibleStoryNotifications(userId),
     };
 
     if (type) filter.type = type;
@@ -443,8 +457,19 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     const unreadCount = await this.notificationModel.countDocuments({
       userId: new Types.ObjectId(userId),
       isRead: false,
+      ...await this.visibleStoryNotifications(userId),
     });
     return { unreadCount };
+  }
+
+  private async visibleStoryNotifications(userId: string) {
+    const ids = await this.notificationModel.distinct('storyId', {
+      userId: new Types.ObjectId(userId), type: { $ne: NotificationType.MODERATION },
+    });
+    const visible = await this.notificationModel.db.collection('stories').distinct('_id', {
+      _id: { $in: ids }, ...PUBLIC_STORY_FILTER,
+    });
+    return { $nor: [{ type: { $ne: NotificationType.MODERATION }, storyId: { $nin: [...visible, null] } }] };
   }
 
   async markOneAsRead(notificationId: string, userId: string): Promise<NotificationDocument> {
@@ -452,6 +477,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       {
         _id: new Types.ObjectId(notificationId),
         userId: new Types.ObjectId(userId),
+        ...await this.visibleStoryNotifications(userId),
       },
       { isRead: true, readAt: new Date() },
       { returnDocument: 'after' },

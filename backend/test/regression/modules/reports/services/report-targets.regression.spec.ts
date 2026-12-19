@@ -10,7 +10,7 @@ function query(value: unknown) {
   return { select: vi.fn().mockReturnThis(), populate: vi.fn().mockReturnThis(), sort: vi.fn().mockReturnThis(), skip: vi.fn().mockReturnThis(), limit: vi.fn().mockReturnThis(), lean: vi.fn().mockResolvedValue(value) };
 }
 function fixture(items: unknown[] = []) {
-  const reports = { find: vi.fn(() => query(items)), countDocuments: vi.fn().mockResolvedValue(items.length), updateOne: vi.fn().mockResolvedValue({}) };
+  const reports = { find: vi.fn(() => query(items)), countDocuments: vi.fn().mockResolvedValue(items.length), create: vi.fn().mockResolvedValue({}) };
   const posts = { findOne: vi.fn(() => query({ _id: ids.post })), exists: vi.fn().mockResolvedValue({}), find: vi.fn(() => query([{ _id: ids.post, title: 'Bài QA', slug: 'bai-qa' }])) };
   const stories = { findOne: vi.fn(() => query({ _id: ids.story })), exists: vi.fn().mockResolvedValue({}), find: vi.fn(() => query([{ _id: ids.story, title: 'Truyện QA', slug: 'truyen-qa' }])) };
   const chapters = { findOne: vi.fn(() => query({ _id: ids.chapter })), exists: vi.fn().mockResolvedValue({}), find: vi.fn(() => query([{ _id: ids.chapter, title: 'Chương QA', chapterNumber: 3, storyId: { title: 'Truyện QA', slug: 'truyen-qa' } }])) };
@@ -31,7 +31,7 @@ describe('report URL resolution and display metadata', () => {
   ] as const)('resolves %s URL %s to the same public report target', async (targetType, targetUrl, id) => {
     const f = fixture();
     expect(await f.service.submit(userId, { targetType, targetUrl, reason: ' QA lý do ' })).toEqual({ reported: true });
-    expect(f.reports.updateOne).toHaveBeenCalledWith({ targetType, targetId: id, userId: new Types.ObjectId(userId) }, expect.objectContaining({ $setOnInsert: expect.objectContaining({ reason: 'QA lý do' }) }), { upsert: true, runValidators: true, timestamps: false });
+    expect(f.reports.create).toHaveBeenCalledWith({ targetType, targetId: id, userId: new Types.ObjectId(userId), reason: 'QA lý do' });
     if (targetType === Target.STORY || targetType === Target.CHAPTER) expect(f.stories.findOne).toHaveBeenCalledWith({ slug: 'truyen moi', status: 'PUBLISHED', visibility: 'PUBLIC' });
     if (targetType === Target.CHAPTER) expect(f.chapters.findOne).toHaveBeenCalledWith({ storyId: ids.story, chapterNumber: 3, status: 'PUBLISHED' });
     if (targetType === Target.FORUM_POST && !targetUrl.includes(String(ids.post))) expect(f.posts.findOne).toHaveBeenCalledWith({ slug: 'bai moi', status: 'VISIBLE' });
@@ -43,7 +43,7 @@ describe('report URL resolution and display metadata', () => {
   ] as const)('keeps invalid %s URL errors and never writes a report', async (targetType, targetUrl, status) => {
     const f = fixture();
     await expect(f.service.submit(userId, { targetType, targetUrl, reason: 'QA' })).rejects.toMatchObject({ status });
-    expect(f.reports.updateOne).not.toHaveBeenCalled();
+    expect(f.reports.create).not.toHaveBeenCalled();
   });
 
   it('preserves unavailable lookup and missing-story/chapter error responses', async () => {
@@ -55,13 +55,13 @@ describe('report URL resolution and display metadata', () => {
     await expect(f.service.submit(userId, { targetType: Target.CHAPTER, targetUrl: '/truyen/qa/chuong/1', reason: 'QA' })).rejects.toThrow('Không tìm thấy chương truyện tương ứng');
     const service = new ReportsService(f.reports as never, { exists: f.posts.exists } as never, f.stories as never);
     await expect(service.submit(userId, { targetType: Target.FORUM_POST, targetUrl: '/dien-dan/qa', reason: 'QA' })).rejects.toThrow('Report target not found');
-    expect(f.reports.updateOne).not.toHaveBeenCalled();
+    expect(f.reports.create).not.toHaveBeenCalled();
   });
 
   it('keeps encoded-path failures observable without creating a report', async () => {
     const f = fixture();
     await expect(f.service.submit(userId, { targetType: Target.STORY, targetUrl: '/truyen/%invalid', reason: 'QA' })).rejects.toBeInstanceOf(URIError);
-    expect(f.reports.updateOne).not.toHaveBeenCalled();
+    expect(f.reports.create).not.toHaveBeenCalled();
   });
 
   it('enriches all target types in order without mutating report fields', async () => {

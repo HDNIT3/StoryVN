@@ -211,4 +211,26 @@ test('approved edits lock content while allowing rescheduling', async () => {
   await page.waitForFunction(() => window.events.some(e => e.type === 'navigate'));
   assert.equal((await events()).find(e => e.type === 'update').payload.payload.scheduleAction, 'RESCHEDULE');
 });
+test('unapproved stories allow drafts but disable new, edited, and bulk chapter submissions', async () => {
+  for (const storyStatus of ['DRAFT', 'PENDING_REVIEW', 'REJECTED']) {
+    await show({ mode: 'new', storyStatus });
+    await title().fill('Chương nháp'); await editor().fill('Nội dung nháp');
+    assert.equal(await page.getByRole('button', { name: 'Gửi duyệt', exact: true }).isDisabled(), true);
+    assert.match(await page.locator('body').innerText(), /Tác phẩm chưa được duyệt/);
+    await page.getByRole('button', { name: 'Lưu nháp và đóng', exact: true }).click();
+    await page.waitForFunction(() => window.events.some(e => e.type === 'navigate'));
+    assert.equal((await events()).find(e => e.type === 'create').payload.action, 'DRAFT');
+    await show({ mode: 'edit', chapter, storyStatus });
+    await editor().fill('Sửa nháp');
+    assert.equal(await page.getByRole('button', { name: 'Gửi duyệt nội dung', exact: true }).isDisabled(), true);
+    await page.getByRole('button', { name: 'Lưu nháp và đóng', exact: true }).click();
+    await page.waitForFunction(() => window.events.some(e => e.type === 'navigate'));
+    assert.equal((await events()).find(e => e.type === 'update').payload.payload.action, 'DRAFT');
+    await page.evaluate(x => window.show(x), { mode: 'list', storyStatus, chapters: [chapter] });
+    assert.equal(await page.getByTitle('Gửi duyệt ngay', { exact: true }).isDisabled(), true);
+    await page.getByRole('checkbox').nth(1).check();
+    assert.equal(await page.getByRole('button', { name: 'Gửi duyệt (1)', exact: true }).isDisabled(), true);
+  }
+});
+
 test('browser has no uncaught errors',()=>assert.deepEqual(errors,[]));

@@ -1,5 +1,6 @@
 'use client';
 
+import { currentMonth, type PublicPeriod } from "@/components/statistics/PublicDateFilter";
 import { useState } from 'react';
 import { IllustratedPageBanner } from '@/components/layout/IllustratedPageBanner';
 import rankingsArt from '@/public/image/banners/rankings-spring.webp';
@@ -9,6 +10,7 @@ import { StoryRankingsSection } from './StoryRankingsSection';
 type RankingTarget = 'stories' | 'authors';
 
 export function RankingsPageView() {
+  const [period, setPeriod] = useState<PublicPeriod>(currentMonth);
   const [target, setTarget] = useState<RankingTarget>('stories');
 
   return (
@@ -58,7 +60,7 @@ export function RankingsPageView() {
           })}
         </div>
 
-        {target === 'stories' ? <StoryRankingsSection /> : <AuthorRankingsSection />}
+        {target === 'stories' ? <StoryRankingsSection period={period} onPeriodChange={setPeriod} /> : <AuthorRankingsSection period={period} onPeriodChange={setPeriod} />}
       </div>
     </div>
   );

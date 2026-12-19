@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { DateRangeToolbar, useDateRange } from "@/components/statistics";
+import { useDebounce } from "@/lib/hooks/useDebounce";
 import { Button } from "@/components/ui/Button";
 import {
   SUPPORT_PRIORITY_CONFIG,
@@ -201,7 +203,7 @@ function TicketDetailAndReplyModal({
                 </p>
                 <p className="text-xs text-gray-500 mt-0.5">
                   Chủ đề: <strong>{SUPPORT_TOPIC_LABELS[ticket.topic] || ticket.topic}</strong> · Gửi lúc{" "}
-                  {new Date(ticket.createdAt).toLocaleString("vi-VN")}
+                  {new Date(ticket.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
                 </p>
               </div>
             </div>
@@ -291,7 +293,7 @@ function TicketDetailAndReplyModal({
                         )}
                       </div>
                       <span className="text-xs text-gray-400">
-                        {new Date(msg.createdAt).toLocaleString("vi-VN")}
+                        {new Date(msg.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
                       </span>
                     </div>
                     <p className="text-xs sm:text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
@@ -397,14 +399,28 @@ export function AdminSupportView() {
     null
   );
 
-  const statsQuery = useAdminSupportStats();
-  const ticketsQuery = useAdminSupportTickets({
-    page,
-    limit: 15,
-    status: statusTab === "ALL" ? undefined : statusTab,
+  const [priority, setPriority] = useState<SupportTicketPriority | "ALL">("ALL");
+  const dateRange = useDateRange();
+  const filters = {
+    ...dateRange.range,
     topic: topicFilter === "ALL" ? undefined : topicFilter,
-    search: search.trim() || undefined,
-  });
+    priority: priority === "ALL" ? undefined : priority,
+    search: useDebounce(search.trim()) || undefined,
+  };
+  const statsQuery = useAdminSupportStats(dateRange.isValid, filters);
+  const ticketsQuery = useAdminSupportTickets({
+    ...filters, page, limit: 15,
+    status: statusTab === "ALL" ? undefined : statusTab,
+  }, dateRange.isValid);
+
+  function resetFilters() {
+    setStatusTab("ALL");
+    setTopicFilter("ALL");
+    setPriority("ALL");
+    setSearch("");
+    dateRange.setMode("all");
+    setPage(1);
+  }
 
   const stats = statsQuery.data;
   const items = ticketsQuery.data?.items ?? [];
@@ -452,7 +468,7 @@ export function AdminSupportView() {
               void statsQuery.refetch();
               void ticketsQuery.refetch();
             }}
-            disabled={ticketsQuery.isFetching}
+            disabled={ticketsQuery.isFetching || !dateRange.isValid}
             className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition shadow-admin-card cursor-pointer"
           >
             <svg
@@ -538,7 +554,7 @@ export function AdminSupportView() {
       </div>
 
       <div className="admin-filter-bar rounded-2xl border border-gray-200 bg-white p-4 shadow-admin-card space-y-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-1.5">
             {statusTabs.map((t) => {
               const active = statusTab === t.key;
@@ -569,49 +585,43 @@ export function AdminSupportView() {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <select
-              value={topicFilter}
-              onChange={(e) => {
-                setTopicFilter(e.target.value as "ALL" | SupportTopic);
-                setPage(1);
-              }}
-              className="rounded-lg border border-gray-200 bg-gray-50/70 px-3 py-2 text-sm font-semibold text-gray-700 focus:border-admin-brand-500 focus:bg-white focus:outline-none"
-            >
-              <option value="ALL">Tất cả chủ đề</option>
-              <option value="ACCOUNT">Tài khoản / OTP</option>
-              <option value="COINS">Nạp Xu / Mở khóa</option>
-              <option value="AUTHOR">Hỗ trợ Tác giả</option>
-              <option value="BUG">Báo lỗi kỹ thuật</option>
-              <option value="OTHER">Góp ý & Khác</option>
-            </select>
-
-            <div className="relative min-w-[230px] flex-1 sm:flex-initial">
-              <svg
-                className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="Tìm mã #SP, email, tên, tiêu đề..."
-                className="w-full rounded-lg border border-gray-200 bg-gray-50/50 pl-9 pr-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-admin-brand-500 focus:bg-white focus:outline-none transition"
-              />
-            </div>
+          <div className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
+            <label className="text-xs font-semibold text-gray-600">
+              Tìm phiếu hỗ trợ
+              <input type="search" value={search} maxLength={150}
+                onChange={(event) => { setSearch(event.target.value); setPage(1); }}
+                placeholder="Mã phiếu, tên, email, tiêu đề hoặc nội dung…"
+                className="mt-1 block w-full rounded-lg border border-gray-200 px-3 py-2 text-sm font-normal" />
+            </label>
+            <label className="min-w-0 text-xs font-semibold text-gray-600">
+              Chủ đề
+              <select value={topicFilter} onChange={(event) => { setTopicFilter(event.target.value as "ALL" | SupportTopic); setPage(1); }}
+                className="mt-1 block w-full rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium">
+                <option value="ALL">Tất cả chủ đề</option>
+                {Object.entries(SUPPORT_TOPIC_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              </select>
+            </label>
+            <label className="text-xs font-semibold text-gray-600">
+              Mức ưu tiên
+              <select value={priority} onChange={(event) => { setPriority(event.target.value as "ALL" | SupportTicketPriority); setPage(1); }}
+                className="mt-1 block w-full rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium">
+                <option value="ALL">Tất cả mức ưu tiên</option>
+                {Object.entries(SUPPORT_PRIORITY_CONFIG).map(([key, config]) => <option key={key} value={key}>{config.label}</option>)}
+              </select>
+            </label>
+            <button type="button" onClick={resetFilters} className="min-h-11 rounded-lg border border-gray-200 px-4 text-sm font-semibold hover:bg-gray-50">Xóa bộ lọc</button>
           </div>
+          <fieldset className="min-w-0" onChangeCapture={() => setPage(1)}>
+            <legend className="mb-1 text-xs font-semibold text-gray-600">Ngày gửi phiếu (giờ Việt Nam)</legend>
+            <DateRangeToolbar dateRange={dateRange} />
+          </fieldset>
         </div>
       </div>
 
       <div className="rounded-2xl border border-gray-200 bg-white shadow-admin-card overflow-hidden">
-        {ticketsQuery.isPending ? (
+        {!dateRange.isValid ? (
+          <p className="p-8 text-center text-sm text-gray-500">Chọn khoảng ngày hợp lệ để xem phiếu hỗ trợ.</p>
+        ) : ticketsQuery.isPending ? (
           <div className="p-16 text-center text-sm text-gray-500">
             Đang tải danh sách phiếu hỗ trợ...
           </div>
@@ -732,9 +742,9 @@ export function AdminSupportView() {
                       </td>
 
                       <td className="py-4 px-5 align-top whitespace-nowrap text-sm text-gray-500">
-                        <div>{new Date(ticket.createdAt).toLocaleDateString("vi-VN")}</div>
+                        <div>{new Date(ticket.createdAt).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}</div>
                         <div className="text-xs text-gray-400">
-                          {new Date(ticket.createdAt).toLocaleTimeString("vi-VN", {
+                          {new Date(ticket.createdAt).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh",
                             hour: "2-digit",
                             minute: "2-digit",
                           })}
@@ -758,7 +768,7 @@ export function AdminSupportView() {
           </div>
         )}
 
-        {pagination && pagination.totalPages > 1 && (
+        {dateRange.isValid && pagination && pagination.totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t border-gray-100 text-xs text-gray-500">
             <span>
               Trang <strong>{pagination.page}</strong> / {pagination.totalPages} (Tổng{" "}

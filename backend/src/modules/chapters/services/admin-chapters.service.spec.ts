@@ -33,7 +33,7 @@ describe('AdminChaptersService - Follower Release Notification Trigger', () => {
       save: vi.fn().mockResolvedValue(undefined),
     };
     mockChapterModel.findById.mockReturnValue(createChainQuery(chapter));
-    mockStoryModel.findById.mockResolvedValue({ _id: storyId, authorId, title: 'QA_TEST_STORY' });
+    mockStoryModel.findById.mockResolvedValue({ _id: storyId, authorId, title: 'QA_TEST_STORY', status: 'PUBLISHED', visibility: 'PUBLIC' });
     const stats = vi.spyOn(service as unknown as { updateStoryStats: (id: Types.ObjectId) => Promise<unknown> }, 'updateStoryStats').mockResolvedValue({ chapterCount: 0, wordCount: 0 });
     vi.spyOn(service, 'findById').mockResolvedValue(chapter);
     return { chapter, stats };
@@ -134,6 +134,7 @@ describe('AdminChaptersService - Follower Release Notification Trigger', () => {
     mockStoryModel.findById.mockResolvedValue({
       _id: storyId,
       title: 'Truyện Kiểm Thử',
+      status: 'PUBLISHED', visibility: 'PUBLIC',
       authorId,
     });
 
@@ -184,6 +185,7 @@ describe('AdminChaptersService - Follower Release Notification Trigger', () => {
     mockStoryModel.findById.mockResolvedValue({
       _id: storyId,
       title: 'Truyện Mới Duyệt',
+      status: 'PUBLISHED', visibility: 'PUBLIC',
       authorId,
     });
 

@@ -8,6 +8,7 @@ import {
   IsString,
   Length,
   MaxLength,
+  Matches,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination.dto.js';
 import {
@@ -82,6 +83,16 @@ export class QueryMySupportTicketsDto extends PaginationQueryDto {
 }
 
 export class AdminQuerySupportTicketsDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ description: 'Ngày gửi từ (YYYY-MM-DD)' })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  startDate?: string;
+
+  @ApiPropertyOptional({ description: 'Ngày gửi đến (YYYY-MM-DD)' })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  endDate?: string;
+
   @ApiPropertyOptional({ enum: SupportTicketStatus })
   @IsOptional()
   @IsEnum(SupportTicketStatus)

@@ -34,7 +34,7 @@ function setup() {
     find: vi.fn().mockReturnValue(results),
     countDocuments: vi.fn().mockResolvedValue(1),
   };
-  const tagModel = { findOne: vi.fn(() => query({ _id: tagId })) };
+  const tagModel = { find: vi.fn(() => query([{ _id: tagId }])) };
   const dailyViews = {
     aggregate: vi.fn(() => query([])),
     find: vi.fn(() => query([])),
@@ -65,12 +65,12 @@ describe('public story tag filter', () => {
 
     const result = await service.filterStories(dto);
 
-    expect(tagModel.findOne).toHaveBeenCalledWith({ slug: 'trong-sinh', isActive: true });
+    expect(tagModel.find).toHaveBeenCalledWith({ slug: { $in: ['trong-sinh'] }, isActive: true });
     expect(stories.find).toHaveBeenNthCalledWith(1, {
       status: StoryStatus.PUBLISHED,
       visibility: StoryVisibility.PUBLIC,
-      genreIds: genreId,
-      tagIds: tagId,
+      genreIds: { $in: [genreId] },
+      tagIds: { $in: [tagId] },
     });
     expect(results.populate).toHaveBeenCalledWith({
       path: 'tagIds', select: 'name slug', match: { isActive: true },
@@ -79,9 +79,29 @@ describe('public story tag filter', () => {
     expect(result.pagination.totalItems).toBe(1);
   });
 
+  it('matches any selection within each group and combines the groups', async () => {
+    const { genreId, tags, stories, tagModel, service } = setup();
+    const otherId = new Types.ObjectId();
+    tagModel.find.mockReturnValueOnce(query(tags.slice(0, 2)));
+    await service.filterStories(Object.assign(new FilterStoriesDto(), {
+      genre: [genreId, otherId].join(','),
+      tag: 'trong-sinh,he-thong',
+      progressState: ['ONGOING', 'COMPLETED'],
+    }));
+
+    expect(tagModel.find).toHaveBeenCalledWith({
+      slug: { $in: ['trong-sinh', 'he-thong'] }, isActive: true,
+    });
+    expect(stories.find).toHaveBeenCalledWith(expect.objectContaining({
+      genreIds: { $in: [genreId, otherId] },
+      tagIds: { $in: [tags[0]._id, tags[1]._id] },
+      progressState: { $in: ['ONGOING', 'COMPLETED'] },
+    }));
+  });
+
   it('returns no stories for an unknown or inactive tag', async () => {
     const { stories, tagModel, service } = setup();
-    tagModel.findOne.mockReturnValueOnce(query(null));
+    tagModel.find.mockReturnValueOnce(query([]));
     const result = await service.filterStories(Object.assign(new FilterStoriesDto(), { tag: 'khong-hop-le' }));
 
     expect(result.items).toEqual([]);

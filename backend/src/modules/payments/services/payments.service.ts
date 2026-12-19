@@ -1,3 +1,4 @@
+import { resolveDateRange, dateRangeMatch } from '../../../common/utils/date-range.util.js';
 import { escapeRegex } from '../../../common/utils/regex.util.js';
 import {
   BadRequestException,
@@ -379,6 +380,7 @@ export class PaymentsService {
   }
 
   async adminGetTransactions(dto: QueryTransactionsDto) {
+    const range = resolveDateRange(dto);
     await this.expireLinks({});
     const page = Math.max(1, dto.page || 1);
     const limit = Math.max(1, Math.min(100, dto.limit || 10));
@@ -414,66 +416,74 @@ export class PaymentsService {
     const sortField = dto.sortBy || 'createdAt';
     const sortDirection = dto.sortOrder === 'asc' ? 1 : -1;
 
-    const [items, total] = await Promise.all([
-      this.transactionModel
-        .find(filter)
-        .sort({ [sortField]: sortDirection })
-        .skip(skip)
-        .limit(limit)
-        .populate('userId', 'displayName email avatarUrl')
-        .populate('packageId', 'name')
-        .lean()
-        .exec(),
-      this.transactionModel.countDocuments(filter).exec(),
+    const timezone = 'Asia/Ho_Chi_Minh';
+    const monthly = range.allTime || range.dayCount > 62;
+    const success = { $eq: ['$status', TransactionStatus.SUCCESS] };
+    const [report] = await this.transactionModel.aggregate<{
+      items: TransactionDocument[];
+      timeline: { period: string; revenue: number; transactions: number; coins: number }[];
+      totals: { _id: TransactionStatus; count: number; amount: number; coins: number; liveAmount: number; missing: number; sandbox: number; unknown: number }[];
+    }>([
+      { $match: filter },
+      // Derive the environment per order. The current gateway can change after testing.
+      { $set: {
+        environment: { $switch: {
+          branches: [
+            { case: { $regexMatch: { input: { $ifNull: ['$paymentUrl', ''] }, regex: /^https:\/\/sandbox\.vnpayment\.vn\//i } }, then: 'sandbox' },
+            { case: { $regexMatch: { input: { $ifNull: ['$paymentUrl', ''] }, regex: /^https:\/\/pay\.vnpay\.vn\//i } }, then: 'live' },
+          ],
+          default: 'unknown',
+        } },
+        paidAt: { $cond: [success, { $dateFromString: {
+          dateString: '$payDate', format: '%Y%m%d%H%M%S', timezone, onError: null, onNull: null,
+        } }, null] },
+      } },
+      { $unset: 'paymentUrl' },
+      { $set: { reportAt: { $ifNull: ['$paidAt', '$createdAt'] } } },
+      { $match: { ...dateRangeMatch('reportAt', range), ...(dto.environment ? { environment: dto.environment } : {}) } },
+      { $facet: {
+        items: [{ $sort: { [sortField]: sortDirection, _id: sortDirection } }, { $skip: skip }, { $limit: limit }],
+        totals: [{ $group: {
+          _id: '$status', count: { $sum: 1 }, amount: { $sum: '$amount' }, coins: { $sum: '$totalCoin' },
+          liveAmount: { $sum: { $cond: [{ $eq: ['$environment', 'live'] }, '$amount', 0] } },
+          missing: { $sum: { $cond: [{ $eq: ['$paidAt', null] }, 1, 0] } },
+          sandbox: { $sum: { $cond: [{ $eq: ['$environment', 'sandbox'] }, 1, 0] } },
+          unknown: { $sum: { $cond: [{ $eq: ['$environment', 'unknown'] }, 1, 0] } },
+        } }],
+        timeline: [
+          { $group: {
+            _id: { $dateToString: { date: '$reportAt', timezone, format: monthly ? '%Y-%m' : '%Y-%m-%d' } },
+            revenue: { $sum: { $cond: [success, '$amount', 0] } },
+            transactions: { $sum: { $cond: [success, 1, 0] } },
+            coins: { $sum: { $cond: [success, '$totalCoin', 0] } },
+          } },
+          { $sort: { _id: 1 } },
+          { $project: { _id: 0, period: '$_id', revenue: 1, transactions: 1, coins: 1 } },
+        ],
+      } },
     ]);
-
-    const statsAgg = await this.transactionModel.aggregate([
-      {
-        $group: {
-          _id: '$status',
-          count: { $sum: 1 },
-          totalAmount: { $sum: '$amount' },
-          totalCoin: { $sum: '$totalCoin' },
-        },
-      },
+    const items = await this.transactionModel.populate(report.items, [
+      { path: 'userId', select: 'displayName email avatarUrl', options: { lean: true } },
+      { path: 'packageId', select: 'name', options: { lean: true } },
     ]);
-
-    let totalRevenue = 0;
-    let totalTransactions = 0;
-    let successCount = 0;
-    let pendingCount = 0;
-    let failedCount = 0;
-    let totalCoinSold = 0;
-
-    for (const group of statsAgg) {
-      totalTransactions += group.count;
-      if (group._id === TransactionStatus.SUCCESS) {
-        successCount = group.count;
-        totalRevenue = group.totalAmount;
-        totalCoinSold = group.totalCoin;
-      } else if (group._id === TransactionStatus.PENDING) {
-        pendingCount = group.count;
-      } else if (group._id === TransactionStatus.FAILED) {
-        failedCount = group.count;
-      }
-    }
-
+    const total = report.totals.reduce((sum, row) => sum + row.count, 0);
+    const paid = report.totals.find(row => row._id === TransactionStatus.SUCCESS);
     return {
       items,
-      meta: {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(total / limit) || 1,
-      },
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) || 1 },
       stats: {
-        totalRevenue,
-        totalTransactions,
-        successCount,
-        pendingCount,
-        failedCount,
-        totalCoinSold,
+        liveAmount: paid?.liveAmount ?? 0,
+        totalRevenue: paid?.amount ?? 0,
+        totalTransactions: total,
+        successCount: paid?.count ?? 0,
+        pendingCount: report.totals.find(row => row._id === TransactionStatus.PENDING)?.count ?? 0,
+        failedCount: report.totals.find(row => row._id === TransactionStatus.FAILED)?.count ?? 0,
+        totalCoinSold: paid?.coins ?? 0,
+        missingPaidAt: paid?.missing ?? 0,
+        sandboxCount: report.totals.reduce((sum, row) => sum + row.sandbox, 0),
+        unknownCount: report.totals.reduce((sum, row) => sum + row.unknown, 0),
       },
+      timeline: report.timeline,
     };
   }
 }

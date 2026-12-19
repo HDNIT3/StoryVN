@@ -17,7 +17,7 @@ async function getStory(slug: string): Promise<StoryFetchResult> {
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api"
     ).replace(/\/$/, "");
     const res = await fetch(`${apiUrl}/stories/${slug}`, {
-      next: { revalidate: 60 },
+      cache: "no-store",
       signal: AbortSignal.timeout(2500),
     });
 

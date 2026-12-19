@@ -30,6 +30,7 @@ export function TransactionTable({
     try {
       const d = new Date(dateStr);
       return d.toLocaleString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
         hour: "2-digit",
         minute: "2-digit",
         day: "2-digit",
@@ -86,7 +87,7 @@ export function TransactionTable({
                 <th className="py-3.5 px-5 text-right">Số tiền</th>
                 <th className="py-3.5 px-5 text-center">Xu nhận</th>
                 <th className="py-3.5 px-5">Cổng / Ngân hàng</th>
-                <th className="py-3.5 px-5">Thời gian</th>
+                <th className="py-3.5 px-5">Ngày ghi nhận</th>
                 <th className="py-3.5 px-5 text-center">Trạng thái</th>
                 <th className="py-3.5 px-5 text-center">Thao tác</th>
               </tr>
@@ -176,7 +177,7 @@ export function TransactionTable({
                     </td>
 
                     <td className="py-4 px-5 text-gray-600 whitespace-nowrap">
-                      {formatDate(tx.createdAt)}
+                      {formatDate(tx.reportAt)}<span className="block text-xs text-gray-500">{tx.environment === "live" ? "Thật" : tx.environment === "sandbox" ? "Thử nghiệm" : "Chưa rõ nguồn"}{tx.status === "SUCCESS" && !tx.paidAt && " · Thiếu giờ trả tiền"}</span>
                     </td>
 
                     <td className="py-4 px-5 text-center">
@@ -284,7 +285,7 @@ export function TransactionTable({
                     {tx.userId?.displayName || "Ẩn danh"}
                   </span>
                 </div>
-                <span className="text-xs text-gray-400">{formatDate(tx.createdAt)}</span>
+                <span className="text-xs text-gray-400">{formatDate(tx.reportAt)}<span className="block text-xs text-gray-500">{tx.environment === "live" ? "Thật" : tx.environment === "sandbox" ? "Thử nghiệm" : "Chưa rõ nguồn"}{tx.status === "SUCCESS" && !tx.paidAt && " · Thiếu giờ trả tiền"}</span></span>
               </div>
 
               <button

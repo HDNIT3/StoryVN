@@ -3,9 +3,11 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { useAdminTransactions } from "@/features/admin/queries/useAdminTransactionQueries";
-import { useAdminDashboardOverview } from "@/features/admin/queries/useAdminDashboardQueries";
+import { DateRangeToolbar, useDateRange } from "@/components/statistics";
+import { toast } from "@/lib/toast";
+import type { PaymentEnvironment } from "@/features/payments/types";
 import { AdminStatCard } from "@/features/admin/components/common/AdminStatCard";
-import { AdminAreaChart, AdminDonutChart, type AreaChartDataPoint, type DonutSegment } from "../charts";
+import { AdminAreaChart, AdminDonutChart } from "../charts";
 import type { AdminTransactionItem, TransactionStatus } from "@/features/payments";
 import { TransactionFilterBar } from "./TransactionFilterBar";
 import { TransactionTable } from "./TransactionTable";
@@ -19,20 +21,43 @@ export function AdminTransactionsView() {
   const [modalOpen, setModalOpen] = useState(false);
   const [showCharts, setShowCharts] = useState(true);
 
-  const { data, isLoading, refetch } = useAdminTransactions({
-    page,
-    limit: 10,
+  const dates = useDateRange();
+  const [environment, setEnvironment] = useState<PaymentEnvironment | "">("");
+  const [exporting, setExporting] = useState<"pdf" | "xlsx" | null>(null);
+  const dateRange = {
+    ...dates,
+    setMode: (mode: typeof dates.mode) => { dates.setMode(mode); setPage(1); },
+    setValue: (value: React.SetStateAction<string>) => { dates.setValue(value); setPage(1); },
+    setEndValue: (value: React.SetStateAction<string>) => { dates.setEndValue(value); setPage(1); },
+  };
+  const filters = {
+    ...dates.range,
+    environment: environment || undefined,
     search: search.trim() || undefined,
     status: status || undefined,
-    sortBy: "createdAt",
-    sortOrder: "desc",
-  });
+    sortBy: "reportAt",
+    sortOrder: "desc" as const,
+  };
+  const { data, isLoading, isFetching, isError, refetch } = useAdminTransactions({
+    ...filters, page, limit: 10,
+  }, dates.isValid);
 
-  const { data: dashboardData } = useAdminDashboardOverview(14);
+  const download = async (format: "pdf" | "xlsx") => {
+    setExporting(format);
+    try {
+      const { exportTransactions } = await import("./transaction-report");
+      await exportTransactions(filters, format);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể xuất báo cáo. Vui lòng thử lại.");
+    } finally {
+      setExporting(null);
+    }
+  };
 
   const items = data?.items || [];
   const meta = data?.meta || { page: 1, limit: 10, total: 0, totalPages: 1 };
   const stats = data?.stats || {
+    liveAmount: 0, sandboxCount: 0, unknownCount: 0, missingPaidAt: 0,
     totalRevenue: 0,
     totalTransactions: 0,
     successCount: 0,
@@ -52,6 +77,8 @@ export function AdminTransactionsView() {
   };
 
   const handleReset = () => {
+    dates.setMode("all");
+    setEnvironment("");
     setSearch("");
     setStatus("");
     setPage(1);
@@ -78,11 +105,11 @@ export function AdminTransactionsView() {
               Quản lý Giao Dịch Nạp Xu
             </h1>
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-admin-brand-50 text-admin-brand-700 border border-admin-brand-200">
-              VNPay Sandbox
+              VNPay
             </span>
           </div>
           <p className="text-xs sm:text-sm text-gray-500 mt-1">
-            Theo dõi, đối soát và quản lý tất cả các giao dịch thanh toán gói Xu trên hệ thống StoryVN.
+            Đối soát tiền nạp và số Xu đã cấp theo kỳ. Thời gian hiển thị theo giờ Việt Nam (UTC+7).
           </p>
         </div>
 
@@ -100,7 +127,7 @@ export function AdminTransactionsView() {
 
           <button
             type="button"
-            onClick={() => refetch()}
+            disabled={!dates.isValid || isFetching} onClick={() => refetch()}
             className="inline-flex items-center justify-center gap-2 px-3.5 py-2 bg-white hover:bg-gray-50 active:bg-gray-100 border border-gray-300 text-gray-700 rounded-lg text-sm font-semibold transition-all shadow-admin-card cursor-pointer"
           >
             <svg className="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -111,17 +138,58 @@ export function AdminTransactionsView() {
         </div>
       </div>
 
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="min-w-0 flex-1 basis-80"><DateRangeToolbar dateRange={dateRange} allowQuarter /></div>
+          <label className="text-xs font-semibold text-gray-600">Môi trường
+            <select className="mt-1 block rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm" value={environment}
+              onChange={e => { setEnvironment(e.target.value as PaymentEnvironment | ""); setPage(1); }}>
+              <option value="">Tất cả môi trường</option>
+              <option value="live">Thanh toán thật</option>
+              <option value="sandbox">Thử nghiệm</option>
+              <option value="unknown">Chưa xác định</option>
+            </select>
+          </label>
+          <div className="flex gap-2">
+            {(["xlsx", "pdf"] as const).map(format => (
+              <button key={format} type="button" onClick={() => download(format)}
+                disabled={!dates.isValid || isError || isFetching || !meta.total || !!exporting}
+                className={`rounded-lg border px-4 py-2.5 text-sm font-semibold disabled:opacity-50 ${format === "pdf" ? "border-admin-brand-600 bg-admin-brand-600 text-white hover:bg-admin-brand-700" : "border-admin-brand-200 bg-white text-admin-brand-700 hover:bg-admin-brand-50"}`}>
+                {exporting === format ? "Đang xuất…" : format === "pdf" ? "Xuất PDF" : "Xuất Excel"}
+              </button>
+            ))}
+          </div>
+        </div>
+      <TransactionFilterBar
+        search={search}
+        onSearchChange={handleSearchChange}
+        status={status}
+        onStatusChange={handleStatusChange}
+        onReset={handleReset}
+      />
+
+        <div className="space-y-1 text-xs leading-relaxed text-gray-600">
+          <p>Chỉ cộng đơn thành công theo thời điểm thanh toán VNPay. Đơn khác tính theo ngày tạo. Báo cáo chưa trừ phí, hoàn tiền hoặc tính thuế.</p>
+          {stats.sandboxCount + stats.unknownCount > 0 && <p className="rounded-lg bg-amber-50 px-3 py-2 font-medium text-amber-900">
+            <strong>Tiền nạp thật trong bộ lọc {formatCurrency(stats.liveAmount)}.</strong> Kết quả có {stats.sandboxCount} đơn thử nghiệm và {stats.unknownCount} đơn chưa rõ nguồn. Chọn “Thanh toán thật” để tách riêng khi đối soát.
+          </p>}
+          {stats.missingPaidAt > 0 && <p className="text-amber-800">{stats.missingPaidAt} đơn thành công thiếu giờ thanh toán, tạm tính theo ngày tạo. Cần đối chiếu lại với VNPay.</p>}
+        </div>
+      </section>
+
+      {isError && <p role="alert">Không tải được giao dịch. Vui lòng làm mới.</p>}
+      {dates.isValid && !isError && !isLoading && <>
       {showCharts && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 animate-in fade-in duration-300">
           <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 p-5 shadow-admin-card">
             <AdminAreaChart
-              title="Biểu Đồ Doanh Thu Giao Dịch (14 ngày qua)"
-              subtitle="Số liệu thanh toán thực tế đã đối soát thành công qua VNPay"
-              data={(dashboardData?.charts.timeline || []).map((t) => ({
-                label: t.label,
+              title="Tiền nạp thành công theo kỳ"
+              subtitle="Các kỳ có giao dịch trong bộ lọc hiện tại · VND"
+              data={(data?.timeline || []).map((t) => ({
+                label: t.period.split("-").reverse().join("/"),
                 value: t.revenue,
                 secondaryValue: t.transactions,
-                tooltipTitle: `Ngày ${t.date}`,
+                tooltipTitle: t.period.split("-").reverse().join("/"),
               }))}
               height={220}
               valuePrefix="₫"
@@ -155,7 +223,7 @@ export function AdminTransactionsView() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <AdminStatCard
-          label="Tổng Doanh Thu"
+          label={stats.sandboxCount + stats.unknownCount ? "Tổng nạp gồm mọi nguồn đã lọc" : "Tiền nạp thành công"}
           value={formatCurrency(stats.totalRevenue)}
           icon={
             <svg className="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -210,19 +278,12 @@ export function AdminTransactionsView() {
         />
       </div>
 
-      <TransactionFilterBar
-        search={search}
-        onSearchChange={handleSearchChange}
-        status={status}
-        onStatusChange={handleStatusChange}
-        onReset={handleReset}
-      />
-
-      <TransactionTable
+      </>}
+      {dates.isValid && !isError && <TransactionTable
         items={items}
         isLoading={isLoading}
         onViewDetail={handleViewDetail}
-      />
+      />}
 
       {meta.totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-xs text-gray-500">

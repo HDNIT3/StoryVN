@@ -1,7 +1,7 @@
 import React from 'react';
 export const useSearchParams = () => new URLSearchParams(window.scenario.query ?? 'story=story-qa');
 export const useRouter = () => ({ push: href => window.events.push({ type: 'navigate', href }) });
-export const useMyStories = () => ({ data: { items: [{ _id: 'story-qa', slug: 'story-qa', title: 'Truyện QA' }] } });
+export const useMyStories = () => ({ data: { items: [{ _id: 'story-qa', slug: 'story-qa', title: 'Truyện QA', status: window.scenario.storyStatus ?? 'PUBLISHED' }] } });
 export const useStoryChapters = () => ({ data: { items: window.scenario.chapters || [], total: (window.scenario.chapters || []).length } });
 export const useChapterDetail = () => ({ data: window.scenario.chapter });
 export const useCreateChapter = () => useTestMutation('create');

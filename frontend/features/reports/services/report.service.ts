@@ -44,6 +44,17 @@ export interface PaginatedReportsResponse {
   };
 }
 
+export interface AdminReportFilters {
+  page?: number;
+  limit?: number;
+  targetType?: ReportTargetType;
+  status?: ReportStatus;
+  targetId?: string;
+  startDate?: string;
+  endDate?: string;
+  search?: string;
+}
+
 export const reportService = {
   submit(payload: SubmitReportPayload) {
     return api.post<ApiResponse<{ reported: boolean }>>("/reports", payload);
@@ -53,16 +64,9 @@ export const reportService = {
     return api.patch<ApiResponse<ContentReportItem>>(`/admin/reports/${id}/status`, payload);
   },
 
-  adminList(params?: {
-    page?: number;
-    limit?: number;
-    targetType?: ReportTargetType;
-    status?: ReportStatus;
-    targetId?: string;
-    startDate?: string;
-    endDate?: string;
-  }) {
+  adminList(params?: AdminReportFilters) {
     const sp = new URLSearchParams();
+    if (params?.search) sp.set("search", params.search);
     if (params?.page) sp.set("page", String(params.page));
     if (params?.limit) sp.set("limit", String(params.limit));
     if (params?.targetType) sp.set("targetType", params.targetType);

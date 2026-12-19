@@ -1,3 +1,4 @@
+import { resolveDateRange } from '../../../common/utils/date-range.util.js';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, PipelineStage, Types } from 'mongoose';
@@ -126,6 +127,15 @@ function explicitRankingKeys(query: RankingsQueryDto): RankingDateKeys {
 }
 
 function getRankingDateRange(query: RankingsQueryDto, now: Date) {
+  if (query.startDate !== undefined || query.endDate !== undefined) {
+    const range = resolveDateRange(query);
+    return {
+      startKey: range.startDate,
+      endKey: range.endDate,
+      startDate: range.start,
+      endDate: new Date(range.endExclusive.getTime() - 1),
+    };
+  }
   let { startKey, endKey } = explicitRankingKeys(query);
   if (!startKey || !endKey) {
     startKey = getTimeFrameStartDateKey(query.timeFrame, now);
@@ -705,7 +715,7 @@ export class DiscoveryService {
     return { genreWeights, authorWeights, excluded };
   }
 
-  async recommendations(userId: string, query: RecommendationsQueryDto) {
+  async recommendationProfile(userId: string, storyId?: string) {
     const user = new Types.ObjectId(userId);
     const [reads, purchases, follows, ratings, context] = await Promise.all([
       this.history
@@ -759,9 +769,9 @@ export class DiscoveryService {
         .select('storyId rating')
         .lean()
         .exec(),
-      query.storyId
+      storyId
         ? this.stories
-            .findOne({ _id: query.storyId, ...PUBLIC_STORY })
+            .findOne({ _id: storyId, ...PUBLIC_STORY })
             .select('genreIds')
             .lean()
             .exec()
@@ -795,7 +805,7 @@ export class DiscoveryService {
       .lean()
       .exec();
     const { genreWeights, authorWeights, excluded } =
-      this.recommendationSeedProfile(seeds, readsById, weights, query.storyId);
+      this.recommendationSeedProfile(seeds, readsById, weights, storyId);
     for (const follow of follows)
       if (follow.targetType === 'AUTHOR')
         authorWeights.set(String(follow.targetId), 8);
@@ -827,29 +837,32 @@ export class DiscoveryService {
         ],
       })),
     ];
+    const stages: PipelineStage[] = [
+      { $match: { ...PUBLIC_STORY, _id: { $nin: [...excluded].map((id) => new Types.ObjectId(id)) } } },
+      { $set: { score: terms.length ? { $add: terms } : 0 } },
+    ];
+    return {
+      stages,
+      sort: { score: -1, 'stats.viewCount': -1, updatedAt: -1, _id: 1 } as const,
+      contextId: context?._id,
+      personalized: seeds.length > 0 || follows.some((row) => row.targetType === 'AUTHOR'),
+    };
+  }
+
+  async recommendations(userId: string, query: RecommendationsQueryDto) {
+    const profile = await this.recommendationProfile(userId, query.storyId);
     const items = await this.stories
       .aggregate<StoryResult>([
-        {
-          $match: {
-            ...PUBLIC_STORY,
-            _id: { $nin: [...excluded].map((id) => new Types.ObjectId(id)) },
-          },
-        },
-        { $set: { score: terms.length ? { $add: terms } : 0 } },
-        { $sort: { score: -1, 'stats.viewCount': -1, updatedAt: -1, _id: 1 } },
+        ...profile.stages,
+        { $sort: profile.sort },
         { $limit: query.limit },
         ...displayStages(true),
       ])
       .exec();
-    const readingContext = context
-      ? await this.readingContext(user, context._id)
+    const readingContext = profile.contextId
+      ? await this.readingContext(new Types.ObjectId(userId), profile.contextId)
       : null;
-    return {
-      items,
-      readingContext,
-      personalized:
-        seeds.length > 0 || follows.some((row) => row.targetType === 'AUTHOR'),
-    };
+    return { items, readingContext, personalized: profile.personalized };
   }
 
   private async readingContext(

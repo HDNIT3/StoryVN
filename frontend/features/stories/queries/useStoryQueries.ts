@@ -230,12 +230,23 @@ export function useUpdateStory() {
           ? "Đã cập nhật và gửi duyệt tác phẩm!"
           : "Đã cập nhật tác phẩm thành công!"
       );
-      queryClient.invalidateQueries({ queryKey: storyKeys.all });
-      queryClient.invalidateQueries({ queryKey: ["author"] });
+      queryClient.invalidateQueries();
     },
     onError: (err: unknown) => {
       const msg = getApiErrorMessage(err, "Không thể cập nhật tác phẩm");
       toast.error(msg);
     },
+  });
+}
+
+export function useDeleteStory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => storyService.deleteMyStory(id),
+    onSuccess: () => {
+      toast.success("Đã xóa vĩnh viễn tác phẩm");
+      queryClient.invalidateQueries();
+    },
+    onError: (error: unknown) => toast.error(getApiErrorMessage(error, "Không thể xóa tác phẩm")),
   });
 }

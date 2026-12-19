@@ -32,7 +32,44 @@ describe('chapter writing lifecycle — isolated HTTP/database', () => {
   beforeEach(async () => { await fixture.db.collection('chapters').deleteMany({ storyId }); });
 
   const later = '2099-02-02T13:00:00.000Z';
+
+  it.each(['DRAFT', 'PENDING_REVIEW', 'REJECTED'])('allows drafts only while the parent story is %s, including direct and bulk API calls', async (status) => {
+    const stories = fixture.db.collection('stories');
+    await stories.updateOne({ _id: storyId }, { $set: { status } });
+    try {
+      const first = (await create(1).expect(201)).body.data._id;
+      await create(2, 'Blocked content', 'SUBMIT').expect(400);
+      await api('patch', '/chapters/' + first).send({ action: 'SUBMIT' }).expect(400);
+      await api('post', '/chapters/bulk-submit').send({ chapterIds: [first] }).expect(400);
+      expect((await stored()).map(row => row.status)).toEqual(['DRAFT']);
+      await fixture.db.collection('chapters').updateOne({ _id: new Types.ObjectId(first) }, { $set: { status: 'PENDING_REVIEW' } });
+      await approve(first).expect(400);
+      expect((await stored())[0].status).toBe('PENDING_REVIEW');
+      await api('patch', '/chapters/' + first).send({ action: 'WITHDRAW' }).expect(200);
+      await api('patch', '/chapters/' + first).send({ content: 'Updated draft', action: 'DRAFT' }).expect(200);
+      await stories.updateOne({ _id: storyId }, { $set: { status: 'PUBLISHED' } });
+      await api('patch', '/chapters/' + first).send({ action: 'SUBMIT' }).expect(200);
+      await approve(first).expect(200);
+      expect((await stored())[0].status).toBe('PUBLISHED');
+    } finally {
+      await stories.updateOne({ _id: storyId }, { $set: { status: 'PUBLISHED' } });
+    }
+  });
   const earlier = '2099-02-01T13:00:00.000Z';
+
+  it('keeps an approved chapter waiting for release while its approved parent is PRIVATE even without a date', async () => {
+    await fixture.db.collection('stories').updateOne({ _id: storyId }, { $set: { visibility: 'PRIVATE' } });
+    try {
+      const id = (await create(1, 'Approved but private', 'SUBMIT').expect(201)).body.data._id;
+      await approve(id).expect(200);
+      expect((await stored())[0].status).toBe('SCHEDULED');
+      await api('get', '/chapters/' + id, 'reader').expect(404);
+      await fixture.db.collection('stories').updateOne({ _id: storyId }, { $set: { visibility: 'PUBLIC' } });
+      await fixture.app.get(ChapterReleaseService).processPendingReleases();
+      expect((await stored())[0].status).toBe('PUBLISHED');
+      await api('get', '/chapters/' + id, 'reader').expect(200);
+    } finally { await fixture.db.collection('stories').updateOne({ _id: storyId }, { $set: { visibility: 'PUBLIC' } }); }
+  });
   const schedule = (n: number, publishAt: string) => api('post', '/chapters').send({
     storyId: String(storyId), chapterNumber: n, title: 'Secret ' + n, content: 'Private text', action: 'SUBMIT', publishAt,
   });

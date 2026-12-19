@@ -6,14 +6,14 @@ import { toast } from "@/lib/toast";
 import { useAuth } from "@/lib/context/AuthContext";
 import {
   reportService,
-  type ReportTargetType,
+  type AdminReportFilters,
   type SubmitReportPayload,
   type ReportStatus,
 } from "../services/report.service";
 
 export const reportKeys = {
   all: ["reports"] as const,
-  adminList: (params?: Record<string, unknown>) =>
+  adminList: (params?: AdminReportFilters) =>
     [...reportKeys.all, "admin-list", params] as const,
 };
 
@@ -33,15 +33,7 @@ export function useSubmitReport() {
   });
 }
 
-export function useAdminReports(params?: {
-  page?: number;
-  limit?: number;
-  targetType?: ReportTargetType;
-  status?: ReportStatus;
-  targetId?: string;
-  startDate?: string;
-  endDate?: string;
-}) {
+export function useAdminReports(params?: AdminReportFilters, enabled = true) {
   const { user, isAuthenticated } = useAuth();
   return useQuery({
     queryKey: reportKeys.adminList(params),
@@ -49,8 +41,9 @@ export function useAdminReports(params?: {
       const res = await reportService.adminList(params);
       return res.data;
     },
+    refetchOnWindowFocus: "always",
     enabled:
-      isAuthenticated && (user?.role === "ADMIN" || user?.role === "MANAGER"),
+      enabled && isAuthenticated && (user?.role === "ADMIN" || user?.role === "MANAGER"),
   });
 }
 

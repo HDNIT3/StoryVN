@@ -57,6 +57,7 @@ export function StoryBasicInfoFields({
   onAuthorNoteChange,
 }: StoryBasicInfoFieldsProps) {
   const descriptionId = useId();
+  const ageRatingId = useId();
   const descriptionLayout = "col-start-1 row-start-1 min-w-0 border px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]";
 
   return (
@@ -124,10 +125,11 @@ export function StoryBasicInfoFields({
         )}
 
         <div>
-          <label className="block text-sm font-semibold text-zinc-800 mb-1.5">
+          <label htmlFor={ageRatingId} className="block text-sm font-semibold text-zinc-800 mb-1.5">
             Độ tuổi độc giả
           </label>
           <select
+            id={ageRatingId}
             value={ageRating}
             onChange={(e) => onAgeRatingChange(e.target.value as StoryAgeRating)}
             className="w-full px-3.5 py-2.5 bg-zinc-50 border border-zinc-200 rounded-lg text-sm text-zinc-900 font-medium focus:outline-hidden focus:ring-1 focus:ring-sky-500 focus:border-sky-500 cursor-pointer"

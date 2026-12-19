@@ -32,7 +32,8 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
           queries: {
             staleTime: 1000 * 60 * 2,
             gcTime: 1000 * 60 * 10,
-            refetchOnWindowFocus: false,
+            refetchOnMount: "always",
+            refetchOnWindowFocus: "always",
             retry: 1,
           },
         },

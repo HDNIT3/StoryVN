@@ -24,7 +24,12 @@ export interface CreatePaymentResponse {
   packageName: string;
 }
 
+export type PaymentEnvironment = "live" | "sandbox" | "unknown";
+
 export interface AdminTransactionItem {
+  reportAt: string;
+  paidAt: string | null;
+  environment: PaymentEnvironment;
   _id: string;
   orderCode: string;
   userId?: {
@@ -52,6 +57,10 @@ export interface AdminTransactionItem {
 }
 
 export interface AdminTransactionsStats {
+  liveAmount: number;
+  missingPaidAt: number;
+  sandboxCount: number;
+  unknownCount: number;
   totalRevenue: number;
   totalTransactions: number;
   successCount: number;
@@ -61,6 +70,7 @@ export interface AdminTransactionsStats {
 }
 
 export interface AdminTransactionsResponse {
+  timeline: { period: string; revenue: number; transactions: number; coins: number }[];
   items: AdminTransactionItem[];
   meta: {
     page: number;
@@ -72,6 +82,9 @@ export interface AdminTransactionsResponse {
 }
 
 export interface QueryTransactionsParams {
+  startDate?: string;
+  endDate?: string;
+  environment?: PaymentEnvironment;
   page?: number;
   limit?: number;
   status?: TransactionStatus | "";

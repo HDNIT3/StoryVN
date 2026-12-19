@@ -8,7 +8,7 @@ async function getInitialChapter(slug: string, chapterNumber: string) {
     const res = await fetch(
       `${apiUrl}/chapters/story/${encodeURIComponent(slug)}/chapter/${encodeURIComponent(chapterNumber)}`,
       {
-        next: { revalidate: 60 },
+        cache: "no-store",
         signal: AbortSignal.timeout(2500),
       }
     );

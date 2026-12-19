@@ -1,5 +1,38 @@
-import { useQuery } from "@tanstack/react-query";
+"use client";
+
+import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { adminDashboardService } from "../services/admin-dashboard.service";
+
+export function useAdminPendingCounts(role?: string) {
+  const client = useQueryClient();
+  const enabled = role === "ADMIN" || role === "MANAGER";
+  const query = useQuery({
+    queryKey: ["admin", "pending-counts", role],
+    queryFn: async () => (await adminDashboardService.getPendingCounts()).data,
+    enabled,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
+  });
+
+  // Moderation actions use separate query keys across the admin screens.
+  const { refetch } = query;
+  useEffect(() => {
+    if (!enabled) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const unsubscribe = client.getMutationCache().subscribe(event => {
+      if (event.type !== "updated" || event.action.type !== "success") return;
+      clearTimeout(timer);
+      timer = setTimeout(() => void refetch(), 300);
+    });
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [client, enabled, refetch]);
+
+  return query;
+}
 
 export const adminFinancialSummaryQueryKey = ["admin", "financial-summary"] as const;
 

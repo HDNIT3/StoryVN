@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { StoryCover } from "@/components/ui/StoryCover";
 import type { AdminStoryItem } from "@/features/stories";
 
 interface Props {
@@ -14,31 +15,6 @@ interface Props {
   onUnhide: (story: AdminStoryItem) => void;
 }
 
-function StoryCoverLarge({ src, alt }: { src?: string | null; alt: string }) {
-  const [error, setError] = React.useState(false);
-
-  if (!src || error) {
-    return (
-      <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-400 p-4 text-center select-none">
-        <svg className="w-10 h-10 mb-1.5 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-        <span className="text-xs font-semibold text-gray-400">Chưa có ảnh bìa</span>
-      </div>
-    );
-  }
-
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      onError={() => setError(true)}
-      className="w-full h-full object-cover"
-    />
-  );
-}
 
 function AuthorAvatarModal({ src, name }: { src?: string | null; name: string }) {
   const [error, setError] = React.useState(false);
@@ -75,8 +51,8 @@ function storyRevisionContent(story: AdminStoryItem) {
   const displayTitle = isPendingRevisionReview
     ? pendingRevision?.title || story.title
     : story.title;
-  const displayCoverUrl = isPendingRevisionReview
-    ? pendingRevision?.coverUrl ?? story.coverUrl
+  const displayCoverUrl = isPendingRevisionReview && pendingRevision?.coverUrl !== undefined
+    ? pendingRevision.coverUrl
     : story.coverUrl;
   const displayDescription = isPendingRevisionReview
     ? pendingRevision?.description ?? story.description
@@ -172,7 +148,7 @@ export function StoryDetailModal({
 
           <div className="flex flex-col sm:flex-row gap-6 items-start rounded-xl border border-gray-200 bg-white p-5 sm:p-6">
             <div className="w-32 sm:w-40 h-44 sm:h-56 rounded-xl overflow-hidden bg-gray-100 shrink-0 border border-gray-200 shadow-admin-card relative mx-auto sm:mx-0">
-              <StoryCoverLarge src={displayCoverUrl} alt={displayTitle} />
+              <StoryCover src={displayCoverUrl} title={displayTitle} />
             </div>
 
             <div className="flex-1 min-w-0 space-y-5 w-full">

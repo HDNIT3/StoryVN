@@ -1,4 +1,5 @@
 import { AuthorNotificationsPanel } from "../../../features/author/components/dashboard/AuthorNotificationsPanel";
+import { StoryCover } from '../../../components/ui/StoryCover';
 import { AuthorRevenueView } from "../../../features/author/components/dashboard/AuthorRevenueView";
 import { AuthorRegisterView } from "../../../features/author/components/register/AuthorRegisterView";
 import { AuthorStoriesView } from "../../../features/author/components/stories/AuthorStoriesView";
@@ -84,6 +85,7 @@ window.uiLoaded = true;
 
 function renderScenario(scenario, callbacks, moderation) {
   switch (scenario.mode) {
+    case 'story-cover': return <div style={{ position: 'relative', width: 120, height: 180 }}><StoryCover title={scenario.title || 'wwww'} src={scenario.src} /></div>;
     case 'author-notifications': {
       return <AuthorNotificationsPanel key={instance} />;
     }

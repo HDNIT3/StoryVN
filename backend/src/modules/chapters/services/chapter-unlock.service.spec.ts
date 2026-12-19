@@ -494,17 +494,20 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
   });
 
   it('lấy danh sách ID các chương đã mua cho user (getPurchasedChapterIds)', async () => {
-    mockChapterUnlockModel.find.mockReturnValue(
-      createChainQuery([
+    mockChapterUnlockModel.aggregate.mockResolvedValue(
+      [
         { chapterId: chapter1Id },
         { chapterId: chapter2Id },
-      ]),
+      ],
     );
 
     const result = await service.getPurchasedChapterIds(readerId);
     expect(result.total).toBe(2);
     expect(result.purchasedChapterIds).toContain(chapter1Id.toString());
     expect(result.purchasedChapterIds).toContain(chapter2Id.toString());
+    expect(mockChapterUnlockModel.aggregate).toHaveBeenCalledWith(expect.arrayContaining([
+      { $match: { 'story.status': 'PUBLISHED', 'story.visibility': 'PUBLIC', 'story.hiddenByModerator': { $ne: true } } },
+    ]));
   });
 
   it('kiểm tra trạng thái mở khóa chương (checkChapterUnlockStatus)', async () => {

@@ -1,8 +1,7 @@
 "use client";
-
+import { StoryCover } from "@/components/ui/StoryCover";
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { FilteredStoryItem } from "@/features/stories";
 
 function BookIcon({ className = "h-4 w-4" }: { className?: string }) {
@@ -101,20 +100,7 @@ export function HomeNewestStoriesSection({ stories, isLoading }: HomeNewestStori
               className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-2 sm:p-2.5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-md"
             >
               <div className="relative aspect-[3/4] w-full overflow-hidden rounded-xl bg-slate-100 shadow-2xs">
-                {story.coverUrl ? (
-                  <Image
-                    src={story.coverUrl}
-                    alt={story.title}
-                    fill
-                    loading="lazy"
-                    sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 18vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-sky-50 to-indigo-50 text-sky-400">
-                    <BookIcon className="h-6 w-6" />
-                  </div>
-                )}
+                {<StoryCover src={story.coverUrl} title={story.title} className={"object-cover transition-transform duration-500 group-hover:scale-105"} sizes={"(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 18vw"} fill={true} />}
 
                 <span className="absolute bottom-1.5 left-1.5 rounded-lg bg-slate-900/80 backdrop-blur-xs px-2 py-0.5 text-[11px] font-bold tabular-nums text-white shadow-2xs">
                   {story.stats.chapterCount} chương

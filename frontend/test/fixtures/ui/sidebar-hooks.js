@@ -6,6 +6,7 @@ export const useAuth = () => ({
 });
 export const useRouter = () => ({ replace: href => window.uiEvents.push({ type: 'replace', href }), push: href => window.uiEvents.push({ type: 'navigate', href }) });
 export const usePathname = () => window.uiScenario.pathname || '/quan-ly';
+export const useAdminPendingCounts = () => ({ data: window.uiScenario.pendingCounts });
 export const useAdminStoryCounts = () => ({ data: window.uiScenario.storyCounts });
 export const useAdminChapterCounts = () => ({ data: window.uiScenario.chapterCounts });
 export const useAdminSupportStats = () => ({ data: window.uiScenario.supportStats });

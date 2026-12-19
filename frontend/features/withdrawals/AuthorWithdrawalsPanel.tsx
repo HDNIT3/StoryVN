@@ -149,10 +149,9 @@ export function AuthorWithdrawalsPanel({
         />
       </div>
     );
-  const progress = Math.min(
-    100,
-    (data.availableAmount / data.policy.minimumAmount) * 100,
-  );
+  const progress = Math.min(100, Math.max(0,
+    Math.floor((data.availableAmount / data.policy.minimumAmount) * 10000) / 100,
+  ));
   return (
     <>
       <div className="grid items-stretch gap-4 lg:grid-cols-5">
@@ -212,7 +211,7 @@ export function AuthorWithdrawalsPanel({
                   className="h-1.5 overflow-hidden rounded-full bg-zinc-100"
                   role="progressbar"
                   aria-label="Tiến độ đạt ngưỡng rút"
-                  aria-valuenow={Math.round(progress)}
+                  aria-valuenow={progress}
                   aria-valuemin={0}
                   aria-valuemax={100}
                 >

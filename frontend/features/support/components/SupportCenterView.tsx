@@ -3,7 +3,9 @@
 import { getApiErrorMessage } from "@/lib/api";
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { IllustratedPageBanner } from "@/components/layout/IllustratedPageBanner";
+import supportArt from "@/public/image/banners/scholars-garden.webp";
+import { StoryCover } from "@/components/ui/StoryCover";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/context/AuthContext";
@@ -40,12 +42,12 @@ interface FaqItem {
 }
 
 const HELP_CATEGORIES: { id: HelpCategory; label: string; desc: string }[] = [
-  { id: "ALL", label: "Tất cả chủ đề", desc: "Toàn bộ câu hỏi thường gặp" },
-  { id: "ACCOUNT", label: "Tài khoản & Bảo mật", desc: "Đăng nhập, mật khẩu, OTP, hồ sơ" },
-  { id: "COINS", label: "Nạp Xu & Mở khóa", desc: "Thanh toán VNPay, ví Xu, mua chương" },
-  { id: "READING", label: "Đọc & Nghe truyện", desc: "Tủ truyện, lịch sử, phát thanh TTS" },
-  { id: "AUTHOR", label: "Dành cho Tác giả", desc: "Đăng ký tác giả, đăng truyện, doanh thu" },
-  { id: "POLICY", label: "Diễn đàn & Quy định", desc: "Kiểm duyệt bài viết, bình luận, bản quyền" },
+  { id: "ALL", label: "Tất cả", desc: "Toàn bộ câu hỏi thường gặp" },
+  { id: "ACCOUNT", label: "Tài khoản", desc: "Đăng nhập, mật khẩu, OTP, hồ sơ" },
+  { id: "COINS", label: "Nạp Xu", desc: "Thanh toán VNPay, ví Xu, mua chương" },
+  { id: "READING", label: "Đọc và nghe", desc: "Tủ truyện, lịch sử, phát thanh TTS" },
+  { id: "AUTHOR", label: "Tác giả", desc: "Đăng ký tác giả, đăng truyện, doanh thu" },
+  { id: "POLICY", label: "Diễn đàn", desc: "Kiểm duyệt bài viết, bình luận, bản quyền" },
 ];
 
 const FAQ_LIST: FaqItem[] = [
@@ -54,7 +56,7 @@ const FAQ_LIST: FaqItem[] = [
     category: "ACCOUNT",
     question: "Tôi quên mật khẩu hoặc không nhận được mã OTP qua email thì làm sao?",
     answer:
-      "Bạn có thể truy cập trang Quên mật khẩu để yêu cầu gửi lại mã xác thực OTP 6 chữ số. Hãy kiểm tra thêm mục Thư rác (Spam / Promotions). Nếu vẫn chưa nhận được, hãy gửi phiếu hỗ trợ ngay bên cạnh để Ban quản trị kiểm tra và phản hồi qua email cho bạn.",
+      "Bạn có thể truy cập trang Quên mật khẩu để yêu cầu gửi lại mã xác thực OTP 6 chữ số. Hãy kiểm tra thêm mục Thư rác (Spam / Promotions). Nếu vẫn chưa nhận được, hãy gửi yêu cầu hỗ trợ để Ban quản trị kiểm tra và phản hồi qua email cho bạn.",
   },
   {
     id: "acc-2",
@@ -117,7 +119,7 @@ const FAQ_LIST: FaqItem[] = [
     category: "POLICY",
     question: "Tôi phát hiện truyện đạo văn, chương lỗi hoặc bình luận xúc phạm thì tố cáo ở đâu?",
     answer:
-      "Bạn có thể bấm trực tiếp nút 'Báo cáo' ngay tại bài viết diễn đàn, trang chi tiết truyện, cuối chương truyện hoặc dưới mỗi bình luận. Ngoài ra, bạn có thể chuyển sang tab 'Tố cáo vi phạm' ngay tại trang Hỗ trợ này để tìm chọn nội dung và gửi báo cáo.",
+      "Bạn có thể bấm trực tiếp nút 'Báo cáo' ngay tại bài viết diễn đàn, trang chi tiết truyện, cuối chương truyện hoặc dưới mỗi bình luận. Ngoài ra, bạn có thể chuyển sang tab 'Báo vi phạm' ngay tại trang Hỗ trợ này để tìm chọn nội dung và gửi báo cáo.",
   },
 ];
 
@@ -659,49 +661,15 @@ function useSupportCenterViewState() {
 function supportHelpTab(view: ReturnType<typeof useSupportCenterViewState>) {
 const { activeTab, helpCategory, setHelpCategory, faqSearch, setFaqSearch, filteredFaqs, openFaqId, setOpenFaqId, createdTicket, setActiveTab, handleSupportSubmit, supportTopic, setSupportTopic, supportSenderName, setSupportSenderName, supportEmail, setSupportEmail, supportSubject, setSupportSubject, supportMessage, setSupportMessage, createSupportMutation } = view;
 return (activeTab === "help" && (
-          <div className="grid items-start gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {HELP_CATEGORIES.map((cat) => {
-                  const active = helpCategory === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setHelpCategory(cat.id)}
-                      className={`text-left rounded-2xl border p-4 transition cursor-pointer ${
-                        active
-                          ? "border-sky-500 bg-sky-50/80 ring-1 ring-sky-500 shadow-2xs"
-                          : "border-slate-200/80 bg-white hover:border-sky-200 hover:bg-slate-50/60"
-                      }`}
-                    >
-                      <div
-                        className={`text-xs sm:text-sm font-bold ${
-                          active ? "text-sky-900" : "text-slate-900"
-                        }`}
-                      >
-                        {cat.label}
-                      </div>
-                      <div className="mt-1 text-[11px] text-slate-500 line-clamp-1">
-                        {cat.desc}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-                  <div>
-                    <h2 className="text-lg font-bold text-slate-900">
-                      Câu hỏi thường gặp (FAQ)
-                    </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Giải đáp nhanh các thắc mắc phổ biến nhất của độc giả và tác giả
-                    </p>
-                  </div>
-
-                  <div className="relative min-w-[210px]">
+          <div className="grid items-start gap-5 lg:grid-cols-12 lg:gap-7">
+            <div className="min-w-0 lg:col-span-7">
+              <div className="rounded-2xl border border-[#e6dbca] bg-white p-4 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="font-serif text-xl font-bold text-[#153e32] sm:text-2xl">Câu hỏi thường gặp</h2>
+                  <a href="#gui-yeu-cau" className="text-sm font-semibold text-emerald-800 hover:underline lg:hidden">Gửi yêu cầu ↓</a>
+                </div>
+                <div className="space-y-3 border-b border-stone-200 pb-4">
+                  <div className="relative">
                     <svg
                       className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
                       fill="none"
@@ -711,17 +679,27 @@ return (activeTab === "help" && (
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                     <input
-                      type="text"
+                      type="search"
+                      aria-label="Tìm câu hỏi"
                       value={faqSearch}
                       onChange={(e) => setFaqSearch(e.target.value)}
-                      placeholder="Tìm câu hỏi trợ giúp..."
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none"
+                      placeholder="Tìm câu hỏi thường gặp…"
+                      className="w-full rounded-xl border border-[#e6dbca] bg-[#faf7f2] py-3 pl-10 pr-3 text-sm focus:border-emerald-700 focus:outline-none"
                     />
+                  </div>
+                  <div className="flex flex-wrap gap-2" role="group" aria-label="Chủ đề trợ giúp">
+                    {HELP_CATEGORIES.map((cat) => (
+                      <button key={cat.id} type="button" title={cat.desc} aria-pressed={helpCategory === cat.id}
+                        onClick={() => setHelpCategory(cat.id)}
+                        className="rounded-full bg-[#f4ede2] px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-[#eae0cf] aria-pressed:bg-[#0d5c46] aria-pressed:text-white">
+                        {cat.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
                 {filteredFaqs.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-slate-200 p-8 text-center text-sm text-slate-500">
+                  <div className="rounded-2xl border border-dashed border-[#e6dbca] p-8 text-center text-sm text-slate-500">
                     Không tìm thấy câu hỏi nào phù hợp với từ khóa của bạn.
                   </div>
                 ) : (
@@ -732,24 +710,25 @@ return (activeTab === "help" && (
                         <div key={faq.id} className="py-3.5 first:pt-0 last:pb-0">
                           <button
                             type="button"
+                            aria-expanded={isOpen}
                             onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
                             className="flex w-full items-center justify-between gap-4 text-left py-1.5 cursor-pointer group"
                           >
-                            <span className="text-sm font-bold text-slate-800 group-hover:text-sky-600 transition">
+                            <span className="text-sm font-bold text-slate-800 group-hover:text-emerald-600 transition">
                               {faq.question}
                             </span>
                             <span
                               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs transition-transform ${
                                 isOpen
-                                  ? "rotate-180 border-sky-200 bg-sky-50 text-sky-600"
-                                  : "border-slate-200 text-slate-400"
+                                  ? "rotate-180 border-emerald-200 bg-emerald-50 text-emerald-600"
+                                  : "border-[#e6dbca] text-slate-400"
                               }`}
                             >
-                              ▼
+                              <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
                             </span>
                           </button>
                           {isOpen && (
-                            <p className="mt-2.5 rounded-2xl bg-slate-50/80 p-4 text-xs sm:text-sm leading-relaxed text-slate-600 border border-slate-100">
+                            <p className="mt-2.5 rounded-2xl bg-[#faf7f2] p-4 text-xs sm:text-sm leading-relaxed text-slate-600 border border-slate-100">
                               {faq.answer}
                             </p>
                           )}
@@ -761,20 +740,20 @@ return (activeTab === "help" && (
               </div>
             </div>
 
-            <aside className="lg:col-span-5 space-y-6">
-              <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-2xs space-y-4">
+            <aside id="gui-yeu-cau" className="min-w-0 scroll-mt-24 lg:col-span-5 space-y-6">
+              <div className="rounded-2xl border border-[#e6dbca] bg-white p-4 sm:p-6 shadow-2xs space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-50 text-sky-600 shrink-0">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 shrink-0">
                     <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
                   </div>
                   <div>
-                    <h3 className="text-base sm:text-lg font-bold text-slate-900">
-                      Gửi phiếu yêu cầu hỗ trợ
+                    <h3 className="font-serif text-xl font-bold text-[#153e32]">
+                      Gửi yêu cầu hỗ trợ
                     </h3>
                     <p className="text-xs text-slate-500">
-                      Ban quản trị tiếp nhận & gửi phản hồi trực tiếp qua Email của bạn
+                      Nhận phản hồi qua email và hộp thư trên StoryVN.
                     </p>
                   </div>
                 </div>
@@ -814,7 +793,7 @@ return (activeTab === "help" && (
                       onChange={(e) =>
                         setSupportTopic(e.target.value as SupportTopic)
                       }
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-800 focus:border-sky-500 focus:bg-white focus:outline-none"
+                      className="w-full rounded-xl border border-[#e6dbca] bg-[#faf7f2] px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-800 focus:border-emerald-500 focus:bg-white focus:outline-none"
                     >
                       <option value="ACCOUNT">Sự cố Tài khoản / Đăng nhập / OTP</option>
                       <option value="COINS">Giao dịch Nạp Xu / Mở khóa chương</option>
@@ -835,7 +814,7 @@ return (activeTab === "help" && (
                         value={supportSenderName}
                         onChange={(e) => setSupportSenderName(e.target.value)}
                         placeholder="VD: Nguyễn Văn A"
-                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-sky-500 focus:outline-none"
+                        className="w-full rounded-xl border border-[#e6dbca] px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-emerald-500 focus:outline-none"
                       />
                     </div>
 
@@ -849,7 +828,7 @@ return (activeTab === "help" && (
                         value={supportEmail}
                         onChange={(e) => setSupportEmail(e.target.value)}
                         placeholder="email-cua-ban@gmail.com"
-                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-sky-500 focus:outline-none"
+                        className="w-full rounded-xl border border-[#e6dbca] px-3 py-2 text-xs sm:text-sm text-slate-800 focus:border-emerald-500 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -866,7 +845,7 @@ return (activeTab === "help" && (
                       value={supportSubject}
                       onChange={(e) => setSupportSubject(e.target.value)}
                       placeholder="VD: Cần hỗ trợ kiểm tra giao dịch nạp Xu lúc 9h30..."
-                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:border-sky-500 focus:outline-none"
+                      className="w-full rounded-xl border border-[#e6dbca] px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:border-emerald-500 focus:outline-none"
                     />
                   </div>
 
@@ -882,7 +861,7 @@ return (activeTab === "help" && (
                       value={supportMessage}
                       onChange={(e) => setSupportMessage(e.target.value)}
                       placeholder="Mô tả rõ vấn đề bạn đang gặp phải để Ban quản trị kiểm tra và giải quyết nhanh nhất..."
-                      className="w-full rounded-xl border border-slate-200 p-3.5 text-xs sm:text-sm text-slate-800 focus:border-sky-500 focus:outline-none resize-none"
+                      className="w-full rounded-xl border border-[#e6dbca] p-3.5 text-xs sm:text-sm text-slate-800 focus:border-emerald-500 focus:outline-none resize-none"
                     />
                   </div>
 
@@ -893,12 +872,12 @@ return (activeTab === "help" && (
                     disabled={createSupportMutation.isPending}
                     className="w-full py-2.5"
                   >
-                    Gửi phiếu yêu cầu hỗ trợ
+                    Gửi yêu cầu hỗ trợ
                   </Button>
                 </form>
               </div>
 
-              <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-2xs space-y-3">
+              <div className="rounded-2xl border border-[#e6dbca]/80 bg-white p-6 shadow-2xs space-y-3">
                 <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
                   Tài liệu & Quy định pháp lý
                 </h4>
@@ -906,7 +885,7 @@ return (activeTab === "help" && (
                   <li>
                     <Link
                       href="/dieu-khoan-dich-vu"
-                      className="flex items-center justify-between rounded-xl p-2 hover:bg-slate-50 hover:text-sky-600 transition"
+                      className="flex items-center justify-between rounded-xl p-2 hover:bg-slate-50 hover:text-emerald-600 transition"
                     >
                       <span>Điều khoản dịch vụ</span>
                       <span>→</span>
@@ -915,7 +894,7 @@ return (activeTab === "help" && (
                   <li>
                     <Link
                       href="/chinh-sach-bao-mat"
-                      className="flex items-center justify-between rounded-xl p-2 hover:bg-slate-50 hover:text-sky-600 transition"
+                      className="flex items-center justify-between rounded-xl p-2 hover:bg-slate-50 hover:text-emerald-600 transition"
                     >
                       <span>Chính sách bảo mật</span>
                       <span>→</span>
@@ -924,7 +903,7 @@ return (activeTab === "help" && (
                   <li>
                     <Link
                       href="/ban-quyen"
-                      className="flex items-center justify-between rounded-xl p-2 hover:bg-slate-50 hover:text-sky-600 transition"
+                      className="flex items-center justify-between rounded-xl p-2 hover:bg-slate-50 hover:text-emerald-600 transition"
                     >
                       <span>Quy định bản quyền (DMCA)</span>
                       <span>→</span>
@@ -941,20 +920,20 @@ function supportInboxTab(view: ReturnType<typeof useSupportCenterViewState>) {
 const { activeTab, setActiveTab, isAuthenticated, myTickets, myTicketsQuery, selectedTicket, setSelectedTicket, handleManualLookup, lookupCode, setLookupCode, lookupEmail, setLookupEmail, lookupLoading, handleFollowUpSubmit, followUpText, setFollowUpText, userReplyMutation } = view;
 return (activeTab === "inbox" && (
           <div className="space-y-6">
-            <div className="rounded-3xl border border-sky-200/80 bg-sky-50/70 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3.5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-600 text-white shadow-xs">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0d5c46] text-white shadow-xs">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                   </svg>
                 </div>
                 <div>
                   <h2 className="text-base sm:text-lg font-bold text-slate-900">
-                    Kênh nhận phản hồi hỗ trợ qua Email & Trực tuyến
+                    Hộp thư hỗ trợ
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed">
                     Ngay khi Quản trị viên phản hồi phiếu hỗ trợ, nội dung giải đáp được{" "}
-                    <strong className="text-sky-800">gửi trực tiếp tới hộp thư Email của bạn</strong>{" "}
+                    <strong className="text-emerald-800">gửi trực tiếp tới hộp thư Email của bạn</strong>{" "}
                     và hiển thị đồng thời tại đây để bạn theo dõi hoặc phản hồi tiếp.
                   </p>
                 </div>
@@ -963,7 +942,7 @@ return (activeTab === "inbox" && (
               <button
                 type="button"
                 onClick={() => setActiveTab("help")}
-                className="shrink-0 rounded-xl bg-white border border-sky-200 px-4 py-2.5 text-xs font-bold text-sky-700 hover:bg-sky-100/60 transition cursor-pointer self-start sm:self-center"
+                className="shrink-0 rounded-xl bg-white border border-emerald-200 px-4 py-2.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100/60 transition cursor-pointer self-start sm:self-center"
               >
                 + Gửi phiếu hỗ trợ mới
               </button>
@@ -972,7 +951,7 @@ return (activeTab === "inbox" && (
             <div className="grid items-start gap-6 lg:grid-cols-12">
               <div className="lg:col-span-5 space-y-5">
                 {isAuthenticated && (
-                  <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-2xs space-y-3.5">
+                  <div className="rounded-2xl border border-[#e6dbca]/80 bg-white p-5 shadow-2xs space-y-3.5">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                       <h3 className="text-sm font-bold text-slate-900">
                         Phiếu hỗ trợ của tôi ({myTickets.length})
@@ -980,7 +959,7 @@ return (activeTab === "inbox" && (
                       <button
                         type="button"
                         onClick={() => void myTicketsQuery.refetch()}
-                        className="text-xs font-semibold text-sky-600 hover:underline cursor-pointer"
+                        className="text-xs font-semibold text-emerald-600 hover:underline cursor-pointer"
                       >
                         Làm mới
                       </button>
@@ -993,19 +972,19 @@ return (activeTab === "inbox" && (
                     ) : myTicketsQuery.isError ? (
                       <div role="alert" className="rounded-2xl border border-red-200 p-6 text-center space-y-2">
                         <p className="text-xs font-semibold text-red-600">Không thể tải danh sách phiếu hỗ trợ.</p>
-                        <button type="button" onClick={() => void myTicketsQuery.refetch()} disabled={myTicketsQuery.isFetching} className="text-xs font-bold text-sky-600 hover:underline cursor-pointer disabled:opacity-50">
+                        <button type="button" onClick={() => void myTicketsQuery.refetch()} disabled={myTicketsQuery.isFetching} className="text-xs font-bold text-emerald-600 hover:underline cursor-pointer disabled:opacity-50">
                           Thử lại
                         </button>
                       </div>
                     ) : myTickets.length === 0 ? (
-                      <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-center space-y-2">
+                      <div className="rounded-2xl border border-dashed border-[#e6dbca] p-6 text-center space-y-2">
                         <p className="text-xs font-semibold text-slate-600">
                           Bạn chưa gửi phiếu yêu cầu hỗ trợ nào.
                         </p>
                         <button
                           type="button"
                           onClick={() => setActiveTab("help")}
-                          className="text-xs font-bold text-sky-600 hover:underline cursor-pointer"
+                          className="text-xs font-bold text-emerald-600 hover:underline cursor-pointer"
                         >
                           Gửi yêu cầu đầu tiên →
                         </button>
@@ -1025,12 +1004,12 @@ return (activeTab === "inbox" && (
                               onClick={() => setSelectedTicket(item)}
                               className={`w-full text-left rounded-2xl border p-3.5 transition cursor-pointer ${
                                 active
-                                  ? "border-sky-500 bg-sky-50/70 ring-1 ring-sky-500"
-                                  : "border-slate-200/80 bg-white hover:bg-slate-50"
+                                  ? "border-emerald-500 bg-emerald-50/70 ring-1 ring-emerald-500"
+                                  : "border-[#e6dbca]/80 bg-white hover:bg-slate-50"
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
-                                <span className="rounded bg-slate-900 px-2 py-0.5 text-[11px] font-extrabold text-white">
+                                <span className="rounded bg-[#365b49] px-2 py-0.5 text-[11px] font-extrabold text-white">
                                   #{item.ticketCode}
                                 </span>
                                 <span
@@ -1064,7 +1043,7 @@ return (activeTab === "inbox" && (
                 )}
 
                 {/* Lookup by Code + Email (Works even without login / from Email link) */}
-                <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-2xs space-y-3.5">
+                <div className="rounded-2xl border border-[#e6dbca]/80 bg-white p-5 shadow-2xs space-y-3.5">
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">
                       Tra cứu bằng Mã phiếu & Email
@@ -1085,7 +1064,7 @@ return (activeTab === "inbox" && (
                         value={lookupCode}
                         onChange={(e) => setLookupCode(e.target.value)}
                         placeholder="VD: SP-8K4M2P"
-                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold uppercase text-slate-800 focus:border-sky-500 focus:outline-none"
+                        className="w-full rounded-xl border border-[#e6dbca] px-3 py-2 text-xs font-bold uppercase text-slate-800 focus:border-emerald-500 focus:outline-none"
                       />
                     </div>
 
@@ -1099,7 +1078,7 @@ return (activeTab === "inbox" && (
                         value={lookupEmail}
                         onChange={(e) => setLookupEmail(e.target.value)}
                         placeholder="email-cua-ban@gmail.com"
-                        className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:border-sky-500 focus:outline-none"
+                        className="w-full rounded-xl border border-[#e6dbca] px-3 py-2 text-xs text-slate-800 focus:border-emerald-500 focus:outline-none"
                       />
                     </div>
 
@@ -1119,8 +1098,8 @@ return (activeTab === "inbox" && (
 
               <div className="lg:col-span-7">
                 {!selectedTicket ? (
-                  <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center space-y-3">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
+                  <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center space-y-3">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
                       <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                       </svg>
@@ -1133,11 +1112,11 @@ return (activeTab === "inbox" && (
                     </p>
                   </div>
                 ) : (
-                  <div className="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-7 shadow-2xs space-y-5">
+                  <div className="rounded-2xl border border-[#e6dbca] bg-white p-4 sm:p-6 shadow-2xs space-y-5">
                     <div className="border-b border-slate-100 pb-4 space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-extrabold text-white">
+                          <span className="rounded-lg bg-[#365b49] px-2.5 py-1 text-xs font-extrabold text-white">
                             #{selectedTicket.ticketCode}
                           </span>
                           <span
@@ -1174,7 +1153,7 @@ return (activeTab === "inbox" && (
                             selectedTicket.topic}
                         </strong>{" "}
                         · Email nhận thông báo:{" "}
-                        <strong className="text-sky-700">
+                        <strong className="text-emerald-700">
                           {selectedTicket.email}
                         </strong>
                       </p>
@@ -1200,8 +1179,8 @@ return (activeTab === "inbox" && (
                             key={idx}
                             className={`rounded-2xl border p-4 ${
                               isAdmin
-                                ? "border-sky-200 bg-sky-50/70"
-                                : "border-slate-200/80 bg-slate-50/50"
+                                ? "border-emerald-200 bg-emerald-50/70"
+                                : "border-[#e6dbca]/80 bg-slate-50/50"
                             }`}
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -1209,7 +1188,7 @@ return (activeTab === "inbox" && (
                                 <span
                                   className={`rounded-lg px-2 py-0.5 text-[11px] font-bold ${
                                     isAdmin
-                                      ? "bg-sky-600 text-white"
+                                      ? "bg-[#0d5c46] text-white"
                                       : "bg-slate-700 text-white"
                                   }`}
                                 >
@@ -1254,7 +1233,7 @@ return (activeTab === "inbox" && (
                           value={followUpText}
                           onChange={(e) => setFollowUpText(e.target.value)}
                           placeholder="Nhập nội dung phản hồi thêm (nếu vấn đề chưa được giải quyết triệt để)..."
-                          className="w-full rounded-2xl border border-slate-200 p-3 text-xs sm:text-sm text-slate-800 focus:border-sky-500 focus:outline-none resize-none"
+                          className="w-full rounded-2xl border border-[#e6dbca] p-3 text-xs sm:text-sm text-slate-800 focus:border-emerald-500 focus:outline-none resize-none"
                         />
                         <div className="flex justify-end">
                           <Button
@@ -1283,21 +1262,9 @@ const { pickedStory, setPickedStory, setPickedChapterId, setPickedComment, story
 return (pickedStory ? (
                               <div className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-white p-3 shadow-2xs">
                                 <div className="flex items-center gap-3 min-w-0">
-                                  {pickedStory.coverUrl ? (
-                                    <div className="relative h-12 w-9 shrink-0 overflow-hidden rounded-lg border border-slate-200">
-                                      <Image
-                                        src={pickedStory.coverUrl}
-                                        alt={pickedStory.title}
-                                        fill
-                                        unoptimized
-                                        className="object-cover"
-                                      />
-                                    </div>
-                                  ) : (
-                                    <div className="flex h-12 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-400">
-                                      Sách
-                                    </div>
-                                  )}
+                                  <div className="relative h-12 w-9 shrink-0 overflow-hidden rounded-lg border border-[#e6dbca]">
+                                    <StoryCover src={pickedStory.coverUrl} title={pickedStory.title} sizes="36px" />
+                                  </div>
                                   <div className="min-w-0">
                                     <div className="text-[11px] font-bold uppercase text-rose-600">
                                       Đã chọn tác phẩm
@@ -1320,7 +1287,7 @@ return (pickedStory ? (
                                     setPickedChapterId("");
                                     setPickedComment(null);
                                   }}
-                                  className="shrink-0 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                                  className="shrink-0 rounded-xl border border-[#e6dbca] px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
                                 >
                                   Đổi truyện khác
                                 </button>
@@ -1334,7 +1301,7 @@ return (pickedStory ? (
                                     setStorySearchQuery(e.target.value)
                                   }
                                   placeholder="Gõ tên truyện cần tìm để chọn..."
-                                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:border-rose-500 focus:outline-none"
+                                  className="w-full rounded-xl border border-[#e6dbca] bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:border-rose-500 focus:outline-none"
                                 />
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
                                   {storyPickerQuery.isPending ? (
@@ -1365,18 +1332,10 @@ return (pickedStory ? (
                                                 authorName,
                                               })
                                             }
-                                            className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-2.5 text-left hover:border-rose-400 hover:bg-rose-50/40 transition cursor-pointer"
+                                            className="flex items-center gap-2.5 rounded-xl border border-[#e6dbca] bg-white p-2.5 text-left hover:border-rose-400 hover:bg-rose-50/40 transition cursor-pointer"
                                           >
-                                            <div className="relative h-11 w-8 shrink-0 overflow-hidden rounded bg-slate-100 border border-slate-200">
-                                              {st.coverUrl && (
-                                                <Image
-                                                  src={st.coverUrl}
-                                                  alt={st.title}
-                                                  fill
-                                                  unoptimized
-                                                  className="object-cover"
-                                                />
-                                              )}
+                                            <div className="relative h-11 w-8 shrink-0 overflow-hidden rounded bg-slate-100 border border-[#e6dbca]">
+                                              <StoryCover src={st.coverUrl} title={st.title} sizes="32px" />
                                             </div>
                                             <div className="min-w-0 flex-1">
                                               <div className="text-xs font-bold text-slate-900 line-clamp-1">
@@ -1415,7 +1374,7 @@ return (chaptersPickerQuery.isPending ? (
                                 onChange={(e) =>
                                   setPickedChapterId(e.target.value)
                                 }
-                                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-800 focus:border-rose-500 focus:outline-none"
+                                className="w-full rounded-xl border border-[#e6dbca] bg-white px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-800 focus:border-rose-500 focus:outline-none"
                               >
                                 <option value="">
                                   -- Bấm để chọn chương truyện --
@@ -1454,7 +1413,7 @@ return (pickedForumPost ? (
                                     setPickedForumPost(null);
                                     setPickedComment(null);
                                   }}
-                                  className="shrink-0 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                                  className="shrink-0 rounded-xl border border-[#e6dbca] px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
                                 >
                                   Đổi bài viết
                                 </button>
@@ -1468,7 +1427,7 @@ return (pickedForumPost ? (
                                     setForumSearchQuery(e.target.value)
                                   }
                                   placeholder="Tìm theo tiêu đề bài viết hoặc tên người đăng..."
-                                  className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:border-rose-500 focus:outline-none"
+                                  className="w-full rounded-xl border border-[#e6dbca] bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:border-rose-500 focus:outline-none"
                                 />
                                 <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                                   {forumPickerQuery.isPending ? (
@@ -1496,7 +1455,7 @@ return (pickedForumPost ? (
                                               authorName,
                                             })
                                           }
-                                          className="w-full rounded-xl border border-slate-200 bg-white p-3 text-left hover:border-rose-400 hover:bg-rose-50/40 transition cursor-pointer"
+                                          className="w-full rounded-xl border border-[#e6dbca] bg-white p-3 text-left hover:border-rose-400 hover:bg-rose-50/40 transition cursor-pointer"
                                         >
                                           <div className="text-xs font-bold text-slate-900 line-clamp-1">
                                             {p.title}
@@ -1531,7 +1490,7 @@ return (pickedComment ? (
                                   <button
                                     type="button"
                                     onClick={() => setPickedComment(null)}
-                                    className="shrink-0 rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                                    className="shrink-0 rounded-xl border border-[#e6dbca] bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
                                   >
                                     Chọn lại
                                   </button>
@@ -1563,7 +1522,7 @@ return (pickedComment ? (
                                               authorName: cAuthor,
                                             })
                                           }
-                                          className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-left hover:border-rose-400 hover:bg-rose-50/40 transition cursor-pointer"
+                                          className="w-full rounded-xl border border-[#e6dbca] bg-white p-2.5 text-left hover:border-rose-400 hover:bg-rose-50/40 transition cursor-pointer"
                                         >
                                           <div className="text-[11px] font-bold text-slate-700">
                                             {cAuthor}
@@ -1595,7 +1554,7 @@ return (reportTargetType === "COMMENT" && (
                               className={`rounded-xl px-3 py-1.5 text-xs font-bold border transition cursor-pointer ${
                                 commentScope === "STORY"
                                   ? "border-rose-400 bg-rose-50 text-rose-800"
-                                  : "border-slate-200 bg-white text-slate-600"
+                                  : "border-[#e6dbca] bg-white text-slate-600"
                               }`}
                             >
                               Tác phẩm truyện
@@ -1609,7 +1568,7 @@ return (reportTargetType === "COMMENT" && (
                               className={`rounded-xl px-3 py-1.5 text-xs font-bold border transition cursor-pointer ${
                                 commentScope === "FORUM"
                                   ? "border-rose-400 bg-rose-50 text-rose-800"
-                                  : "border-slate-200 bg-white text-slate-600"
+                                  : "border-[#e6dbca] bg-white text-slate-600"
                               }`}
                             >
                               Bài viết diễn đàn
@@ -1635,7 +1594,7 @@ return (reportInputMode === "url" ? (
                                   ? "Dán link bài viết diễn đàn, ví dụ: https://.../dien-dan/tieu-de-bai-viet"
                                   : "Dán link bình luận hoặc chuyển sang 'Tìm & chọn trực tiếp' bên cạnh"
                           }
-                          className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:border-rose-500 focus:outline-none"
+                          className="w-full rounded-xl border border-[#e6dbca] bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 focus:border-rose-500 focus:outline-none"
                         />
                         <p className="text-[11px] text-slate-500">
                           Chỉ cần sao chép đường dẫn trên thanh địa chỉ trình duyệt và dán vào đây, hệ thống sẽ tự nhận diện nội dung.
@@ -1689,7 +1648,7 @@ function supportReportTab(view: ReturnType<typeof useSupportCenterViewState>) {
 const { activeTab, isAuthenticated, handleReportSubmit, reportTargetType, setReportTargetType, setReportInputMode, reportInputMode, reportViolationId, setReportViolationId, reportReasonText, setReportReasonText, submitReport } = view;
 return (activeTab === "report" && (
           <div className="grid items-start gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-8 rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs space-y-6">
+            <div className="lg:col-span-8 rounded-2xl border border-[#e6dbca]/80 bg-white p-6 sm:p-8 shadow-2xs space-y-6">
               <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
                   <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1713,7 +1672,7 @@ return (activeTab === "report" && (
                   </p>
                   <Link
                     href="/dang-nhap?returnUrl=/ho-tro?tab=report"
-                    className="inline-block rounded-xl bg-sky-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-sky-700 transition"
+                    className="inline-block rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition"
                   >
                     Đăng nhập ngay
                   </Link>
@@ -1742,7 +1701,7 @@ return (activeTab === "report" && (
                             className={`rounded-2xl border p-3 text-left transition cursor-pointer ${
                               active
                                 ? "border-rose-500 bg-rose-50/80 ring-1 ring-rose-400 shadow-2xs"
-                                : "border-slate-200 bg-white hover:bg-slate-50"
+                                : "border-[#e6dbca] bg-white hover:bg-slate-50"
                             }`}
                           >
                             <div
@@ -1761,7 +1720,7 @@ return (activeTab === "report" && (
                     </div>
                   </div>
 
-                  <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 sm:p-5">
+                  <div className="space-y-3 rounded-2xl border border-[#e6dbca]/90 bg-slate-50/60 p-4 sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
                         2. Xác định nội dung cần báo cáo
@@ -1810,7 +1769,7 @@ return (activeTab === "report" && (
                               className={`flex items-start gap-2.5 rounded-2xl border p-3.5 cursor-pointer transition ${
                                 active
                                   ? "border-rose-400 bg-rose-50/60 ring-1 ring-rose-300"
-                                  : "border-slate-200 bg-white hover:bg-slate-50"
+                                  : "border-[#e6dbca] bg-white hover:bg-slate-50"
                               }`}
                             >
                               <input
@@ -1853,7 +1812,7 @@ return (activeTab === "report" && (
                       value={reportReasonText}
                       onChange={(e) => setReportReasonText(e.target.value)}
                       placeholder="Ghi rõ đoạn văn vi phạm, nguồn tác phẩm gốc hoặc thông tin bổ sung giúp Ban quản trị xử lý nhanh..."
-                      className="w-full rounded-2xl border border-slate-200 p-3.5 text-xs sm:text-sm text-slate-800 focus:border-rose-500 focus:outline-none resize-none"
+                      className="w-full rounded-2xl border border-[#e6dbca] p-3.5 text-xs sm:text-sm text-slate-800 focus:border-rose-500 focus:outline-none resize-none"
                     />
                   </div>
 
@@ -1875,7 +1834,7 @@ return (activeTab === "report" && (
             </div>
 
             <aside className="lg:col-span-4 space-y-5">
-              <div className="rounded-3xl border border-rose-100 bg-rose-50/50 p-6 space-y-4">
+              <div className="rounded-2xl border border-rose-100 bg-rose-50/50 p-6 space-y-4">
                 <h3 className="text-base font-bold text-slate-900">
                   Mẹo báo cáo nhanh chỉ với 1 chạm
                 </h3>
@@ -1914,7 +1873,7 @@ return (activeTab === "report" && (
                 </ul>
               </div>
 
-              <div className="rounded-3xl border border-slate-200/80 bg-white p-6 space-y-3">
+              <div className="rounded-2xl border border-[#e6dbca]/80 bg-white p-6 space-y-3">
                 <h4 className="text-sm font-bold text-slate-900">
                   Cam kết xử lý minh bạch
                 </h4>
@@ -1934,72 +1893,31 @@ export function SupportCenterView() {
  const view = useSupportCenterViewState();
  const { activeTab, setActiveTab } = view;
  return (
-    <div className="min-h-screen bg-slate-50/60 py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-8">
-        <header className="relative overflow-hidden rounded-3xl border border-sky-100 bg-gradient-to-br from-sky-900 via-slate-900 to-indigo-950 px-6 py-9 sm:px-10 sm:py-12 text-white shadow-lg">
-          <div
-            aria-hidden="true"
-            className="absolute -right-16 -top-20 h-72 w-72 rounded-full bg-sky-500/20 blur-3xl pointer-events-none"
-          />
-          <div className="relative max-w-2xl space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/20 border border-sky-400/30 px-3 py-1 text-xs font-bold uppercase tracking-wider text-sky-300">
-              Trung tâm Hỗ trợ & An toàn StoryVN
-            </span>
-            <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
-              Chúng tôi có thể giúp gì cho bạn?
-            </h1>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Gửi phiếu hỗ trợ nhận giải đáp trực tiếp qua Email, theo dõi tiến độ xử lý hoặc báo cáo nhanh các nội dung vi phạm tiêu chuẩn cộng đồng.
-            </p>
-          </div>
+    <div className="min-h-screen bg-paper px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto max-w-7xl space-y-5 sm:space-y-7">
+        <IllustratedPageBanner
+          headingId="support-heading"
+          label="StoryVN · Hỗ trợ bạn đọc"
+          title="Trung tâm hỗ trợ"
+          description="Tìm câu trả lời, gửi yêu cầu cho ban quản trị hoặc theo dõi phản hồi của bạn."
+          image={supportArt}
+        />
 
-          <div className="relative mt-7 inline-flex flex-wrap gap-2 rounded-2xl bg-white/10 p-1.5 backdrop-blur-md border border-white/15">
-            <button
-              type="button"
-              onClick={() => setActiveTab("help")}
-              className={`flex items-center gap-2 rounded-xl px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
-                activeTab === "help"
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-200 hover:bg-white/10"
-              }`}
-            >
-              <svg className="h-4 w-4 text-sky-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <div role="group" aria-label="Chức năng hỗ trợ" className="grid grid-cols-3 gap-1 rounded-2xl border border-[#e6dbca] bg-white p-1 sm:mx-auto sm:max-w-2xl sm:gap-2 sm:p-1.5">
+          {([
+            ["help", "Trợ giúp", "M8.2 9a4 3 0 1 1 5 3c-1 .35-1.2.9-1.2 2m0 3h.01M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0"],
+            ["inbox", "Hộp thư", "M3 7l9 6 9-6M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2"],
+            ["report", "Báo vi phạm", "M5 21V4c5-5 9 5 15 0v10c-6 5-10-5-15 0"],
+          ] as const).map(([key, label, path]) => (
+            <button key={key} type="button" aria-pressed={activeTab === key} onClick={() => setActiveTab(key)}
+              className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-xs font-semibold text-stone-700 transition-colors hover:bg-[#f4ede2] aria-pressed:bg-[#0d5c46] aria-pressed:text-white sm:flex-row sm:gap-2 sm:text-sm">
+              <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7}>
+                <path strokeLinecap="round" strokeLinejoin="round" d={path} />
               </svg>
-              <span>Trợ giúp & Gửi yêu cầu</span>
+              {label}
             </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("inbox")}
-              className={`flex items-center gap-2 rounded-xl px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
-                activeTab === "inbox"
-                  ? "bg-sky-500 text-white shadow-sm"
-                  : "text-slate-200 hover:bg-white/10"
-              }`}
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-              <span>Hộp thư phản hồi & Email</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("report")}
-              className={`flex items-center gap-2 rounded-xl px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
-                activeTab === "report"
-                  ? "bg-rose-600 text-white shadow-sm"
-                  : "text-slate-200 hover:bg-white/10"
-              }`}
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              <span>Tố cáo vi phạm</span>
-            </button>
-          </div>
-        </header>
+          ))}
+        </div>
 
         {supportHelpTab(view)}
 

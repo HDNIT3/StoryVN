@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-export type DateRangeMode = "all" | "day" | "week" | "month" | "year" | "custom";
+export type DateRangeMode = "all" | "day" | "week" | "month" | "quarter" | "year" | "custom";
 export interface DateRange { startDate?: string; endDate?: string; }
 export function dateRangeParams(range: DateRange = {}) {
   const params = new URLSearchParams();
@@ -25,6 +25,7 @@ function isoWeekValue(dateOnly: string) {
   const week = 1 + Math.round((date.getTime() - firstThursday.getTime()) / (7 * DAY));
   return `${date.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
 }
+function quarterValue(day: string) { return `${day.slice(0, 4)}-Q${Math.ceil(Number(day.slice(5, 7)) / 3)}`; }
 function preset(mode: DateRangeMode): Required<DateRange> {
   const end = todayVietnam();
   const start = new Date(end);
@@ -54,10 +55,17 @@ export function validateDateRange(range: DateRange) {
   return null;
 }
 
-export function useDateRange(initialRange?: DateRange) {
-  const [mode, setMode] = useState<DateRangeMode>(initialRange?.startDate ? "custom" : "all");
+export function useDateRange(initialRange?: DateRange, initialMode?: DateRangeMode) {
+  const [mode, setMode] = useState<DateRangeMode>(initialMode ?? (initialRange?.startDate ? "custom" : "all"));
   const initial = useMemo(() => preset("custom"), []);
-  const [value, setValue] = useState(initialRange?.startDate || initial.startDate);
+  const [value, setValue] = useState(() => {
+    const start = initialRange?.startDate || initial.startDate;
+    if (mode === "quarter") return quarterValue(start);
+    if (mode === "month") return start.slice(0, 7);
+    if (mode === "year") return start.slice(0, 4);
+    if (mode === "week" && parse(start)) return isoWeekValue(start);
+    return start;
+  });
   const [endValue, setEndValue] = useState(initialRange?.endDate || initial.endDate);
   let range: DateRange = mode === "all" ? {} : { startDate: value, endDate: endValue };
   if (mode === "day") range = { startDate: value, endDate: value };
@@ -66,6 +74,10 @@ export function useDateRange(initialRange?: DateRange) {
     range = { startDate: `${value}-01`, endDate: iso(new Date(Date.UTC(year, month, 0))) };
   }
   if (mode === "year" && /^\d{4}$/.test(value)) range = { startDate: `${value}-01-01`, endDate: `${value}-12-31` };
+  if (mode === "quarter" && /^\d{4}-Q[1-4]$/.test(value)) {
+    const [year, quarter] = value.split("-Q").map(Number);
+    range = { startDate: iso(new Date(Date.UTC(year, quarter * 3 - 3, 1))), endDate: iso(new Date(Date.UTC(year, quarter * 3, 0))) };
+  }
   let invalidWeek = false;
   if (mode === "week" && /^\d{4}-W\d{2}$/.test(value)) {
     const [year, week] = value.split("-W").map(Number);
@@ -78,6 +90,6 @@ export function useDateRange(initialRange?: DateRange) {
     range = { startDate: iso(monday), endDate: iso(sunday) };
   }
   const error = invalidWeek ? "Tuần ISO không hợp lệ trong năm đã chọn" : validateDateRange(range);
-  const chooseMode = (next: DateRangeMode) => { setMode(next); const nextRange = preset(next); setValue(next === "month" ? nextRange.startDate.slice(0, 7) : next === "year" ? nextRange.startDate.slice(0, 4) : next === "week" ? isoWeekValue(iso(todayVietnam())) : nextRange.startDate); setEndValue(nextRange.endDate); };
+  const chooseMode = (next: DateRangeMode) => { setMode(next); const nextRange = preset(next); setValue(next === "quarter" ? quarterValue(iso(todayVietnam())) : next === "month" ? nextRange.startDate.slice(0, 7) : next === "year" ? nextRange.startDate.slice(0, 4) : next === "week" ? isoWeekValue(iso(todayVietnam())) : nextRange.startDate); setEndValue(nextRange.endDate); };
   return { range, mode, setMode: chooseMode, value, setValue, endValue, setEndValue, error, isValid: !error };
 }

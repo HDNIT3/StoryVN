@@ -1,5 +1,5 @@
 "use client";
-
+import { StoryCover } from "@/components/ui/StoryCover";
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -185,24 +185,7 @@ export const StoryDetailHeader: React.FC<StoryDetailHeaderProps> = ({
       <div className="relative flex flex-col sm:flex-row gap-6 sm:gap-8 md:gap-10 items-start">
         <div className="w-full sm:w-56 shrink-0 flex flex-col items-center">
           <div className="relative w-44 sm:w-56 aspect-[3/4] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/80 shadow-xl shadow-slate-900/10 ring-1 ring-black/5 hover:-translate-y-1 transition-all duration-300">
-            {story.coverUrl ? (
-              <Image
-                src={story.coverUrl}
-                alt={story.title}
-                fill
-                sizes="(max-width: 640px) 176px, 224px"
-                className="object-cover"
-                priority
-                fetchPriority="high"
-              />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 p-4 text-center">
-                <svg className="w-12 h-12 mb-2 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                </svg>
-                <span className="text-xs">Chưa có ảnh bìa</span>
-              </div>
-            )}
+            {<StoryCover src={story.coverUrl} title={story.title} className={"object-cover"} sizes={"(max-width: 640px) 176px, 224px"} fill={true} priority />}
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">

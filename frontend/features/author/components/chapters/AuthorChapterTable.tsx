@@ -16,6 +16,7 @@ interface AuthorChapterTableProps {
   onPreview: (chapter: ChapterItem) => void;
   onQuickSubmitReview: (chapter: ChapterItem) => void;
   onDelete: (chapter: ChapterItem) => void;
+  canSubmitReview?: boolean;
 }
 
 export function AuthorChapterTable({
@@ -31,6 +32,7 @@ export function AuthorChapterTable({
   onPreview,
   onQuickSubmitReview,
   onDelete,
+  canSubmitReview = true,
 }: AuthorChapterTableProps) {
   if (isLoading) {
     return (
@@ -215,6 +217,7 @@ export function AuthorChapterTable({
                       <button
                         type="button"
                         onClick={() => onQuickSubmitReview(chapter)}
+                        disabled={!canSubmitReview}
                         className="p-1.5 rounded-md border border-zinc-700/80 bg-white text-zinc-800 hover:bg-zinc-900 hover:text-white transition shadow-2xs cursor-pointer"
                         title="Gửi duyệt ngay"
                       >

@@ -34,6 +34,12 @@ export class QueryReportsDto extends IntersectionType(PaginationQueryDto, DateRa
 }
 
 export class AdminQueryReportsDto extends QueryReportsDto {
+  @ApiPropertyOptional({ description: 'Tên người gửi, người xử lý, nội dung hoặc lý do báo cáo' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
+
   @ApiPropertyOptional({ enum: ContentReportStatus })
   @IsOptional()
   @IsEnum(ContentReportStatus)
@@ -56,7 +62,7 @@ export class UpdateReportStatusDto {
   @IsEnum(ContentReportStatus)
   status: ContentReportStatus;
 
-  @ApiPropertyOptional({ maxLength: 2000, description: 'K?t qu? xem x?t v? h?nh ??ng ?? th?c hi?n' })
+  @ApiPropertyOptional({ maxLength: 2000, description: 'Kết quả xem xét và hành động đã thực hiện' })
   @IsOptional()
   @Transform(({ value }: { value: unknown }) => typeof value === 'string' ? value.trim() : value)
   @IsString()

@@ -1,7 +1,6 @@
 "use client";
-
-import React, { useState } from "react";
-import Image from "next/image";
+import { StoryCover } from "@/components/ui/StoryCover";
+import React from "react";
 import Link from "next/link";
 import type { ChapterPurchaseHistoryItem } from "../../types";
 
@@ -26,10 +25,15 @@ function formatDate(dateStr?: string | null): string {
 }
 
 export function ChapterPurchaseHistoryCard({ item }: ChapterPurchaseHistoryCardProps) {
-  const [imgError, setImgError] = useState(false);
-
   const story = item.story;
   const chapter = item.chapter;
+
+  if (!story || !chapter) {
+    return <div className="rounded-xl border border-zinc-200 bg-white p-4 text-sm text-zinc-500">
+      <p>Tác phẩm hiện không khả dụng</p>
+      <p className="mt-1 text-xs">Mua lúc: {formatDate(item.unlockedAt)} · {item.coinPrice.toLocaleString("vi-VN")} Xu</p>
+    </div>;
+  }
 
   const readHref =
     story?.slug && chapter?.chapterNumber
@@ -45,27 +49,7 @@ export function ChapterPurchaseHistoryCard({ item }: ChapterPurchaseHistoryCardP
           href={story?.slug ? `/truyen/${story.slug}` : "#"}
           className="relative w-14 h-20 sm:w-16 sm:h-22 rounded-xl overflow-hidden bg-zinc-100 shrink-0 border border-zinc-200/60 shadow-2xs group-hover:opacity-95 transition-opacity"
         >
-          {story?.coverUrl && !imgError ? (
-            <Image
-              src={story.coverUrl}
-              alt={story.title || "Ảnh bìa truyện"}
-              fill
-              sizes="64px"
-              className="object-cover"
-              onError={() => setImgError(true)}
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-zinc-100 text-zinc-400">
-              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.5}
-                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                />
-              </svg>
-            </div>
-          )}
+          {<StoryCover src={story.coverUrl} title={story.title || "Ảnh bìa truyện"} className={"object-cover"} sizes={"64px"} fill={true} />}
         </Link>
 
         <div className="min-w-0 flex-1 space-y-1.5">

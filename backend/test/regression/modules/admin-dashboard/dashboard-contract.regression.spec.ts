@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isolatedApp } from '../../../helpers/isolated-app.js';
+import { UserRole } from '../../../../src/modules/users/schemas/user.schema.js';
 import { AdminDashboardService } from '../../../../src/modules/admin-dashboard/admin-dashboard.service.js';
 
 const id = (value: number) => new Types.ObjectId(value.toString(16).padStart(24, '0'));
@@ -74,4 +75,23 @@ describe('dashboard contract with isolated real MongoDB aggregates', () => {
     }
     expect(actual).toEqual(JSON.parse(readFileSync(expectedFile, 'utf8')));
   });
+});
+
+it('counts open queues, including pending revisions, and restricts transactions to admins', async () => {
+  const service = fixture.app.get(AdminDashboardService);
+  const db = fixture.db;
+  await db.collection('forum_posts').insertMany([{ status: 'PENDING' }, { status: 'VISIBLE' }]);
+  await db.collection('content_reports').insertOne({ status: 'PENDING' });
+  await db.collection('support_tickets').insertMany([
+    { ticketCode: 'SP-A', status: 'OPEN' }, { ticketCode: 'SP-B', status: 'RESOLVED' },
+  ]);
+  await db.collection('withdrawal_requests').insertOne({ status: 'PENDING' });
+  await db.collection('transactions').insertOne({ status: 'PENDING', transactionCode: 'QA-PENDING' });
+  const counts = { stories: 1, chapters: 2, authors: 2, forum: 1, reports: 1, support: 1, withdrawals: 1 };
+  expect(await service.getPendingCounts(UserRole.ADMIN)).toEqual({ ...counts, transactions: 1 });
+  const manager = await service.getPendingCounts(UserRole.MANAGER);
+  expect(manager).toMatchObject(counts);
+  expect(manager.transactions).toBeUndefined();
+  await db.collection('forum_posts').updateOne({ status: 'PENDING' }, { $set: { status: 'VISIBLE' } });
+  expect((await service.getPendingCounts(UserRole.ADMIN)).forum).toBe(0);
 });
