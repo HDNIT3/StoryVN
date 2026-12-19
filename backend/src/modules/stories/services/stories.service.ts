@@ -1,4 +1,5 @@
 import { storyListStats } from './story-list-stats.js';
+import { deleteUnpublishedStory } from './story-deletion.js';
 import {
   computeStoryPeriodViews,
   type PeriodViews,
@@ -97,6 +98,11 @@ export class StoriesService {
     private readonly storyDailyViewModel?: Model<StoryDailyViewDocument>,
     @Optional() private readonly searchEmbedding?: SearchService,
   ) {}
+
+  async deleteMyStory(authorId: Types.ObjectId, identifier: string): Promise<void> {
+    const story = await this.findOwnedStory(authorId, identifier, true);
+    await deleteUnpublishedStory(this.storyModel, story._id, authorId);
+  }
 
   async computePeriodViewsMap(
     storyIds: Types.ObjectId[],
@@ -248,9 +254,11 @@ export class StoriesService {
 
       const enriched = allMatchingStories.map((item: any) => {
         const activeRevision = getActiveRevision(item.revisions);
+        const hasBeenPublished = Boolean(item.publishedAt) || item.status === StoryStatus.PUBLISHED || hasRevisionWithStatus(item.revisions, RevisionStatus.APPROVED);
         delete item.revisions;
         return {
           ...item,
+          hasBeenPublished,
           stats: storyListStats(item.stats, periodMap.get(item._id.toString())),
           pendingRevision: toRevisionView(activeRevision),
         };
@@ -307,9 +315,11 @@ export class StoriesService {
 
     const items = rawItems.map((item: any) => {
       const activeRevision = getActiveRevision(item.revisions);
+      const hasBeenPublished = Boolean(item.publishedAt) || item.status === StoryStatus.PUBLISHED || hasRevisionWithStatus(item.revisions, RevisionStatus.APPROVED);
       delete item.revisions;
       return {
         ...item,
+        hasBeenPublished,
         stats: storyListStats(item.stats, periodMap.get(item._id.toString())),
         pendingRevision: toRevisionView(activeRevision),
       };

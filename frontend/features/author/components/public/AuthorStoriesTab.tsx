@@ -1,5 +1,5 @@
+import { StoryCover } from "@/components/ui/StoryCover";
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import type { AuthorStoryItem, PublicAuthorProfile, PaginationMeta } from "@/features/author";
 
@@ -172,22 +172,7 @@ export function AuthorStoriesTab({
                 href={`/truyen/${story.slug}`}
                 className="relative w-24 sm:w-28 md:w-32 aspect-[3/4] shrink-0 rounded-xl overflow-hidden shadow-2xs border border-[#EDE7DF] bg-stone-100 block group"
               >
-                {story.coverUrl ? (
-                  <Image
-                    src={story.coverUrl}
-                    alt={story.title}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 640px) 96px, 128px"
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-2 text-center bg-gradient-to-br from-[#EAE3D9] to-[#DED4C7]">
-                    <span className="text-2xl mb-1">📖</span>
-                    <span className="text-[10px] font-semibold text-stone-700 line-clamp-2">
-                      {story.title}
-                    </span>
-                  </div>
-                )}
+                {<StoryCover src={story.coverUrl} title={story.title} className={"object-cover"} sizes={"(max-width: 640px) 96px, 128px"} fill={true} />}
 
                 <div className="absolute top-1.5 left-1.5">
                   {story.progressState === "COMPLETED" ? (

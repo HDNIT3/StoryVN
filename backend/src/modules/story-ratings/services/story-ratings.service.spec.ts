@@ -24,7 +24,7 @@ describe('StoryRatingsService', () => {
     };
 
     mockStoryModel = {
-      findById: vi.fn(),
+      findById: vi.fn(() => ({ lean: vi.fn().mockResolvedValue({ _id: mockStoryId, status: StoryStatus.PUBLISHED, visibility: 'PUBLIC' }) })),
       findByIdAndUpdate: vi.fn(),
     };
 
@@ -48,6 +48,7 @@ describe('StoryRatingsService', () => {
           _id: mockStoryId,
           authorId: { toString: () => mockUserId },
           status: StoryStatus.PUBLISHED,
+          visibility: 'PUBLIC',
         }),
       });
 
@@ -76,6 +77,7 @@ describe('StoryRatingsService', () => {
           _id: mockStoryId,
           authorId: { toString: () => mockAuthorId },
           status: StoryStatus.PUBLISHED,
+          visibility: 'PUBLIC',
         }),
       });
 

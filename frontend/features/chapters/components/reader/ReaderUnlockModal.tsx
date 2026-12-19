@@ -59,6 +59,15 @@ function readerUnlockHeader({ unlockResult, isPending, onClose }: Pick<ReaderUnl
   );
 }
 
+function readerUnlockBalance(remainingBalance: number, isInsufficient: boolean, isLoadingWallet: boolean) {
+  return <div className="pt-2.5 border-t border-zinc-100 flex items-center justify-between">
+    <span className="font-semibold text-zinc-700">{isInsufficient ? "Còn thiếu:" : "Số dư sau khi mua:"}</span>
+    <span className={`font-extrabold ${isInsufficient ? "text-rose-600" : "text-emerald-600"}`}>
+      {isLoadingWallet ? "..." : `${(isInsufficient ? Math.abs(remainingBalance) : remainingBalance).toLocaleString("vi-VN")} Xu`}
+    </span>
+  </div>;
+}
+
 export const ReaderUnlockModal: React.FC<ReaderUnlockModalProps> = ({
   isOpen,
   storyTitle,
@@ -159,17 +168,7 @@ export const ReaderUnlockModal: React.FC<ReaderUnlockModalProps> = ({
                 </span>
               </div>
 
-              <div className="pt-2.5 border-t border-zinc-100 flex items-center justify-between">
-                <span className="font-semibold text-zinc-700">Số dư sau khi mua:</span>
-                <span
-                  className={`font-extrabold ${isInsufficient ? "text-rose-600" : "text-emerald-600"
-                    }`}
-                >
-                  {isLoadingWallet
-                    ? "..."
-                    : `${remainingBalance.toLocaleString("vi-VN")} Xu`}
-                </span>
-              </div>
+              {readerUnlockBalance(remainingBalance, isInsufficient, isLoadingWallet)}
             </div>
 
             {isInsufficient && (
@@ -179,21 +178,12 @@ export const ReaderUnlockModal: React.FC<ReaderUnlockModalProps> = ({
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                   </svg>
                   <div>
-                    Số dư Xu trong ví của bạn không đủ để mở khóa chương này (cần thêm{" "}
+                    Bạn cần thêm{" "}
                     <strong className="font-bold text-rose-800">
                       {Math.abs(remainingBalance).toLocaleString("vi-VN")} Xu
                     </strong>
-                    ).
+                    {" "}để mở khóa chương này.
                   </div>
-                </div>
-                <div className="pt-1 flex items-center justify-end">
-                  <Link
-                    href="/nap-xu"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 transition shadow-2xs cursor-pointer"
-                  >
-                    <span>Nạp Xu ngay</span>
-                    <span>→</span>
-                  </Link>
                 </div>
               </div>
             )}

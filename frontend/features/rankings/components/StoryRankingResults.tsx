@@ -1,8 +1,7 @@
 "use client";
-
+import { StoryCover } from "@/components/ui/StoryCover";
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { TopViewStoryItem } from "@/features/stories";
 
 function formatNumber(num?: number): string {
@@ -207,20 +206,7 @@ export function StoryRankingResults({ topStories, isLoading, title, description,
                       <div className="relative shrink-0">
                         <div className="absolute -inset-1 rounded-2xl bg-gradient-to-br from-sky-300/50 to-indigo-300/40 opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-100" />
                         <div className="relative h-28 w-20 overflow-hidden rounded-2xl bg-slate-50 ring-1 ring-white shadow-[0_16px_30px_-18px_rgba(15,23,42,0.45)]">
-                          {story.coverUrl ? (
-                            <Image
-                              src={story.coverUrl}
-                              alt={story.title}
-                              fill
-                              loading="lazy"
-                              sizes="80px"
-                              className="object-cover transition-transform duration-500 group-hover:scale-105"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-sky-50 to-indigo-50 text-sky-400">
-                              <BookIcon className="h-6 w-6" />
-                            </div>
-                          )}
+                          {<StoryCover src={story.coverUrl} title={story.title} className={"object-cover transition-transform duration-500 group-hover:scale-105"} sizes={"80px"} fill={true} />}
                         </div>
                       </div>
 
@@ -264,20 +250,7 @@ export function StoryRankingResults({ topStories, isLoading, title, description,
                       </span>
 
                       <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-slate-50 ring-1 ring-white shadow-[0_8px_20px_-14px_rgba(15,23,42,0.5)]">
-                        {story.coverUrl ? (
-                          <Image
-                            src={story.coverUrl}
-                            alt={story.title}
-                            fill
-                            loading="lazy"
-                            sizes="48px"
-                            className="object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-sky-50 to-indigo-50 text-sky-400">
-                            <BookIcon className="h-4 w-4" />
-                          </div>
-                        )}
+                        {<StoryCover src={story.coverUrl} title={story.title} className={"object-cover"} sizes={"48px"} fill={true} />}
                       </div>
 
                       <div className="min-w-0 flex-1">

@@ -70,7 +70,7 @@ describe('published chapter pricing independent of content review', () => {
       {
         findById: vi
           .fn()
-          .mockResolvedValue({ _id: storyId, authorId, title: 'Truyện' }),
+          .mockResolvedValue({ _id: storyId, authorId, title: 'Truyện', status: 'PUBLISHED' }),
       } as unknown as Model<StoryDocument>,
       {} as Model<StoryDailyViewDocument>,
       {

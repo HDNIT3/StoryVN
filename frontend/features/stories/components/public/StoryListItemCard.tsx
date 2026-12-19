@@ -1,8 +1,7 @@
 "use client";
-
+import { StoryCover } from "@/components/ui/StoryCover";
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import type { FilteredStoryItem, StoryViewTimeFrame } from "@/features/stories";
 import { BookIcon, WordsIcon, EyeIcon, ClockIcon, BookmarkIcon } from "./StoryIcons";
 import { formatDateTime, formatRelativeTime, formatNumber } from "./StoryDateUtils";
@@ -70,23 +69,7 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
           Mới
         </span>
 
-        {story.coverUrl ? (
-          <Image
-            src={story.coverUrl}
-            alt={story.title}
-            fill
-            loading="lazy"
-            sizes="(max-width: 640px) 112px, 128px"
-            className="object-cover"
-          />
-        ) : (
-          <div className="w-full h-full bg-gradient-to-br from-zinc-700 to-zinc-900 text-white flex flex-col items-center justify-center p-2 text-center">
-            <BookIcon className="w-8 h-8 text-zinc-400 mb-1" />
-            <span className="text-[10px] line-clamp-2 font-medium">
-              {story.title}
-            </span>
-          </div>
-        )}
+        {<StoryCover src={story.coverUrl} title={story.title} className={"object-cover"} sizes={"(max-width: 640px) 112px, 128px"} fill={true} />}
       </div>
 
       <div className="flex-1 min-w-0 flex flex-col justify-between">

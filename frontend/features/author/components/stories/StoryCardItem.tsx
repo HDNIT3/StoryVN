@@ -1,6 +1,7 @@
 "use client";
-
+import { StoryCover } from "@/components/ui/StoryCover";
 import { StoryItem, StoryAgeRating } from "@/features/stories";
+import { StoryLifecycleActions } from "./StoryLifecycleActions";
 
 interface StoryCardItemProps {
   story: StoryItem;
@@ -8,6 +9,7 @@ interface StoryCardItemProps {
   onViewStats?: (story: StoryItem) => void;
   onSubmitReview?: (story: StoryItem) => void;
   isSubmittingReview?: boolean;
+  onDeleted?: () => void;
 }
 
 function storyCardTaxonomies(story: StoryItem) {
@@ -31,6 +33,7 @@ export function StoryCardItem({
   onViewStats,
   onSubmitReview,
   isSubmittingReview = false,
+  onDeleted,
 }: StoryCardItemProps) {
   const storyId = story._id || story.id;
 
@@ -106,26 +109,7 @@ export function StoryCardItem({
   return (
     <div className="bg-white rounded-lg border border-zinc-200 shadow-2xs hover:border-zinc-300 transition-colors p-4 sm:p-5 flex flex-col md:flex-row gap-4 sm:gap-5">
       <div className="w-28 sm:w-32 aspect-[2/3] shrink-0 rounded-md overflow-hidden relative border border-zinc-200/80 bg-zinc-100 flex items-center justify-center shadow-2xs mx-auto sm:mx-0">
-        {story.coverUrl ? (
-          <img
-            src={story.coverUrl}
-            alt={story.title}
-            className="w-full h-full object-cover"
-            loading="lazy"
-          />
-        ) : (
-          <div className="w-full h-full bg-linear-to-b from-sky-700 to-indigo-900 p-3 flex flex-col justify-between text-white select-none">
-            <span className="text-[10px] font-semibold uppercase bg-white/20 self-start px-1.5 py-0.5 rounded">
-              {displayGenres[0] || "Truyện"}
-            </span>
-            <p className="text-xs font-bold line-clamp-3 text-center my-auto leading-tight drop-shadow-xs">
-              {story.title}
-            </p>
-            <span className="text-[10px] text-white/70 text-center border-t border-white/20 pt-1">
-              Chưa có bìa
-            </span>
-          </div>
-        )}
+        {<StoryCover src={story.coverUrl} title={story.title} className={"w-full h-full object-cover"} fill={false} />}
       </div>
 
       <div className="flex-1 flex flex-col justify-between min-w-0">
@@ -274,6 +258,7 @@ export function StoryCardItem({
           </div>
 
           <div className="flex items-center gap-2">
+            <StoryLifecycleActions story={story} onDeleted={onDeleted} />
             {onViewStats && (
               <button
                 type="button"

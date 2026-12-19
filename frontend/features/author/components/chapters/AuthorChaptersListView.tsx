@@ -16,6 +16,7 @@ import {
   ChapterStatus,
 } from "@/features/chapters";
 import { selectedChapterStory, StoryPickerDropdown } from "./StoryPickerDropdown";
+import { ChapterReviewNotice } from "./ChapterReviewNotice";
 import { AuthorChapterFilterBar } from "./AuthorChapterFilterBar";
 import { AuthorChapterTable } from "./AuthorChapterTable";
 import { AuthorChapterPreviewModal } from "./AuthorChapterPreviewModal";
@@ -104,7 +105,7 @@ function useAuthorChaptersListViewState() {
   };
 
   const selectedChapters = chapters.filter(c => selectedIds.includes(c._id || c.id || ""));
-  const canSubmitSelection = selectedChapters.length === selectedIds.length && selectedChapters.length > 0 && selectedChapters.every(c => c.status === "DRAFT" || c.status === "REJECTED" || ["DRAFT", "REJECTED"].includes(c.pendingRevision?.status || ""));
+  const canSubmitSelection = currentStory?.status === "PUBLISHED" && selectedChapters.length === selectedIds.length && selectedChapters.length > 0 && selectedChapters.every(c => c.status === "DRAFT" || c.status === "REJECTED" || ["DRAFT", "REJECTED"].includes(c.pendingRevision?.status || ""));
   const canWithdrawSelection = selectedChapters.length === selectedIds.length && selectedChapters.length > 0 && selectedChapters.every(c => c.status === "PENDING_REVIEW" || c.pendingRevision?.status === "PENDING_REVIEW");
   const handleBulkSubmit = async () => {
     if (!canSubmitSelection) return;
@@ -173,6 +174,7 @@ function useAuthorChaptersListViewState() {
   };
 
   const handleQuickSubmitReview = async (chapter: ChapterItem) => {
+    if (currentStory?.status !== "PUBLISHED") return;
     await updateChapterMutation.mutateAsync({
       id: chapter._id || chapter.id || "",
       payload: { action: "SUBMIT" },
@@ -349,7 +351,9 @@ export function AuthorChaptersListView() {
           {chaptersError && <p role="alert" className="p-4 text-sm text-red-700">
             Không thể cập nhật danh sách chương. <button type="button" className="underline" onClick={() => void refetchChapters()}>Thử lại</button>
           </p>}
+          <ChapterReviewNotice status={currentStory?.status} />
           {(!chaptersError || chaptersData) && <AuthorChapterTable
+            canSubmitReview={currentStory?.status === "PUBLISHED"}
             chapters={filteredChapters}
             isLoading={isLoadingChapters}
             searchKeyword={searchKeyword}

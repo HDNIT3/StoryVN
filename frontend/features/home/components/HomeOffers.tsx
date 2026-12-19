@@ -1,5 +1,5 @@
 "use client";
-
+import { StoryCover } from "@/components/ui/StoryCover";
 import Image from "next/image";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
@@ -137,7 +137,7 @@ export function HomeOffers() {
                     <Link className="story-ranking-row" href={`/truyen/${story.slug}`}>
                       <span className="story-rank-number" data-rank={story.rank}><span className="sr-only">Hạng </span>{story.rank}</span>
                       <span className="story-ranking-cover">
-                        <Image src={story.coverUrl || "/image/banners/jade-landscape.webp"} alt="" fill sizes="44px" />
+                        <StoryCover src={story.coverUrl} title={story.title} sizes={"44px"} fill={true} />
                       </span>
                       <span className="story-ranking-copy story-offer-story"><strong>{story.title}</strong><small>{story.author.name}</small></span>
                       <strong className="story-ranking-views">{number.format(story.metricValue)} Xu</strong>

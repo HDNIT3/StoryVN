@@ -28,7 +28,7 @@ function communityQuery(domain, action, scenario) {
   if (domain === 'follows') return publicState(scenario, page);
   if (domain === 'support-tickets') return publicState(scenario, scenario.tickets || page);
   if (domain === 'support-ticket-link') return publicState(scenario, scenario.ticket);
-  if (domain.startsWith('report-picker')) return publicState(scenario, []);
+  if (domain.startsWith('report-picker')) return publicState(scenario, domain === 'report-picker-stories' ? scenario.reportStories || [] : []);
   if (domain === 'ratings') return publicState(scenario, scenario.myRating ? { data: scenario.myRating } : undefined);
   if (domain === 'chapters' && action === 'purchase-history') return publicState(scenario, scenario.purchases || { items: [], total: 0, totalPages: 1 });
 }

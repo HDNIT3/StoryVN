@@ -34,6 +34,7 @@ import { AdminChapterModerationReasonDto } from '../dto/admin-chapter-moderation
 import { AdminQueryChaptersDto } from '../dto/admin-query-chapters.dto.js';
 import { AdminRejectChapterDto } from '../dto/admin-reject-chapter.dto.js';
 import { ChapterReleaseService, updateStoryChapterStats } from './chapter-release.service.js';
+import { assertStoryAllowsChapterReview } from './chapter-review-policy.js';
 
 @Injectable()
 export class AdminChaptersService {
@@ -344,9 +345,9 @@ export class AdminChaptersService {
   }
 
   private shouldWaitForSchedule(chapter: ChapterDocument, story: StoryDocument) {
-    if (!chapter.publishAt) return false;
-    return chapter.publishAt > new Date() || story.status !== StoryStatus.PUBLISHED ||
-      story.visibility !== StoryVisibility.PUBLIC || story.hiddenByModerator;
+    return story.status !== StoryStatus.PUBLISHED ||
+      story.visibility !== StoryVisibility.PUBLIC || story.hiddenByModerator ||
+      Boolean(chapter.publishAt && chapter.publishAt > new Date());
   }
 
   private async confirmSchedule(chapter: ChapterDocument, authorId: Types.ObjectId, reviewerId: string, message: string) {
@@ -381,6 +382,7 @@ export class AdminChaptersService {
     if (!story) {
       throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
     }
+    assertStoryAllowsChapterReview(story);
 
     const revisions = (chapter.revisions || []) as any[];
 
@@ -781,6 +783,7 @@ export class AdminChaptersService {
     if (!story) {
       throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
     }
+    assertStoryAllowsChapterReview(story);
 
     const revisions = (chapter.revisions || []) as any[];
     if (chapter.status === ChapterStatus.SCHEDULED || getActiveRevision(revisions)?.status === RevisionStatus.SCHEDULED) {

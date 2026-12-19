@@ -15,6 +15,7 @@ import { Chapter, ChapterDocument } from '../../chapters/schemas/chapter.schema.
 import { Genre, GenreDocument } from '../../genres/schemas/genre.schema.js';
 import { NotificationsService } from '../../notifications/notifications.service.js';
 import { Story, StoryDocument } from '../../stories/schemas/story.schema.js';
+import { PUBLIC_STORY_FILTER } from '../../stories/services/story-access.js';
 import {
   QueryReadingHistoryDto,
   ReadingHistorySortOption,
@@ -143,6 +144,10 @@ export class ReadingHistoryService {
 
     if (!chapter) {
       throw new NotFoundException(ErrorCode.CHAPTER_NOT_FOUND);
+    }
+
+    if (!await this.storyModel.exists({ _id: chapter.storyId, ...PUBLIC_STORY_FILTER })) {
+      throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
     }
 
     try {
@@ -276,6 +281,10 @@ export class ReadingHistoryService {
   ): Promise<ReadingHistoryStoryDetail | null> {
     const userObjectId = this.toObjectId(userId);
     const storyObjectId = this.toObjectId(storyId);
+
+    if (!await this.storyModel.exists({ _id: storyObjectId, ...PUBLIC_STORY_FILTER })) {
+      throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
+    }
 
     const logs = await this.readingHistoryModel
       .find({ userId: userObjectId, storyId: storyObjectId })
@@ -573,6 +582,11 @@ export class ReadingHistoryService {
         },
       },
       { $unwind: '$storyDocs' },
+      { $match: {
+        'storyDocs.status': PUBLIC_STORY_FILTER.status,
+        'storyDocs.visibility': PUBLIC_STORY_FILTER.visibility,
+        'storyDocs.hiddenByModerator': { $ne: true },
+      } },
       {
         $addFields: {
           highestChapterNumber: {

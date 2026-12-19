@@ -1,6 +1,6 @@
 "use client";
-
-import React, { useState } from "react";
+import { StoryCover } from "@/components/ui/StoryCover";
+import React from "react";
 import type { AdminChapterItem, ChapterStatus } from "@/features/chapters";
 
 interface Props {
@@ -15,30 +15,6 @@ interface Props {
   onResetPending?: (chapter: AdminChapterItem) => void;
 }
 
-function StoryThumb({ src, alt }: { src?: string | null; alt: string }) {
-  const [error, setError] = useState(false);
-
-  if (!src || error) {
-    return (
-      <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-300 p-1 text-center select-none">
-        <svg className="w-3.5 h-3.5 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-      </div>
-    );
-  }
-
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      onError={() => setError(true)}
-      className="w-full h-full object-cover"
-    />
-  );
-}
 
 function formatDate(dateStr?: string) {
   if (!dateStr) return "—";
@@ -207,7 +183,7 @@ export function ChapterTable({
                   <td className="py-4 px-5">
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-11 rounded-lg overflow-hidden bg-gray-200 shrink-0 border border-gray-200 shadow-admin-card relative">
-                        <StoryThumb src={story?.coverUrl} alt={story?.title || "Bìa"} />
+                        <StoryCover src={story?.coverUrl} title={story?.title || "Bìa"} fill={false} />
                       </div>
 
                       <div className="min-w-0 max-w-[170px] xl:max-w-[220px]">

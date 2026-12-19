@@ -1,3 +1,5 @@
+import { isPublicStory, PUBLIC_STORY_FILTER } from '../../stories/services/story-access.js';
+import { assertStoryAllowsChapterReview } from './chapter-review-policy.js';
 import {
   BadRequestException,
   ConflictException,
@@ -303,6 +305,7 @@ export class ChaptersService {
       initialChapterPricing(dto);
 
     const action = dto.action || ChapterAction.DRAFT;
+    if (action === ChapterAction.SUBMIT) assertStoryAllowsChapterReview(story);
     const status =
       action === ChapterAction.SUBMIT
         ? ChapterStatus.PENDING_REVIEW
@@ -326,7 +329,13 @@ export class ChaptersService {
 
     });
 
-    const saved = await chapter.save();
+    const saved = await this.storyModel.db.transaction(async (session) => {
+      const parent = await this.storyModel.updateOne(
+        { _id: story._id }, { $inc: { __v: 1 } }, { session, timestamps: false },
+      );
+      if (!parent.matchedCount) throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
+      return chapter.save({ session });
+    });
 
     await this.updateStoryStats(story._id);
 
@@ -644,6 +653,10 @@ export class ChaptersService {
       chapter.storyId,
       userRole,
     );
+
+    if (dto.action === ChapterAction.SUBMIT || dto.scheduleAction === 'PUBLISH_NOW') {
+      assertStoryAllowsChapterReview(story);
+    }
 
     prepareSchedule(chapter, dto);
     if (dto.scheduleAction) {
@@ -1130,7 +1143,9 @@ export class ChaptersService {
     const storyIds = [...new Set(chapters.map((c) => c.storyId.toString()))];
     const storyMap = new Map<string, StoryDocument>();
     for (const sId of storyIds) {
-      storyMap.set(sId, await this.verifyStoryOwnership(userId, sId, userRole));
+      const story = await this.verifyStoryOwnership(userId, sId, userRole);
+      assertStoryAllowsChapterReview(story);
+      storyMap.set(sId, story);
     }
 
     if (new Set(validIds).size !== chapterIds.length || chapters.length !== validIds.length) {
@@ -1989,24 +2004,17 @@ export class ChaptersService {
     }
 
     const userObjectId = new Types.ObjectId(userId.toString());
-    const filter: Record<string, any> = { userId: userObjectId };
-
-    if (storyId) {
-      if (!Types.ObjectId.isValid(storyId)) {
-        throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
-      }
-      const storyChapters = await this.chapterModel
-        .find({ storyId: new Types.ObjectId(storyId) })
-        .select('_id')
-        .lean();
-      const chapterIds = storyChapters.map((c) => c._id);
-      filter.chapterId = { $in: chapterIds };
-    }
-
-    const unlocks = await this.chapterUnlockModel
-      .find(filter)
-      .select('chapterId')
-      .lean();
+    if (storyId && !Types.ObjectId.isValid(storyId)) throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
+    const unlocks = await this.chapterUnlockModel.aggregate<{ chapterId: Types.ObjectId }>([
+      { $match: { userId: userObjectId } },
+      { $lookup: { from: 'chapters', localField: 'chapterId', foreignField: '_id', as: 'chapter' } },
+      { $unwind: '$chapter' },
+      ...(storyId ? [{ $match: { 'chapter.storyId': new Types.ObjectId(storyId) } }] : []),
+      { $lookup: { from: 'stories', localField: 'chapter.storyId', foreignField: '_id', as: 'story' } },
+      { $unwind: '$story' },
+      { $match: { 'story.status': PUBLIC_STORY_FILTER.status, 'story.visibility': PUBLIC_STORY_FILTER.visibility, 'story.hiddenByModerator': { $ne: true } } },
+      { $project: { chapterId: 1 } },
+    ]);
 
     const purchasedChapterIds = unlocks.map((u) => u.chapterId.toString());
 
@@ -2152,8 +2160,9 @@ export class ChaptersService {
 
     if (options?.search && options.search.trim()) {
       const keyword = options.search.trim();
+      const publicStoryIds = await this.storyModel.distinct('_id', PUBLIC_STORY_FILTER);
       const matchingStories = await this.storyModel
-        .find({ title: { $regex: keyword, $options: 'i' } })
+        .find({ ...PUBLIC_STORY_FILTER, title: { $regex: keyword, $options: 'i' } })
         .select('_id')
         .lean();
       const matchingStoryIds = matchingStories.map((s) => s._id);
@@ -2169,7 +2178,7 @@ export class ChaptersService {
       }
 
       const matchingChapters = await this.chapterModel
-        .find({ $or: chapterFilter })
+        .find({ $or: chapterFilter, storyId: { $in: publicStoryIds } })
         .select('_id')
         .lean();
 
@@ -2201,7 +2210,7 @@ export class ChaptersService {
         select: 'chapterNumber title isFree coinPrice storyId status',
         populate: {
           path: 'storyId',
-          select: 'title slug coverUrl authorId',
+          select: 'title slug coverUrl authorId status visibility hiddenByModerator',
           populate: {
             path: 'authorId',
             select: 'displayName',
@@ -2215,11 +2224,12 @@ export class ChaptersService {
       .map((u: any) => {
         const chapter = u.chapterId;
         const story = chapter?.storyId;
+        const available = isPublicStory(story);
         return {
           _id: u._id,
           coinPrice: u.coinPrice,
           unlockedAt: u.unlockedAt,
-          chapter: chapter
+          chapter: chapter && available
             ? {
                 _id: chapter._id,
                 chapterNumber: chapter.chapterNumber,
@@ -2228,7 +2238,7 @@ export class ChaptersService {
                 isFree: chapter.isFree,
               }
             : null,
-          story: story
+          story: story && available
             ? {
                 _id: story._id,
                 title: story.title,

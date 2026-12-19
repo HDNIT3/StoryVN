@@ -1,5 +1,5 @@
 "use client";
-
+import { StoryCover } from "@/components/ui/StoryCover";
 import React from "react";
 import Link from "next/link";
 import { StoryRevisionItem } from "@/features/stories";
@@ -189,13 +189,7 @@ export function StoryRevisionDetailViewer({
 
       <div className="p-5 sm:p-6 overflow-y-auto flex-1 space-y-4">
         <div className="flex flex-col sm:flex-row gap-4">
-          {selectedRevision.coverUrl && (
-            <img
-              src={selectedRevision.coverUrl}
-              alt={selectedRevision.title || "Ảnh bìa"}
-              className="w-full sm:w-32 h-44 object-cover rounded-md border border-zinc-200 shrink-0"
-            />
-          )}
+          <StoryCover src={selectedRevision.coverUrl} title={selectedRevision.title || "Ảnh bìa"} className={"w-full sm:w-32 h-44 object-cover rounded-md border border-zinc-200 shrink-0"} fill={false} />
           <div className="min-w-0 space-y-2">
             {genreNames.length > 0 && (
               <div className="flex flex-wrap gap-1.5">

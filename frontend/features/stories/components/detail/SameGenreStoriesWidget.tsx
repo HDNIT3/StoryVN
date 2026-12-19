@@ -1,5 +1,5 @@
+import { StoryCover } from "@/components/ui/StoryCover";
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import type { SameGenreStoryItem, StoryDetailData } from "@/features/stories";
 
@@ -56,20 +56,7 @@ export const SameGenreStoriesWidget: React.FC<SameGenreStoriesWidgetProps> = ({
               className="group flex gap-3 p-2.5 rounded-2xl hover:bg-slate-50 border border-transparent hover:border-slate-200/80 hover:shadow-2xs transition-all duration-200"
             >
               <div className="relative w-14 h-19 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shrink-0 shadow-xs group-hover:shadow-md transition-shadow">
-                {item.coverUrl ? (
-                  <Image
-                    src={item.coverUrl}
-                    alt={item.title}
-                    fill
-                    loading="lazy"
-                    sizes="56px"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-slate-300 text-xs">
-                    Trống
-                  </div>
-                )}
+                {<StoryCover src={item.coverUrl} title={item.title} className={"object-cover"} sizes={"56px"} fill={true} />}
               </div>
 
               <div className="flex-1 min-w-0 flex flex-col justify-center">

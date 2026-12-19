@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import Link from "next/link";
 import { chapterContentError } from "@/lib/utils/chapterWriting";
+import { ChapterReviewNotice } from "./ChapterReviewNotice";
 import { useRouter } from "next/navigation";
 import { useStoryChapters, useChapterDetail, useUpdateChapter, UpdateChapterPayload } from "@/features/chapters";
 import { useMyStories } from "@/features/stories";
@@ -126,6 +127,7 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
   };
 
   const handleSubmit = async (action: "DRAFT" | "SUBMIT" = "SUBMIT") => {
+    if (action === "SUBMIT" && contentChanged && story?.status !== "PUBLISHED") return;
     if (!chapterId || !hasChanges || !validateForm()) return;
 
     const payload: UpdateChapterPayload = { expectedUpdatedAt: chapter?.updatedAt };
@@ -420,7 +422,7 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
           {chapter.status !== "HIDDEN" && <ChapterScheduleFields schedule={schedule} number={chapterNumber}
             chapters={siblings?.items} unavailable={listError || !siblings} revision={hasOfficialVersion} approved={approved} error={errors.schedule} />}
           {approved && <div className="flex flex-wrap gap-3 text-sm">
-            <button type="button" disabled={hasChanges} className="rounded-lg border px-3 py-2 disabled:opacity-50" onClick={() => manageSchedule("PUBLISH_NOW")}>Đăng ngay</button>
+            <button type="button" disabled={hasChanges || story?.status !== "PUBLISHED"} className="rounded-lg border px-3 py-2 disabled:opacity-50" onClick={() => manageSchedule("PUBLISH_NOW")}>Đăng ngay</button>
             <button type="button" disabled={hasChanges} className="rounded-lg border px-3 py-2 text-rose-700 disabled:opacity-50" onClick={() => manageSchedule("CANCEL_TO_DRAFT")}>Hủy lịch về nháp</button>
           </div>}
           <ChapterPricingFields
@@ -436,12 +438,13 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
 
         </fieldset>
 
+        <ChapterReviewNotice status={story?.status} />
         {hasChanges && (
           <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
             {contentChanged && chapter.status !== "PENDING_REVIEW" && chapter.pendingRevision?.status !== "PENDING_REVIEW" && <button type="button" disabled={updateChapterMutation.isPending} onClick={() => handleSubmit("DRAFT")} className="px-5 py-2 border rounded-md">Lưu nháp và đóng</button>}
             <button
               type="button"
-              disabled={updateChapterMutation.isPending}
+              disabled={updateChapterMutation.isPending || (contentChanged && story?.status !== "PUBLISHED")}
               onClick={() => handleSubmit("SUBMIT")}
               className="px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-md transition shadow-xs disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >

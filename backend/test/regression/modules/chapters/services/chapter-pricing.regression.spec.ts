@@ -23,7 +23,8 @@ it('preserves initial chapter pricing defaults, positive-price validation and pr
       async save() { return this; }
     }, { findOne: vi.fn(() => { const q = { sort: vi.fn(), select: vi.fn(), lean: vi.fn().mockResolvedValue(null) }; q.sort.mockReturnValue(q); q.select.mockReturnValue(q); return q; }) });
     type D = ConstructorParameters<typeof ChaptersService>;
-    const service = new ChaptersService(model as unknown as D[0], {} as D[1], {} as D[2], {} as D[3]);
+    const storyModel = { db: { transaction: async (work: (session: object) => Promise<unknown>) => work({}) }, updateOne: vi.fn().mockResolvedValue({ matchedCount: 1 }) };
+    const service = new ChaptersService(model as unknown as D[0], storyModel as unknown as D[1], {} as D[2], {} as D[3]);
     const stats = vi.fn().mockResolvedValue(undefined), submitted = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(service, 'verifyStoryOwnership', { value: vi.fn().mockResolvedValue({ _id: storyId }) });
     Object.defineProperty(service, 'updateStoryStats', { value: stats });

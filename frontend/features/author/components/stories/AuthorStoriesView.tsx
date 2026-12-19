@@ -215,6 +215,7 @@ export function AuthorStoriesView() {
               key={story._id || story.id}
               story={story}
               onEdit={handleOpenEditModal}
+              onDeleted={resetPage}
               onViewStats={setAnalyticsStory}
               onSubmitReview={handleSubmitReview}
               isSubmittingReview={updateStoryMutation.isPending}

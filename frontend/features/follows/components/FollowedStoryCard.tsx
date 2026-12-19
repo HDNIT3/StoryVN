@@ -1,7 +1,6 @@
 "use client";
-
+import { StoryCover } from "@/components/ui/StoryCover";
 import React, { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { formatNumber, formatRelativeTime } from "@/lib/utils/format";
 import { useToggleFollow } from "../queries/useFollowsQueries";
@@ -51,20 +50,7 @@ export function FollowedStoryCard({ item }: FollowedStoryCardProps) {
             className="relative w-22 h-30 sm:w-24 sm:h-34 shrink-0 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200 shadow-2xs group-hover:opacity-95 transition-opacity"
             title={item.title}
           >
-            {item.coverUrl ? (
-              <Image
-                src={item.coverUrl}
-                alt={item.title}
-                fill
-                unoptimized
-                sizes="(max-width: 640px) 88px, 96px"
-                className="object-cover"
-              />
-            ) : (
-              <span className="w-full h-full bg-zinc-800 text-white flex items-center justify-center font-serif text-2xl font-bold">
-                {item.title.charAt(0).toUpperCase()}
-              </span>
-            )}
+            {<StoryCover src={item.coverUrl} title={item.title} className={"object-cover"} sizes={"(max-width: 640px) 88px, 96px"} fill={true} />}
 
             <span
               className={`absolute bottom-0 inset-x-0 py-0.5 text-center text-[10px] font-bold tracking-wider uppercase text-white ${isCompleted

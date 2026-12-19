@@ -3,7 +3,7 @@
 import { getApiErrorMessage } from "@/lib/api";
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { StoryCover } from "@/components/ui/StoryCover";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/lib/context/AuthContext";
@@ -1283,21 +1283,9 @@ const { pickedStory, setPickedStory, setPickedChapterId, setPickedComment, story
 return (pickedStory ? (
                               <div className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-white p-3 shadow-2xs">
                                 <div className="flex items-center gap-3 min-w-0">
-                                  {pickedStory.coverUrl ? (
-                                    <div className="relative h-12 w-9 shrink-0 overflow-hidden rounded-lg border border-slate-200">
-                                      <Image
-                                        src={pickedStory.coverUrl}
-                                        alt={pickedStory.title}
-                                        fill
-                                        unoptimized
-                                        className="object-cover"
-                                      />
-                                    </div>
-                                  ) : (
-                                    <div className="flex h-12 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-xs font-bold text-slate-400">
-                                      Sách
-                                    </div>
-                                  )}
+                                  <div className="relative h-12 w-9 shrink-0 overflow-hidden rounded-lg border border-slate-200">
+                                    <StoryCover src={pickedStory.coverUrl} title={pickedStory.title} sizes="36px" />
+                                  </div>
                                   <div className="min-w-0">
                                     <div className="text-[11px] font-bold uppercase text-rose-600">
                                       Đã chọn tác phẩm
@@ -1368,15 +1356,7 @@ return (pickedStory ? (
                                             className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-2.5 text-left hover:border-rose-400 hover:bg-rose-50/40 transition cursor-pointer"
                                           >
                                             <div className="relative h-11 w-8 shrink-0 overflow-hidden rounded bg-slate-100 border border-slate-200">
-                                              {st.coverUrl && (
-                                                <Image
-                                                  src={st.coverUrl}
-                                                  alt={st.title}
-                                                  fill
-                                                  unoptimized
-                                                  className="object-cover"
-                                                />
-                                              )}
+                                              <StoryCover src={st.coverUrl} title={st.title} sizes="32px" />
                                             </div>
                                             <div className="min-w-0 flex-1">
                                               <div className="text-xs font-bold text-slate-900 line-clamp-1">

@@ -24,6 +24,9 @@ import type {
 } from "../types";
 
 export const storyService = {
+  deleteMyStory(id: string) {
+    return api.delete<StoryApiResponse<null>>(`/stories/my/${id}`);
+  },
   getMyCounts(range?: DateRange) {
     return api.get<StoryApiResponse<MyStoryCounts>>(`/stories/my/counts?${dateRangeParams(range)}`);
   },

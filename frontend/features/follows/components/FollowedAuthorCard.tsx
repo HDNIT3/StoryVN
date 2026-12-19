@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { StoryCover } from "@/components/ui/StoryCover";
 import Link from "next/link";
 import { formatNumber, formatRelativeTime } from "@/lib/utils/format";
 import { useToggleFollow } from "../queries/useFollowsQueries";
@@ -210,20 +211,7 @@ export function FollowedAuthorCard({ author }: FollowedAuthorCardProps) {
                   className="group/story flex items-center gap-3 rounded-xl border border-zinc-200/80 bg-zinc-50/60 px-2.5 py-2 hover:bg-white hover:border-zinc-300 transition-colors"
                 >
                   <div className="relative w-9 h-12 shrink-0 overflow-hidden rounded-md bg-zinc-200">
-                    {story.coverUrl ? (
-                      <Image
-                        src={story.coverUrl}
-                        alt={story.title}
-                        fill
-                        unoptimized
-                        sizes="36px"
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-zinc-700 text-white flex items-center justify-center font-serif text-xs font-bold">
-                        {story.title.charAt(0).toUpperCase()}
-                      </div>
-                    )}
+                    <StoryCover src={story.coverUrl} title={story.title} sizes="36px" />
                   </div>
 
                   <div className="min-w-0 flex-1">
