@@ -4,19 +4,27 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import { createConnection, type Connection, Types } from 'mongoose';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
+import { StoriesService } from './stories.service.js';
+import { FilterStoriesDto } from '../dto/filter-stories.dto.js';
+import { Genre, GenreSchema, type GenreDocument } from '../../genres/schemas/genre.schema.js';
+import { Tag, TagSchema, type TagDocument } from '../../tags/schemas/tag.schema.js';
+import { User, UserSchema } from '../../users/schemas/user.schema.js';
 import { DiscoveryService } from './discovery.service.js';
 import {
   AuthorProfile,
   AuthorProfileSchema,
+  type AuthorProfileDocument,
 } from '../../users/schemas/author-profile.schema.js';
-import { Story, StorySchema } from '../schemas/story.schema.js';
+import { Story, StorySchema, type StoryDocument } from '../schemas/story.schema.js';
 import {
   StoryDailyView,
   StoryDailyViewSchema,
+  type StoryDailyViewDocument,
 } from '../schemas/story-daily-view.schema.js';
 import {
   Chapter,
   ChapterSchema,
+  type ChapterDocument,
 } from '../../chapters/schemas/chapter.schema.js';
 import {
   ChapterUnlock,
@@ -369,6 +377,74 @@ describe('story discovery with isolated MongoDB', () => {
         true,
       );
     }
+  });
+
+  function makeCatalog() {
+    connection.model(User.name, UserSchema);
+    connection.model(Genre.name, GenreSchema);
+    connection.model(Tag.name, TagSchema);
+    return new StoriesService(
+      connection.model<StoryDocument>(Story.name),
+      connection.model<AuthorProfileDocument>(AuthorProfile.name),
+      connection.model<GenreDocument>(Genre.name),
+      connection.model<ChapterDocument>(Chapter.name),
+      {} as never,
+      connection.model<TagDocument>(Tag.name),
+      undefined,
+      connection.model<StoryDailyViewDocument>(StoryDailyView.name),
+    );
+  }
+
+  it('uses both date boundaries for views in the catalog and both rankings', async () => {
+    const catalog = makeCatalog();
+    const id = await story('selected');
+    const outside = await story('outside');
+    await connection.collection('story_daily_views').insertMany([
+      { storyId: id, date: '2026-11-30', views: 99 },
+      { storyId: id, date: '2026-12-01', views: 3 },
+      { storyId: id, date: '2026-12-19', views: 5 },
+      { storyId: outside, date: '2026-12-20', views: 100 },
+    ]);
+    const dates = { startDate: '2026-12-01', endDate: '2026-12-19' };
+    const query = Object.assign(new RankingsQueryDto(), dates);
+    const result = await catalog.filterStories(Object.assign(new FilterStoriesDto(), dates, { sortBy: 'views' }));
+    expect(result.pagination.totalItems).toBe(1);
+    expect(result.items[0].stats.viewsInRange).toBe(8);
+    expect((await service.rankings(query)).items.map(item => item.metricValue)).toEqual([8]);
+    expect((await service.authorRankings(query)).items.map(item => item.metricValue)).toEqual([8]);
+    await expect(service.rankings(Object.assign(new RankingsQueryDto(), { startDate: dates.endDate }))).rejects.toThrow();
+  });
+
+  it('uses Vietnam calendar days for publication and latest update filters', async () => {
+    const catalog = makeCatalog();
+    const id = await story('boundary');
+    await connection.collection('stories').updateOne({ _id: id }, { $set: {
+      publishedAt: new Date('2026-11-30T17:00:00Z'), updatedAt: new Date('2026-12-01T17:00:00Z'),
+      'stats.chapterCount': 0, 'stats.wordCount': 0,
+    } });
+    const query = Object.assign(new FilterStoriesDto(), { startDate: '2026-12-01', endDate: '2026-12-01' });
+    expect((await catalog.filterStories(query)).pagination.totalItems).toBe(1);
+    expect((await catalog.filterStories(Object.assign(query, { sortBy: 'updated' }))).pagination.totalItems).toBe(0);
+  });
+
+  it('filters the personalized catalog before paging and isolates readers', async () => {
+    const controller = new DiscoveryController(service, makeCatalog());
+    const seed = await story('read-seed');
+    await connection.collection('reading_history').insertOne({
+      userId: reader, storyId: seed, chapterId: await chapter(seed, 1), createdAt: new Date(),
+    });
+    await story('match-first', { viewCount: 20 });
+    await story('match-second', { viewCount: 10 });
+    await story('hidden', { viewCount: 100 }, 'PRIVATE');
+    await story('another-title', { viewCount: 200 });
+    const query = Object.assign(new FilterStoriesDto(), { search: 'match', genre: 'fantasy', limit: 1, page: 2 });
+    const result = await controller.forYou(String(reader), query);
+    expect(result.data.personalized).toBe(true);
+    expect(result.data.pagination.totalItems).toBe(2);
+    expect(result.data.items.map((item) => item.title)).toEqual(['match-second']);
+    const empty = await controller.forYou(String(otherReader), query);
+    expect(empty.data.personalized).toBe(false);
+    expect(empty.data.pagination.totalItems).toBe(0);
   });
 
   it('uses reading preferences without borrowing another account history and excludes private candidates', async () => {

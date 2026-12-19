@@ -7,15 +7,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/context/AuthContext";
-import { useAdminStoryCounts, useAdminChapterCounts } from "@/features/admin";
-import { useAdminSupportStats } from "@/features/support/queries/useSupportQueries";
+import { useAdminPendingCounts } from "@/features/admin";
 
 interface SidebarItem {
   id: string;
   label: string;
   href: string;
   icon: React.ReactNode;
-  badge?: number;
   roles: string[];
   section: "overview" | "content" | "taxonomy" | "finance";
 }
@@ -208,37 +206,21 @@ export function AdminSidebar({
   const router = useRouter();
   const pathname = usePathname();
 
-  const { data: storyCounts } = useAdminStoryCounts();
-  const { data: chapterCounts } = useAdminChapterCounts();
-  const { data: supportStats } = useAdminSupportStats();
-  const pendingStoryCount = storyCounts?.pending ?? 0;
-  const pendingChapterCount = chapterCounts?.pending ?? 0;
-  const openSupportCount = supportStats?.open ?? 0;
+  const { data: pending } = useAdminPendingCounts(user?.role);
+  const badges: Record<string, number | undefined> = {
+    "dien-dan": pending?.forum,
+    "duyet-tac-gia": pending?.authors,
+    truyen: pending?.stories,
+    chuong: pending?.chapters,
+    "bao-cao": pending?.reports,
+    "ho-tro": pending?.support,
+    "rut-tien": pending?.withdrawals,
+    "giao-dich": pending?.transactions,
+  };
 
   const visibleItems = SIDEBAR_ITEMS.filter(
     (item) => user && item.roles.includes(user.role)
-  ).map((item) => {
-    if (item.id === "truyen") {
-      return {
-        ...item,
-        label: "Quản lý Truyện",
-        badge: pendingStoryCount,
-      };
-    }
-    if (item.id === "chuong") {
-      return {
-        ...item,
-        badge: pendingChapterCount,
-      };
-    }
-    if (item.id === "ho-tro") {
-      return {
-        ...item,
-        badge: openSupportCount,
-      };
-    }
-    return item;
-  });
+  ).map(item => ({ ...item, badge: badges[item.id] }));
 
   const handleLogout = async () => {
     await logout();
@@ -380,7 +362,8 @@ export function AdminSidebar({
                               ? "bg-[#edf2e9] text-[#52775b] font-medium"
                               : "text-gray-700 hover:bg-gray-100 hover:text-gray-900 font-medium"
                           }`}
-                          title={collapsed ? item.label : undefined}
+                          title={item.badge ? `${item.label} · ${item.badge} việc chờ xử lý` : collapsed ? item.label : undefined}
+                          aria-label={item.badge ? `${item.label}, ${item.badge} việc chờ xử lý` : undefined}
                         >
                           {isActive && (
                             <span className="hidden" />
@@ -399,14 +382,10 @@ export function AdminSidebar({
                           </span>
                           {item.badge !== undefined && item.badge > 0 && (
                             <span
-                              className={`ml-auto text-[11px] font-medium px-1.5 py-0.5 rounded-md min-w-[18px] text-center ${
-                                collapsed ? "lg:hidden" : ""
-                              } ${
-                                isActive
-                                  ? "bg-[#52775b] text-white"
-                                  : "bg-[#edf2e9] text-[#52775b]"
-                              }`}
+                              aria-hidden="true"
+                              className={`relative ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#e0f1df] px-1.5 text-[11px] font-semibold leading-none tabular-nums text-[#386144] ${collapsed ? "lg:absolute lg:-right-1 lg:-top-1 lg:h-4 lg:min-w-4 lg:px-1 lg:text-[10px]" : ""}`}
                             >
+                              <span className="absolute -inset-0.5 rounded-full border border-[#91bd96] motion-safe:animate-pulse" />
                               {item.badge > 99 ? "99+" : item.badge}
                             </span>
                           )}

@@ -115,7 +115,7 @@ describe('ForumService', () => {
     );
   });
 
-  it('stores reports idempotently and never returns report details from the report mutation', async () => {
+  it('forwards reports and never returns report details from the report mutation', async () => {
     await expect(service.report(postId, owner, 'spam')).resolves.toEqual({ reported: true });
     expect(reports.submit).toHaveBeenCalledWith(owner, {
       targetType: ContentReportTargetType.FORUM_POST, targetId: postId, reason: 'spam',

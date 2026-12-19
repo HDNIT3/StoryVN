@@ -8,7 +8,22 @@ export interface AdminDashboardApiResponse<T = unknown> {
   data: T;
 }
 
+export interface PendingCounts {
+  forum: number;
+  authors: number;
+  stories: number;
+  chapters: number;
+  reports: number;
+  support: number;
+  withdrawals: number;
+  transactions?: number;
+}
+
 export const adminDashboardService = {
+  getPendingCounts() {
+    return api.get<AdminDashboardApiResponse<PendingCounts>>("/admin/dashboard/pending-counts");
+  },
+
   getFinancialSummary() {
     return api.get<AdminDashboardApiResponse<AdminFinancialSummary>>("/admin/dashboard/financial-summary");
   },

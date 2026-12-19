@@ -28,6 +28,7 @@ export interface PopulatedRef {
 }
 
 export interface StoryStats {
+  viewsInRange?: number;
   viewCount: number;
   viewsToday?: number;
   viewsWeek?: number;
@@ -270,10 +271,12 @@ export type StorySortOption =
 export type StoryViewTimeFrame = "all" | "today" | "week" | "month" | "year";
 
 export interface FilterStoriesParams {
+  startDate?: string;
+  endDate?: string;
   search?: string;
   genre?: string;
   tag?: string;
-  progressState?: StoryProgressState;
+  progressState?: StoryProgressState | StoryProgressState[];
   sortBy?: StorySortOption;
   timeFrame?: StoryViewTimeFrame;
   page?: number;
@@ -302,6 +305,7 @@ export interface FilteredStoryItem {
 }
 
 export interface PaginatedFilteredStories {
+  personalized?: boolean;
   items: FilteredStoryItem[];
   pagination: PaginationMeta;
 }

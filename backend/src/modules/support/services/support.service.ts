@@ -8,6 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
+import { dateRangeMatch, resolveDateRange } from '../../../common/utils/date-range.util.js';
 import { buildPaginationMeta } from '../../../common/dto/pagination.dto.js';
 import { MailService } from '../../mail/mail.service.js';
 import { NotificationsService } from '../../notifications/notifications.service.js';
@@ -312,8 +313,30 @@ export class SupportService {
     return this.sanitizeForUser(ticket.toObject());
   }
 
-  async adminGetStats() {
+  private adminTicketFilter(query: Partial<AdminQuerySupportTicketsDto>) {
+    const filter: Record<string, unknown> = query.startDate !== undefined || query.endDate !== undefined
+      ? dateRangeMatch('createdAt', resolveDateRange(query)) : {};
+    if (query.topic) filter.topic = query.topic;
+    if (query.priority) filter.priority = query.priority;
+
+    if (query.search) {
+      const escaped = query.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escaped, 'i');
+      filter.$or = [
+        { ticketCode: new RegExp(escaped.replace(/^#(?=.)/, ''), 'i') },
+        { email: regex },
+        { senderName: regex },
+        { subject: regex },
+        { message: regex },
+      ];
+    }
+
+    return filter;
+  }
+
+  async adminGetStats(query: Partial<AdminQuerySupportTicketsDto> = {}) {
     const rows = await this.tickets.aggregate<{ _id: SupportTicketStatus; count: number }>([
+      { $match: this.adminTicketFilter(query) },
       { $group: { _id: '$status', count: { $sum: 1 } } },
     ]);
     const stats = {
@@ -338,21 +361,8 @@ export class SupportService {
     const limit = query.limit || 15;
     const skip = (page - 1) * limit;
 
-    const filter: Record<string, unknown> = {};
+    const filter = this.adminTicketFilter(query);
     if (query.status) filter.status = query.status;
-    if (query.topic) filter.topic = query.topic;
-    if (query.priority) filter.priority = query.priority;
-
-    if (query.search) {
-      const escaped = query.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const regex = new RegExp(escaped, 'i');
-      filter.$or = [
-        { ticketCode: regex },
-        { email: regex },
-        { senderName: regex },
-        { subject: regex },
-      ];
-    }
 
     const [items, total] = await Promise.all([
       this.tickets

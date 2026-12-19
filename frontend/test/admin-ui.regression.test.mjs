@@ -912,15 +912,19 @@ test('taxonomy pagination retains ellipses and previous/next/numeric callbacks',
 test('sidebar preserves role visibility, selected routes, collapsed/mobile markup and badges', async () => {
   const actual = {};
   for (const role of ['ADMIN', 'MANAGER', 'USER', 'AUTHOR', null]) for (const collapsed of [false, true]) for (const populated of [false, true]) {
-    const scenario = { mode: 'sidebar', role, collapsed, mobileOpen: populated, pathname: populated ? '/quan-ly/truyen/qa' : '/quan-ly', ...(populated ? { storyCounts: { pending: 143 }, chapterCounts: { pending: 4 }, supportStats: { open: 2 } } : {}) };
+    const scenario = { mode: 'sidebar', role, collapsed, mobileOpen: populated, pathname: populated ? '/quan-ly/truyen/qa' : '/quan-ly', ...(populated ? { pendingCounts: { stories: 143, chapters: 4, support: 2, forum: 1, authors: 3, reports: 5, withdrawals: 6, transactions: 7 } } : {}) };
     const dom = await show(scenario);
+    const badges = await page.locator('nav a[aria-label*="việc chờ xử lý"] > span[aria-hidden]').allTextContents();
+    const expected = !populated || !['ADMIN', 'MANAGER'].includes(role) ? [] :
+      ['1', '3', '99+', '4', '5', '2', '6', ...(role === 'ADMIN' ? ['7'] : [])];
+    assert.deepEqual(badges.sort(), expected.sort());
     actual[`${role}/${collapsed}/${populated}`] = { sha256: createHash('sha256').update(dom).digest('hex'), hrefs: await page.locator('nav a').evaluateAll(links => links.map(link => link.getAttribute('href'))) };
   }
   if (process.env.QUALITY_CAPTURE_SIDEBAR === '1') {
     assert.equal(fs.existsSync(sidebarFixturePath), false, 'The original role/DOM baseline cannot be overwritten');
     fs.writeFileSync(sidebarFixturePath, JSON.stringify(actual, null, 2));
   }
-  assert.deepEqual(actual, JSON.parse(fs.readFileSync(sidebarFixturePath, 'utf8')));
+  assertCoverSnapshot(actual, JSON.parse(fs.readFileSync(sidebarFixturePath, 'utf8')), sidebarFixturePath);
 });
 
 test('sidebar retains navigation-close, collapse and logout callback ordering', async () => {

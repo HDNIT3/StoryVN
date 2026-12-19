@@ -1,3 +1,4 @@
+import type { DiscoveryService } from './discovery.service.js';
 import { storyListStats } from './story-list-stats.js';
 import { deleteUnpublishedStory } from './story-deletion.js';
 import {
@@ -1441,9 +1442,8 @@ export class StoriesService {
     filter: any,
     query: FilterStoriesDto,
     periodStartDateKey: string,
+    periodEndDateKey?: string,
   ) {
-    let stories: any[] = [];
-    let totalItems = 0;
     const [candidates, dailyAgg] = await Promise.all([
       this.storyModel
         .find(filter)
@@ -1451,7 +1451,7 @@ export class StoriesService {
         .lean()
         .exec(),
       this.storyDailyViewModel!.aggregate([
-        { $match: { date: { $gte: periodStartDateKey } } },
+        { $match: { date: { $gte: periodStartDateKey, ...(periodEndDateKey && { $lte: periodEndDateKey }) } } },
         {
           $group: {
             _id: '$storyId',
@@ -1461,7 +1461,7 @@ export class StoriesService {
       ]).exec(),
     ]);
 
-    totalItems = candidates.length;
+
     const pMap = new Map<string, number>();
     for (const row of dailyAgg) {
       if (row._id) {
@@ -1469,7 +1469,10 @@ export class StoriesService {
       }
     }
 
-    candidates.sort((a: any, b: any) => {
+    const ranked = periodEndDateKey
+      ? candidates.filter((story) => (pMap.get(String(story._id)) ?? 0) > 0)
+      : candidates;
+    ranked.sort((a: any, b: any) => {
       const pA = pMap.get(a._id.toString()) || 0;
       const pB = pMap.get(b._id.toString()) || 0;
       if (pB !== pA) return pB - pA;
@@ -1481,80 +1484,100 @@ export class StoriesService {
       );
     });
 
-    const pageIds = candidates
+    const pageIds = ranked
       .slice(query.skip, query.skip + query.limit)
       .map((c: any) => c._id);
 
-    if (pageIds.length > 0) {
-      const fetched = await this.storyModel
-        .find({ _id: { $in: pageIds } })
-        .populate('genreIds', 'name slug')
-        .populate({
-          path: 'tagIds',
-          select: 'name slug',
-          match: { isActive: true },
-        })
-        .populate('authorId', 'displayName avatarUrl')
-        .lean()
-        .exec();
+    return { stories: await this.loadStoryPage(pageIds), totalItems: ranked.length, periodViews: pMap };
+  }
 
-      const fetchedById = new Map(
-        fetched.map((s: any) => [s._id.toString(), s]),
-      );
-      stories = pageIds
-        .map((id: Types.ObjectId) => fetchedById.get(id.toString()))
-        .filter(Boolean);
-    }
-    return { stories, totalItems };
+  private async loadStoryPage(pageIds: Types.ObjectId[]) {
+    if (!pageIds.length) return [];
+
+    const fetched = await this.storyModel
+      .find({ _id: { $in: pageIds } })
+      .populate('genreIds', 'name slug')
+      .populate({
+        path: 'tagIds',
+        select: 'name slug',
+        match: { isActive: true },
+      })
+      .populate('authorId', 'displayName avatarUrl')
+      .lean()
+      .exec();
+
+    const fetchedById = new Map(
+      fetched.map((s: any) => [s._id.toString(), s]),
+    );
+    return pageIds
+      .map((id: Types.ObjectId) => fetchedById.get(id.toString()))
+      .filter(Boolean);
+
   }
 
   private async applyStoryTaxonomyFilter(
     filter: any,
     query: FilterStoriesDto,
   ): Promise<boolean> {
-    if (query.genre?.trim()) {
-      const genreVal = query.genre.trim();
-      if (Types.ObjectId.isValid(genreVal)) {
-        filter.genreIds = new Types.ObjectId(genreVal);
-      } else {
-        const matchedGenre = await this.genreModel
-          .findOne({ slug: genreVal })
+    const split = (value?: string) =>
+      value?.split(',').map((item) => item.trim()).filter(Boolean) ?? [];
+    const genres = split(query.genre);
+    if (genres.length) {
+      const ids = genres.filter((item) => Types.ObjectId.isValid(item)).map((id) => new Types.ObjectId(id));
+      const slugs = genres.filter((item) => !Types.ObjectId.isValid(item));
+      if (slugs.length) {
+        const matches = await this.genreModel
+          .find({ slug: { $in: slugs } })
           .select('_id')
           .lean()
           .exec();
-
-        if (matchedGenre) {
-          filter.genreIds = matchedGenre._id;
-        } else {
-          return false;
-        }
+        ids.push(...matches.map((genre) => genre._id));
       }
+      if (!ids.length) return false;
+      filter.genreIds = { $in: ids };
     }
 
-    const tagSlug = query.tag?.trim();
-    if (tagSlug) {
-      const tag = await this.tagModel
-        .findOne({ slug: tagSlug, isActive: true })
+    const tagSlugs = split(query.tag);
+    if (tagSlugs.length) {
+      const tags = await this.tagModel
+        .find({ slug: { $in: tagSlugs }, isActive: true })
         .select('_id')
         .lean()
         .exec();
-      if (!tag) {
-        return false;
-      }
-      filter.tagIds = tag._id;
+      if (!tags.length) return false;
+      filter.tagIds = { $in: tags.map((tag) => tag._id) };
     }
 
     return true;
   }
 
-  async filterStories(query: FilterStoriesDto): Promise<PaginatedResult<any>> {
+  async filterStories(
+    query: FilterStoriesDto,
+    profile?: Awaited<ReturnType<DiscoveryService['recommendationProfile']>>,
+  ): Promise<PaginatedResult<any>> {
     const filter: any = {
       status: StoryStatus.PUBLISHED,
       visibility: StoryVisibility.PUBLIC,
     };
 
+    const range = query.startDate !== undefined || query.endDate !== undefined
+      ? resolveDateRange(query) : undefined;
+    const byViews = !profile && query.sortBy === StorySortOption.MOST_VIEWED;
+    if (range && !byViews) {
+      if (!profile && query.sortBy === StorySortOption.LATEST_UPDATED) {
+        Object.assign(filter, dateRangeMatch('updatedAt', range));
+      } else {
+        filter.$and = [{ $or: [
+          dateRangeMatch('publishedAt', range),
+          { publishedAt: null, ...dateRangeMatch('createdAt', range) },
+        ] }];
+      }
+    }
+
     if (query.progressState) {
-      filter.progressState = query.progressState;
+      filter.progressState = Array.isArray(query.progressState)
+        ? { $in: query.progressState }
+        : query.progressState;
     }
 
     if (!(await this.applyStoryTaxonomyFilter(filter, query))) {
@@ -1584,16 +1607,41 @@ export class StoriesService {
       ];
     }
 
-    const periodStartDateKey = this.storyFilterPeriodStart(query);
+    const periodStartDateKey = byViews && range ? range.startDate : this.storyFilterPeriodStart(query);
+    let periodViews: Map<string, number> | undefined;
 
     let stories: any[] = [];
     let totalItems = 0;
 
-    if (periodStartDateKey && this.storyDailyViewModel) {
-      ({ stories, totalItems } = await this.storiesSortedByPeriodViews(
+    if (profile) {
+      if (!profile.personalized) {
+        return { items: [], pagination: buildPaginationMeta(0, query.page, query.limit) };
+      }
+      const [result] = await this.storyModel.aggregate<{
+        page: { _id: Types.ObjectId }[];
+        total: { count: number }[];
+      }>([
+        { $match: filter },
+        ...profile.stages,
+        { $match: { score: { $gt: 0 } } },
+        { $facet: {
+          page: [
+            { $sort: profile.sort },
+            { $skip: query.skip },
+            { $limit: query.limit },
+            { $project: { _id: 1 } },
+          ],
+          total: [{ $count: 'count' }],
+        } },
+      ]).exec();
+      totalItems = result.total[0]?.count ?? 0;
+      stories = await this.loadStoryPage(result.page.map((row) => row._id));
+    } else if (periodStartDateKey && this.storyDailyViewModel) {
+      ({ stories, totalItems, periodViews } = await this.storiesSortedByPeriodViews(
         filter,
         query,
         periodStartDateKey,
+        byViews ? range?.endDate : undefined,
       ));
     } else {
       const sort: any = {};
@@ -1730,6 +1778,7 @@ export class StoriesService {
             chapterCount: liveStats.chapterCount,
             wordCount: liveStats.wordCount,
             viewCount: story.stats?.viewCount ?? 0,
+            ...(byViews && range && periodViews && { viewsInRange: periodViews.get(String(story._id)) ?? 0 }),
             viewsToday: pViews.viewsToday,
             viewsWeek: pViews.viewsWeek,
             viewsMonth: pViews.viewsMonth,

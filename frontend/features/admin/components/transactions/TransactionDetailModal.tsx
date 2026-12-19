@@ -29,6 +29,7 @@ export function TransactionDetailModal({
     try {
       const d = new Date(dateStr);
       return d.toLocaleString("vi-VN", {
+        timeZone: "Asia/Ho_Chi_Minh",
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",
@@ -172,6 +173,10 @@ export function TransactionDetailModal({
                 <span className="text-gray-500">Thời gian tạo:</span>
                 <span className="text-gray-700">{formatDate(transaction.createdAt)}</span>
               </div>
+              {isSuccess && <div className="flex items-center justify-between p-2.5">
+                <span className="text-gray-500">Thanh toán VNPay (UTC+7)</span>
+                <span className="text-gray-700">{transaction.paidAt ? formatDate(transaction.paidAt) : "Cần đối chiếu"}</span>
+              </div>}
               <div className="flex items-center justify-between p-2.5">
                 <span className="text-gray-500">Cập nhật lần cuối:</span>
                 <span className="text-gray-700">{formatDate(transaction.updatedAt)}</span>

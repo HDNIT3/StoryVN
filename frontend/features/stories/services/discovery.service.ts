@@ -46,12 +46,12 @@ export interface RecommendationsData {
 }
 
 export const discoveryService = {
-  rankings(metric: RankingMetric, timeFrame: StoryViewTimeFrame, page = 1, dateFilter: { dateMode?: 'day' | 'month' | 'year'; date?: string; month?: string; year?: string } = {}) {
+  rankings(metric: RankingMetric, timeFrame: StoryViewTimeFrame, page = 1, dateFilter: { startDate?: string; endDate?: string; dateMode?: 'day' | 'month' | 'year'; date?: string; month?: string; year?: string } = {}) {
     const params = new URLSearchParams({ metric, timeFrame, page: String(page), limit: '10' });
     Object.entries(dateFilter).forEach(([key, value]) => value && params.set(key, value));
     return api.get<StoryApiResponse<RankingsData>>(`/stories/rankings?${params}`);
   },
-  authorRankings(metric: RankingMetric, timeFrame: StoryViewTimeFrame, page = 1, dateFilter: { dateMode?: 'day' | 'month' | 'year'; date?: string; month?: string; year?: string } = {}) {
+  authorRankings(metric: RankingMetric, timeFrame: StoryViewTimeFrame, page = 1, dateFilter: { startDate?: string; endDate?: string; dateMode?: 'day' | 'month' | 'year'; date?: string; month?: string; year?: string } = {}) {
     const params = new URLSearchParams({ metric, timeFrame, page: String(page), limit: '10' });
     Object.entries(dateFilter).forEach(([key, value]) => value && params.set(key, value));
     return api.get<StoryApiResponse<AuthorRankingsData>>(

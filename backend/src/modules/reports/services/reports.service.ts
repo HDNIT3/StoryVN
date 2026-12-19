@@ -1,6 +1,7 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model, Types, type PipelineStage } from 'mongoose';
+import { escapeRegex } from '../../../common/utils/regex.util.js';
 import { buildPaginationMeta } from '../../../common/dto/pagination.dto.js';
 import { DateRangeQueryDto } from '../../../common/dto/date-range.dto.js';
 import { dateRangeMatch, resolveDateRange } from '../../../common/utils/date-range.util.js';
@@ -148,13 +149,13 @@ export class ReportsService {
     if (!target) throw new NotFoundException('Report target not found');
 
     try {
-      await this.reports.updateOne(
-        { targetType: dto.targetType, targetId, userId: reporterId },
-        { $setOnInsert: { reason, createdAt: new Date(), updatedAt: new Date() } },
-        { upsert: true, runValidators: true, timestamps: false },
-      );
+      await this.reports.create({ targetType: dto.targetType, targetId, userId: reporterId, reason });
     } catch (error) {
-      if ((error as { code?: number })?.code !== 11000) throw error;
+      const { code, keyPattern } = error as { code?: number; keyPattern?: Record<string, number> };
+      if (code === 11000 && keyPattern?.targetType === 1 && keyPattern.targetId === 1 && keyPattern.userId === 1) {
+        throw new ConflictException('Bạn đã báo cáo nội dung này. Hệ thống chưa lưu được lần gửi mới. Vui lòng liên hệ hỗ trợ.');
+      }
+      throw error;
     }
     return { reported: true };
   }
@@ -182,10 +183,10 @@ export class ReportsService {
   async updateStatus(id: string, dto: UpdateReportStatusDto, actor: UserDocument & { _id: any }) {
     const reportId = this.objectId(id);
     if ([ContentReportStatus.ACTION_TAKEN, ContentReportStatus.REJECTED].includes(dto.status) && !dto.resolutionNote?.trim()) {
-      throw new BadRequestException('Vui l?ng ghi r? k?t qu? x? l? tr??c khi ??ng b?o c?o');
+      throw new BadRequestException('Vui lòng ghi rõ kết quả xử lý trước khi đóng báo cáo');
     }
     const report = await this.reports.findById(reportId);
-    if (!report) throw new NotFoundException('Kh?ng t?m th?y b?o c?o vi ph?m');
+    if (!report) throw new NotFoundException('Không tìm thấy báo cáo vi phạm');
     const reviewedAt = new Date();
     report.status = dto.status;
     report.resolutionNote = dto.resolutionNote?.trim() || null;
@@ -201,6 +202,52 @@ export class ReportsService {
     return report.toObject();
   }
 
+  private async searchReports(filter: Record<string, unknown>, query: AdminQueryReportsDto, term: string) {
+    const pattern = new RegExp(escapeRegex(term), 'i');
+    const lookup = (from: string, localField: string, as: string, fields: Record<string, 1>): PipelineStage => ({
+      $lookup: { from, localField, foreignField: '_id', as, pipeline: [{ $project: fields }] },
+    });
+    // Resolve names and parent titles before pagination, keeping the original report rows intact.
+    const [result] = await this.reports.aggregate<{
+      page: { _id: Types.ObjectId }[];
+      total: { count: number }[];
+    }>([
+      { $match: filter },
+      { $sort: { createdAt: -1, _id: -1 } },
+      { $set: {
+        people: { $concatArrays: [['$userId', '$reviewedBy'], { $ifNull: ['$history.actorId', []] }] },
+        chapterId: { $cond: [{ $eq: ['$targetType', 'CHAPTER'] }, '$targetId', null] },
+        commentId: { $cond: [{ $eq: ['$targetType', 'COMMENT'] }, '$targetId', null] },
+      } },
+      lookup('users', 'people', 'people', { displayName: 1 }),
+      lookup('chapters', 'chapterId', 'chapter', { title: 1, chapterNumber: 1, storyId: 1 }),
+      lookup('comments', 'commentId', 'comment', { content: 1, storyId: 1, forumPostId: 1 }),
+      { $set: {
+        storyId: { $switch: {
+          branches: [
+            { case: { $eq: ['$targetType', 'STORY'] }, then: '$targetId' },
+            { case: { $eq: ['$targetType', 'CHAPTER'] }, then: '$chapter.storyId' },
+          ],
+          default: '$comment.storyId',
+        } },
+        postId: { $cond: [{ $eq: ['$targetType', 'FORUM_POST'] }, '$targetId', '$comment.forumPostId'] },
+        chapterLabel: { $concat: ['Chương ', { $toString: { $first: '$chapter.chapterNumber' } }, ': ', { $ifNull: [{ $first: '$chapter.title' }, ''] }] },
+      } },
+      lookup('stories', 'storyId', 'story', { title: 1 }),
+      lookup('forum_posts', 'postId', 'post', { title: 1 }),
+      { $match: { $or: [
+        'reason', 'resolutionNote', 'history.note', 'people.displayName',
+        'story.title', 'post.title', 'chapterLabel', 'chapter.title', 'comment.content',
+      ].map((field) => ({ [field]: pattern })) } },
+      { $project: { _id: 1 } },
+      { $facet: {
+        page: [{ $skip: query.skip }, { $limit: query.limit }],
+        total: [{ $count: 'count' }],
+      } },
+    ]).exec();
+    return { ids: result.page.map((row) => row._id), total: result.total[0]?.count ?? 0 };
+  }
+
   async list(query: AdminQueryReportsDto) {
     const filter: Record<string, unknown> = query.startDate !== undefined || query.endDate !== undefined
       ? dateRangeMatch('createdAt', resolveDateRange(query)) : {};
@@ -210,13 +257,16 @@ export class ReportsService {
       filter.targetType = query.targetType;
     }
     if (query.targetId !== undefined) filter.targetId = this.objectId(query.targetId);
+    const term = query.search?.trim();
+    const matches = term ? await this.searchReports(filter, query, term) : null;
+    if (matches) filter._id = { $in: matches.ids };
     const [items, total] = await Promise.all([
       this.reports.find(filter).select('_id targetType targetId userId reason status resolutionNote reviewedBy reviewedAt history createdAt updatedAt')
-        .sort({ createdAt: -1, _id: -1 }).skip(query.skip).limit(query.limit)
+        .sort({ createdAt: -1, _id: -1 }).skip(matches ? 0 : query.skip).limit(query.limit)
         .populate('userId', '_id displayName avatarUrl')
         .populate('reviewedBy', '_id displayName')
         .populate('history.actorId', '_id displayName').lean(),
-      this.reports.countDocuments(filter),
+      matches?.total ?? this.reports.countDocuments(filter),
     ]);
     const enrichedItems = await this.enrichReportItems(items);
     const { page, limit, totalPages } = buildPaginationMeta(total, query.page, query.limit);
