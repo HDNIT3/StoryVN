@@ -1,5 +1,5 @@
 "use client";
-
+import { StoryCover } from "@/components/ui/StoryCover";
 import React from "react";
 import type { AdminStoryItem, StoryStatus, StoryVisibility } from "@/features/stories";
 
@@ -14,31 +14,6 @@ interface Props {
   onUnhide: (story: AdminStoryItem) => void;
 }
 
-function StoryCoverThumb({ src, alt }: { src?: string | null; alt: string }) {
-  const [error, setError] = React.useState(false);
-
-  if (!src || error) {
-    return (
-      <div className="w-full h-full flex flex-col items-center justify-center bg-gray-100 text-gray-300 p-1 text-center select-none">
-        <svg className="w-4 h-4 mb-0.5 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-        <span className="text-xs font-medium text-gray-400">Bìa</span>
-      </div>
-    );
-  }
-
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      onError={() => setError(true)}
-      className="w-full h-full object-cover"
-    />
-  );
-}
 
 function AuthorAvatarThumb({ src, name }: { src?: string | null; name: string }) {
   const [error, setError] = React.useState(false);
@@ -189,7 +164,7 @@ export function StoryTable({
                   <td className="py-4 px-5">
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-16 rounded-lg overflow-hidden bg-gray-100 shrink-0 border border-gray-200 relative">
-                        <StoryCoverThumb src={story.coverUrl} alt={story.title} />
+                        <StoryCover src={story.coverUrl} title={story.title} fill={false} />
                       </div>
 
                       <div className="min-w-0 w-52 xl:w-60">

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { chapterContentError } from "@/lib/utils/chapterWriting";
+import { ChapterReviewNotice } from "./ChapterReviewNotice";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMyStories, StoryItem } from "@/features/stories";
 import { useCreateChapter, useStoryChapters, ChapterAction } from "@/features/chapters";
@@ -89,6 +90,7 @@ function useAuthorNewChapterViewState() {
   };
 
   const handleSubmit = async (action: ChapterAction, continueCreating = false) => {
+    if (action === "SUBMIT" && currentStory?.status !== "PUBLISHED") return;
     if (!validateForm() || !selectedStoryId || !chaptersData) return;
 
     try {
@@ -314,6 +316,7 @@ export function AuthorNewChapterView() {
             Hủy bỏ
           </Link>
 
+          <ChapterReviewNotice status={currentStory?.status} />
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
@@ -334,7 +337,7 @@ export function AuthorNewChapterView() {
             </button>
             <button
               type="button"
-              disabled={createChapterMutation.isPending || !selectedStoryId || !chaptersData}
+              disabled={createChapterMutation.isPending || !selectedStoryId || !chaptersData || currentStory?.status !== "PUBLISHED"}
               onClick={() => handleSubmit("SUBMIT", false)}
               className="px-6 py-2.5 text-xs sm:text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-xl transition shadow-xs hover:shadow-md disabled:opacity-50"
             >

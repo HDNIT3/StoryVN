@@ -1,8 +1,7 @@
+import { StoryCover } from "@/components/ui/StoryCover";
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import type { StoryViewTimeFrame, TopViewStoryItem } from "@/features/stories";
-import { BookIcon } from "./StoryIcons";
 import { formatNumber } from "./StoryDateUtils";
 
 interface TopViewsWidgetProps {
@@ -102,20 +101,7 @@ export const TopViewsWidget: React.FC<TopViewsWidgetProps> = ({
                 </span>
 
                 <div className="relative w-10 h-14 rounded overflow-hidden shrink-0 bg-zinc-100 border border-zinc-200/60 shadow-2xs">
-                  {item.coverUrl ? (
-                    <Image
-                      src={item.coverUrl}
-                      alt={item.title}
-                      fill
-                      loading="lazy"
-                      sizes="40px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full bg-zinc-800 text-zinc-400 flex items-center justify-center">
-                      <BookIcon className="w-4 h-4" />
-                    </div>
-                  )}
+                  {<StoryCover src={item.coverUrl} title={item.title} className={"object-cover"} sizes={"40px"} fill={true} />}
                 </div>
 
                 <div className="flex-1 min-w-0">

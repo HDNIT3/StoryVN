@@ -10,6 +10,17 @@ import { AdminChaptersService } from '../src/modules/chapters/services/admin-cha
 import { ReadingHistoryService } from '../src/modules/reading-history/services/reading-history.service.js';
 import { AuthService } from '../src/modules/auth/services/auth.service.js';
 import { MailService } from '../src/modules/mail/mail.service.js';
+import { StoryVisibility } from '../src/modules/stories/schemas/story.schema.js';
+import { QueryMyStoriesDto } from '../src/modules/stories/dto/query-my-stories.dto.js';
+import { FilterStoriesDto } from '../src/modules/stories/dto/filter-stories.dto.js';
+import { FollowsService } from '../src/modules/follows/services/follows.service.js';
+import { FollowTargetType } from '../src/modules/follows/schemas/follow.schema.js';
+import { QueryFollowedStoriesDto } from '../src/modules/follows/dto/query-follows.dto.js';
+import { StoryRatingsService } from '../src/modules/story-ratings/services/story-ratings.service.js';
+import { QueryRatingsDto } from '../src/modules/story-ratings/dto/query-ratings.dto.js';
+import { NotificationsService } from '../src/modules/notifications/notifications.service.js';
+import { NotificationType } from '../src/modules/notifications/schemas/notification.schema.js';
+import { QueryNotificationsDto } from '../src/modules/notifications/dto/query-notifications.dto.js';
 import { StoryAction } from '../src/modules/stories/dto/create-story.dto.js';
 import { ChapterAction } from '../src/modules/chapters/dto/create-chapter.dto.js';
 import { QueryReadingHistoryDto, ReadingHistorySortOption, ReadingStatusFilter } from '../src/modules/reading-history/dto/query-reading-history.dto.js';
@@ -52,12 +63,142 @@ describe('core publishing and reading with isolated persistence', () => {
   }
   const newChapter = (storyId: Types.ObjectId, number?: number, action = ChapterAction.SUBMIT) => chapters.createChapter(author, { storyId: String(storyId), chapterNumber: number, title: 'QA Chương', content: '<p>Một hai ba bốn năm.</p>', action });
 
+  it('permanently deletes an empty unpublished story, checks ownership, and corrects author totals', async () => {
+    const story = await newStory();
+    await expect(stories.deleteMyStory(reader, String(story._id))).rejects.toThrow();
+    expect(await fixture.db.model('Story').exists({ _id: story._id })).toBeTruthy();
+    await stories.deleteMyStory(author, String(story._id));
+    expect(await fixture.db.model('Story').exists({ _id: story._id })).toBeNull();
+    expect((await fixture.db.model('AuthorProfile').findOne({ userId: author }))!.storyCount).toBe(0);
+    await expect(adminStories.approveStory(String(story._id), String(moderator))).rejects.toThrow();
+    await expect(newChapter(story._id)).rejects.toThrow();
+    await request(fixture.app.getHttpServer()).delete(`/api/stories/my/${story._id}`).expect(401);
+  });
+
+  it('deletes an unpublished story together with draft and legacy pending chapters', async () => {
+    const story = await newStory();
+    const chapter = await newChapter(story._id, undefined, ChapterAction.DRAFT);
+    await fixture.db.collection('chapters').insertOne({ storyId: story._id, chapterNumber: 2, title: 'Legacy pending', content: 'Pending text', status: 'PENDING_REVIEW' });
+    await stories.deleteMyStory(author, String(story._id));
+    expect(await fixture.db.model('Story').exists({ _id: story._id })).toBeNull();
+    expect(await fixture.db.model('Chapter').exists({ _id: chapter._id })).toBeNull();
+    expect(await fixture.db.collection('chapters').countDocuments({ storyId: story._id })).toBe(0);
+  });
+
+  it('serializes first approval against permanent deletion without resurrecting the story', async () => {
+    const story = await newStory();
+    const outcomes = await Promise.allSettled([
+      stories.deleteMyStory(author, String(story._id)),
+      adminStories.approveStory(String(story._id), String(moderator)),
+    ]);
+    expect(outcomes.filter((o) => o.status === 'fulfilled')).toHaveLength(1);
+    const stored = await fixture.db.model('Story').findById(story._id);
+    if (stored) expect(stored.status).toBe('PUBLISHED');
+  });
+
+  it('rolls back the story deletion if deleting its chapters fails', async () => {
+    const story = await newStory();
+    const chapter = await newChapter(story._id, undefined, ChapterAction.DRAFT);
+    const failure = vi.spyOn(fixture.db.collection('chapters'), 'deleteMany').mockRejectedValueOnce(new Error('QA deletion failed'));
+    try {
+      await expect(stories.deleteMyStory(author, String(story._id))).rejects.toThrow('QA deletion failed');
+    } finally { failure.mockRestore(); }
+    expect(await fixture.db.model('Story').exists({ _id: story._id })).toBeTruthy();
+    expect(await fixture.db.model('Chapter').exists({ _id: chapter._id })).toBeTruthy();
+    expect((await fixture.db.model('AuthorProfile').findOne({ userId: author }))!.storyCount).toBe(1);
+  });
+
+  it('deletion concurrent with new draft creation leaves no orphan chapter', async () => {
+    const story = await newStory();
+    await newChapter(story._id, undefined, ChapterAction.DRAFT);
+    const [deletion] = await Promise.allSettled([
+      stories.deleteMyStory(author, String(story._id)),
+      newChapter(story._id, undefined, ChapterAction.DRAFT),
+    ]);
+    expect(deletion.status).toBe('fulfilled');
+    expect(await fixture.db.model('Story').exists({ _id: story._id })).toBeNull();
+    expect(await fixture.db.collection('chapters').countDocuments({ storyId: story._id })).toBe(0);
+  });
+
+  it('refuses a legacy never-published story with a purchased chapter without deleting either record', async () => {
+    const story = await newStory();
+    const chapter = await newChapter(story._id, undefined, ChapterAction.DRAFT);
+    await fixture.db.collection('chapter_unlocks').insertOne({ userId: reader, chapterId: chapter._id, coinPrice: 5 });
+    await expect(stories.deleteMyStory(author, String(story._id))).rejects.toThrow('giao dịch mua');
+    expect(await fixture.db.model('Story').exists({ _id: story._id })).toBeTruthy();
+    expect(await fixture.db.model('Chapter').exists({ _id: chapter._id })).toBeTruthy();
+    expect(await fixture.db.collection('chapter_unlocks').countDocuments()).toBe(1);
+  });
+
+  it('blocks every reader entry for PRIVATE stories, including purchased chapters, and restores access on PUBLIC', async () => {
+    const story = await published();
+    const chapter = await newChapter(story._id);
+    await adminChapters.approveChapter(String(chapter._id), String(moderator));
+    await fixture.db.collection('chapter_unlocks').insertOne({ userId: reader, chapterId: chapter._id, coinPrice: 5, unlockedAt: new Date() });
+    await fixture.db.collection('chapters').updateOne({ _id: chapter._id }, { $set: { isFree: false, coinPrice: 5 } });
+    const follows = fixture.app.get(FollowsService);
+    const ratings = fixture.app.get(StoryRatingsService);
+    const notifications = fixture.app.get(NotificationsService);
+    await follows.follow(String(reader), FollowTargetType.STORY, String(story._id));
+    await history.recordChapter(String(reader), String(chapter._id));
+    await ratings.rateStory(String(reader), String(story._id), { rating: 5, review: 'QA review' });
+    await fixture.db.collection('notifications').insertOne({ userId: reader, type: 'NEW_CHAPTER', title: story.title, message: 'QA chapter', storyId: story._id, chapterId: chapter._id, isRead: false });
+    await fixture.db.collection('notifications').insertOne({ userId: reader, type: 'REPLY', title: story.title, message: 'QA reply', storyId: story._id, chapterId: chapter._id, isRead: false });
+    await stories.updateMyStory(author, String(story._id), { visibility: StoryVisibility.PRIVATE });
+
+    for (const userId of [undefined, reader]) {
+      await expect(chapters.getChapterDetail(String(chapter._id), userId)).rejects.toThrow();
+      await expect(chapters.getChaptersByStory(userId, { storyId: String(story._id) })).rejects.toThrow();
+      await expect(chapters.checkChapterUnlockStatus(String(chapter._id), userId)).rejects.toThrow();
+    }
+    await request(fixture.app.getHttpServer()).get(`/api/chapters/story/${story.slug}/chapter/1`).expect(404);
+    await expect(stories.getStoryBySlug(story.slug)).rejects.toThrow();
+    await expect(chapters.unlockChapter(String(chapter._id), String(reader))).rejects.toThrow();
+    await expect(history.findOneForStory(String(reader), String(story._id))).rejects.toThrow();
+    await expect(history.recordChapter(String(reader), String(chapter._id))).rejects.toThrow();
+    await expect(follows.follow(String(moderator), FollowTargetType.STORY, String(story._id))).rejects.toThrow();
+    await expect(ratings.rateStory(String(reader), String(story._id), { rating: 1 })).rejects.toThrow();
+    await expect(ratings.getStoryRatings(String(story._id), new QueryRatingsDto())).rejects.toThrow();
+    await expect(ratings.getRatingSummary(String(story._id))).rejects.toThrow();
+    expect((await stories.filterStories(new FilterStoriesDto())).pagination.totalItems).toBe(0);
+    expect(await stories.getTopViews()).toEqual([]);
+    expect((await history.findAllForUser(String(reader), historyQuery())).items).toEqual([]);
+    expect((await follows.getFollowedStories(String(reader), new QueryFollowedStoriesDto())).items).toEqual([]);
+    expect((await chapters.getPurchasedChapterIds(reader)).purchasedChapterIds).toEqual([]);
+    expect((await notifications.findAllForUser(String(reader), new QueryNotificationsDto())).items).toEqual([]);
+    expect(await notifications.countUnread(String(reader))).toEqual({ unreadCount: 0 });
+    const pushed: unknown[] = [];
+    const subscription = notifications.getNotificationStream(String(reader)).subscribe(event => pushed.push(event));
+    try {
+      const hiddenNotice = await notifications.create({ userId: String(reader), type: NotificationType.REPLY, title: story.title, message: 'QA hidden reply', storyId: String(story._id) });
+      await new Promise(resolve => setImmediate(resolve));
+      expect(pushed).toEqual([]);
+      await expect(notifications.markOneAsRead(String(hiddenNotice._id), String(reader))).rejects.toThrow();
+    } finally { subscription.unsubscribe(); }
+    expect((await chapters.getChapterPurchaseHistory(reader, { search: story.title })).items).toEqual([]);
+    const receipt = await chapters.getChapterPurchaseHistory(reader);
+    expect(receipt.items[0]).toMatchObject({ coinPrice: 5, chapter: null, story: null });
+    expect(receipt.summary.totalCoinsSpent).toBe(5);
+    expect((await chapters.getChapterDetail(String(chapter._id), author)).title).toBe('QA Chương');
+    expect(await fixture.db.collection('chapter_unlocks').countDocuments()).toBe(1);
+
+    await stories.updateMyStory(author, String(story._id), { visibility: StoryVisibility.PUBLIC });
+    expect((await chapters.getChapterDetail(String(chapter._id), reader)).isUnlocked).toBe(true);
+    expect((await history.findAllForUser(String(reader), historyQuery())).items).toHaveLength(1);
+    expect((await chapters.getPurchasedChapterIds(reader)).purchasedChapterIds).toContain(String(chapter._id));
+    await expect(stories.deleteMyStory(author, String(story._id))).rejects.toThrow('đã từng xuất bản');
+    await adminStories.unpublishStory(String(story._id), String(moderator));
+    expect((await stories.getMyStories(author, new QueryMyStoriesDto())).items[0].hasBeenPublished).toBe(true);
+    await expect(stories.deleteMyStory(author, String(story._id))).rejects.toThrow('đã từng xuất bản');
+  });
+
   it('keeps drafts private, approves in order, and returns real reader content and navigation', async () => {
     const story = await newStory();
     await expect(stories.getStoryBySlug(story.slug)).rejects.toThrow();
-    const first = await newChapter(story._id);
-    const second = await newChapter(story._id);
+    const first = await newChapter(story._id, undefined, ChapterAction.DRAFT);
+    const second = await newChapter(story._id, undefined, ChapterAction.DRAFT);
     await adminStories.approveStory(String(story._id), String(moderator));
+    await chapters.bulkSubmitChapters(author, [String(first._id), String(second._id)]);
     await adminChapters.approveChapter(String(first._id), String(moderator));
     await adminChapters.approveChapter(String(second._id), String(moderator));
     const response = await request(fixture.app.getHttpServer()).get(`/api/chapters/story/${story.slug}/chapter/1`).expect(200);
@@ -163,7 +304,7 @@ describe('core publishing and reading with isolated persistence', () => {
     await expect(history.recordChapter('bad', 'bad')).rejects.toThrow();
     await expect(history.recordChapter(String(reader), String(new Types.ObjectId()))).rejects.toThrow();
     await expect(history.findOneForStory(String(reader), 'bad')).rejects.toThrow();
-    expect(await history.findOneForStory(String(reader), String(new Types.ObjectId()))).toBeNull();
+    await expect(history.findOneForStory(String(reader), String(new Types.ObjectId()))).rejects.toThrow();
     expect((await history.findAllForUser(String(reader), historyQuery({ genre: 'unknown', page: 2, limit: 3 }))).items).toEqual([]);
     expect((await history.findAllForUser(String(reader), historyQuery({ genre: String(new Types.ObjectId()), sortBy: ReadingHistorySortOption.PROGRESS, from: '2020-01-01', to: '2030-01-01', minChapterNumber: 1 }))).items).toEqual([]);
     await request(fixture.app.getHttpServer()).get('/api/reading-history').expect(401);

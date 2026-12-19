@@ -1,7 +1,6 @@
-'use client';
-
+"use client";
+import { StoryCover } from "@/components/ui/StoryCover";
 import Link from 'next/link';
-import Image from 'next/image';
 import { useRecommendations } from '@/features/stories/queries/useRecommendations';
 import { useAuth } from '@/lib/context/AuthContext';
 
@@ -32,7 +31,7 @@ export function HomeRecommendationsSection({ recommendations }: { recommendation
         {data.items.map(story => (
           <Link key={story._id} href={`/truyen/${story.slug}`} className="group rounded-2xl border border-slate-200 bg-white p-3 hover:border-sky-300 focus-visible:outline-2 focus-visible:outline-sky-600">
             <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-slate-100">
-              {story.coverUrl && <Image src={story.coverUrl} alt={story.title} fill sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 16vw" className="object-cover" />}
+              <StoryCover src={story.coverUrl} title={story.title} className={"object-cover"} sizes={"(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 16vw"} fill={true} />
             </div>
             <h3 className="mt-3 line-clamp-2 text-sm font-semibold text-slate-900 group-hover:text-sky-700">{story.title}</h3>
             <p className="mt-1 truncate text-xs text-slate-500">{story.author.name}</p>

@@ -6,7 +6,10 @@ import type { CreateNotificationDto } from '../../../../src/modules/notification
 
 function fixture() {
   const userId = String(new Types.ObjectId());
-  const model = { insertMany: vi.fn<(docs: unknown[]) => Promise<Record<string, unknown>[]>>(async docs => docs.map(doc => ({ ...doc as object, _id: new Types.ObjectId() }))) };
+  const model = {
+    db: { collection: () => ({ findOne: vi.fn().mockResolvedValue({ status: 'PUBLISHED', visibility: 'PUBLIC' }) }) },
+    insertMany: vi.fn<(docs: unknown[]) => Promise<Record<string, unknown>[]>>(async docs => docs.map(doc => ({ ...doc as object, _id: new Types.ObjectId() }))),
+  };
   const service = new NotificationsService(model as never, {} as never);
   const events: any[] = [];
   const subscription = service.getNotificationStream(userId).subscribe(event => events.push(event.data));
@@ -42,6 +45,7 @@ describe('notification batch persistence and realtime payloads', () => {
     const refs = { story: { _id: String(storyId), title: 'QA story', slug: 'qa-story' }, chapter: { _id: chapterId, title: 'QA chapter', chapterNumber: 3 }, actor: { _id: actorId, displayName: 'QA author' } };
     try {
       await f.service.createMany([{ ...f.dto, storyId: String(storyId), chapterId: String(chapterId), actorId: String(actorId) }], refs);
+      await new Promise(resolve => setImmediate(resolve));
       expect(toObject).toHaveBeenCalledOnce();
       expect(f.events[0].payload).toEqual({ ...plain, storyId: refs.story, chapterId: refs.chapter, actorId: refs.actor });
       expect(plain).toEqual(stored);
@@ -55,6 +59,7 @@ describe('notification batch persistence and realtime payloads', () => {
     const storyId = String(new Types.ObjectId());
     try {
       await f.service.createMany([{ ...f.dto, storyId }, { ...f.dto, userId: otherUser }], { story: { _id: new Types.ObjectId(), title: 'Other', slug: 'other' } });
+      await new Promise(resolve => setImmediate(resolve));
       expect(f.events).toHaveLength(1);
       expect(f.events[0].payload.storyId).toEqual(new Types.ObjectId(storyId));
     } finally { f.close(); }

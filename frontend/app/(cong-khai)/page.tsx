@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 async function fetchJsonSafe<T>(url: string): Promise<T | undefined> {
   try {
     const res = await fetch(url, {
-      next: { revalidate: 60 },
+      cache: "no-store",
       signal: AbortSignal.timeout(2500),
     });
     if (!res.ok) return undefined;

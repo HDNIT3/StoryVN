@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -31,6 +32,15 @@ import { StoriesService } from '../services/stories.service.js';
 @Controller('stories')
 export class StoriesController {
   constructor(private readonly storiesService: StoriesService) {}
+
+  @ApiOperation({ summary: 'Xóa vĩnh viễn tác phẩm chưa từng xuất bản (Tác giả)' })
+  @Roles(UserRole.AUTHOR, UserRole.ADMIN)
+  @Delete('my/:id')
+  @HttpCode(HttpStatus.OK)
+  async deleteMyStory(@CurrentUser() user: any, @Param('id') id: string) {
+    await this.storiesService.deleteMyStory(user._id, id);
+    return { success: true, message: 'Đã xóa vĩnh viễn tác phẩm', data: null };
+  }
 
   @ApiOperation({
     summary: 'Lấy top truyện nổi bật có nhiều lượt xem nhất (Công khai)',

@@ -171,6 +171,9 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
     isError,
   } = useQuery({
     queryKey: [...chapterKeys.reading(slug, chapterNumber), user?._id ?? "guest"],
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
     queryFn: () =>
       chapterService.getChapterReadingBySlugAndNumber(slug, chapterNumber),
     // Wait for the session so a token-authenticated response cannot enter the guest cache.

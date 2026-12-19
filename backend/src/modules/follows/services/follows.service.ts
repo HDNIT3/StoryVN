@@ -1174,11 +1174,11 @@ export class FollowsService {
     if (targetType === FollowTargetType.STORY) {
       const story = await this.storyModel
         .findById(targetId)
-        .select('_id status visibility')
+        .select('_id status visibility hiddenByModerator')
         .lean()
         .exec();
 
-      if (!story) {
+      if (!story || story.status !== StoryStatus.PUBLISHED || story.visibility !== StoryVisibility.PUBLIC || story.hiddenByModerator) {
         throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
       }
     } else if (targetType === FollowTargetType.AUTHOR) {

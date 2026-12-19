@@ -1,7 +1,6 @@
 "use client";
-
+import { StoryCover } from "@/components/ui/StoryCover";
 import Link from "next/link";
-import Image from "next/image";
 import { formatRelativeTime } from "@/lib/utils/format";
 import type { ReadingHistoryStoryItem } from "../types";
 
@@ -49,20 +48,7 @@ export function ReadingHistoryCard({ item }: { item: ReadingHistoryStoryItem }) 
             className="relative w-20 h-28 sm:w-22 sm:h-32 shrink-0 rounded-xl overflow-hidden bg-zinc-100 border border-zinc-200 shadow-2xs group-hover:opacity-95 transition-opacity"
             title={story.title}
           >
-            {story.coverUrl ? (
-              <Image
-                src={story.coverUrl}
-                alt={story.title}
-                fill
-                unoptimized
-                sizes="(max-width: 640px) 80px, 88px"
-                className="object-cover"
-              />
-            ) : (
-              <span className="w-full h-full bg-zinc-800 text-white flex items-center justify-center font-serif text-2xl font-bold">
-                {story.title.charAt(0).toUpperCase()}
-              </span>
-            )}
+            {<StoryCover src={story.coverUrl} title={story.title} className={"object-cover"} sizes={"(max-width: 640px) 80px, 88px"} fill={true} />}
 
             <span
               className={`absolute bottom-0 inset-x-0 py-1 text-center text-[10px] font-bold tracking-wider uppercase text-white ${

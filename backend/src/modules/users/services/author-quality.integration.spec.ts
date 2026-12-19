@@ -347,7 +347,7 @@ describe('author quality: isolated real MongoDB regression', () => {
   });
 
   it.each(['story', 'chapter'])('005: still approves first pending %s publication', async (kind) => {
-    const author = await user(UserRole.AUTHOR), s = await story(author._id, { status: StoryStatus.PENDING_REVIEW });
+    const author = await user(UserRole.AUTHOR), s = await story(author._id, { status: kind === 'chapter' ? StoryStatus.PUBLISHED : StoryStatus.PENDING_REVIEW });
     const c = await chapter(s._id, { status: ChapterStatus.PENDING_REVIEW });
     if (kind === 'story') {
       const service: AdminStoriesService = Reflect.construct(AdminStoriesService, [stories, users, profiles, notify]);
@@ -413,7 +413,7 @@ describe('author quality: isolated real MongoDB regression', () => {
 
   it.each(['story', 'chapter'])('005: first publication accepts an explicit null legacy revision list in %s', async (kind) => {
     const author = await user(UserRole.AUTHOR);
-    const s = await story(author._id, { status: StoryStatus.PENDING_REVIEW });
+    const s = await story(author._id, { status: kind === 'chapter' ? StoryStatus.PUBLISHED : StoryStatus.PENDING_REVIEW });
     const c = await chapter(s._id, { status: ChapterStatus.PENDING_REVIEW });
     const model = (kind === 'story' ? stories : chapters) as typeof stories;
     const id = kind === 'story' ? s._id : c._id;

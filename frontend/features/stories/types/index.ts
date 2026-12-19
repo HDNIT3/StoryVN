@@ -56,6 +56,7 @@ export interface StoryItem {
   status: StoryStatus;
   visibility: StoryVisibility;
   hiddenByModerator?: boolean;
+  hasBeenPublished?: boolean;
   ageRating?: StoryAgeRating;
   progressState?: StoryProgressState;
   authorNote?: string;

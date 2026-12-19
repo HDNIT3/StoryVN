@@ -1,8 +1,7 @@
 "use client";
-
+import { StoryCover } from "@/components/ui/StoryCover";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import { storyService } from "@/features/stories";
 import type { FilteredStoryItem } from "@/features/stories";
@@ -293,24 +292,7 @@ export function HeroStoryBanner({
                 aria-hidden="true"
               >
                 <div className="relative h-64 w-44 rotate-2 overflow-hidden rounded-2xl border-2 border-white bg-white/60 shadow-[0_26px_60px_-20px_rgba(14,165,233,0.55)] ring-1 ring-sky-100/70 transition-transform duration-500 group-hover:rotate-0 group-hover:scale-[1.02] sm:h-76 sm:w-52 md:h-88 md:w-60">
-                  {current.coverUrl ? (
-                    <Image
-                      src={current.coverUrl}
-                      alt={current.title}
-                      fill
-                      priority
-                      fetchPriority="high"
-                      sizes="(max-width: 640px) 176px, (max-width: 768px) 208px, 240px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-sky-50 via-white to-indigo-50 p-4 text-center text-sky-500">
-                      <BookIcon className="mb-2 h-12 w-12" />
-                      <span className="line-clamp-2 text-sm font-bold text-slate-700">
-                        {current.title}
-                      </span>
-                    </div>
-                  )}
+                  {<StoryCover src={current.coverUrl} title={current.title} className={"object-cover"} sizes={"(max-width: 640px) 176px, (max-width: 768px) 208px, 240px"} fill={true} priority />}
 
                   <div className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-slate-900/20 via-white/40 to-transparent" />
 

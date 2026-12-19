@@ -71,10 +71,9 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
     queryKey: storyKeys.bySlug(slugParam),
     queryFn: () => storyService.getStoryBySlug(slugParam),
     enabled: !!slugParam,
-    refetchOnMount: (query) => {
-      const author = query.state.data?.data.author;
-      return author?._id && !author.slug?.trim() ? "always" : true;
-    },
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
     initialData: initialStory
       ? {
           success: true,

@@ -1,5 +1,5 @@
 "use client";
-
+import { StoryCover } from "@/components/ui/StoryCover";
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -270,10 +270,7 @@ export function HeaderSearch({
               {items.map((item, index) => (
                 <li key={item._id} id={`${listId}-${index}`} role="option" aria-selected={active === index}>
                   <Link href={storyHref(item.slug)} onClick={close} className={`flex items-start gap-3 rounded-lg p-2 transition-colors hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-500 ${active === index ? "bg-emerald-50" : ""}`}>
-                    {item.coverUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.coverUrl} alt="" loading="lazy" className="h-16 w-11 shrink-0 rounded object-cover sm:h-20 sm:w-14 shadow-sm" />
-                    ) : <span aria-hidden="true" className="h-16 w-11 shrink-0 rounded bg-slate-100 sm:h-20 sm:w-14" />}
+                    {<StoryCover src={item.coverUrl} title={item.title} className={"h-16 w-11 shrink-0 rounded object-cover sm:h-20 sm:w-14 shadow-sm"} fill={false} />}
                     <span className="min-w-0 flex-1 py-1">
                       <span className="line-clamp-2 text-sm font-semibold leading-snug text-slate-900">{item.title}</span>
                       <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">{item.description}</span>

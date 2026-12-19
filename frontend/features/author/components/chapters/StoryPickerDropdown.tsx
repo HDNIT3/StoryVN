@@ -1,7 +1,6 @@
-﻿"use client";
-
+"use client";
+import { StoryCover } from "@/components/ui/StoryCover";
 import React, { useState, useRef, useEffect, useMemo } from "react";
-import Image from "next/image";
 import { StoryItem } from "@/features/stories";
 
 export function selectedChapterStory(stories: StoryItem[], storyParam: string | null) {
@@ -65,19 +64,7 @@ export function StoryPickerDropdown({
       >
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-14 rounded-md overflow-hidden bg-zinc-100 shrink-0 border border-zinc-200/80 shadow-2xs relative">
-            {selectedStory?.coverUrl ? (
-              <img
-                src={selectedStory.coverUrl}
-                alt={selectedStory.title}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full bg-linear-to-br from-sky-600 to-indigo-700 flex items-center justify-center text-white p-1">
-                <svg className="w-5 h-5 text-white/90" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                </svg>
-              </div>
-            )}
+            {<StoryCover src={selectedStory?.coverUrl} title={selectedStory?.title || "Chọn tác phẩm"} className={"w-full h-full object-cover"} fill={false} />}
           </div>
 
           <div className="min-w-0">
@@ -168,19 +155,7 @@ export function StoryPickerDropdown({
                     }`}
                   >
                     <div className="w-10 h-14 rounded-md overflow-hidden bg-zinc-100 shrink-0 border border-zinc-200 relative">
-                      {story.coverUrl ? (
-                        <img
-                          src={story.coverUrl}
-                          alt={story.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-linear-to-br from-sky-600 to-indigo-700 flex items-center justify-center text-white p-1">
-                          <svg className="w-4 h-4 text-white/90" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                          </svg>
-                        </div>
-                      )}
+                      {<StoryCover src={story.coverUrl} title={story.title} className={"w-full h-full object-cover"} fill={false} />}
                     </div>
 
                     <div className="min-w-0 flex-1">

@@ -1,4 +1,5 @@
 import { escapeRegex } from '../../../common/utils/regex.util.js';
+import { isPublicStory } from '../../stories/services/story-access.js';
 import {
   BadRequestException,
   Injectable,
@@ -25,6 +26,11 @@ import {
 
 @Injectable()
 export class StoryRatingsService {
+  private async assertStoryPublic(storyId: string): Promise<void> {
+    const story = await this.storyModel.findById(storyId).lean();
+    if (!isPublicStory(story)) throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
+  }
+
   constructor(
     @InjectModel(StoryRating.name)
     private readonly ratingModel: Model<StoryRatingDocument>,
@@ -55,6 +61,7 @@ export class StoryRatingsService {
     if (story.status !== StoryStatus.PUBLISHED) {
       throw new BadRequestException(ErrorCode.STORY_NOT_PUBLISHED);
     }
+    if (!isPublicStory(story)) throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
 
     const userObjectId = new Types.ObjectId(userId);
     const storyObjectId = new Types.ObjectId(storyId);
@@ -115,6 +122,8 @@ export class StoryRatingsService {
       throw new BadRequestException('ID truyện không hợp lệ');
     }
 
+    await this.assertStoryPublic(storyId);
+
     const filter: any = {
       storyId: new Types.ObjectId(storyId),
       status: StoryRatingStatus.VISIBLE,
@@ -166,6 +175,8 @@ export class StoryRatingsService {
       throw new BadRequestException('ID truyện không hợp lệ');
     }
 
+    await this.assertStoryPublic(storyId);
+
     return this.ratingModel
       .findOne({
         userId: new Types.ObjectId(userId),
@@ -179,6 +190,8 @@ export class StoryRatingsService {
     if (!Types.ObjectId.isValid(storyId)) {
       throw new BadRequestException('ID truyện không hợp lệ');
     }
+
+    await this.assertStoryPublic(storyId);
 
     const storyObjectId = new Types.ObjectId(storyId);
 

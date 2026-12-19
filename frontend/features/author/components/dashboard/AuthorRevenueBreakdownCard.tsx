@@ -51,7 +51,7 @@ export function AuthorRevenueBreakdownCard({
           description="Khi có độc giả mua chương, bạn sẽ thấy nguồn thu của từng tác phẩm tại đây."
         />
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[560px] text-left">
             <thead className="border-y border-zinc-200 bg-zinc-50">
               <tr>
