@@ -6,7 +6,7 @@ async function getInitialChapter(slug: string, chapterNumber: string) {
       process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api"
     ).replace(/\/$/, "");
     const res = await fetch(
-      `${apiUrl}/chapters/story/${encodeURIComponent(slug)}/chapter/${encodeURIComponent(chapterNumber)}`,
+      `${apiUrl}/chapters/story/${encodeURIComponent(slug)}/chapter/${encodeURIComponent(chapterNumber)}?includeChapterList=false`,
       {
         cache: "no-store",
         signal: AbortSignal.timeout(2500),

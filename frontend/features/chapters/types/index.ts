@@ -175,6 +175,7 @@ export interface BulkSubmitChaptersResponse {
 
 export interface QueryChaptersParams {
   storyId: string;
+  search?: string;
   status?: ChapterStatus;
   sortBy?: 'chapterNumber' | 'createdAt' | 'updatedAt' | 'viewCount';
   order?: 'asc' | 'desc';

@@ -3,10 +3,9 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Types } from 'mongoose';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator.js';
 import { Public } from '../../../common/decorators/public.decorator.js';
-import { PaginationQueryDto } from '../../../common/dto/pagination.dto.js';
 import { DateRangeQueryDto } from '../../../common/dto/date-range.dto.js';
 import { AuthGuard } from '../../../common/guards/auth.guard.js';
-import { CreateForumPostDto, MyQueryForumPostsDto, ReportForumPostDto, UpdateForumPostDto } from '../dto/forum.dto.js';
+import { CreateForumPostDto, MyQueryForumPostsDto, QueryForumPostsDto, ReportForumPostDto, UpdateForumPostDto } from '../dto/forum.dto.js';
 import { ForumService } from '../services/forum.service.js';
 
 @ApiTags('Forum')
@@ -18,7 +17,7 @@ export class ForumController {
 
   @Public()
   @Get()
-  async list(@Query() query: PaginationQueryDto, @CurrentUser() user?: { _id: Types.ObjectId }) {
+  async list(@Query() query: QueryForumPostsDto, @CurrentUser() user?: { _id: Types.ObjectId }) {
     return { success: true, data: await this.forum.list(query, undefined, user?._id?.toString()) };
   }
 

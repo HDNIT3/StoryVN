@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/lib/context/AuthContext";
@@ -10,10 +10,20 @@ import { ForumAuthor, ForumError, ForumPagination } from "./ForumShared";
 import { ForumContent } from "./ForumContent";
 import { ForumShareModal } from "./ForumShareModal";
 import { ReportContentModal } from "@/features/reports";
-import type { ForumPost } from "../types";
+import type { ForumFeedFilters, ForumPost } from "../types";
+import {
+  PublicDateFilter,
+  periodLabel,
+  type PublicPeriod,
+} from "@/components/statistics/PublicDateFilter";
 import forumTeahouse from "@/public/image/banners/forum-teahouse.webp";
 
-type SortMode = "NEWEST" | "POPULAR" | "DISCUSSED";
+const SORT_OPTIONS = [
+  { value: "newest", label: "Mới nhất" },
+  { value: "views", label: "Nhiều lượt xem" },
+  { value: "likes", label: "Nhiều lượt thích" },
+  { value: "comments", label: "Nhiều bình luận" },
+] as const;
 
 function ForumCard({
   post,
@@ -42,7 +52,9 @@ function ForumCard({
       return;
     }
     const nextLiked = !localLike.liked;
-    const nextCount = nextLiked ? localLike.count + 1 : Math.max(0, localLike.count - 1);
+    const nextCount = nextLiked
+      ? localLike.count + 1
+      : Math.max(0, localLike.count - 1);
     setLocalLike({ liked: nextLiked, count: nextCount });
     likeMutation.mutate({ id: post._id, isLiked: localLike.liked });
   };
@@ -60,41 +72,72 @@ function ForumCard({
   };
 
   return (
-    <article className="group min-w-0 space-y-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs transition-all hover:border-sky-200 hover:shadow-md sm:p-6">
+    <article className="group min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-4 transition-colors hover:border-emerald-700/40 sm:p-5">
       <div className="flex items-center justify-between gap-2 min-w-0">
         <div className="min-w-0 flex-1">
           <ForumAuthor post={post} />
         </div>
         <div className="flex shrink-0 items-center gap-2 sm:gap-3 text-xs text-slate-400">
           <div className="flex items-center gap-1" title="Lượt xem bài viết">
-            <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            <svg
+              className="h-4 w-4 shrink-0"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.8}
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={1.8}
+                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+              />
             </svg>
-            <span className="whitespace-nowrap">{(post.viewCount ?? 0).toLocaleString("vi-VN")} <span className="hidden sm:inline">lượt xem</span></span>
+            <span className="whitespace-nowrap">
+              {(post.viewCount ?? 0).toLocaleString("vi-VN")}{" "}
+              <span className="hidden sm:inline">lượt xem</span>
+            </span>
           </div>
 
           {!isOwner && (
             <button
               type="button"
               onClick={() => onReportPost(post)}
-              className="rounded-lg p-1 text-slate-300 hover:bg-rose-50 hover:text-rose-500 transition cursor-pointer"
+              className="rounded-lg p-1 text-stone-600 hover:bg-rose-50 hover:text-rose-500 transition cursor-pointer"
               title="Báo cáo bài viết vi phạm"
               aria-label="Báo cáo bài viết"
             >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.8}
+                  d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"
+                />
               </svg>
             </button>
           )}
         </div>
       </div>
 
-      <Link href={`/dien-dan/${post.slug || post._id}`} className="block min-w-0">
-        <h3 className="text-lg font-bold leading-tight text-slate-900 transition group-hover:text-sky-700 [overflow-wrap:anywhere] [text-wrap:wrap] sm:text-xl">
+      <Link
+        href={`/dien-dan/${post.slug || post._id}`}
+        className="block min-w-0"
+      >
+        <h2 className="text-lg font-bold leading-snug text-stone-900 transition group-hover:text-emerald-800 [overflow-wrap:anywhere] sm:text-xl">
           {post.title}
-        </h3>
-        <div className="mt-2.5 max-w-[68ch] border-l-2 border-slate-200 pl-3 sm:mt-3">
+        </h2>
+        <div className="mt-2.5 max-w-[68ch]">
           <ForumContent post={post} preview={280} />
         </div>
       </Link>
@@ -106,13 +149,13 @@ function ForumCard({
             onClick={handleLike}
             className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition cursor-pointer ${
               localLike.liked
-                ? "bg-sky-50 text-sky-700 font-bold border border-sky-200/70"
+                ? "bg-emerald-50 text-emerald-700 font-bold border border-emerald-200/70"
                 : "hover:bg-slate-100 hover:text-slate-900 border border-transparent"
             }`}
             title={localLike.liked ? "Bỏ thích" : "Thích bài viết"}
           >
             <svg
-              className={`h-4 w-4 ${localLike.liked ? "fill-current text-sky-600" : ""}`}
+              className={`h-4 w-4 ${localLike.liked ? "fill-current text-emerald-600" : ""}`}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -132,7 +175,12 @@ function ForumCard({
             className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition hover:bg-slate-100 hover:text-slate-900"
             title="Xem và viết bình luận"
           >
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -140,7 +188,9 @@ function ForumCard({
                 d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
               />
             </svg>
-            <span>{(post.commentCount ?? 0).toLocaleString("vi-VN")} Bình luận</span>
+            <span>
+              {(post.commentCount ?? 0).toLocaleString("vi-VN")} Bình luận
+            </span>
           </Link>
 
           <button
@@ -149,7 +199,12 @@ function ForumCard({
             className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
             title="Chia sẻ bài viết"
           >
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg
+              className="h-4 w-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -163,12 +218,77 @@ function ForumCard({
 
         <Link
           href={`/dien-dan/${post.slug || post._id}`}
-          className="text-xs font-bold text-sky-600 hover:text-sky-700 flex items-center gap-1"
+          className="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1"
         >
           Đọc chi tiết →
         </Link>
       </div>
     </article>
+  );
+}
+
+function hasForumFilters(filters: ForumFeedFilters, period: PublicPeriod) {
+  return Boolean(
+    filters.search ||
+    filters.sortBy !== "newest" ||
+    period.startDate ||
+    period.endDate,
+  );
+}
+
+function ForumResultsSummary({
+  posts,
+  filters,
+  period,
+  clearFilters,
+}: {
+  posts: ReturnType<typeof useForumPosts>;
+  filters: ForumFeedFilters;
+  period: PublicPeriod;
+  clearFilters: () => void;
+}) {
+  const hasFilters = hasForumFilters(filters, period);
+  return (
+    <div
+      className="flex flex-wrap items-center justify-between gap-2 text-sm text-stone-600"
+      aria-live="polite"
+    >
+      <p>
+        {posts.isPending ? (
+          "Đang tìm bài viết…"
+        ) : posts.isError ? (
+          "Chưa tải được kết quả"
+        ) : (
+          <>
+            <strong className="text-stone-900">
+              {(posts.data?.pagination.total ?? 0).toLocaleString("vi-VN")} bài
+              viết
+            </strong>{" "}
+            ·{" "}
+            {
+              SORT_OPTIONS.find((option) => option.value === filters.sortBy)
+                ?.label
+            }
+          </>
+        )}
+      </p>
+      {hasFilters && (
+        <button
+          type="button"
+          onClick={clearFilters}
+          className="min-h-10 font-semibold text-emerald-800 hover:underline"
+        >
+          Xóa bộ lọc
+        </button>
+      )}
+      {(filters.search || period.startDate) && (
+        <p className="w-full break-words">
+          {filters.search && `Tìm: “${filters.search}”`}
+          {filters.search && period.startDate && " · "}
+          {period.startDate && `Ngày đăng: ${periodLabel(period)}`}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -178,50 +298,33 @@ export function ForumView() {
     ? "/tai-khoan/bai-viet/them-moi"
     : "/dang-nhap?returnUrl=/tai-khoan/bai-viet/them-moi";
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [sortMode, setSortMode] = useState<SortMode>("NEWEST");
+  const [searchInput, setSearchInput] = useState("");
+  const [filters, setFilters] = useState<ForumFeedFilters>({
+    sortBy: "newest",
+  });
+  const [period, setPeriod] = useState<PublicPeriod>({});
+  const hasFilters = hasForumFilters(filters, period);
+  const clearFilters = () => {
+    setSearchInput("");
+    setFilters({ sortBy: "newest" });
+    setPeriod({});
+    setPage(1);
+  };
   const [sharingState, setSharingState] = useState<{
     post: ForumPost;
     onUpdated: (count?: number) => void;
   } | null>(null);
   const [reportingPost, setReportingPost] = useState<ForumPost | null>(null);
 
-  const posts = useForumPosts("feed", page);
-
-  const displayedPosts = useMemo(() => {
-    const rawItems = posts.data?.items ?? [];
-    const q = search.trim().toLowerCase();
-    const filtered = q
-      ? rawItems.filter((item) => {
-          const inTitle = item.title.toLowerCase().includes(q);
-          const inAuthor = (
-            item.userId?.displayName ||
-            ""
-          )
-            .toLowerCase()
-            .includes(q);
-          return inTitle || inAuthor;
-        })
-      : [...rawItems];
-
-    if (sortMode === "POPULAR") {
-      filtered.sort(
-        (a, b) =>
-          (b.likeCount ?? 0) * 3 +
-          (b.viewCount ?? 0) -
-          ((a.likeCount ?? 0) * 3 + (a.viewCount ?? 0))
-      );
-    } else if (sortMode === "DISCUSSED") {
-      filtered.sort(
-        (a, b) => (b.commentCount ?? 0) - (a.commentCount ?? 0)
-      );
-    }
-    return filtered;
-  }, [posts.data?.items, search, sortMode]);
+  const posts = useForumPosts("feed", page, undefined, period, filters);
+  const displayedPosts = posts.data?.items ?? [];
 
   return (
     <div className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:px-6">
-      <header className="story-banner story-banner-illustrated" aria-labelledby="forum-heading">
+      <header
+        className="story-banner story-banner-illustrated"
+        aria-labelledby="forum-heading"
+      >
         <div className="story-banner-art">
           <Image
             src={forumTeahouse}
@@ -238,80 +341,133 @@ export function ForumView() {
           <p className="story-banner-signature">Diễn đàn StoryVN</p>
           <h1 id="forum-heading">Câu chuyện ngoài trang sách</h1>
           <p className="story-banner-description">
-            Có chương truyện nào khiến bạn đọc mãi không quên? Chia sẻ cảm nhận, giới thiệu truyện hay và trò chuyện cùng những người mê đọc.
+            Chia sẻ cảm nhận, giới thiệu truyện hay và trò chuyện cùng những
+            người mê đọc.
           </p>
           <div className="story-banner-actions">
-            <Link href="#thao-luan" className="story-cta">Xem thảo luận</Link>
-            <Link href={createPostHref} className="story-cta story-cta-outline">Viết bài mới</Link>
+            <Link href={createPostHref} className="story-cta">
+              + Viết bài mới
+            </Link>
           </div>
         </div>
       </header>
 
-      <div className="grid items-start gap-7 lg:grid-cols-[1fr_300px]">
-        <section id="thao-luan" aria-label="Thảo luận diễn đàn" className="min-w-0 scroll-mt-24 space-y-5">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <button
-                  type="button"
-                  onClick={() => setSortMode("NEWEST")}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
-                    sortMode === "NEWEST"
-                      ? "bg-sky-600 text-white shadow-2xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
-                  }`}
-                >
-                  Mới nhất ({posts.data?.pagination.total ?? 0})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSortMode("POPULAR")}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
-                    sortMode === "POPULAR"
-                      ? "bg-sky-600 text-white shadow-2xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
-                  }`}
-                >
-                  Nổi bật nhất
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSortMode("DISCUSSED")}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
-                    sortMode === "DISCUSSED"
-                      ? "bg-sky-600 text-white shadow-2xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
-                  }`}
-                >
-                  Sôi nổi thảo luận
-                </button>
-              </div>
-
-              <div className="relative flex-1 min-w-[200px] sm:max-w-xs">
-                <svg
-                  className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                  />
-                </svg>
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Tìm bài viết, tác giả..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none transition"
-                />
-              </div>
-            </div>
+      <section
+        aria-label="Lọc bài viết"
+        className="rounded-2xl border border-[#e6dbca] bg-white p-3 sm:p-5"
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <form
+            role="search"
+            className="flex min-w-0 flex-[1_1_16rem] items-center rounded-xl border border-stone-300 bg-[#faf7f2] p-1 focus-within:border-emerald-700"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setFilters({ ...filters, search: searchInput.trim() });
+              setPage(1);
+            }}
+          >
+            <svg
+              aria-hidden="true"
+              className="ml-2 size-4 shrink-0 text-stone-500"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={1.8}
+            >
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path strokeLinecap="round" d="m16 16 4 4" />
+            </svg>
+            <input
+              type="search"
+              value={searchInput}
+              maxLength={200}
+              onChange={(event) => setSearchInput(event.target.value)}
+              aria-label="Tìm bài viết hoặc người đăng"
+              placeholder="Bài viết, người đăng…"
+              className="min-w-0 flex-1 bg-transparent px-2 py-1.5 text-base outline-none sm:text-sm"
+            />
+            <button
+              type="submit"
+              aria-label="Tìm kiếm"
+              className="shrink-0 rounded-lg bg-[#0d5c46] px-4 py-2 text-sm font-semibold text-white hover:bg-[#084232]"
+            >
+              Tìm<span className="hidden sm:inline"> kiếm</span>
+            </button>
+          </form>
+          <label className="relative flex min-w-0 flex-[1_1_11rem] items-center rounded-xl border border-stone-200 bg-white text-stone-700 sm:flex-[0_1_12rem]">
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 size-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={1.7}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M4 7h16M7 12h10m-7 5h4"
+              />
+            </svg>
+            <select
+              aria-label="Sắp xếp bài viết"
+              value={filters.sortBy}
+              onChange={(event) => {
+                setFilters({
+                  ...filters,
+                  sortBy: event.target.value as ForumFeedFilters["sortBy"],
+                });
+                setPage(1);
+              }}
+              className="min-h-11 w-full min-w-0 appearance-none rounded-xl bg-transparent py-2.5 pl-9 pr-8 text-sm font-medium outline-emerald-700"
+            >
+              {SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 size-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={1.7}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </label>
+          <div className="contents [&>form]:contents">
+            <PublicDateFilter
+              label="Thời gian đăng"
+              period={period}
+              quickRanges
+              onApply={(next) => {
+                setPeriod(next);
+                setPage(1);
+              }}
+            />
           </div>
+        </div>
+      </section>
 
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_224px]">
+        <section
+          id="thao-luan"
+          aria-label="Thảo luận diễn đàn"
+          className="min-w-0 scroll-mt-24 space-y-5"
+        >
+          <ForumResultsSummary
+            posts={posts}
+            filters={filters}
+            period={period}
+            clearFilters={clearFilters}
+          />
           {posts.isPending ? (
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (
@@ -337,18 +493,32 @@ export function ForumView() {
             <>
               {displayedPosts.length === 0 && (
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center space-y-3">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
-                    <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                    <svg
+                      className="h-6 w-6"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={1.8}
+                        d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"
+                      />
                     </svg>
                   </div>
                   <p className="text-base font-bold text-slate-900">
-                    {search
-                      ? `Không tìm thấy bài viết nào khớp với "${search}"`
-                      : "Chưa có bài viết nào được xuất bản."}
+                    {filters.search
+                      ? `Không tìm thấy bài viết nào khớp với "${filters.search}"`
+                      : hasFilters
+                        ? "Không tìm thấy bài viết phù hợp."
+                        : "Chưa có bài viết nào được xuất bản."}
                   </p>
                   <p className="text-xs text-slate-500">
-                    Hãy là người đầu tiên chia sẻ cảm nhận và câu chuyện của bạn!
+                    {hasFilters
+                      ? "Thử thay đổi từ khóa hoặc bỏ bớt bộ lọc."
+                      : "Hãy là người đầu tiên chia sẻ cảm nhận và câu chuyện của bạn!"}
                   </p>
                 </div>
               )}
@@ -357,7 +527,9 @@ export function ForumView() {
                   <ForumCard
                     key={post._id}
                     post={post}
-                    onSharePost={(p, cb) => setSharingState({ post: p, onUpdated: cb })}
+                    onSharePost={(p, cb) =>
+                      setSharingState({ post: p, onUpdated: cb })
+                    }
                     onReportPost={(p) => setReportingPost(p)}
                   />
                 ))}
@@ -372,51 +544,19 @@ export function ForumView() {
           )}
         </section>
 
-        <aside className="space-y-5 lg:sticky lg:top-24">
-          <div className="rounded-2xl bg-slate-900 p-6 text-white shadow-sm">
-            <span className="text-xs font-semibold uppercase tracking-widest text-sky-300">
-              Góc của bạn
-            </span>
-            <h2 className="mt-2.5 text-xl font-bold">Bạn có điều muốn kể?</h2>
-            <p className="mt-2.5 text-sm leading-6 text-slate-300">
-              Một cuốn sách hay, một nhân vật đáng nhớ hay một ý tưởng sáng tác mới. Hãy chia sẻ cùng cộng đồng.
-            </p>
+        <aside className="rounded-2xl border border-[#e6dbca] bg-[#f6f1e8] p-4 text-stone-800 lg:sticky lg:top-24">
+          <h2 className="text-base font-bold text-[#0f3d33]">Góc của bạn</h2>
+          <p className="mt-2 text-sm leading-relaxed text-stone-600">
+            Cùng chia sẻ những câu chuyện hay.
+          </p>
+          {isAuthenticated && (
             <Link
-              href={createPostHref}
-              className="mt-5 block rounded-xl bg-sky-500 px-4 py-3 text-center text-sm font-bold text-white shadow-xs transition hover:bg-sky-400"
+              href="/tai-khoan/bai-viet"
+              className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-emerald-800 hover:underline"
             >
-              + Viết bài mới
+              Bài viết của tôi →
             </Link>
-            {isAuthenticated && (
-              <Link
-                href="/tai-khoan/bai-viet"
-                className="mt-3 block rounded-xl border border-slate-700 py-2.5 text-center text-xs font-semibold text-sky-200 hover:bg-slate-800 transition"
-              >
-                Quản lý bài viết của tôi
-              </Link>
-            )}
-          </div>
-
-          <div className="rounded-2xl border border-sky-100 bg-sky-50/60 p-6">
-            <h2 className="font-bold text-slate-800 flex items-center gap-2 text-sm">
-              <svg className="h-4 w-4 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-              Cùng giữ diễn đàn văn minh
-            </h2>
-            <ul className="mt-3.5 space-y-2.5 text-xs leading-5 text-slate-600">
-              <li>• Tôn trọng những góc nhìn và cảm nhận khác biệt.</li>
-              <li>• Chia sẻ nội dung và hình ảnh lành mạnh, phù hợp.</li>
-              <li>• Đánh dấu nội dung tiết lộ tình tiết (Spoiler) trong tiêu đề.</li>
-              <li>• Mọi bài viết sẽ được kiểm duyệt để bảo vệ cộng đồng.</li>
-            </ul>
-            <Link
-              href="/ho-tro?tab=report"
-              className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-sky-700 hover:underline"
-            >
-              Trung tâm hỗ trợ & Báo cáo vi phạm →
-            </Link>
-          </div>
+          )}
         </aside>
       </div>
 

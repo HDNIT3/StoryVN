@@ -6,14 +6,14 @@ import { useAuth } from "@/lib/context/AuthContext";
 import { toast } from "@/lib/toast";
 import type { DateRange } from "@/components/statistics";
 import { forumService } from "../services/forum.service";
-import type { ForumPostInput, ForumPostStatus } from "../types";
+import type { ForumFeedFilters, ForumPostInput, ForumPostStatus } from "../types";
 
-export function useForumPosts(scope: "feed" | "me" | "admin", page: number, status?: ForumPostStatus, range?: DateRange) {
+export function useForumPosts(scope: "feed" | "me" | "admin", page: number, status?: ForumPostStatus, range?: DateRange, filters?: ForumFeedFilters) {
   const { user, isAuthenticated } = useAuth();
   return useQuery({
-    queryKey: ["forum", user?._id, scope, page, status, range],
+    queryKey: ["forum", user?._id, scope, page, status, range, filters],
     queryFn: async () => {
-      const response = await forumService.list(scope, page, status, range);
+      const response = await forumService.list(scope, page, status, range, 10, filters);
       if (!response.data) throw new Error("Không tải được bài viết.");
       return response.data;
     },

@@ -11,21 +11,27 @@ import type {
 } from "../types";
 
 export const paymentService = {
-  async createVnpayPayment(packageId: string): Promise<ApiResponse<CreatePaymentResponse>> {
-    return api.post<ApiResponse<CreatePaymentResponse>>("/payments/vnpay-create", {
-      packageId,
-    });
+  async createVnpayPayment(
+    packageId: string,
+  ): Promise<ApiResponse<CreatePaymentResponse>> {
+    return api.post<ApiResponse<CreatePaymentResponse>>(
+      "/payments/vnpay-create",
+      {
+        packageId,
+      },
+    );
   },
 
   async resumePayment(orderCode: string) {
     return api.post<ApiResponse<ResumePaymentResult>>(
-      `/payments/transactions/${encodeURIComponent(orderCode)}/resume`, {}
+      `/payments/transactions/${encodeURIComponent(orderCode)}/resume`,
+      {},
     );
   },
 
   async getTransactionByOrderCode(
     orderCode: string,
-    queryParams?: Record<string, string>
+    queryParams?: Record<string, string>,
   ): Promise<ApiResponse<TransactionDetail>> {
     let endpoint = `/payments/transactions/${orderCode}`;
     if (queryParams && Object.keys(queryParams).length > 0) {
@@ -36,7 +42,7 @@ export const paymentService = {
   },
 
   async getMyTransactions(
-    params?: QueryMyTransactionsParams
+    params?: QueryMyTransactionsParams,
   ): Promise<ApiResponse<PaymentHistoryResponse>> {
     const searchParams = new URLSearchParams();
     if (params?.status) searchParams.append("status", params.status);
@@ -45,26 +51,38 @@ export const paymentService = {
     if (params?.limit) searchParams.append("limit", String(params.limit));
 
     const qs = searchParams.toString();
-    const endpoint = qs ? `/payments/transactions?${qs}` : "/payments/transactions";
+    const endpoint = qs
+      ? `/payments/transactions?${qs}`
+      : "/payments/transactions";
 
     return api.get<ApiResponse<PaymentHistoryResponse>>(endpoint);
   },
 
   async adminGetTransactions(
-    params?: QueryTransactionsParams
+    params?: QueryTransactionsParams,
   ): Promise<ApiResponse<AdminTransactionsResponse>> {
     let endpoint = "/payments/admin/transactions";
     if (params) {
       const searchParams = new URLSearchParams();
-      if (params.page) searchParams.append("page", String(params.page));
-      if (params.limit) searchParams.append("limit", String(params.limit));
-      if (params.status) searchParams.append("status", params.status);
-      if (params.startDate) searchParams.set("startDate", params.startDate);
-      if (params.endDate) searchParams.set("endDate", params.endDate);
-      if (params.environment) searchParams.set("environment", params.environment);
-      if (params.search) searchParams.append("search", params.search.trim());
-      if (params.sortBy) searchParams.append("sortBy", params.sortBy);
-      if (params.sortOrder) searchParams.append("sortOrder", params.sortOrder);
+      const keys = [
+        "page",
+        "limit",
+        "status",
+        "startDate",
+        "endDate",
+        "environment",
+        "search",
+        "sortBy",
+        "sortOrder",
+      ] as const;
+      for (const key of keys) {
+        const value = params[key];
+        if (value)
+          searchParams.set(
+            key,
+            key === "search" ? String(value).trim() : String(value),
+          );
+      }
       const qs = searchParams.toString();
       if (qs) endpoint += `?${qs}`;
     }
