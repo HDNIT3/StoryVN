@@ -1,5 +1,5 @@
 import { getApiErrorMessage } from "@/lib/api";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { commentService } from "../services/comment.service";
 import type {
@@ -42,6 +42,19 @@ export function useCommentReplies(parentId: string, params?: QueryRepliesParams)
     queryKey: commentKeys.replies(parentId, params),
     queryFn: () => commentService.getCommentReplies(parentId, params),
     enabled: !!parentId,
+  });
+}
+
+export function useInfiniteCommentReplies(parentId: string) {
+  return useInfiniteQuery({
+    queryKey: [...commentKeys.all, "replies", parentId, "infinite"],
+    queryFn: ({ pageParam }) => commentService.getCommentReplies(parentId, { page: pageParam, limit: 10 }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      const pagination = lastPage.data?.pagination;
+      return pagination && pagination.page < pagination.totalPages ? pagination.page + 1 : undefined;
+    },
+    enabled: Boolean(parentId),
   });
 }
 

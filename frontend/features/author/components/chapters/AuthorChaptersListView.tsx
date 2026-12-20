@@ -2,6 +2,10 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
+import { ListPagination } from "@/components/ui/ListPagination";
+import { getApiErrorMessage } from "@/lib/api";
+import { toast } from "@/lib/toast";
+import { chapterService } from "@/features/chapters/services/chapter.service";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useMyStories, StoryItem } from "@/features/stories";
 import {
@@ -40,6 +44,10 @@ function useAuthorChaptersListViewState() {
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [searchKeyword, setSearchKeyword] = useState<string>("");
 
+  const [page, setPage] = useState(1);
+  const listScope = JSON.stringify([selectedStoryId, statusFilter, searchKeyword]);
+  const [previousScope, setPreviousScope] = useState(listScope);
+
   const {
     data: chaptersData,
     isLoading: isLoadingChapters,
@@ -51,6 +59,9 @@ function useAuthorChaptersListViewState() {
       status: statusFilter === "ALL" ? undefined : (statusFilter as ChapterStatus),
       sortBy: "chapterNumber",
       order: "asc",
+      page,
+      limit: 20,
+      search: searchKeyword.trim() || undefined,
     },
     Boolean(selectedStoryId)
   );
@@ -58,15 +69,7 @@ function useAuthorChaptersListViewState() {
   const chapters = useMemo(() => chaptersData?.items || [], [chaptersData]);
   const stats = chaptersData?.stats;
 
-  const filteredChapters = useMemo(() => {
-    if (!searchKeyword.trim()) return chapters;
-    const kw = searchKeyword.toLowerCase().trim();
-    return chapters.filter(
-      (c) =>
-        c.title.toLowerCase().includes(kw) ||
-        String(c.chapterNumber).includes(kw)
-    );
-  }, [chapters, searchKeyword]);
+  const filteredChapters = chapters;
 
   const updateChapterMutation = useUpdateChapter();
   const deleteChapterMutation = useDeleteChapter();
@@ -75,6 +78,24 @@ function useAuthorChaptersListViewState() {
   const bulkWithdrawMutation = useBulkWithdrawChapters();
 
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  if (previousScope !== listScope) {
+    setPreviousScope(listScope);
+    setPage(1);
+    setSelectedIds([]);
+  }
+  const onPageChange = (value: number) => { setPage(value); setSelectedIds([]); };
+  const [fullChapters, setFullChapters] = useState<ChapterItem[]>([]);
+  const [isLoadingFullList, setLoadingFullList] = useState(false);
+  const loadFullList = async () => {
+    const response = await chapterService.getChapters({ storyId: selectedStoryId, sortBy: "chapterNumber", order: "asc" });
+    return response.data.items;
+  };
+  const handleOpenDelete = async (chapter: ChapterItem) => {
+    setLoadingFullList(true);
+    try { setFullChapters(await loadFullList()); setChapterToDelete(chapter); }
+    catch (error) { toast.error(getApiErrorMessage(error, "Không thể tải danh sách chương. Vui lòng thử lại.")); }
+    finally { setLoadingFullList(false); }
+  };
 
   const submittableChapters = useMemo(() => {
     return filteredChapters.filter(
@@ -129,18 +150,12 @@ function useAuthorChaptersListViewState() {
   const [isReorderOpen, setIsReorderOpen] = useState(false);
   const [reorderList, setReorderList] = useState<ChapterItem[]>([]);
 
-  const handleOpenReorder = () => {
-    if (statusFilter !== "ALL") {
-      setStatusFilter("ALL");
-    }
-    setReorderList([...chapters].sort((a, b) => a.chapterNumber - b.chapterNumber));
-    setIsReorderOpen(true);
+  const handleOpenReorder = async () => {
+    setLoadingFullList(true);
+    try { setReorderList(await loadFullList()); setIsReorderOpen(true); }
+    catch (error) { toast.error(getApiErrorMessage(error, "Không thể tải danh sách chương. Vui lòng thử lại.")); }
+    finally { setLoadingFullList(false); }
   };
-
-  if (isReorderOpen && statusFilter === "ALL" && chapters.length > 0 && reorderList.length !== chapters.length) {
-      setReorderList([...chapters].sort((a, b) => a.chapterNumber - b.chapterNumber));
-    }
-
 
   const handleMoveChapter = (index: number, direction: "up" | "down") => {
     const targetIndex = direction === "up" ? index - 1 : index + 1;
@@ -188,12 +203,12 @@ function useAuthorChaptersListViewState() {
   };
 
 
- return { router, storiesData, isLoadingStories, storiesError, refetchStories, stories, currentStory, selectedStoryId, statusFilter, setStatusFilter, searchKeyword, setSearchKeyword, chaptersData, isLoadingChapters, chaptersError, refetchChapters, chapters, stats, filteredChapters, deleteChapterMutation, reorderChaptersMutation, bulkSubmitMutation, bulkWithdrawMutation, selectedIds, setSelectedIds, isAllSelected, handleToggleSelectAll, handleToggleSelect, canSubmitSelection, canWithdrawSelection, handleBulkSubmit, handleBulkWithdraw, previewChapter, setPreviewChapter, previewDetail, isLoadingPreview, isPreviewError, chapterToDelete, setChapterToDelete, isReorderOpen, setIsReorderOpen, reorderList, handleOpenReorder, handleMoveChapter, handleSaveReorder, handleQuickSubmitReview, handleConfirmDelete };
+ return { page, onPageChange, fullChapters, handleOpenDelete, isLoadingFullList, router, storiesData, isLoadingStories, storiesError, refetchStories, stories, currentStory, selectedStoryId, statusFilter, setStatusFilter, searchKeyword, setSearchKeyword, chaptersData, isLoadingChapters, chaptersError, refetchChapters, chapters, stats, filteredChapters, deleteChapterMutation, reorderChaptersMutation, bulkSubmitMutation, bulkWithdrawMutation, selectedIds, setSelectedIds, isAllSelected, handleToggleSelectAll, handleToggleSelect, canSubmitSelection, canWithdrawSelection, handleBulkSubmit, handleBulkWithdraw, previewChapter, setPreviewChapter, previewDetail, isLoadingPreview, isPreviewError, chapterToDelete, setChapterToDelete, isReorderOpen, setIsReorderOpen, reorderList, handleOpenReorder, handleMoveChapter, handleSaveReorder, handleQuickSubmitReview, handleConfirmDelete };
 }
 
 export function AuthorChaptersListView() {
  const view = useAuthorChaptersListViewState();
- const { router, storiesData, isLoadingStories, storiesError, refetchStories, stories, currentStory, selectedStoryId, statusFilter, setStatusFilter, searchKeyword, setSearchKeyword, chaptersData, isLoadingChapters, chaptersError, refetchChapters, chapters, stats, filteredChapters, deleteChapterMutation, reorderChaptersMutation, bulkSubmitMutation, bulkWithdrawMutation, selectedIds, setSelectedIds, isAllSelected, handleToggleSelectAll, handleToggleSelect, canSubmitSelection, canWithdrawSelection, handleBulkSubmit, handleBulkWithdraw, previewChapter, setPreviewChapter, previewDetail, isLoadingPreview, isPreviewError, chapterToDelete, setChapterToDelete, isReorderOpen, setIsReorderOpen, reorderList, handleOpenReorder, handleMoveChapter, handleSaveReorder, handleQuickSubmitReview, handleConfirmDelete } = view;
+ const { page, onPageChange, fullChapters, handleOpenDelete, isLoadingFullList, router, storiesData, isLoadingStories, storiesError, refetchStories, stories, currentStory, selectedStoryId, statusFilter, setStatusFilter, searchKeyword, setSearchKeyword, chaptersData, isLoadingChapters, chaptersError, refetchChapters, chapters, stats, filteredChapters, deleteChapterMutation, reorderChaptersMutation, bulkSubmitMutation, bulkWithdrawMutation, selectedIds, setSelectedIds, isAllSelected, handleToggleSelectAll, handleToggleSelect, canSubmitSelection, canWithdrawSelection, handleBulkSubmit, handleBulkWithdraw, previewChapter, setPreviewChapter, previewDetail, isLoadingPreview, isPreviewError, chapterToDelete, setChapterToDelete, isReorderOpen, setIsReorderOpen, reorderList, handleOpenReorder, handleMoveChapter, handleSaveReorder, handleQuickSubmitReview, handleConfirmDelete } = view;
  return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-7xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -224,10 +239,11 @@ export function AuthorChaptersListView() {
             <span>Lịch sử chỉnh sửa</span>
           </Link>
 
-          {selectedStoryId && chapters.length > 1 && (
+          {selectedStoryId && (stats?.totalChapters ?? chapters.length) > 1 && (
             <button
               type="button"
-              onClick={handleOpenReorder}
+              onClick={() => void handleOpenReorder()}
+              disabled={isLoadingFullList}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 rounded-lg text-xs sm:text-sm font-semibold transition shadow-xs cursor-pointer"
             >
               <svg className="w-4 h-4 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -352,6 +368,7 @@ export function AuthorChaptersListView() {
             Không thể cập nhật danh sách chương. <button type="button" className="underline" onClick={() => void refetchChapters()}>Thử lại</button>
           </p>}
           <ChapterReviewNotice status={currentStory?.status} />
+          {isLoadingFullList && <p role="status" className="p-3 text-sm text-zinc-600">Đang tải danh sách chương…</p>}
           {(!chaptersError || chaptersData) && <AuthorChapterTable
             canSubmitReview={currentStory?.status === "PUBLISHED"}
             chapters={filteredChapters}
@@ -365,8 +382,9 @@ export function AuthorChaptersListView() {
             onToggleSelect={handleToggleSelect}
             onPreview={setPreviewChapter}
             onQuickSubmitReview={handleQuickSubmitReview}
-            onDelete={setChapterToDelete}
+            onDelete={(chapter) => { if (!isLoadingFullList) void handleOpenDelete(chapter); }}
           />}
+          {!isLoadingChapters && !chaptersError && <ListPagination page={chaptersData?.page ?? page} totalPages={Math.max(1, Math.ceil((chaptersData?.total ?? 0) / 20))} onPageChange={onPageChange} label="Phân trang chương của tác giả" />}
         </div>
       )}
 
@@ -423,7 +441,7 @@ export function AuthorChaptersListView() {
 
       <AuthorChapterDeleteModal
         chapterToDelete={chapterToDelete}
-        chapters={chapters}
+        chapters={fullChapters}
         isPending={deleteChapterMutation.isPending}
         onConfirm={handleConfirmDelete}
         onClose={() => setChapterToDelete(null)}

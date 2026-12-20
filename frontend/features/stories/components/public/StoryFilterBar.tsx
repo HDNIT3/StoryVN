@@ -90,7 +90,7 @@ export const StoryFilterBar: React.FC<StoryFilterBarProps> = ({
         </div>
       </div>
       <div className="rounded-2xl border border-[#e6dbca] bg-white p-3 sm:p-5">
-        {forYou && <p className="mb-4 text-sm leading-relaxed text-stone-600">Ưu tiên thể loại và tác giả bạn yêu thích. Truyện đã đọc hết hoặc vừa đọc trong 7 ngày qua sẽ được ẩn.</p>}
+        {forYou && <p className="mb-4 text-sm leading-relaxed text-stone-600">Gợi ý theo thể loại và tác giả bạn yêu thích. Truyện đã đọc hết hoặc vừa đọc trong 7 ngày qua sẽ được ẩn.</p>}
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
           <form role="search" onSubmit={(event) => { event.preventDefault(); onApplyFilter(); }} className="flex min-w-0 flex-1 items-center rounded-xl border border-stone-300 bg-[#faf7f2] p-1 focus-within:border-emerald-700">
             <SearchIcon className="ml-2 size-4 shrink-0 text-stone-500" />
@@ -110,7 +110,7 @@ export const StoryFilterBar: React.FC<StoryFilterBarProps> = ({
             progressState={selectedProgress}
             progressOptions={PROGRESS_OPTIONS}
             sortBy={selectedSort}
-            sortOptions={forYou ? [] : SORT_OPTIONS}
+            sortOptions={SORT_OPTIONS}
             onApply={onApplyFilter}
           />
 

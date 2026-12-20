@@ -58,6 +58,7 @@ describe('CommentsService', () => {
           title: 'Truyện hay 2026',
           authorId: { toString: () => mockAuthorId },
           status: StoryStatus.PUBLISHED,
+          visibility: 'PUBLIC',
         }),
       });
 
@@ -101,6 +102,7 @@ describe('CommentsService', () => {
           title: 'Truyện hay 2026',
           authorId: { toString: () => mockAuthorId },
           status: StoryStatus.PUBLISHED,
+          visibility: 'PUBLIC',
         }),
       });
 
@@ -109,6 +111,13 @@ describe('CommentsService', () => {
         _id: mockChildCommentId,
         storyId: mockStoryId,
         parentId: mockCommentId,
+        userId: mockOtherUserId,
+        status: CommentStatus.VISIBLE,
+      });
+      mockCommentModel.findById.mockResolvedValueOnce({
+        _id: mockCommentId,
+        storyId: mockStoryId,
+        parentId: null,
         userId: mockOtherUserId,
         status: CommentStatus.VISIBLE,
       });

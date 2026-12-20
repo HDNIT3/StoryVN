@@ -1,3 +1,4 @@
+import { PUBLIC_STORY_FILTER as PUBLIC_STORY } from './story-access.js';
 import { resolveDateRange } from '../../../common/utils/date-range.util.js';
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
@@ -34,11 +35,6 @@ import {
   AuthorProfile,
   AuthorProfileStatus,
 } from '../../users/schemas/author-profile.schema.js';
-
-const PUBLIC_STORY = {
-  status: StoryStatus.PUBLISHED,
-  visibility: StoryVisibility.PUBLIC,
-};
 
 // Schema-inferred models include Mongoose's default string `id` virtual;
 // explicitly typed Nest models may omit that virtual from their type.
@@ -542,6 +538,7 @@ export class DiscoveryService {
           $match: {
             'story.status': StoryStatus.PUBLISHED,
             'story.visibility': StoryVisibility.PUBLIC,
+            'story.hiddenByModerator': { $ne: true },
           },
         },
         {
@@ -586,6 +583,7 @@ export class DiscoveryService {
           $match: {
             'story.status': StoryStatus.PUBLISHED,
             'story.visibility': StoryVisibility.PUBLIC,
+            'story.hiddenByModerator': { $ne: true },
           },
         },
         {
@@ -640,6 +638,7 @@ export class DiscoveryService {
           $match: {
             'story.status': StoryStatus.PUBLISHED,
             'story.visibility': StoryVisibility.PUBLIC,
+            'story.hiddenByModerator': { $ne: true },
           },
         },
         {
@@ -838,14 +837,25 @@ export class DiscoveryService {
       })),
     ];
     const stages: PipelineStage[] = [
-      { $match: { ...PUBLIC_STORY, _id: { $nin: [...excluded].map((id) => new Types.ObjectId(id)) } } },
+      {
+        $match: {
+          ...PUBLIC_STORY,
+          _id: { $nin: [...excluded].map((id) => new Types.ObjectId(id)) },
+        },
+      },
       { $set: { score: terms.length ? { $add: terms } : 0 } },
     ];
     return {
       stages,
-      sort: { score: -1, 'stats.viewCount': -1, updatedAt: -1, _id: 1 } as const,
+      sort: {
+        score: -1,
+        'stats.viewCount': -1,
+        updatedAt: -1,
+        _id: 1,
+      } as const,
       contextId: context?._id,
-      personalized: seeds.length > 0 || follows.some((row) => row.targetType === 'AUTHOR'),
+      personalized:
+        seeds.length > 0 || follows.some((row) => row.targetType === 'AUTHOR'),
     };
   }
 
@@ -873,10 +883,7 @@ export class DiscoveryService {
     const firstUnreleased = await this.chapters
       .findOne({
         storyId,
-        $or: [
-          { status: { $ne: ChapterStatus.PUBLISHED } },
-
-        ],
+        $or: [{ status: { $ne: ChapterStatus.PUBLISHED } }],
       })
       .sort({ chapterNumber: 1 })
       .select('chapterNumber')

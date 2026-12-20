@@ -1,7 +1,7 @@
 import api, { type ApiResponse } from "@/lib/api";
 import type { DateRange } from "@/components/statistics";
 import { dateRangeParams } from "@/components/statistics/date-range";
-import type { ForumPage, ForumPost, ForumPostInput, ForumPostStatus, ForumReport, ForumStats } from "../types";
+import type { ForumFeedFilters, ForumPage, ForumPost, ForumPostInput, ForumPostStatus, ForumReport, ForumStats } from "../types";
 
 export const forumService = {
   reports(id: string, page: number, range?: DateRange, limit = 10) {
@@ -9,11 +9,15 @@ export const forumService = {
     params.set("page", String(page)); params.set("limit", String(limit));
     return api.get<ApiResponse<ForumPage<ForumReport>>>(`/admin/forum/posts/${id}/reports?${params}`);
   },
-  list(scope: "feed" | "me" | "admin", page: number, status?: ForumPostStatus, range?: DateRange, limit = 10) {
+  list(scope: "feed" | "me" | "admin", page: number, status?: ForumPostStatus, range?: DateRange, limit = 10, filters?: ForumFeedFilters) {
     const path = scope === "admin" ? "/admin/forum/posts" : scope === "me" ? "/forum/posts/me" : "/forum/posts";
     const params = dateRangeParams(range);
     params.set("page", String(page)); params.set("limit", String(limit));
     if (status) params.set("status", status);
+    if (scope === "feed") {
+      if (filters?.search?.trim()) params.set("search", filters.search.trim());
+      if (filters?.sortBy) params.set("sortBy", filters.sortBy);
+    }
     return api.get<ApiResponse<ForumPage<ForumPost>>>(`${path}?${params}`);
   },
   detail(id: string) {

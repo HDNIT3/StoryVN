@@ -437,7 +437,7 @@ describe('story discovery with isolated MongoDB', () => {
     await story('match-second', { viewCount: 10 });
     await story('hidden', { viewCount: 100 }, 'PRIVATE');
     await story('another-title', { viewCount: 200 });
-    const query = Object.assign(new FilterStoriesDto(), { search: 'match', genre: 'fantasy', limit: 1, page: 2 });
+    const query = Object.assign(new FilterStoriesDto(), { search: 'match', genre: 'fantasy', sortBy: 'views', limit: 1, page: 2 });
     const result = await controller.forYou(String(reader), query);
     expect(result.data.personalized).toBe(true);
     expect(result.data.pagination.totalItems).toBe(2);
@@ -445,6 +445,63 @@ describe('story discovery with isolated MongoDB', () => {
     const empty = await controller.forYou(String(otherReader), query);
     expect(empty.data.personalized).toBe(false);
     expect(empty.data.pagination.totalItems).toBe(0);
+  });
+
+  it.each([
+    [undefined, 'newer'], ['published', 'newer'], ['updated', 'older'],
+    ['views', 'older'], ['rating', 'newer'], ['chapters', 'older'],
+  ])('sorts personalized candidates by %s before paging without leaking excluded stories', async (sortBy, expected) => {
+    const controller = new DiscoveryController(service, makeCatalog());
+    const seed = await story('read-seed');
+    await connection.collection('reading_history').insertOne({
+      userId: reader, storyId: seed, chapterId: await chapter(seed, 1), createdAt: new Date(),
+    });
+    const older = await story('older', { viewCount: 100, ratingAverage: 2, chapterCount: 10 });
+    const newer = await story('newer', { viewCount: 10, ratingAverage: 5, chapterCount: 2 });
+    for (let number = 1; number <= 10; number++) await chapter(older, number);
+    for (let number = 1; number <= 2; number++) await chapter(newer, number);
+    await connection.collection('stories').updateOne({ _id: older }, { $set: { publishedAt: new Date('2026-12-01'), updatedAt: new Date('2026-12-10') } });
+    await connection.collection('stories').updateOne({ _id: newer }, { $set: { publishedAt: new Date('2026-12-02'), updatedAt: new Date('2026-12-09') } });
+    await story('private', { viewCount: 9999 }, 'PRIVATE');
+    const unrelated = await story('unrelated', { viewCount: 9999 }, 'PUBLIC', otherGenre);
+    await connection.collection('stories').updateOne({ _id: unrelated }, { $set: { authorId: new Types.ObjectId() } });
+    const query = Object.assign(new FilterStoriesDto(), { sortBy, limit: 1 });
+    const first = await controller.forYou(String(reader), query);
+    const second = await controller.forYou(String(reader), Object.assign(new FilterStoriesDto(), { sortBy, page: 2, limit: 1 }));
+    expect(first.data.personalized).toBe(true);
+    expect(first.data.pagination.totalItems).toBe(2);
+    expect(first.data.items[0].title).toBe(expected);
+    expect(second.data.items[0].title).not.toBe(expected);
+    expect((await controller.forYou(String(otherReader), query)).data.items).toEqual([]);
+  });
+
+  it('combines personalized views, publication and update dates with taxonomy and progress filters', async () => {
+    const catalog = makeCatalog();
+    const seed = await story('read-seed');
+    await connection.collection('reading_history').insertOne({ userId: reader, storyId: seed, chapterId: await chapter(seed, 1), createdAt: new Date() });
+    const first = await story('first', { viewCount: 100 });
+    const second = await story('second', { viewCount: 10 });
+    await connection.collection('stories').updateMany({ _id: { $in: [first, second] } }, { $set: { publishedAt: new Date('2026-11-01'), progressState: 'ONGOING' } });
+    await connection.collection('stories').updateOne({ _id: first }, { $set: { publishedAt: new Date('2026-12-01'), updatedAt: new Date('2026-12-02') } });
+    await connection.collection('story_daily_views').insertMany([
+      { storyId: first, date: '2026-12-01', views: 3 },
+      { storyId: first, date: '2026-12-02', views: 999 },
+      { storyId: second, date: '2026-12-01', views: 8 },
+      { storyId: seed, date: '2026-12-01', views: 9999 },
+    ]);
+    const profile = await service.recommendationProfile(String(reader));
+    const values = { startDate: '2026-12-01', endDate: '2026-12-01', genre: 'fantasy', progressState: ['ONGOING'] };
+    const views = await catalog.filterStories(Object.assign(new FilterStoriesDto(), values, { sortBy: 'views', limit: 1 }), profile);
+    expect(views.pagination.totalItems).toBe(2);
+    expect(views.items[0].title).toBe('second');
+    expect(views.items[0].stats.viewsInRange).toBe(8);
+    const published = await catalog.filterStories(Object.assign(new FilterStoriesDto(), values, { sortBy: 'published' }), profile);
+    expect(published.items.map(row => row.title)).toEqual(['first']);
+    const updated = await catalog.filterStories(Object.assign(new FilterStoriesDto(), values, { startDate: '2026-12-02', endDate: '2026-12-02', sortBy: 'updated' }), profile);
+    expect(updated.items.map(row => row.title)).toEqual(['first']);
+    expect((await connection.collection('stories').findOne({ _id: first }))?.updatedAt).toEqual(new Date('2026-12-02'));
+    expect((await catalog.filterStories(Object.assign(new FilterStoriesDto(), values, { progressState: ['COMPLETED'] }), profile)).pagination.totalItems).toBe(0);
+    expect((await catalog.filterStories(Object.assign(new FilterStoriesDto(), values, { tag: 'missing' }), profile)).items).toEqual([]);
   });
 
   it('uses reading preferences without borrowing another account history and excludes private candidates', async () => {

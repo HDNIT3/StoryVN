@@ -1099,6 +1099,8 @@
 
 /* Reading preferences retain a neutral dark surface and legible light text. */
 [data-reader-theme="dark"] {
+  color-scheme: dark;
+  color: #edf0f7;
   --color-zinc-50: #fafafa;
   --color-zinc-100: #f4f4f5;
   --color-zinc-200: #e4e4e7;
@@ -1110,6 +1112,75 @@
   --color-zinc-800: #27272a;
   --color-zinc-900: #18181b;
   --color-zinc-950: #09090b;
+}
+
+/* The site's warm muted-text utility must not override reader controls. */
+[data-reader-theme="dark"] :where(.text-zinc-400, .text-slate-400, .text-gray-400, .text-zinc-500) {
+  color: #b8c0d0;
+}
+[data-reader-theme="dark"] .border-zinc-750 {
+  border-color: #4b5260;
+}
+[data-reader-theme="dark"] input[type="range"] {
+  background-color: #505869;
+  accent-color: #fbbf24;
+}
+[data-reader-theme="dark"] p.text-emerald-600 {
+  color: #c3ddb7;
+}
+[data-reader-theme="dark"] :where(.text-amber-600, .text-amber-700) {
+  color: #fcd34d;
+}
+[data-reader-theme="dark"] .reader-block-item [style] {
+  color: inherit !important;
+  background-color: transparent !important;
+}
+[data-reader-theme="dark"] .reader-block-item a {
+  color: #b3dfc1 !important;
+  text-decoration: underline;
+}
+
+/* Shared comment components also appear on light pages; scope their reader palette. */
+[data-reader-theme="dark"] :is(#chapter-comments, [aria-label="Khung bình luận chương"]) :where(
+  .bg-white, .bg-zinc-50, .bg-zinc-100, .bg-zinc-200,
+  [class~="bg-zinc-50/50"], [class~="bg-zinc-50/60"], [class~="bg-zinc-50/80"],
+  [class~="bg-zinc-100/50"], [class~="bg-zinc-100/60"]
+) {
+  background-color: #282a32;
+}
+[data-reader-theme="dark"] :is(#chapter-comments, [aria-label="Khung bình luận chương"]) :where([class~="bg-emerald-50/60"], [class~="bg-emerald-50/70"]) {
+  background-color: #233f34;
+}
+[data-reader-theme="dark"] :is(#chapter-comments, [aria-label="Khung bình luận chương"]) :where([class~="bg-amber-50/20"], [class~="bg-amber-50/40"]) {
+  background-color: #42372c;
+}
+[data-reader-theme="dark"] :is(#chapter-comments, [aria-label="Khung bình luận chương"]) :where(.text-zinc-600, .text-zinc-700, .text-zinc-800, .text-zinc-900) {
+  color: #edf0f7;
+}
+[data-reader-theme="dark"] :is(#chapter-comments, [aria-label="Khung bình luận chương"]) :where(
+  .border-zinc-100, .border-zinc-200, [class~="border-zinc-200/60"], [class~="border-zinc-200/80"]
+) {
+  border-color: #4b5260;
+}
+[data-reader-theme="dark"] :is(#chapter-comments, [aria-label="Khung bình luận chương"]) textarea {
+  background-color: #282a32;
+  color: #edf0f7;
+}
+[data-reader-theme="dark"] :is(#chapter-comments, [aria-label="Khung bình luận chương"]) textarea::placeholder {
+  color: #b8c0d0;
+}
+[data-reader-theme="dark"] :is(#chapter-comments, [aria-label="Khung bình luận chương"]) :where(button, a):is(
+  .text-emerald-700, .text-emerald-800, [class~="text-emerald-800/80"]
+) {
+  color: #b3dfc1;
+}
+[data-reader-theme="dark"] :is(#chapter-comments, [aria-label="Khung bình luận chương"]) :where(button, a):is(.text-rose-500, .text-rose-600) {
+  color: #fda4af;
+}
+[data-reader-theme="dark"] :is(#chapter-comments, [aria-label="Khung bình luận chương"]) :where(
+  [class~="hover:bg-zinc-50"], [class~="hover:bg-zinc-100"], [class~="hover:bg-zinc-200"]
+):hover {
+  background-color: #343947;
 }
 
 @media (min-width: 1500px) {

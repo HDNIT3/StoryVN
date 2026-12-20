@@ -16,7 +16,7 @@ import {
 import { useAuth } from "@/lib/context/AuthContext";
 import { useMyWallet } from "@/features/wallet";
 import { useRecordReading } from "@/features/reading-history";
-import { READER_THEMES, CHAPTERS_PER_PAGE, type ReaderThemeMode } from "./ReaderThemes";
+import { READER_THEMES, type ReaderThemeMode } from "./ReaderThemes";
 import { ReaderTopBar } from "./ReaderTopBar";
 import { ReaderContent } from "./ReaderContent";
 import { ReaderNavigation } from "./ReaderNavigation";
@@ -112,13 +112,14 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
   const commentStyles = readerCommentStyles(theme);
   const [showSettings, setShowSettings] = useState(false);
   const [showChapterModal, setShowChapterModal] = useState(false);
-  const [chapterPage, setChapterPage] = useState(1);
   const [showTts, setShowTts] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [showReportChapterModal, setShowReportChapterModal] = useState(false);
   const [showUnlockModal, setShowUnlockModal] = useState(false);
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const [unlockResult, setUnlockResult] = useState<UnlockChapterResponse | null>(null);
+  const viewedVisit = useRef({ route: "", recorded: false });
+  const [recordedView, setRecordedView] = useState<{ chapterId: string; count: number } | null>(null);
 
   const settingsRef = useRef<HTMLDivElement>(null);
   const ttsRef = useRef<HTMLDivElement>(null);
@@ -200,6 +201,20 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
   // Trạng thái khóa chương được quyết định trực tiếp từ kết quả kiểm tra quyền sở hữu / mở khóa của Backend
   const isLocked = paidReadingChapterLocked(chapter);
 
+  useEffect(() => {
+    const visit = `${slug}/${chapterNumber}`;
+    if (viewedVisit.current.route !== visit) {
+      viewedVisit.current = { route: visit, recorded: false };
+    }
+    if (!chapterId || isLocked || isAuthLoading || viewedVisit.current.recorded) return;
+    // Keep the guard through Strict Mode effect replay and query refetches.
+    viewedVisit.current.recorded = true;
+    void chapterService.recordChapterView(chapterId).then((response) => {
+      if (response.data) setRecordedView({ chapterId, count: response.data.viewCount });
+      void queryClient.invalidateQueries({ queryKey: ["stories"] });
+    }).catch(() => undefined);
+  }, [chapterId, slug, chapterNumber, isLocked, isAuthLoading, queryClient]);
+
   const { data: myWallet, isLoading: isLoadingWallet } = useMyWallet(
     Boolean(isAuthenticated && (isLocked || showUnlockModal))
   );
@@ -255,10 +270,6 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
   const openChapterModal = () => {
     setShowSettings(false);
     setShowTts(false);
-    const idx = chapterList.findIndex(
-      (c) => c.chapterNumber === chapter?.chapterNumber
-    );
-    setChapterPage(Math.floor((idx >= 0 ? idx : 0) / CHAPTERS_PER_PAGE) + 1);
     setShowChapterModal(true);
   };
 
@@ -432,7 +443,7 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
           chapterNumber={chapter.chapterNumber}
           chapterTitle={chapter.title}
           wordCount={chapter.wordCount}
-          viewCount={chapter.viewCount}
+          viewCount={recordedView && recordedView.chapterId === chapterId ? Math.max(chapter.viewCount, recordedView.count) : chapter.viewCount}
           createdAt={chapter.createdAt}
           content={chapter.content}
           theme={theme}
@@ -452,7 +463,7 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
         <ReaderNavigation
           slug={slug}
           chapterNumber={chapter.chapterNumber}
-          totalChapters={chapterList.length}
+          totalChapters={chapter?.chapterCount ?? chapterList.length}
           prevChapter={chapter.prevChapter}
           nextChapter={chapter.nextChapter}
           theme={theme}
@@ -580,16 +591,13 @@ export const ChapterReaderView: React.FC<ChapterReaderViewProps> = ({
         />
       )}
 
-      <ReaderChapterModal
+      {showChapterModal && <ReaderChapterModal
         isOpen={showChapterModal}
         onClose={() => setShowChapterModal(false)}
         slug={slug}
         currentChapterNumber={chapter.chapterNumber}
-        chapterList={chapterList}
-        chapterPage={chapterPage}
-        onPageChange={setChapterPage}
         theme={theme}
-      />
+      />}
 
       <ReaderUnlockModal
         isOpen={showUnlockModal}

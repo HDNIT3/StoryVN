@@ -3,6 +3,7 @@
 import { getApiErrorMessage } from "@/lib/api";
 import React, { useState } from "react";
 import Link from "next/link";
+import { ListPagination } from "@/components/ui/ListPagination";
 import { IllustratedPageBanner } from "@/components/layout/IllustratedPageBanner";
 import supportArt from "@/public/image/banners/scholars-garden.webp";
 import { StoryCover } from "@/components/ui/StoryCover";
@@ -372,8 +373,9 @@ function useSupportCenterViewState() {
     null
   );
 
+  const [ticketPage, setTicketPage] = useState(1);
   const myTicketsQuery = useMySupportTickets(
-    { page: 1, limit: 20 },
+    { page: ticketPage, limit: 20 },
     isAuthenticated && activeTab === "inbox"
   );
   const [selectedTicket, setSelectedTicket] =
@@ -655,7 +657,7 @@ function useSupportCenterViewState() {
   const myTickets = myTicketsQuery.data?.items ?? [];
 
 
- return { isAuthenticated, submitReport, createSupportMutation, userReplyMutation, activeTab, setActiveTab, helpCategory, setHelpCategory, faqSearch, setFaqSearch, openFaqId, setOpenFaqId, supportTopic, setSupportTopic, supportSenderName, setSupportSenderName, supportEmail, setSupportEmail, supportSubject, setSupportSubject, supportMessage, setSupportMessage, createdTicket, myTicketsQuery, selectedTicket, setSelectedTicket, lookupCode, setLookupCode, lookupEmail, setLookupEmail, followUpText, setFollowUpText, reportTargetType, setReportTargetType, reportInputMode, setReportInputMode, reportUrlInput, setReportUrlInput, storySearchQuery, setStorySearchQuery, pickedStory, setPickedStory, pickedChapterId, setPickedChapterId, forumSearchQuery, setForumSearchQuery, pickedForumPost, setPickedForumPost, commentScope, setCommentScope, pickedComment, setPickedComment, reportViolationId, setReportViolationId, reportReasonText, setReportReasonText, lookupLoading, storyPickerQuery, chaptersPickerQuery, forumPickerQuery, commentsPickerQuery, filteredFaqs, filteredForumOptions, handleSupportSubmit, handleManualLookup, handleFollowUpSubmit, handleReportSubmit, myTickets };
+ return { ticketPage, setTicketPage, isAuthenticated, submitReport, createSupportMutation, userReplyMutation, activeTab, setActiveTab, helpCategory, setHelpCategory, faqSearch, setFaqSearch, openFaqId, setOpenFaqId, supportTopic, setSupportTopic, supportSenderName, setSupportSenderName, supportEmail, setSupportEmail, supportSubject, setSupportSubject, supportMessage, setSupportMessage, createdTicket, myTicketsQuery, selectedTicket, setSelectedTicket, lookupCode, setLookupCode, lookupEmail, setLookupEmail, followUpText, setFollowUpText, reportTargetType, setReportTargetType, reportInputMode, setReportInputMode, reportUrlInput, setReportUrlInput, storySearchQuery, setStorySearchQuery, pickedStory, setPickedStory, pickedChapterId, setPickedChapterId, forumSearchQuery, setForumSearchQuery, pickedForumPost, setPickedForumPost, commentScope, setCommentScope, pickedComment, setPickedComment, reportViolationId, setReportViolationId, reportReasonText, setReportReasonText, lookupLoading, storyPickerQuery, chaptersPickerQuery, forumPickerQuery, commentsPickerQuery, filteredFaqs, filteredForumOptions, handleSupportSubmit, handleManualLookup, handleFollowUpSubmit, handleReportSubmit, myTickets };
 }
 
 function supportHelpTab(view: ReturnType<typeof useSupportCenterViewState>) {
@@ -917,7 +919,7 @@ return (activeTab === "help" && (
 }
 
 function supportInboxTab(view: ReturnType<typeof useSupportCenterViewState>) {
-const { activeTab, setActiveTab, isAuthenticated, myTickets, myTicketsQuery, selectedTicket, setSelectedTicket, handleManualLookup, lookupCode, setLookupCode, lookupEmail, setLookupEmail, lookupLoading, handleFollowUpSubmit, followUpText, setFollowUpText, userReplyMutation } = view;
+const { ticketPage, setTicketPage, activeTab, setActiveTab, isAuthenticated, myTickets, myTicketsQuery, selectedTicket, setSelectedTicket, handleManualLookup, lookupCode, setLookupCode, lookupEmail, setLookupEmail, lookupLoading, handleFollowUpSubmit, followUpText, setFollowUpText, userReplyMutation } = view;
 return (activeTab === "inbox" && (
           <div className="space-y-6">
             <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -954,7 +956,7 @@ return (activeTab === "inbox" && (
                   <div className="rounded-2xl border border-[#e6dbca]/80 bg-white p-5 shadow-2xs space-y-3.5">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                       <h3 className="text-sm font-bold text-slate-900">
-                        Phiếu hỗ trợ của tôi ({myTickets.length})
+                        Phiếu hỗ trợ của tôi ({myTicketsQuery.data?.pagination?.total ?? myTickets.length})
                       </h3>
                       <button
                         type="button"
@@ -1039,6 +1041,7 @@ return (activeTab === "inbox" && (
                         })}
                       </div>
                     )}
+                    {!myTicketsQuery.isPending && !myTicketsQuery.isError && <ListPagination page={ticketPage} totalPages={myTicketsQuery.data?.pagination?.totalPages ?? 1} onPageChange={setTicketPage} label="Phân trang phiếu hỗ trợ" />}
                   </div>
                 )}
 

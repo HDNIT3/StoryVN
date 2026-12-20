@@ -1,4 +1,11 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { chapterService } from "../../services/chapter.service";
+import { chapterKeys } from "../../queries/chapter.keys";
+import { useAuth } from "@/lib/context/AuthContext";
+import { ListPagination } from "@/components/ui/ListPagination";
 import Link from "next/link";
 import { READER_THEMES, CHAPTERS_PER_PAGE, type ReaderThemeMode } from "./ReaderThemes";
 
@@ -15,9 +22,6 @@ interface ReaderChapterModalProps {
   onClose: () => void;
   slug: string;
   currentChapterNumber: number | string;
-  chapterList: ChapterModalItem[];
-  chapterPage: number;
-  onPageChange: (page: number) => void;
   theme: ReaderThemeMode;
 }
 
@@ -26,22 +30,23 @@ export const ReaderChapterModal: React.FC<ReaderChapterModalProps> = ({
   onClose,
   slug,
   currentChapterNumber,
-  chapterList,
-  chapterPage,
-  onPageChange,
   theme,
 }) => {
+  const { user } = useAuth();
+  const [search, setSearch] = useState("");
+  const [order, setOrder] = useState<"asc" | "desc">("asc");
+  const [requestedPage, setPage] = useState<number | undefined>();
+  const params = { page: requestedPage, limit: CHAPTERS_PER_PAGE, order, search: search.trim() || undefined, aroundChapter: requestedPage === undefined && !search.trim() ? Number(currentChapterNumber) : undefined, scope: "reader" as const };
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: [...chapterKeys.bySlug(slug, params), user?._id],
+    queryFn: () => chapterService.getChaptersBySlug(slug, params),
+    enabled: isOpen && Boolean(slug),
+  });
   if (!isOpen) return null;
-
   const t = READER_THEMES[theme];
-  const totalChapterPages = Math.max(
-    1,
-    Math.ceil(chapterList.length / CHAPTERS_PER_PAGE)
-  );
-  const pagedChapters = chapterList.slice(
-    (chapterPage - 1) * CHAPTERS_PER_PAGE,
-    chapterPage * CHAPTERS_PER_PAGE
-  );
+  const pagedChapters = data?.data?.items ?? [];
+  const chapterPage = data?.data?.page ?? requestedPage ?? 1;
+  const totalChapterPages = data?.data?.totalPages ?? 1;
 
   return (
     <div
@@ -49,6 +54,9 @@ export const ReaderChapterModal: React.FC<ReaderChapterModalProps> = ({
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mục lục chương"
         className={`w-full max-w-lg rounded-3xl border p-5 sm:p-6 shadow-2xl flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-150 ${
           theme === "dark"
             ? "bg-[#282a32] border-zinc-700 text-zinc-100"
@@ -61,8 +69,8 @@ export const ReaderChapterModal: React.FC<ReaderChapterModalProps> = ({
         <div className="flex items-center justify-between pb-3 border-b border-inherit/40">
           <div>
             <h3 className="text-base sm:text-lg font-bold">Mục lục chương</h3>
-            <p className="text-xs opacity-60">
-              Tổng số {chapterList.length} chương đã phát hành
+            <p className="text-xs opacity-80">
+              {search.trim() ? "Tìm thấy" : "Tổng số"} {data?.data?.total ?? 0} chương
             </p>
           </div>
           <button
@@ -70,12 +78,23 @@ export const ReaderChapterModal: React.FC<ReaderChapterModalProps> = ({
             onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-inherit/20 text-sm font-bold cursor-pointer opacity-70 hover:opacity-100"
             title="Đóng (Esc)"
+            aria-label="Đóng (Esc)"
           >
             ✕
           </button>
         </div>
 
+        <div className="flex flex-wrap gap-2 pt-3">
+          <input type="search" aria-label="Tìm chương theo tên hoặc số chương" placeholder="Tìm tên hoặc số chương…" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} className={`min-w-0 flex-1 rounded-xl border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 ${theme === "dark" ? "bg-zinc-900 border-zinc-600 text-zinc-100 placeholder:text-zinc-400" : "bg-white border-stone-300 text-zinc-900 placeholder:text-zinc-500"}`} />
+          <select aria-label="Thứ tự chương" value={order} onChange={(event) => { setOrder(event.target.value as "asc" | "desc"); setPage(1); }} className={`max-w-full rounded-xl border px-3 py-2 text-xs ${theme === "dark" ? "bg-zinc-900 border-zinc-600 text-zinc-100" : "bg-white border-stone-300 text-zinc-900"}`}>
+            <option value="asc">Cũ nhất</option><option value="desc">Mới nhất</option>
+          </select>
+        </div>
         <div className="flex-1 overflow-y-auto py-3 space-y-1.5 min-h-0">
+          {isLoading && <p role="status" className="py-6 text-center text-sm">Đang tải danh sách chương…</p>}
+          {isError && <p role="alert" className="py-6 text-center text-sm">Không thể tải danh sách chương. <button type="button" onClick={() => void refetch()} className="underline">Thử lại</button></p>}
+          {!isLoading && !isError && pagedChapters.length === 0 && <p className="py-6 text-center text-sm">Không tìm thấy chương phù hợp.</p>}
+
           {pagedChapters.map((ch) => {
             const isCurrent = Number(ch.chapterNumber) === Number(currentChapterNumber);
             const isFree = ch.isFree ?? (!ch.coinPrice || ch.coinPrice === 0);
@@ -84,6 +103,7 @@ export const ReaderChapterModal: React.FC<ReaderChapterModalProps> = ({
             return (
               <Link
                 key={ch.chapterNumber}
+                aria-current={isCurrent ? "page" : undefined}
                 href={`/truyen/${slug}/chuong/${ch.chapterNumber}`}
                 onClick={onClose}
                 className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm transition-all cursor-pointer ${
@@ -103,15 +123,15 @@ export const ReaderChapterModal: React.FC<ReaderChapterModalProps> = ({
                     </span>
                   )}
                   {isFree ? (
-                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                    <span className={`text-[10px] font-medium px-2 py-0.5 rounded-md bg-emerald-500/15 ${theme === "dark" ? "text-emerald-300" : "text-emerald-700"}`}>
                       Miễn phí
                     </span>
                   ) : isUnlocked ? (
-                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400">
+                    <span className={`text-[10px] font-medium px-2 py-0.5 rounded-md bg-sky-500/15 ${theme === "dark" ? "text-sky-300" : "text-sky-700"}`}>
                       Đã mở
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 flex items-center gap-0.5 ${theme === "dark" ? "text-amber-300" : "text-amber-800"}`}>
                       🔒 {(ch.coinPrice || 0).toLocaleString("vi-VN")} Xu
                     </span>
                   )}
@@ -121,29 +141,7 @@ export const ReaderChapterModal: React.FC<ReaderChapterModalProps> = ({
           })}
         </div>
 
-        {totalChapterPages > 1 && (
-          <div className="pt-3 border-t border-inherit/40 flex items-center justify-between text-xs select-none">
-            <button
-              type="button"
-              disabled={chapterPage <= 1}
-              onClick={() => onPageChange(Math.max(1, chapterPage - 1))}
-              className="px-3 py-1.5 rounded-lg border border-inherit/40 hover:bg-inherit/10 disabled:opacity-30 disabled:cursor-not-allowed font-semibold cursor-pointer"
-            >
-              ← Trang trước
-            </button>
-            <span className="opacity-70 font-semibold">
-              Trang {chapterPage} / {totalChapterPages}
-            </span>
-            <button
-              type="button"
-              disabled={chapterPage >= totalChapterPages}
-              onClick={() => onPageChange(Math.min(totalChapterPages, chapterPage + 1))}
-              className="px-3 py-1.5 rounded-lg border border-inherit/40 hover:bg-inherit/10 disabled:opacity-30 disabled:cursor-not-allowed font-semibold cursor-pointer"
-            >
-              Trang sau →
-            </button>
-          </div>
-        )}
+        {!isError && !isLoading && <ListPagination page={chapterPage} totalPages={totalChapterPages} onPageChange={setPage} label="Phân trang mục lục chương" />}
       </div>
     </div>
   );
