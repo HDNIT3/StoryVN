@@ -7,11 +7,18 @@ import {
   IsMongoId,
   IsNotEmpty,
   IsOptional,
+  IsString,
+  MaxLength,
   Min,
 } from 'class-validator';
 import { ChapterStatus } from '../schemas/chapter.schema.js';
 
 export class QueryChaptersDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  search?: string;
+
   @ApiPropertyOptional({
     description: 'ID tác phẩm cần lấy danh sách chương',
     example: '60d0fe4f5311236168a109ca',

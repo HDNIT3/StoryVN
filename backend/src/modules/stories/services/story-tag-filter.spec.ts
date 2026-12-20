@@ -69,6 +69,7 @@ describe('public story tag filter', () => {
     expect(stories.find).toHaveBeenNthCalledWith(1, {
       status: StoryStatus.PUBLISHED,
       visibility: StoryVisibility.PUBLIC,
+      hiddenByModerator: { $ne: true },
       genreIds: { $in: [genreId] },
       tagIds: { $in: [tagId] },
     });

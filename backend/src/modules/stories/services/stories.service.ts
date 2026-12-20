@@ -1,3 +1,5 @@
+import { PUBLIC_STORY_FILTER } from './story-access.js';
+import { escapeRegex } from '../../../common/utils/regex.util.js';
 import type { DiscoveryService } from './discovery.service.js';
 import { storyListStats } from './story-list-stats.js';
 import { deleteUnpublishedStory } from './story-deletion.js';
@@ -100,7 +102,10 @@ export class StoriesService {
     @Optional() private readonly searchEmbedding?: SearchService,
   ) {}
 
-  async deleteMyStory(authorId: Types.ObjectId, identifier: string): Promise<void> {
+  async deleteMyStory(
+    authorId: Types.ObjectId,
+    identifier: string,
+  ): Promise<void> {
     const story = await this.findOwnedStory(authorId, identifier, true);
     await deleteUnpublishedStory(this.storyModel, story._id, authorId);
   }
@@ -173,8 +178,7 @@ export class StoriesService {
         { userId: new Types.ObjectId(authorId) },
         { $inc: { storyCount: 1 } },
       );
-    } catch {
-    }
+    } catch {}
 
     if (status === StoryStatus.PENDING_REVIEW) {
       await this.notifyStorySubmitted(
@@ -255,7 +259,10 @@ export class StoriesService {
 
       const enriched = allMatchingStories.map((item: any) => {
         const activeRevision = getActiveRevision(item.revisions);
-        const hasBeenPublished = Boolean(item.publishedAt) || item.status === StoryStatus.PUBLISHED || hasRevisionWithStatus(item.revisions, RevisionStatus.APPROVED);
+        const hasBeenPublished =
+          Boolean(item.publishedAt) ||
+          item.status === StoryStatus.PUBLISHED ||
+          hasRevisionWithStatus(item.revisions, RevisionStatus.APPROVED);
         delete item.revisions;
         return {
           ...item,
@@ -316,7 +323,10 @@ export class StoriesService {
 
     const items = rawItems.map((item: any) => {
       const activeRevision = getActiveRevision(item.revisions);
-      const hasBeenPublished = Boolean(item.publishedAt) || item.status === StoryStatus.PUBLISHED || hasRevisionWithStatus(item.revisions, RevisionStatus.APPROVED);
+      const hasBeenPublished =
+        Boolean(item.publishedAt) ||
+        item.status === StoryStatus.PUBLISHED ||
+        hasRevisionWithStatus(item.revisions, RevisionStatus.APPROVED);
       delete item.revisions;
       return {
         ...item,
@@ -598,8 +608,7 @@ export class StoriesService {
           story._id,
           { bumpStoryUpdatedAt: true },
         );
-      } catch {
-      }
+      } catch {}
     }
   }
 
@@ -1071,8 +1080,7 @@ export class StoriesService {
     query: QueryRecentStoriesDto,
   ): Promise<PaginatedResult<any>> {
     const filter: Record<string, any> = {
-      status: StoryStatus.PUBLISHED,
-      visibility: StoryVisibility.PUBLIC,
+      ...PUBLIC_STORY_FILTER,
     };
 
     if (query.genreId && Types.ObjectId.isValid(query.genreId)) {
@@ -1080,7 +1088,7 @@ export class StoriesService {
     }
 
     if (query.search?.trim()) {
-      const regex = new RegExp(query.search.trim(), 'i');
+      const regex = new RegExp(escapeRegex(query.search.trim()), 'i');
       filter.$or = [{ title: regex }, { slug: regex }];
     }
 
@@ -1228,8 +1236,7 @@ export class StoriesService {
           ? await this.storyModel
               .find({
                 _id: { $in: topIds },
-                status: StoryStatus.PUBLISHED,
-                visibility: StoryVisibility.PUBLIC,
+                ...PUBLIC_STORY_FILTER,
               })
               .select('title slug coverUrl stats.viewCount authorId updatedAt')
               .populate('authorId', 'displayName')
@@ -1252,8 +1259,7 @@ export class StoriesService {
         const fallbackStories = await this.storyModel
           .find({
             _id: { $nin: existingIds },
-            status: StoryStatus.PUBLISHED,
-            visibility: StoryVisibility.PUBLIC,
+            ...PUBLIC_STORY_FILTER,
           })
           .select('title slug coverUrl stats.viewCount authorId updatedAt')
           .sort({ 'stats.viewCount': -1, updatedAt: -1 })
@@ -1267,8 +1273,7 @@ export class StoriesService {
     } else {
       stories = await this.storyModel
         .find({
-          status: StoryStatus.PUBLISHED,
-          visibility: StoryVisibility.PUBLIC,
+          ...PUBLIC_STORY_FILTER,
         })
         .select('title slug coverUrl stats.viewCount authorId updatedAt')
         .sort({ 'stats.viewCount': -1, updatedAt: -1 })
@@ -1337,8 +1342,7 @@ export class StoriesService {
 
     const stories = await this.storyModel
       .find({
-        status: StoryStatus.PUBLISHED,
-        visibility: StoryVisibility.PUBLIC,
+        ...PUBLIC_STORY_FILTER,
       })
       .select(
         'title slug coverUrl stats.wordCount stats.chapterCount stats.viewCount authorId updatedAt',
@@ -1451,7 +1455,14 @@ export class StoriesService {
         .lean()
         .exec(),
       this.storyDailyViewModel!.aggregate([
-        { $match: { date: { $gte: periodStartDateKey, ...(periodEndDateKey && { $lte: periodEndDateKey }) } } },
+        {
+          $match: {
+            date: {
+              $gte: periodStartDateKey,
+              ...(periodEndDateKey && { $lte: periodEndDateKey }),
+            },
+          },
+        },
         {
           $group: {
             _id: '$storyId',
@@ -1460,7 +1471,6 @@ export class StoriesService {
         },
       ]).exec(),
     ]);
-
 
     const pMap = new Map<string, number>();
     for (const row of dailyAgg) {
@@ -1488,7 +1498,11 @@ export class StoriesService {
       .slice(query.skip, query.skip + query.limit)
       .map((c: any) => c._id);
 
-    return { stories: await this.loadStoryPage(pageIds), totalItems: ranked.length, periodViews: pMap };
+    return {
+      stories: await this.loadStoryPage(pageIds),
+      totalItems: ranked.length,
+      periodViews: pMap,
+    };
   }
 
   private async loadStoryPage(pageIds: Types.ObjectId[]) {
@@ -1506,13 +1520,10 @@ export class StoriesService {
       .lean()
       .exec();
 
-    const fetchedById = new Map(
-      fetched.map((s: any) => [s._id.toString(), s]),
-    );
+    const fetchedById = new Map(fetched.map((s: any) => [s._id.toString(), s]));
     return pageIds
       .map((id: Types.ObjectId) => fetchedById.get(id.toString()))
       .filter(Boolean);
-
   }
 
   private async applyStoryTaxonomyFilter(
@@ -1520,10 +1531,15 @@ export class StoriesService {
     query: FilterStoriesDto,
   ): Promise<boolean> {
     const split = (value?: string) =>
-      value?.split(',').map((item) => item.trim()).filter(Boolean) ?? [];
+      value
+        ?.split(',')
+        .map((item) => item.trim())
+        .filter(Boolean) ?? [];
     const genres = split(query.genre);
     if (genres.length) {
-      const ids = genres.filter((item) => Types.ObjectId.isValid(item)).map((id) => new Types.ObjectId(id));
+      const ids = genres
+        .filter((item) => Types.ObjectId.isValid(item))
+        .map((id) => new Types.ObjectId(id));
       const slugs = genres.filter((item) => !Types.ObjectId.isValid(item));
       if (slugs.length) {
         const matches = await this.genreModel
@@ -1551,45 +1567,35 @@ export class StoriesService {
     return true;
   }
 
-  async filterStories(
+  private applyCatalogDateFilter(
+    filter: Record<string, any>,
     query: FilterStoriesDto,
-    profile?: Awaited<ReturnType<DiscoveryService['recommendationProfile']>>,
-  ): Promise<PaginatedResult<any>> {
-    const filter: any = {
-      status: StoryStatus.PUBLISHED,
-      visibility: StoryVisibility.PUBLIC,
-    };
-
-    const range = query.startDate !== undefined || query.endDate !== undefined
-      ? resolveDateRange(query) : undefined;
-    const byViews = !profile && query.sortBy === StorySortOption.MOST_VIEWED;
+    range: ReturnType<typeof resolveDateRange> | undefined,
+  ) {
+    const byViews = query.sortBy === StorySortOption.MOST_VIEWED;
     if (range && !byViews) {
-      if (!profile && query.sortBy === StorySortOption.LATEST_UPDATED) {
+      if (query.sortBy === StorySortOption.LATEST_UPDATED) {
         Object.assign(filter, dateRangeMatch('updatedAt', range));
       } else {
-        filter.$and = [{ $or: [
-          dateRangeMatch('publishedAt', range),
-          { publishedAt: null, ...dateRangeMatch('createdAt', range) },
-        ] }];
+        filter.$and = [
+          {
+            $or: [
+              dateRangeMatch('publishedAt', range),
+              { publishedAt: null, ...dateRangeMatch('createdAt', range) },
+            ],
+          },
+        ];
       }
     }
+  }
 
-    if (query.progressState) {
-      filter.progressState = Array.isArray(query.progressState)
-        ? { $in: query.progressState }
-        : query.progressState;
-    }
-
-    if (!(await this.applyStoryTaxonomyFilter(filter, query))) {
-      return {
-        items: [],
-        pagination: buildPaginationMeta(0, query.page, query.limit),
-      };
-    }
-
-    if (query.search?.trim()) {
-      const keyword = query.search.trim();
-      const regex = new RegExp(keyword, 'i');
+  private async applyCatalogSearch(
+    filter: Record<string, any>,
+    search?: string,
+  ) {
+    if (search?.trim()) {
+      const keyword = search.trim();
+      const regex = new RegExp(escapeRegex(keyword), 'i');
 
       const matchedAuthors = await this.authorProfileModel
         .find({ penName: regex })
@@ -1606,72 +1612,152 @@ export class StoriesService {
           : []),
       ];
     }
+  }
 
-    const periodStartDateKey = byViews && range ? range.startDate : this.storyFilterPeriodStart(query);
-    let periodViews: Map<string, number> | undefined;
+  private async mapFilteredStory(
+    story: any,
+    profileMap: Map<string, Pick<AuthorProfile, 'penName'>>,
+    periodViewsMap: Map<string, PeriodViews>,
+    viewsInRange?: number,
+  ) {
+    const liveStats = await this.getLiveStats(story._id);
+    if (
+      story.stats?.chapterCount !== liveStats.chapterCount ||
+      story.stats?.wordCount !== liveStats.wordCount
+    ) {
+      await this.storyModel.updateOne(
+        { _id: story._id },
+        {
+          'stats.chapterCount': liveStats.chapterCount,
+          'stats.wordCount': liveStats.wordCount,
+        },
+        { timestamps: false },
+      );
+    }
 
+    const authorUser = story.authorId as any;
+    const authorUserIdStr =
+      authorUser?._id?.toString() || authorUser?.toString();
+    const authorProfile = authorUserIdStr
+      ? profileMap.get(authorUserIdStr)
+      : null;
+    const authorName =
+      authorProfile?.penName || authorUser?.displayName || 'Tác giả ẩn danh';
+
+    const rawGenres = (story.genreIds as any[]) || [];
+    const genres = rawGenres.map((g: any) => ({
+      _id: g._id,
+      name: g.name,
+      slug: g.slug,
+    }));
+    const tags = ((story.tagIds ?? []) as Pick<Tag, '_id' | 'name' | 'slug'>[])
+      .slice(0, 2)
+      .map(({ _id, name, slug }) => ({ _id, name, slug }));
+
+    const pViews = periodViewsMap.get(story._id.toString()) || {
+      viewsToday: 0,
+      viewsWeek: 0,
+      viewsMonth: 0,
+      viewsYear: 0,
+    };
+
+    return {
+      _id: story._id,
+      title: story.title,
+      slug: story.slug,
+      coverUrl: story.coverUrl || null,
+      description: story.description || '',
+      progressState: story.progressState,
+      stats: {
+        chapterCount: liveStats.chapterCount,
+        wordCount: liveStats.wordCount,
+        viewCount: story.stats?.viewCount ?? 0,
+        ...(viewsInRange !== undefined && { viewsInRange }),
+        viewsToday: pViews.viewsToday,
+        viewsWeek: pViews.viewsWeek,
+        viewsMonth: pViews.viewsMonth,
+        viewsYear: pViews.viewsYear,
+        ratingAverage: story.stats?.ratingAverage ?? 0,
+        ratingCount: story.stats?.ratingCount ?? 0,
+      },
+      author: {
+        _id: authorUser?._id || null,
+        name: authorName,
+        avatar: authorUser?.avatarUrl || null,
+      },
+      genres,
+      tags,
+      publishedAt: story.publishedAt || story.createdAt,
+      updatedAt: story.updatedAt,
+    };
+  }
+
+  private async loadFilteredStoryPage(
+    filter: any,
+    query: FilterStoriesDto,
+    sort: Record<string, 1 | -1>,
+    periodStartDateKey: string | null | undefined,
+    periodEndDateKey: string | undefined,
+    profile?: Awaited<ReturnType<DiscoveryService['recommendationProfile']>>,
+  ) {
     let stories: any[] = [];
     let totalItems = 0;
-
+    let periodViews: Map<string, number> | undefined;
     if (profile) {
       if (!profile.personalized) {
-        return { items: [], pagination: buildPaginationMeta(0, query.page, query.limit) };
+        return { stories, totalItems, periodViews };
       }
-      const [result] = await this.storyModel.aggregate<{
-        page: { _id: Types.ObjectId }[];
-        total: { count: number }[];
-      }>([
+      const recommendationStages = [
         { $match: filter },
         ...profile.stages,
         { $match: { score: { $gt: 0 } } },
-        { $facet: {
-          page: [
-            { $sort: profile.sort },
-            { $skip: query.skip },
-            { $limit: query.limit },
+      ];
+      if (periodStartDateKey && this.storyDailyViewModel) {
+        const candidates = await this.storyModel
+          .aggregate<{ _id: Types.ObjectId }>([
+            ...recommendationStages,
             { $project: { _id: 1 } },
-          ],
-          total: [{ $count: 'count' }],
-        } },
-      ]).exec();
-      totalItems = result.total[0]?.count ?? 0;
-      stories = await this.loadStoryPage(result.page.map((row) => row._id));
-    } else if (periodStartDateKey && this.storyDailyViewModel) {
-      ({ stories, totalItems, periodViews } = await this.storiesSortedByPeriodViews(
-        filter,
-        query,
-        periodStartDateKey,
-        byViews ? range?.endDate : undefined,
-      ));
-    } else {
-      const sort: any = {};
-      switch (query.sortBy) {
-        case StorySortOption.LATEST_UPDATED:
-          sort.updatedAt = -1;
-          break;
-        case StorySortOption.MOST_VIEWED:
-        case StorySortOption.VIEWS_TODAY:
-        case StorySortOption.VIEWS_WEEK:
-        case StorySortOption.VIEWS_MONTH:
-        case StorySortOption.VIEWS_YEAR:
-          sort['stats.viewCount'] = -1;
-          sort.updatedAt = -1;
-          break;
-        case StorySortOption.CHAPTER_COUNT:
-          sort['stats.chapterCount'] = -1;
-          sort.updatedAt = -1;
-          break;
-        case StorySortOption.TOP_RATED:
-          sort['stats.ratingAverage'] = -1;
-          sort['stats.ratingCount'] = -1;
-          break;
-        case StorySortOption.NEWEST_PUBLISHED:
-        default:
-          sort.publishedAt = -1;
-          sort.createdAt = -1;
-          break;
+          ])
+          .exec();
+        ({ stories, totalItems, periodViews } =
+          await this.storiesSortedByPeriodViews(
+            { ...filter, _id: { $in: candidates.map((row) => row._id) } },
+            query,
+            periodStartDateKey,
+            periodEndDateKey,
+          ));
+      } else {
+        const [result] = await this.storyModel
+          .aggregate<{
+            page: { _id: Types.ObjectId }[];
+            total: { count: number }[];
+          }>([
+            ...recommendationStages,
+            {
+              $facet: {
+                page: [
+                  { $sort: sort },
+                  { $skip: query.skip },
+                  { $limit: query.limit },
+                  { $project: { _id: 1 } },
+                ],
+                total: [{ $count: 'count' }],
+              },
+            },
+          ])
+          .exec();
+        totalItems = result.total[0]?.count ?? 0;
+        stories = await this.loadStoryPage(result.page.map((row) => row._id));
       }
-
+    } else if (periodStartDateKey && this.storyDailyViewModel) {
+      ({ stories, totalItems, periodViews } =
+        await this.storiesSortedByPeriodViews(
+          filter,
+          query,
+          periodStartDateKey,
+          periodEndDateKey,
+        ));
+    } else {
       [stories, totalItems] = await Promise.all([
         this.storyModel
           .find(filter)
@@ -1690,6 +1776,79 @@ export class StoriesService {
         this.storyModel.countDocuments(filter),
       ]);
     }
+
+    return { stories, totalItems, periodViews };
+  }
+
+  async filterStories(
+    query: FilterStoriesDto,
+    profile?: Awaited<ReturnType<DiscoveryService['recommendationProfile']>>,
+  ): Promise<PaginatedResult<any>> {
+    const filter: any = {
+      ...PUBLIC_STORY_FILTER,
+    };
+
+    const range =
+      query.startDate !== undefined || query.endDate !== undefined
+        ? resolveDateRange(query)
+        : undefined;
+    const byViews = query.sortBy === StorySortOption.MOST_VIEWED;
+    this.applyCatalogDateFilter(filter, query, range);
+
+    if (query.progressState) {
+      filter.progressState = Array.isArray(query.progressState)
+        ? { $in: query.progressState }
+        : query.progressState;
+    }
+
+    if (!(await this.applyStoryTaxonomyFilter(filter, query))) {
+      return {
+        items: [],
+        pagination: buildPaginationMeta(0, query.page, query.limit),
+      };
+    }
+
+    await this.applyCatalogSearch(filter, query.search);
+
+    const periodStartDateKey =
+      byViews && range ? range.startDate : this.storyFilterPeriodStart(query);
+    const sort: Record<string, 1 | -1> = {};
+    switch (query.sortBy) {
+      case StorySortOption.LATEST_UPDATED:
+        sort.updatedAt = -1;
+        break;
+      case StorySortOption.MOST_VIEWED:
+      case StorySortOption.VIEWS_TODAY:
+      case StorySortOption.VIEWS_WEEK:
+      case StorySortOption.VIEWS_MONTH:
+      case StorySortOption.VIEWS_YEAR:
+        sort['stats.viewCount'] = -1;
+        sort.updatedAt = -1;
+        break;
+      case StorySortOption.CHAPTER_COUNT:
+        sort['stats.chapterCount'] = -1;
+        sort.updatedAt = -1;
+        break;
+      case StorySortOption.TOP_RATED:
+        sort['stats.ratingAverage'] = -1;
+        sort['stats.ratingCount'] = -1;
+        break;
+      default:
+        sort.publishedAt = -1;
+        sort.createdAt = -1;
+        break;
+    }
+    sort._id = -1;
+
+    const { stories, totalItems, periodViews } =
+      await this.loadFilteredStoryPage(
+        filter,
+        query,
+        sort,
+        periodStartDateKey,
+        byViews ? range?.endDate : undefined,
+        profile,
+      );
 
     const authorUserIds = Array.from(
       new Set(
@@ -1722,81 +1881,16 @@ export class StoriesService {
     );
 
     const items = await Promise.all(
-      stories.map(async (story) => {
-        const liveStats = await this.getLiveStats(story._id);
-        if (
-          story.stats?.chapterCount !== liveStats.chapterCount ||
-          story.stats?.wordCount !== liveStats.wordCount
-        ) {
-          await this.storyModel.updateOne(
-            { _id: story._id },
-            {
-              'stats.chapterCount': liveStats.chapterCount,
-              'stats.wordCount': liveStats.wordCount,
-            },
-          );
-        }
-
-        const authorUser = story.authorId as any;
-        const authorUserIdStr =
-          authorUser?._id?.toString() || authorUser?.toString();
-        const authorProfile = authorUserIdStr
-          ? profileMap.get(authorUserIdStr)
-          : null;
-        const authorName =
-          authorProfile?.penName ||
-          authorUser?.displayName ||
-          'Tác giả ẩn danh';
-
-        const rawGenres = (story.genreIds as any[]) || [];
-        const genres = rawGenres.map((g: any) => ({
-          _id: g._id,
-          name: g.name,
-          slug: g.slug,
-        }));
-        const tags = (
-          (story.tagIds ?? []) as Pick<Tag, '_id' | 'name' | 'slug'>[]
-        )
-          .slice(0, 2)
-          .map(({ _id, name, slug }) => ({ _id, name, slug }));
-
-        const pViews = periodViewsMap.get(story._id.toString()) || {
-          viewsToday: 0,
-          viewsWeek: 0,
-          viewsMonth: 0,
-          viewsYear: 0,
-        };
-
-        return {
-          _id: story._id,
-          title: story.title,
-          slug: story.slug,
-          coverUrl: story.coverUrl || null,
-          description: story.description || '',
-          progressState: story.progressState,
-          stats: {
-            chapterCount: liveStats.chapterCount,
-            wordCount: liveStats.wordCount,
-            viewCount: story.stats?.viewCount ?? 0,
-            ...(byViews && range && periodViews && { viewsInRange: periodViews.get(String(story._id)) ?? 0 }),
-            viewsToday: pViews.viewsToday,
-            viewsWeek: pViews.viewsWeek,
-            viewsMonth: pViews.viewsMonth,
-            viewsYear: pViews.viewsYear,
-            ratingAverage: story.stats?.ratingAverage ?? 0,
-            ratingCount: story.stats?.ratingCount ?? 0,
-          },
-          author: {
-            _id: authorUser?._id || null,
-            name: authorName,
-            avatar: authorUser?.avatarUrl || null,
-          },
-          genres,
-          tags,
-          publishedAt: story.publishedAt || story.createdAt,
-          updatedAt: story.updatedAt,
-        };
-      }),
+      stories.map((story) =>
+        this.mapFilteredStory(
+          story,
+          profileMap,
+          periodViewsMap,
+          byViews && range && periodViews
+            ? (periodViews.get(String(story._id)) ?? 0)
+            : undefined,
+        ),
+      ),
     );
 
     return {
@@ -1817,10 +1911,7 @@ export class StoriesService {
     const firstUnreleased = await this.chapterModel
       .findOne({
         storyId,
-        $or: [
-          { status: { $ne: ChapterStatus.PUBLISHED } },
-
-        ],
+        $or: [{ status: { $ne: ChapterStatus.PUBLISHED } }],
       })
       .sort({ chapterNumber: 1 })
       .lean();
@@ -1828,7 +1919,6 @@ export class StoriesService {
     const countFilter: any = {
       storyId,
       status: ChapterStatus.PUBLISHED,
-
     };
 
     if (firstUnreleased) {
@@ -1879,8 +1969,7 @@ export class StoriesService {
 
     const isObjectId = Types.ObjectId.isValid(cleanSlug);
     const filter: any = {
-      status: StoryStatus.PUBLISHED,
-      visibility: StoryVisibility.PUBLIC,
+      ...PUBLIC_STORY_FILTER,
       ...(isObjectId
         ? { $or: [{ slug: cleanSlug }, { _id: new Types.ObjectId(cleanSlug) }] }
         : { slug: cleanSlug }),
@@ -1935,8 +2024,7 @@ export class StoriesService {
       const sameGenreList = await this.storyModel
         .find({
           _id: { $ne: story._id },
-          status: StoryStatus.PUBLISHED,
-          visibility: StoryVisibility.PUBLIC,
+          ...PUBLIC_STORY_FILTER,
           genreIds: { $in: genreObjectIds },
         })
         .select(
@@ -2067,8 +2155,7 @@ export class StoriesService {
 
     const isObjectId = Types.ObjectId.isValid(cleanSlug);
     const filter: any = {
-      status: StoryStatus.PUBLISHED,
-      visibility: StoryVisibility.PUBLIC,
+      ...PUBLIC_STORY_FILTER,
       ...(isObjectId
         ? { $or: [{ slug: cleanSlug }, { _id: new Types.ObjectId(cleanSlug) }] }
         : { slug: cleanSlug }),
@@ -2086,8 +2173,7 @@ export class StoriesService {
     const sameGenreList = await this.storyModel
       .find({
         _id: { $ne: targetStory._id },
-        status: StoryStatus.PUBLISHED,
-        visibility: StoryVisibility.PUBLIC,
+        ...PUBLIC_STORY_FILTER,
         genreIds: { $in: targetStory.genreIds },
       })
       .select(

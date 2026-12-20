@@ -36,6 +36,7 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
   slug: initialSlug,
   initialStory,
 }) => {
+  const { isAuthenticated, user: currentUser } = useAuth();
   const params = useParams();
   const slugParam =
     initialSlug ||
@@ -62,6 +63,9 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
     }
   }
   const [chapterOrder, setChapterOrder] = useState<"asc" | "desc">("asc");
+  const [chapterPage, setChapterPage] = useState(1);
+  const [chapterSearch, setChapterSearch] = useState("");
+  const chapterParams = { page: chapterPage, limit: 10, order: chapterOrder, search: chapterSearch.trim() || undefined };
 
   const {
     data: storyRes,
@@ -92,27 +96,23 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
     isLoading: isLoadingChapters,
     isError: isErrorChapters,
   } = useQuery({
-    queryKey: chapterKeys.bySlug(slugParam, { order: chapterOrder }),
-    queryFn: () => chapterService.getChaptersBySlug(slugParam, { order: chapterOrder, limit: 200 }),
+    queryKey: [...chapterKeys.bySlug(slugParam, chapterParams), currentUser?._id],
+    queryFn: () => chapterService.getChaptersBySlug(slugParam, chapterParams),
     enabled: !!slugParam,
   });
 
   const chapters = chaptersRes?.data?.items || [];
-  const publicChapterCount =
-    chaptersRes?.data?.total ?? story?.stats?.chapterCount ?? 0;
-
-  // Chương đầu tiên (nếu đang sort asc thì lấy luôn phần tử đầu tiên để tránh gọi trùng API)
+  // Giữ nút đọc từ đầu độc lập với trang và từ khóa của mục lục.
   const firstChapterQuery = { page: 1, limit: 1, order: "asc" as const };
   const { data: firstChapterRes } = useQuery({
     queryKey: chapterKeys.bySlug(slugParam, firstChapterQuery),
     queryFn: () => chapterService.getChaptersBySlug(slugParam, firstChapterQuery),
-    enabled: !!slugParam && chapterOrder !== "asc",
+    enabled: !!slugParam,
     staleTime: 5 * 60 * 1000,
   });
   const firstChapter =
-    chapterOrder === "asc"
-      ? chapters[0]
-      : firstChapterRes?.data?.items?.[0];
+    firstChapterRes?.data?.items?.[0];
+  const publicChapterCount = firstChapterRes?.data?.total ?? story?.stats?.chapterCount ?? 0;
 
   const handleShare = async () => {
     if (typeof window === "undefined" || !story) return;
@@ -149,7 +149,6 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
   };
 
   const router = useRouter();
-  const { isAuthenticated, user: currentUser } = useAuth();
 
   const { data: followStoryStatus, isLoading: isLoadingFollowStory } = useFollowStatus(
     "STORY",
@@ -320,7 +319,12 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
                 chapters={chapters}
                 publicChapterCount={publicChapterCount}
                 chapterOrder={chapterOrder}
-                onToggleOrder={() => setChapterOrder((prev) => (prev === "asc" ? "desc" : "asc"))}
+                onToggleOrder={() => { setChapterOrder((prev) => (prev === "asc" ? "desc" : "asc")); setChapterPage(1); }}
+                search={chapterSearch}
+                onSearchChange={(value) => { setChapterSearch(value); setChapterPage(1); }}
+                page={chaptersRes?.data?.page ?? chapterPage}
+                totalPages={chaptersRes?.data?.totalPages ?? 1}
+                onPageChange={setChapterPage}
                 isLoading={isLoadingChapters}
                 isError={isErrorChapters}
                 slugParam={slugParam}

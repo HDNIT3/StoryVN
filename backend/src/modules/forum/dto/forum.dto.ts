@@ -50,6 +50,16 @@ export class ReportForumPostDto {
 }
 
 export class QueryForumPostsDto extends IntersectionType(PaginationQueryDto, DateRangeQueryDto) {
+  @IsOptional()
+  @Transform(trimText)
+  @IsString()
+  @Length(0, 200)
+  search?: string;
+
+  @IsOptional()
+  @IsIn(['newest', 'views', 'likes', 'comments'])
+  sortBy?: 'newest' | 'views' | 'likes' | 'comments';
+
   get skip(): number { return (this.page - 1) * this.limit; }
 }
 

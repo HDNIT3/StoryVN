@@ -30,6 +30,7 @@ export const chapterService = {
   ): Promise<ApiResponse<StoryChaptersResponse>> {
     const searchParams = new URLSearchParams();
     searchParams.append("storyId", params.storyId);
+    if (params.search) searchParams.append("search", params.search);
     if (params.status) searchParams.append("status", params.status);
     if (params.sortBy) searchParams.append("sortBy", params.sortBy);
     if (params.order) searchParams.append("order", params.order);
@@ -144,18 +145,22 @@ export const chapterService = {
 
   async getChaptersBySlug(
     slug: string,
-    params?: { page?: number; limit?: number; order?: "asc" | "desc" }
+    params?: { page?: number; limit?: number; order?: "asc" | "desc"; search?: string; aroundChapter?: number; scope?: "reader" }
   ): Promise<ApiResponse<{
     items: PublicChapterItem[];
     total: number;
     page: number;
     limit: number;
+    totalPages: number;
     story: { _id: string; title: string; slug: string };
   }>> {
     const searchParams = new URLSearchParams();
     if (params?.page) searchParams.append("page", params.page.toString());
     if (params?.limit) searchParams.append("limit", params.limit.toString());
     if (params?.order) searchParams.append("order", params.order);
+    if (params?.search) searchParams.append("search", params.search);
+    if (params?.aroundChapter) searchParams.append("aroundChapter", String(params.aroundChapter));
+    if (params?.scope) searchParams.append("scope", params.scope);
 
     const qs = searchParams.toString();
     return api.get(`/chapters/story/${slug}${qs ? `?${qs}` : ""}`);
@@ -200,6 +205,10 @@ export const chapterService = {
     );
   },
 
+  recordChapterView(id: string) {
+    return api.post<ApiResponse<{ viewCount: number }>>(`/chapters/${id}/view`, {});
+  },
+
   async getChapterReadingBySlugAndNumber(
     slug: string,
     chapterNumber: number | string
@@ -227,8 +236,9 @@ export const chapterService = {
     prevChapter?: { chapterNumber: number; title: string } | null;
     nextChapter?: { chapterNumber: number; title: string } | null;
     chaptersList: { chapterNumber: number; title: string }[];
+    chapterCount?: number;
   }>> {
-    return api.get(`/chapters/story/${slug}/chapter/${chapterNumber}`);
+    return api.get(`/chapters/story/${slug}/chapter/${chapterNumber}?includeChapterList=false`);
   },
 };
 

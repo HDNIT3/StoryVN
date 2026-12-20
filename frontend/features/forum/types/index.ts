@@ -1,5 +1,10 @@
 export type ForumPostStatus = "PENDING" | "VISIBLE" | "HIDDEN" | "REJECTED" | "DELETED";
 
+export interface ForumFeedFilters {
+  search?: string;
+  sortBy?: "newest" | "views" | "likes" | "comments";
+}
+
 export interface ForumUser {
   _id: string;
   displayName?: string;

@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { ListPagination } from "@/components/ui/ListPagination";
 import type { PublicChapterItem } from "@/features/chapters";
 
 interface StoryChapterListProps {
@@ -10,6 +11,11 @@ interface StoryChapterListProps {
   isLoading: boolean;
   isError: boolean;
   slugParam: string;
+  search: string;
+  onSearchChange: (value: string) => void;
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
 }
 
 function formatNumber(num?: number): string {
@@ -45,6 +51,7 @@ export const StoryChapterList: React.FC<StoryChapterListProps> = ({
   isLoading,
   isError,
   slugParam,
+  search, onSearchChange, page, totalPages, onPageChange,
 }) => {
   return (
     <div className="space-y-4">
@@ -77,6 +84,8 @@ export const StoryChapterList: React.FC<StoryChapterListProps> = ({
         </div>
       </div>
 
+      <input type="search" aria-label="Tìm chương theo tên hoặc số chương" placeholder="Tìm tên hoặc số chương…" value={search} onChange={(event) => onSearchChange(event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+
       {isLoading && (
         <div className="py-12 text-center text-zinc-500 text-sm">
           <div className="w-6 h-6 border-2 border-zinc-400 border-t-zinc-800 rounded-full animate-spin mx-auto mb-2" />
@@ -97,9 +106,9 @@ export const StoryChapterList: React.FC<StoryChapterListProps> = ({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
           </div>
-          <h4 className="text-base font-bold text-zinc-900 mb-1">Chưa có chương nào được xuất bản</h4>
+          <h4 className="text-base font-bold text-zinc-900 mb-1">{search.trim() ? "Không tìm thấy chương phù hợp" : "Chưa có chương nào được xuất bản"}</h4>
           <p className="text-sm text-zinc-500 max-w-sm mx-auto">
-            Tác phẩm đang trong quá trình sáng tác và cập nhật nội dung. Hãy bấm &quot;Theo dõi&quot; để nhận thông báo sớm nhất!
+            {search.trim() ? "Thử tên hoặc số chương khác." : "Theo dõi tác phẩm để nhận thông báo khi có chương mới."}
           </p>
         </div>
       )}
@@ -184,6 +193,7 @@ export const StoryChapterList: React.FC<StoryChapterListProps> = ({
           })}
         </div>
       )}
+      {!isLoading && !isError && <ListPagination page={page} totalPages={totalPages} onPageChange={onPageChange} label="Phân trang mục lục truyện" />}
     </div>
   );
 };

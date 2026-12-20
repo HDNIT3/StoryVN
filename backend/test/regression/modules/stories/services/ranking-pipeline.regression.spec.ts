@@ -16,7 +16,7 @@ import { type AuthorProfile } from '../../../../../src/modules/users/schemas/aut
 
 afterEach(() => vi.useRealTimers());
 
-it('preserves complete ranking pipelines and pagination for every metric and explicit/fallback date range', async () => {
+it('preserves ranking pipelines and pagination with the moderator-hidden exclusion for every metric and date range', async () => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-10T10:00:00Z'));
   const captured: Record<string, unknown> = {};
@@ -47,5 +47,20 @@ it('preserves complete ranking pipelines and pagination for every metric and exp
     expect(existsSync(fixture), 'The ranking baseline cannot be overwritten').toBe(false);
     writeFileSync(fixture, JSON.stringify(actual, null, 2));
   }
-  expect(actual).toEqual(JSON.parse(readFileSync(fixture, 'utf8')));
+  const expected = JSON.parse(readFileSync(fixture, 'utf8')) as Record<string, {
+    pipeline: { $match?: Record<string, unknown> }[];
+  }>;
+  // Keep the historical baseline intact. The sole intended pipeline change is
+  // excluding moderator-hidden stories from each public story match.
+  let publicMatches = 0;
+  for (const snapshot of Object.values(expected)) {
+    for (const stage of snapshot.pipeline) {
+      if (stage.$match?.status === 'PUBLISHED' && stage.$match.visibility === 'PUBLIC') {
+        stage.$match.hiddenByModerator = { $ne: true };
+        publicMatches++;
+      }
+    }
+  }
+  expect(publicMatches).toBe(70);
+  expect(actual).toEqual(expected);
 });

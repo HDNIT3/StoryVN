@@ -1,4 +1,7 @@
-import { isPublicStory, PUBLIC_STORY_FILTER } from '../../stories/services/story-access.js';
+import {
+  isPublicStory,
+  PUBLIC_STORY_FILTER,
+} from '../../stories/services/story-access.js';
 import { assertStoryAllowsChapterReview } from './chapter-review-policy.js';
 import {
   BadRequestException,
@@ -12,7 +15,10 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { ErrorCode } from '../../../common/enums/error-code.enum.js';
 import { RevisionStatus } from '../../../common/enums/revision-status.enum.js';
-import { countChapterWords as countWords, chapterContentError } from '../chapter-writing.js';
+import {
+  countChapterWords as countWords,
+  chapterContentError,
+} from '../chapter-writing.js';
 import {
   getActiveRevision,
   hasRevisionWithStatus,
@@ -31,8 +37,16 @@ import {
   StoryDailyView,
   StoryDailyViewDocument,
 } from '../../stories/schemas/story-daily-view.schema.js';
-import { checkRevisionSchedule, prepareSchedule, checkSubmissionDate, futureDate } from '../chapter-schedule.js';
-import { ChapterReleaseService, updateStoryChapterStats } from './chapter-release.service.js';
+import {
+  checkRevisionSchedule,
+  prepareSchedule,
+  checkSubmissionDate,
+  futureDate,
+} from '../chapter-schedule.js';
+import {
+  ChapterReleaseService,
+  updateStoryChapterStats,
+} from './chapter-release.service.js';
 import { WalletService } from '../../wallet/services/wallet.service.js';
 import {
   Chapter,
@@ -45,6 +59,7 @@ import {
 } from '../schemas/chapter-unlock.schema.js';
 import { ChapterAction, CreateChapterDto } from '../dto/create-chapter.dto.js';
 import { QueryChaptersDto } from '../dto/query-chapters.dto.js';
+import type { PublicChaptersQueryDto } from '../dto/public-chapters-query.dto.js';
 import { ReorderChaptersDto } from '../dto/reorder-chapters.dto.js';
 import { UpdateChapterDto } from '../dto/update-chapter.dto.js';
 
@@ -68,7 +83,8 @@ function initialChapterPricing(dto: CreateChapterDto) {
 @Injectable()
 export class ChaptersService {
   private assertWritingContent(title: string, content: string): void {
-    if (!title?.trim() || title.trim().length > 255) throw new BadRequestException("Tiêu đề chương phải từ 1 đến 255 ký tự");
+    if (!title?.trim() || title.trim().length > 255)
+      throw new BadRequestException('Tiêu đề chương phải từ 1 đến 255 ký tự');
     const error = chapterContentError(content);
     if (error) throw new BadRequestException(error);
   }
@@ -312,7 +328,13 @@ export class ChaptersService {
         : ChapterStatus.DRAFT;
 
     if (action === ChapterAction.SUBMIT) {
-      await this.assertBulkChapterContinuity(String(story._id), [{ storyId: story._id, chapterNumber, status: ChapterStatus.DRAFT } as ChapterDocument]);
+      await this.assertBulkChapterContinuity(String(story._id), [
+        {
+          storyId: story._id,
+          chapterNumber,
+          status: ChapterStatus.DRAFT,
+        } as ChapterDocument,
+      ]);
     }
     const chapter = new this.chapterModel({
       storyId: story._id,
@@ -324,16 +346,20 @@ export class ChaptersService {
       isFree,
       coinPrice,
       requirePreviousChapter,
-      ...(dto.publishAt === undefined ? {} : { publishAt: futureDate(dto.publishAt) }),
+      ...(dto.publishAt === undefined
+        ? {}
+        : { publishAt: futureDate(dto.publishAt) }),
       viewCount: 0,
-
     });
 
     const saved = await this.storyModel.db.transaction(async (session) => {
       const parent = await this.storyModel.updateOne(
-        { _id: story._id }, { $inc: { __v: 1 } }, { session, timestamps: false },
+        { _id: story._id },
+        { $inc: { __v: 1 } },
+        { session, timestamps: false },
       );
-      if (!parent.matchedCount) throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
+      if (!parent.matchedCount)
+        throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
       return chapter.save({ session });
     });
 
@@ -356,9 +382,7 @@ export class ChaptersService {
       const firstUnreleased = await this.chapterModel
         .findOne({
           storyId,
-          $or: [
-            { status: { $ne: ChapterStatus.PUBLISHED } },
-          ],
+          $or: [{ status: { $ne: ChapterStatus.PUBLISHED } }],
         })
         .sort({ chapterNumber: 1 })
         .lean();
@@ -371,11 +395,11 @@ export class ChaptersService {
     } else if (status) {
       // Với tác giả/quản lý: gộp cả bản sửa đang chờ duyệt / bị từ chối của
       // chương đã xuất bản để khớp với số liệu thống kê.
-      if (status === ChapterStatus.PENDING_REVIEW || status === ChapterStatus.SCHEDULED) {
-        filter.$or = [
-          { status },
-          { 'revisions.status': status },
-        ];
+      if (
+        status === ChapterStatus.PENDING_REVIEW ||
+        status === ChapterStatus.SCHEDULED
+      ) {
+        filter.$or = [{ status }, { 'revisions.status': status }];
       } else if (status === ChapterStatus.REJECTED) {
         filter.$or = [
           { status: ChapterStatus.REJECTED },
@@ -417,6 +441,7 @@ export class ChaptersService {
       Boolean(isOwner || isAdminOrManager),
     );
 
+    this.applyChapterSearch(filter, query.search);
     const sortBy = query.sortBy || 'chapterNumber';
     const sortOrder = query.order === 'desc' ? -1 : 1;
     const sortObj: Record<string, any> = { [sortBy]: sortOrder };
@@ -424,6 +449,10 @@ export class ChaptersService {
     const total = await this.chapterModel.countDocuments(filter);
 
     const canManage = isOwner || isAdminOrManager;
+    const page =
+      query.page && query.limit
+        ? Math.min(query.page, Math.max(1, Math.ceil(total / query.limit)))
+        : 1;
 
     let queryBuilder = this.chapterModel
       .find(filter)
@@ -431,7 +460,7 @@ export class ChaptersService {
       .sort(sortObj);
 
     if (query.page && query.limit) {
-      const skip = (query.page - 1) * query.limit;
+      const skip = (page - 1) * query.limit;
       queryBuilder = queryBuilder.skip(skip).limit(query.limit);
     }
 
@@ -457,9 +486,14 @@ export class ChaptersService {
         .select('chapterNumber status viewCount wordCount isFree coinPrice')
         .lean();
 
-      const blockedAt = allStoryChapters.filter(c => c.status !== ChapterStatus.PUBLISHED)
+      const blockedAt = allStoryChapters
+        .filter((c) => c.status !== ChapterStatus.PUBLISHED)
         .sort((a, b) => a.chapterNumber - b.chapterNumber)[0]?.chapterNumber;
-      items = items.map(item => ({ ...item, waitingForChapter: blockedAt && blockedAt < item.chapterNumber ? blockedAt : null }));
+      items = items.map((item) => ({
+        ...item,
+        waitingForChapter:
+          blockedAt && blockedAt < item.chapterNumber ? blockedAt : null,
+      }));
 
       // Chương PUBLISHED/HIDDEN có bản chỉnh sửa chờ duyệt (không trùng với status PENDING_REVIEW)
       const pendingRevisionCount = await this.chapterModel.countDocuments({
@@ -519,7 +553,7 @@ export class ChaptersService {
     return {
       items: mappedItems,
       total,
-      page: query.page || 1,
+      page,
       limit: query.limit || total,
       story: {
         _id: story._id,
@@ -550,9 +584,7 @@ export class ChaptersService {
         .findOne({
           storyId,
           chapterNumber: { $lt: chapterNumber },
-          $or: [
-            { status: { $ne: ChapterStatus.PUBLISHED } },
-          ],
+          $or: [{ status: { $ne: ChapterStatus.PUBLISHED } }],
         })
         .sort({ chapterNumber: 1 })
         .lean();
@@ -654,7 +686,10 @@ export class ChaptersService {
       userRole,
     );
 
-    if (dto.action === ChapterAction.SUBMIT || dto.scheduleAction === 'PUBLISH_NOW') {
+    if (
+      dto.action === ChapterAction.SUBMIT ||
+      dto.scheduleAction === 'PUBLISH_NOW'
+    ) {
       assertStoryAllowsChapterReview(story);
     }
 
@@ -663,7 +698,9 @@ export class ChaptersService {
       this.updateDraftPricing(chapter, dto);
       await this.saveChapterEdit(chapter);
       if (dto.scheduleAction === 'PUBLISH_NOW') {
-        await this.releaseService?.releaseAndNotifyStoryChapters(chapter.storyId);
+        await this.releaseService?.releaseAndNotifyStoryChapters(
+          chapter.storyId,
+        );
       }
       return this.buildChapterResponse(chapter._id);
     }
@@ -738,17 +775,36 @@ export class ChaptersService {
       return chapter;
     }
 
-    if (dto.action === ChapterAction.WITHDRAW && chapter.status !== ChapterStatus.PENDING_REVIEW) {
-      throw new ConflictException("Trạng thái chương đã thay đổi. Vui lòng tải lại trước khi rút yêu cầu duyệt.");
+    if (
+      dto.action === ChapterAction.WITHDRAW &&
+      chapter.status !== ChapterStatus.PENDING_REVIEW
+    ) {
+      throw new ConflictException(
+        'Trạng thái chương đã thay đổi. Vui lòng tải lại trước khi rút yêu cầu duyệt.',
+      );
     }
-    if (chapter.status === ChapterStatus.PENDING_REVIEW && dto.action === ChapterAction.DRAFT) {
-      throw new ConflictException("Vui lòng rút yêu cầu duyệt trước khi lưu lại thành bản nháp.");
+    if (
+      chapter.status === ChapterStatus.PENDING_REVIEW &&
+      dto.action === ChapterAction.DRAFT
+    ) {
+      throw new ConflictException(
+        'Vui lòng rút yêu cầu duyệt trước khi lưu lại thành bản nháp.',
+      );
     }
-    if (dto.action !== ChapterAction.WITHDRAW || dto.title !== undefined || dto.content !== undefined) {
-      this.assertWritingContent(dto.title ?? chapter.title, dto.content ?? chapter.content);
+    if (
+      dto.action !== ChapterAction.WITHDRAW ||
+      dto.title !== undefined ||
+      dto.content !== undefined
+    ) {
+      this.assertWritingContent(
+        dto.title ?? chapter.title,
+        dto.content ?? chapter.content,
+      );
     }
     if (dto.action === ChapterAction.SUBMIT) {
-      await this.assertBulkChapterContinuity(String(chapter.storyId), [chapter]);
+      await this.assertBulkChapterContinuity(String(chapter.storyId), [
+        chapter,
+      ]);
     }
     this.updateDraftContent(chapter, dto);
 
@@ -919,8 +975,12 @@ export class ChaptersService {
     base.requirePreviousChapter =
       !chapter.isFree && Boolean(chapter.requirePreviousChapter);
     const merged = this.mergeChapterSnapshot(base, dto);
-    if (dto.action !== ChapterAction.WITHDRAW || dto.title !== undefined || dto.content !== undefined) this.assertWritingContent(merged.title, merged.content);
-
+    if (
+      dto.action !== ChapterAction.WITHDRAW ||
+      dto.title !== undefined ||
+      dto.content !== undefined
+    )
+      this.assertWritingContent(merged.title, merged.content);
 
     const contentChanged =
       merged.title !== base.title || merged.content !== base.content;
@@ -937,7 +997,10 @@ export class ChaptersService {
     }
     const now = new Date();
     if (dto.action === ChapterAction.WITHDRAW) {
-      if (activeRevision?.status !== RevisionStatus.PENDING_REVIEW) throw new ConflictException("Bản sửa không còn chờ duyệt. Vui lòng tải lại.");
+      if (activeRevision?.status !== RevisionStatus.PENDING_REVIEW)
+        throw new ConflictException(
+          'Bản sửa không còn chờ duyệt. Vui lòng tải lại.',
+        );
       this.withdrawChapterRevision(
         activeRevision,
         revisions,
@@ -978,11 +1041,17 @@ export class ChaptersService {
     return this.buildChapterResponse(chapter._id);
   }
 
-  private async saveChapterEdit(chapter: ChapterDocument): Promise<ChapterDocument> {
+  private async saveChapterEdit(
+    chapter: ChapterDocument,
+  ): Promise<ChapterDocument> {
     try {
       return await chapter.save();
     } catch (error) {
-      if (['DocumentNotFoundError', 'VersionError'].includes((error as Error).name)) {
+      if (
+        ['DocumentNotFoundError', 'VersionError'].includes(
+          (error as Error).name,
+        )
+      ) {
         throw new ConflictException(
           'Chương vừa được cập nhật ở nơi khác. Vui lòng tải lại trang trước khi tiếp tục.',
         );
@@ -1011,7 +1080,11 @@ export class ChaptersService {
       .find({
         storyId: storyObjectId,
         status: {
-          $in: [ChapterStatus.PUBLISHED, ChapterStatus.SCHEDULED, ChapterStatus.PENDING_REVIEW],
+          $in: [
+            ChapterStatus.PUBLISHED,
+            ChapterStatus.SCHEDULED,
+            ChapterStatus.PENDING_REVIEW,
+          ],
         },
       })
       .select('chapterNumber')
@@ -1038,26 +1111,49 @@ export class ChaptersService {
 
   private async saveChapterBatch(chapters: ChapterDocument[]): Promise<void> {
     try {
-      await this.chapterModel.db.transaction(async session => {
+      await this.chapterModel.db.transaction(async (session) => {
         for (const chapter of chapters) await chapter.save({ session });
       });
     } catch (error) {
-      if (["DocumentNotFoundError", "VersionError"].includes((error as Error).name)) throw new ConflictException("Trạng thái chương đã thay đổi. Chưa lưu nhóm chương; vui lòng tải lại.");
+      if (
+        ['DocumentNotFoundError', 'VersionError'].includes(
+          (error as Error).name,
+        )
+      )
+        throw new ConflictException(
+          'Trạng thái chương đã thay đổi. Chưa lưu nhóm chương; vui lòng tải lại.',
+        );
       throw error;
     }
   }
 
-  async bulkWithdrawChapters(userId: string | Types.ObjectId, chapterIds: string[], userRole?: string) {
-    if (!chapterIds?.length || chapterIds.some(id => !Types.ObjectId.isValid(id)) || new Set(chapterIds).size !== chapterIds.length) {
-      throw new BadRequestException("Danh sách chương không hợp lệ");
+  async bulkWithdrawChapters(
+    userId: string | Types.ObjectId,
+    chapterIds: string[],
+    userRole?: string,
+  ) {
+    if (
+      !chapterIds?.length ||
+      chapterIds.some((id) => !Types.ObjectId.isValid(id)) ||
+      new Set(chapterIds).size !== chapterIds.length
+    ) {
+      throw new BadRequestException('Danh sách chương không hợp lệ');
     }
-    const chapters = await this.chapterModel.find({ _id: { $in: chapterIds } }).select('+revisions');
-    if (chapters.length !== chapterIds.length) throw new NotFoundException("Có chương không tồn tại");
+    const chapters = await this.chapterModel
+      .find({ _id: { $in: chapterIds } })
+      .select('+revisions');
+    if (chapters.length !== chapterIds.length)
+      throw new NotFoundException('Có chương không tồn tại');
     for (const chapter of chapters) {
       await this.verifyStoryOwnership(userId, chapter.storyId, userRole);
       const revision = getActiveRevision(chapter.revisions);
-      const pending = this.chapterHasOfficialVersion(chapter) ? revision?.status === RevisionStatus.PENDING_REVIEW : chapter.status === ChapterStatus.PENDING_REVIEW;
-      if (!pending) throw new ConflictException(`Chương ${chapter.chapterNumber} không còn chờ duyệt. Vui lòng tải lại.`);
+      const pending = this.chapterHasOfficialVersion(chapter)
+        ? revision?.status === RevisionStatus.PENDING_REVIEW
+        : chapter.status === ChapterStatus.PENDING_REVIEW;
+      if (!pending)
+        throw new ConflictException(
+          `Chương ${chapter.chapterNumber} không còn chờ duyệt. Vui lòng tải lại.`,
+        );
     }
     for (const chapter of chapters) {
       chapter.$where = { status: chapter.status, updatedAt: chapter.updatedAt };
@@ -1065,11 +1161,20 @@ export class ChaptersService {
         const revision = getActiveRevision(chapter.revisions)!;
         revision.status = RevisionStatus.DRAFT;
         revision.updatedAt = new Date();
-      } else { chapter.status = ChapterStatus.DRAFT; chapter.rejectReason = null; }
+      } else {
+        chapter.status = ChapterStatus.DRAFT;
+        chapter.rejectReason = null;
+      }
     }
     await this.saveChapterBatch(chapters);
-    for (const storyId of new Set(chapters.map(chapter => String(chapter.storyId)))) await this.updateStoryStats(new Types.ObjectId(storyId));
-    return { withdrawnCount: chapters.length, message: `Đã rút yêu cầu duyệt ${chapters.length} chương. Các chương sau vẫn chờ và phải đợi các chương trước được duyệt.` };
+    for (const storyId of new Set(
+      chapters.map((chapter) => String(chapter.storyId)),
+    ))
+      await this.updateStoryStats(new Types.ObjectId(storyId));
+    return {
+      withdrawnCount: chapters.length,
+      message: `Đã rút yêu cầu duyệt ${chapters.length} chương. Các chương sau vẫn chờ và phải đợi các chương trước được duyệt.`,
+    };
   }
 
   private stageBulkChapter(chapter: ChapterDocument, now: Date): boolean {
@@ -1093,7 +1198,7 @@ export class ChaptersService {
         activeRevision.rejectReason = null;
         activeRevision.updatedAt = now;
         changed = true;
-        }
+      }
     }
 
     return changed;
@@ -1103,16 +1208,36 @@ export class ChaptersService {
     for (const chapter of chapters) {
       checkSubmissionDate(chapter);
       const revision = getActiveRevision(chapter.revisions);
-      const snapshot = this.chapterHasOfficialVersion(chapter) ? revision?.snapshot : chapter;
-      if (!snapshot || (this.chapterHasOfficialVersion(chapter) && ![RevisionStatus.DRAFT, RevisionStatus.REJECTED].includes(revision!.status))) {
-        throw new BadRequestException(`Chương ${chapter.chapterNumber} không ở trạng thái có thể gửi duyệt`);
+      const snapshot = this.chapterHasOfficialVersion(chapter)
+        ? revision?.snapshot
+        : chapter;
+      if (
+        !snapshot ||
+        (this.chapterHasOfficialVersion(chapter) &&
+          ![RevisionStatus.DRAFT, RevisionStatus.REJECTED].includes(
+            revision!.status,
+          ))
+      ) {
+        throw new BadRequestException(
+          `Chương ${chapter.chapterNumber} không ở trạng thái có thể gửi duyệt`,
+        );
       }
-      try { this.assertWritingContent(snapshot.title, snapshot.content); }
-      catch (error) { throw new BadRequestException(`Chương ${chapter.chapterNumber}: ${(error as Error).message}`); }
+      try {
+        this.assertWritingContent(snapshot.title, snapshot.content);
+      } catch (error) {
+        throw new BadRequestException(
+          `Chương ${chapter.chapterNumber}: ${(error as Error).message}`,
+        );
+      }
     }
     for (const chapter of chapters) {
-      if (!this.chapterHasOfficialVersion(chapter) && ![ChapterStatus.DRAFT, ChapterStatus.REJECTED].includes(chapter.status)) {
-        throw new BadRequestException(`Chương ${chapter.chapterNumber} không ở trạng thái có thể gửi duyệt`);
+      if (
+        !this.chapterHasOfficialVersion(chapter) &&
+        ![ChapterStatus.DRAFT, ChapterStatus.REJECTED].includes(chapter.status)
+      ) {
+        throw new BadRequestException(
+          `Chương ${chapter.chapterNumber} không ở trạng thái có thể gửi duyệt`,
+        );
       }
     }
   }
@@ -1148,8 +1273,13 @@ export class ChaptersService {
       storyMap.set(sId, story);
     }
 
-    if (new Set(validIds).size !== chapterIds.length || chapters.length !== validIds.length) {
-      throw new BadRequestException("Danh sách chương không hợp lệ hoặc có chương không tồn tại");
+    if (
+      new Set(validIds).size !== chapterIds.length ||
+      chapters.length !== validIds.length
+    ) {
+      throw new BadRequestException(
+        'Danh sách chương không hợp lệ hoặc có chương không tồn tại',
+      );
     }
     this.assertBulkSubmissionContent(chapters);
     for (const sId of storyIds) {
@@ -1243,9 +1373,14 @@ export class ChaptersService {
     }
 
     const result = await this.chapterModel.deleteOne({
-      _id: chapter._id, status: chapter.status, updatedAt: chapter.updatedAt,
+      _id: chapter._id,
+      status: chapter.status,
+      updatedAt: chapter.updatedAt,
     });
-    if (!result.deletedCount) throw new ConflictException('Chương đã thay đổi. Vui lòng tải lại trước khi xóa.');
+    if (!result.deletedCount)
+      throw new ConflictException(
+        'Chương đã thay đổi. Vui lòng tải lại trước khi xóa.',
+      );
 
     const laterChapters = await this.chapterModel
       .find({
@@ -1278,7 +1413,8 @@ export class ChaptersService {
     let maxLockedChapterNumber = 0;
     for (const ch of existingChapters) {
       if (
-        (ch.status === ChapterStatus.SCHEDULED || this.chapterHasOfficialVersion(ch)) &&
+        (ch.status === ChapterStatus.SCHEDULED ||
+          this.chapterHasOfficialVersion(ch)) &&
         ch.chapterNumber > maxLockedChapterNumber
       ) {
         maxLockedChapterNumber = ch.chapterNumber;
@@ -1466,9 +1602,53 @@ export class ChaptersService {
     };
   }
 
+  private applyChapterSearch(filter: Record<string, any>, search?: string) {
+    const keyword = search?.trim();
+    if (!keyword) return;
+    const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const numberText = keyword.replace(/^(?:chương|chuong|#)\s*/i, '');
+    filter.$and = [
+      ...(filter.$and || []),
+      {
+        $or: [
+          { title: { $regex: escaped, $options: 'i' } },
+          ...(/^\d+$/.test(numberText)
+            ? [{ chapterNumber: Number(numberText) }]
+            : []),
+        ],
+      },
+    ];
+  }
+
+  private async resolvePublicChapterPage(
+    filter: Record<string, any>,
+    options: PublicChaptersQueryDto | undefined,
+    total: number,
+  ) {
+    const limit = options?.limit || 10;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    let page = Math.min(options?.page || 1, totalPages);
+    if (options?.aroundChapter && !options.page && !options.search?.trim()) {
+      const preceding = await this.chapterModel.countDocuments({
+        ...filter,
+        $and: [
+          ...(filter.$and || []),
+          {
+            chapterNumber: {
+              [options.order === 'desc' ? '$gt' : '$lt']: options.aroundChapter,
+            },
+          },
+        ],
+      });
+      page = Math.min(Math.floor(preceding / limit) + 1, totalPages);
+    }
+
+    return { page, limit, totalPages };
+  }
+
   async getChaptersBySlug(
     slug: string,
-    options?: { page?: number; limit?: number; order?: 'asc' | 'desc' },
+    options?: PublicChaptersQueryDto,
     userId?: string | Types.ObjectId,
     userRole?: string,
   ) {
@@ -1482,9 +1662,7 @@ export class ChaptersService {
     const firstUnreleased = await this.chapterModel
       .findOne({
         storyId: story._id,
-        $or: [
-          { status: { $ne: ChapterStatus.PUBLISHED } },
-        ],
+        $or: [{ status: { $ne: ChapterStatus.PUBLISHED } }],
       })
       .sort({ chapterNumber: 1 })
       .lean();
@@ -1492,15 +1670,30 @@ export class ChaptersService {
     const filter: Record<string, any> = {
       storyId: story._id,
       status: ChapterStatus.PUBLISHED,
-
     };
 
     if (firstUnreleased) {
       filter.chapterNumber = { $lt: firstUnreleased.chapterNumber };
     }
+    if (options?.scope === 'reader') {
+      const canManage =
+        Boolean(userId && story.authorId?.toString() === userId.toString()) ||
+        userRole === UserRole.ADMIN ||
+        userRole === UserRole.MANAGER;
+      if (canManage) {
+        delete filter.chapterNumber;
+        filter.status = { $ne: ChapterStatus.SCHEDULED };
+      }
+    }
+    this.applyChapterSearch(filter, options?.search);
     const sortOrder = options?.order === 'desc' ? -1 : 1;
 
     const total = await this.chapterModel.countDocuments(filter);
+    const { page, limit, totalPages } = await this.resolvePublicChapterPage(
+      filter,
+      options,
+      total,
+    );
 
     let queryBuilder = this.chapterModel
       .find(filter)
@@ -1509,9 +1702,8 @@ export class ChaptersService {
       )
       .sort({ chapterNumber: sortOrder });
 
-    if (options?.page && options?.limit) {
-      const skip = (options.page - 1) * options.limit;
-      queryBuilder = queryBuilder.skip(skip).limit(options.limit);
+    if (options?.page || options?.aroundChapter) {
+      queryBuilder = queryBuilder.skip((page - 1) * limit).limit(limit);
     }
 
     const rawItems = await queryBuilder.lean();
@@ -1551,8 +1743,12 @@ export class ChaptersService {
     return {
       items,
       total,
-      page: options?.page || 1,
-      limit: options?.limit || total,
+      page,
+      limit:
+        options?.page || options?.aroundChapter
+          ? limit
+          : options?.limit || total,
+      totalPages,
       story: {
         _id: story._id,
         title: story.title,
@@ -1568,16 +1764,13 @@ export class ChaptersService {
     const readerNavFilter: any = {
       storyId,
       status: ChapterStatus.PUBLISHED,
-
     };
 
     if (!canManage) {
       const firstUnreleasedForNav = await this.chapterModel
         .findOne({
           storyId,
-          $or: [
-            { status: { $ne: ChapterStatus.PUBLISHED } },
-          ],
+          $or: [{ status: { $ne: ChapterStatus.PUBLISHED } }],
         })
         .sort({ chapterNumber: 1 })
         .lean();
@@ -1589,7 +1782,9 @@ export class ChaptersService {
       }
     }
 
-    return canManage ? { storyId, status: { $ne: ChapterStatus.SCHEDULED } } : readerNavFilter;
+    return canManage
+      ? { storyId, status: { $ne: ChapterStatus.SCHEDULED } }
+      : readerNavFilter;
   }
 
   async getChapterByStorySlugAndNumber(
@@ -1597,6 +1792,7 @@ export class ChaptersService {
     chapterNumber: number,
     userId?: string | Types.ObjectId,
     userRole?: string,
+    includeChapterList = true,
   ) {
     const story = await this.storyModel
       .findOne({ slug })
@@ -1625,7 +1821,8 @@ export class ChaptersService {
     const isAdminOrManager =
       userRole === UserRole.ADMIN || userRole === UserRole.MANAGER;
 
-    if (chapter.status === ChapterStatus.SCHEDULED) throw new ForbiddenException(ErrorCode.CHAPTER_FORBIDDEN);
+    if (chapter.status === ChapterStatus.SCHEDULED)
+      throw new ForbiddenException(ErrorCode.CHAPTER_FORBIDDEN);
     await this.assertChapterReleased(
       chapter,
       story._id,
@@ -1643,55 +1840,38 @@ export class ChaptersService {
       isUnlocked = await this.isChapterUnlockedByUser(chapter._id, userId);
     }
 
-    // Chỉ tăng lượt đọc khi người dùng thực sự được xem nội dung chương
-    if (isUnlocked) {
-      await this.chapterModel.updateOne(
-        { _id: chapter._id },
-        { $inc: { viewCount: 1 } },
-        { timestamps: false },
-      );
-      await this.storyModel.updateOne(
-        { _id: story._id },
-        { $inc: { 'stats.viewCount': 1 } },
-        { timestamps: false },
-      );
-      await this.storyDailyViewModel
-        .updateOne(
-          { storyId: story._id, date: this.getTodayDateKey() },
-          { $inc: { views: 1 } },
-          { upsert: true },
-        )
-        .catch(() => undefined);
-    }
-
     const navFilter = await this.chapterNavigationFilter(
       story._id,
       Boolean(isOwner || isAdminOrManager),
     );
 
-    const [prevChapter, nextChapter, allChaptersList] = await Promise.all([
-      this.chapterModel
-        .findOne({
-          ...navFilter,
-          chapterNumber: { ...navFilter.chapterNumber, $lt: chapterNumber },
-        })
-        .sort({ chapterNumber: -1 })
-        .select('chapterNumber title')
-        .lean(),
-      this.chapterModel
-        .findOne({
-          ...navFilter,
-          chapterNumber: { ...navFilter.chapterNumber, $gt: chapterNumber },
-        })
-        .sort({ chapterNumber: 1 })
-        .select('chapterNumber title')
-        .lean(),
-      this.chapterModel
-        .find(navFilter)
-        .sort({ chapterNumber: 1 })
-        .select('_id chapterNumber title isFree coinPrice')
-        .lean(),
-    ]);
+    const [prevChapter, nextChapter, allChaptersList, chapterCount] =
+      await Promise.all([
+        this.chapterModel
+          .findOne({
+            ...navFilter,
+            chapterNumber: { ...navFilter.chapterNumber, $lt: chapterNumber },
+          })
+          .sort({ chapterNumber: -1 })
+          .select('chapterNumber title')
+          .lean(),
+        this.chapterModel
+          .findOne({
+            ...navFilter,
+            chapterNumber: { ...navFilter.chapterNumber, $gt: chapterNumber },
+          })
+          .sort({ chapterNumber: 1 })
+          .select('chapterNumber title')
+          .lean(),
+        includeChapterList
+          ? this.chapterModel
+              .find(navFilter)
+              .sort({ chapterNumber: 1 })
+              .select('_id chapterNumber title isFree coinPrice')
+              .lean()
+          : Promise.resolve([]),
+        this.chapterModel.countDocuments(navFilter),
+      ]);
 
     let unlockedNavSet = new Set<string>();
     if (this.chapterUnlockModel && userId && Types.ObjectId.isValid(userId)) {
@@ -1718,9 +1898,7 @@ export class ChaptersService {
       chapterNumber: chapter.chapterNumber,
       title: chapter.title,
       content: isUnlocked ? chapter.content : '',
-      viewCount: isUnlocked
-        ? (chapter.viewCount || 0) + 1
-        : chapter.viewCount || 0,
+      viewCount: chapter.viewCount || 0,
       wordCount,
       isFree: chapter.isFree,
       coinPrice: chapter.coinPrice,
@@ -1742,6 +1920,7 @@ export class ChaptersService {
       nextChapter: nextChapter
         ? { chapterNumber: nextChapter.chapterNumber, title: nextChapter.title }
         : null,
+      chapterCount,
       chaptersList: allChaptersList.map((c) => ({
         chapterNumber: c.chapterNumber,
         title: c.title,
@@ -1847,9 +2026,7 @@ export class ChaptersService {
       throw new BadRequestException(ErrorCode.CHAPTER_AUTHOR_NO_NEED_UNLOCK);
     }
 
-    if (
-      chapter.status !== ChapterStatus.PUBLISHED
-    ) {
+    if (chapter.status !== ChapterStatus.PUBLISHED) {
       throw new NotFoundException(ErrorCode.CHAPTER_NOT_FOUND);
     }
 
@@ -1857,9 +2034,7 @@ export class ChaptersService {
       .findOne({
         storyId: story._id,
         chapterNumber: { $lt: chapter.chapterNumber },
-        $or: [
-          { status: { $ne: ChapterStatus.PUBLISHED } },
-        ],
+        $or: [{ status: { $ne: ChapterStatus.PUBLISHED } }],
       })
       .sort({ chapterNumber: 1 })
       .select('chapterNumber')
@@ -1937,28 +2112,6 @@ export class ChaptersService {
       );
       const { createdUnlock, updatedWallet } = purchase;
 
-      await this.chapterModel
-        .updateOne(
-          { _id: chapter._id },
-          { $inc: { viewCount: 1 } },
-          { timestamps: false },
-        )
-        .catch(() => undefined);
-      await this.storyModel
-        .updateOne(
-          { _id: story._id },
-          { $inc: { 'stats.viewCount': 1 } },
-          { timestamps: false },
-        )
-        .catch(() => undefined);
-      await this.storyDailyViewModel
-        .updateOne(
-          { storyId: story._id, date: this.getTodayDateKey() },
-          { $inc: { views: 1 } },
-          { upsert: true },
-        )
-        .catch(() => undefined);
-
       const wordCount =
         typeof chapter.wordCount === 'number'
           ? chapter.wordCount
@@ -1979,7 +2132,7 @@ export class ChaptersService {
           title: chapter.title,
           content: chapter.content,
           wordCount,
-          viewCount: (chapter.viewCount || 0) + 1,
+          viewCount: chapter.viewCount || 0,
           isFree: chapter.isFree,
           coinPrice: chapter.coinPrice,
           requirePreviousChapter: Boolean(chapter.requirePreviousChapter),
@@ -1989,6 +2142,66 @@ export class ChaptersService {
     } finally {
       this.inFlightUnlocks.delete(lockKey);
     }
+  }
+
+  async recordChapterView(
+    chapterId: string,
+    userId?: string | Types.ObjectId,
+    userRole?: string,
+  ) {
+    if (!Types.ObjectId.isValid(chapterId))
+      throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
+    const chapter = await this.chapterModel.findById(chapterId).lean();
+    if (!chapter) throw new NotFoundException(ErrorCode.CHAPTER_NOT_FOUND);
+    const story = await this.storyModel.findById(chapter.storyId).lean();
+    if (!story) throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
+    this.assertStoryReadable(story, userId, userRole);
+    const canManage = Boolean(
+      (userId && story.authorId.toString() === userId.toString()) ||
+      userRole === UserRole.ADMIN ||
+      userRole === UserRole.MANAGER,
+    );
+    if (chapter.status === ChapterStatus.SCHEDULED)
+      throw new ForbiddenException(ErrorCode.CHAPTER_FORBIDDEN);
+    await this.assertChapterReleased(
+      chapter,
+      story._id,
+      canManage,
+      chapter.chapterNumber,
+    );
+    if (
+      !chapter.isFree &&
+      chapter.coinPrice > 0 &&
+      !canManage &&
+      !(await this.isChapterUnlockedByUser(chapter._id, userId))
+    ) {
+      throw new ForbiddenException(ErrorCode.CHAPTER_FORBIDDEN);
+    }
+    const date = this.getTodayDateKey();
+    return this.chapterModel.db.transaction(async (session) => {
+      const updated = await this.chapterModel
+        .findOneAndUpdate(
+          { _id: chapter._id },
+          { $inc: { viewCount: 1 } },
+          { returnDocument: 'after', timestamps: false, session },
+        )
+        .select('viewCount')
+        .lean();
+      if (!updated) throw new NotFoundException(ErrorCode.CHAPTER_NOT_FOUND);
+      const updatedStory = await this.storyModel.updateOne(
+        { _id: story._id },
+        { $inc: { 'stats.viewCount': 1 } },
+        { timestamps: false, session },
+      );
+      if (!updatedStory.matchedCount)
+        throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
+      await this.storyDailyViewModel.updateOne(
+        { storyId: story._id, date },
+        { $inc: { views: 1 } },
+        { upsert: true, session },
+      );
+      return { viewCount: updated.viewCount };
+    });
   }
 
   async getPurchasedChapterIds(
@@ -2004,15 +2217,40 @@ export class ChaptersService {
     }
 
     const userObjectId = new Types.ObjectId(userId.toString());
-    if (storyId && !Types.ObjectId.isValid(storyId)) throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
-    const unlocks = await this.chapterUnlockModel.aggregate<{ chapterId: Types.ObjectId }>([
+    if (storyId && !Types.ObjectId.isValid(storyId))
+      throw new BadRequestException(ErrorCode.INVALID_OBJECT_ID);
+    const unlocks = await this.chapterUnlockModel.aggregate<{
+      chapterId: Types.ObjectId;
+    }>([
       { $match: { userId: userObjectId } },
-      { $lookup: { from: 'chapters', localField: 'chapterId', foreignField: '_id', as: 'chapter' } },
+      {
+        $lookup: {
+          from: 'chapters',
+          localField: 'chapterId',
+          foreignField: '_id',
+          as: 'chapter',
+        },
+      },
       { $unwind: '$chapter' },
-      ...(storyId ? [{ $match: { 'chapter.storyId': new Types.ObjectId(storyId) } }] : []),
-      { $lookup: { from: 'stories', localField: 'chapter.storyId', foreignField: '_id', as: 'story' } },
+      ...(storyId
+        ? [{ $match: { 'chapter.storyId': new Types.ObjectId(storyId) } }]
+        : []),
+      {
+        $lookup: {
+          from: 'stories',
+          localField: 'chapter.storyId',
+          foreignField: '_id',
+          as: 'story',
+        },
+      },
       { $unwind: '$story' },
-      { $match: { 'story.status': PUBLIC_STORY_FILTER.status, 'story.visibility': PUBLIC_STORY_FILTER.visibility, 'story.hiddenByModerator': { $ne: true } } },
+      {
+        $match: {
+          'story.status': PUBLIC_STORY_FILTER.status,
+          'story.visibility': PUBLIC_STORY_FILTER.visibility,
+          'story.hiddenByModerator': { $ne: true },
+        },
+      },
       { $project: { chapterId: 1 } },
     ]);
 
@@ -2049,8 +2287,16 @@ export class ChaptersService {
     if (!story) throw new NotFoundException(ErrorCode.STORY_NOT_FOUND);
     this.assertStoryReadable(story, userId, userRole);
 
-    const canManage = String(story.authorId) === String(userId) || userRole === UserRole.ADMIN || userRole === UserRole.MANAGER;
-    await this.assertChapterReleased(chapter as ChapterDocument, story._id, canManage, chapter.chapterNumber);
+    const canManage =
+      String(story.authorId) === String(userId) ||
+      userRole === UserRole.ADMIN ||
+      userRole === UserRole.MANAGER;
+    await this.assertChapterReleased(
+      chapter as ChapterDocument,
+      story._id,
+      canManage,
+      chapter.chapterNumber,
+    );
     if (chapter.isFree || chapter.coinPrice === 0) {
       return {
         chapterId: chapter._id.toString(),
@@ -2160,9 +2406,15 @@ export class ChaptersService {
 
     if (options?.search && options.search.trim()) {
       const keyword = options.search.trim();
-      const publicStoryIds = await this.storyModel.distinct('_id', PUBLIC_STORY_FILTER);
+      const publicStoryIds = await this.storyModel.distinct(
+        '_id',
+        PUBLIC_STORY_FILTER,
+      );
       const matchingStories = await this.storyModel
-        .find({ ...PUBLIC_STORY_FILTER, title: { $regex: keyword, $options: 'i' } })
+        .find({
+          ...PUBLIC_STORY_FILTER,
+          title: { $regex: keyword, $options: 'i' },
+        })
         .select('_id')
         .lean();
       const matchingStoryIds = matchingStories.map((s) => s._id);
@@ -2210,7 +2462,8 @@ export class ChaptersService {
         select: 'chapterNumber title isFree coinPrice storyId status',
         populate: {
           path: 'storyId',
-          select: 'title slug coverUrl authorId status visibility hiddenByModerator',
+          select:
+            'title slug coverUrl authorId status visibility hiddenByModerator',
           populate: {
             path: 'authorId',
             select: 'displayName',
@@ -2229,24 +2482,26 @@ export class ChaptersService {
           _id: u._id,
           coinPrice: u.coinPrice,
           unlockedAt: u.unlockedAt,
-          chapter: chapter && available
-            ? {
-                _id: chapter._id,
-                chapterNumber: chapter.chapterNumber,
-                title: chapter.title,
-                coinPrice: chapter.coinPrice,
-                isFree: chapter.isFree,
-              }
-            : null,
-          story: story && available
-            ? {
-                _id: story._id,
-                title: story.title,
-                slug: story.slug,
-                coverUrl: story.coverUrl,
-                authorName: story.authorId?.displayName || 'Tác giả',
-              }
-            : null,
+          chapter:
+            chapter && available
+              ? {
+                  _id: chapter._id,
+                  chapterNumber: chapter.chapterNumber,
+                  title: chapter.title,
+                  coinPrice: chapter.coinPrice,
+                  isFree: chapter.isFree,
+                }
+              : null,
+          story:
+            story && available
+              ? {
+                  _id: story._id,
+                  title: story.title,
+                  slug: story.slug,
+                  coverUrl: story.coverUrl,
+                  authorName: story.authorId?.displayName || 'Tác giả',
+                }
+              : null,
         };
       });
 
@@ -2555,7 +2810,8 @@ export class ChaptersService {
     await this.verifyStoryOwnership(userId, chapter.storyId, userRole);
 
     const revisions = (chapter.revisions || []) as any[];
-    if (chapter.status === ChapterStatus.SCHEDULED) throw new ConflictException('Vui lòng hủy lịch trước khi khôi phục.');
+    if (chapter.status === ChapterStatus.SCHEDULED)
+      throw new ConflictException('Vui lòng hủy lịch trước khi khôi phục.');
     const target = revisions.find(
       (revision) => revision._id?.toString() === revisionId,
     );

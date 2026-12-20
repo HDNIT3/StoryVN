@@ -6,7 +6,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import { useAuth } from "@/lib/context/AuthContext";
 import {
-  useCommentReplies,
+  useInfiniteCommentReplies,
   useCommentDetail,
   useDeleteComment,
   useToggleCommentVisibility,
@@ -55,18 +55,16 @@ export const CommentRepliesList: React.FC<CommentRepliesListProps> = ({
   const [editContent, setEditContent] = useState<string>("");
   const [reportingReply, setReportingReply] = useState<CommentItem | null>(null);
 
-  const { data: repliesRes, isLoading } = useCommentReplies(parentId, {
-    limit: 50,
-  });
+  const { data: repliesRes, isLoading, isError, isFetchNextPageError, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } = useInfiniteCommentReplies(parentId);
 
   const { data: targetRes } = useCommentDetail(targetCommentId);
   const targetReply = targetRes?.data;
   const replies = useMemo(() => {
-    const pageReplies = repliesRes?.data?.items || [];
+    const pageReplies = [...new Map((repliesRes?.pages.flatMap(page => page.data?.items ?? []) ?? []).map(reply => [reply._id, reply])).values()];
     return targetReply?.parentId === parentId && !pageReplies.some((reply) => reply._id === targetReply._id)
       ? [...pageReplies, targetReply]
       : pageReplies;
-  }, [repliesRes?.data?.items, targetReply, parentId]);
+  }, [repliesRes?.pages, targetReply, parentId]);
 
   useEffect(() => {
     if (targetCommentId && replies.length > 0) {
@@ -95,7 +93,7 @@ export const CommentRepliesList: React.FC<CommentRepliesListProps> = ({
     );
   }
 
-  if (replies.length === 0) {
+  if (replies.length === 0 && !isError) {
     return null;
   }
 
@@ -315,6 +313,9 @@ export const CommentRepliesList: React.FC<CommentRepliesListProps> = ({
           </div>
         );
       })}
+
+      {isError && <p role="alert" className="text-xs text-rose-600">Không thể tải phản hồi. <button type="button" onClick={() => void (isFetchNextPageError ? fetchNextPage() : refetch())} className="font-semibold underline">Thử lại</button></p>}
+      {hasNextPage && !isError && <button type="button" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()} className="rounded-lg border border-zinc-200 px-3 py-2 text-xs font-semibold text-emerald-700 disabled:opacity-50 cursor-pointer">{isFetchingNextPage ? "Đang tải…" : "Xem thêm trả lời"}</button>}
 
       <ReportContentModal
         isOpen={Boolean(reportingReply)}

@@ -1,6 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEnum, IsOptional, IsString, Matches } from 'class-validator';
+import {
+  IsEnum,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Matches,
+} from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination.dto.js';
 import { StoryProgressState } from '../schemas/story.schema.js';
 
@@ -36,9 +42,11 @@ export class FilterStoriesDto extends PaginationQueryDto {
 
   @ApiPropertyOptional({
     description: 'Từ khóa tìm kiếm theo tên tác phẩm hoặc bút danh tác giả',
+    maxLength: 200,
   })
   @IsOptional()
   @IsString({ message: 'Từ khóa tìm kiếm phải là chuỗi ký tự' })
+  @MaxLength(200)
   search?: string;
 
   @ApiPropertyOptional({
@@ -48,18 +56,26 @@ export class FilterStoriesDto extends PaginationQueryDto {
   @IsString({ message: 'Thể loại phải là chuỗi' })
   genre?: string;
 
-  @ApiPropertyOptional({ description: 'Slug của các thẻ, phân cách bằng dấu phẩy' })
+  @ApiPropertyOptional({
+    description: 'Slug của các thẻ, phân cách bằng dấu phẩy',
+  })
   @IsOptional()
   @IsString({ message: 'Thẻ phải là chuỗi' })
   tag?: string;
 
   @ApiPropertyOptional({
     type: String,
-    description: 'Các trạng thái phân cách bằng dấu phẩy: ONGOING (Đang ra), COMPLETED (Hoàn thành), ON_HOLD (Tạm ngưng)',
+    description:
+      'Các trạng thái phân cách bằng dấu phẩy: ONGOING (Đang ra), COMPLETED (Hoàn thành), ON_HOLD (Tạm ngưng)',
   })
   @IsOptional()
-  @Transform(({ value }) => typeof value === 'string' ? value.split(',') : value)
-  @IsEnum(StoryProgressState, { each: true, message: 'Trạng thái tiến độ không hợp lệ' })
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.split(',') : value,
+  )
+  @IsEnum(StoryProgressState, {
+    each: true,
+    message: 'Trạng thái tiến độ không hợp lệ',
+  })
   progressState?: StoryProgressState | StoryProgressState[];
 
   @ApiPropertyOptional({

@@ -37,6 +37,7 @@ export function sanitizeForumHtml(value: string, localUrls?: Set<string>): strin
     ALLOW_DATA_ATTR: false, RETURN_DOM_FRAGMENT: true,
     ADD_URI_SAFE_ATTR: localUrls ? ["src"] : [],
   });
+  if (!fragment) return "";
   fragment.querySelectorAll("*").forEach(element => {
     stripForumAttributes(element);
     const alignment = (element as HTMLElement).style.textAlign;

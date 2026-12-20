@@ -128,7 +128,10 @@ export class CommentsService {
     return forumPost;
   }
 
-  private async resolveCreationTarget(dto: CreateCommentDto) {
+  private async resolveCreationTarget(
+    dto: CreateCommentDto,
+    currentUser: { _id: string; role?: UserRole },
+  ) {
     if (!dto.storyId && !dto.forumPostId) {
       throw new BadRequestException(
         'Phải cung cấp ID tác phẩm hoặc ID bài viết',
@@ -151,6 +154,7 @@ export class CommentsService {
       if (story.status !== StoryStatus.PUBLISHED) {
         throw new BadRequestException(ErrorCode.STORY_NOT_PUBLISHED);
       }
+      this.assertStoryReadable(story, currentUser);
       storyObjectId = new Types.ObjectId(dto.storyId);
     } else if (dto.forumPostId) {
       forumPost = await this.resolveCreationForum(dto.forumPostId);
@@ -175,9 +179,7 @@ export class CommentsService {
       if (!chapter || chapter.storyId.toString() !== dto.storyId) {
         throw new NotFoundException('Không tìm thấy chương trong tác phẩm này');
       }
-      if (
-        chapter.status !== ChapterStatus.PUBLISHED
-      ) {
+      if (chapter.status !== ChapterStatus.PUBLISHED) {
         throw new BadRequestException(ErrorCode.CHAPTER_NOT_PUBLISHED);
       }
       chapterObjectId = new Types.ObjectId(dto.chapterId);
@@ -189,12 +191,17 @@ export class CommentsService {
   private async findCreationParent(
     dto: CreateCommentDto,
     parentId: string,
+    canModerate: boolean,
   ): Promise<CommentDocument> {
     if (!Types.ObjectId.isValid(parentId)) {
       throw new BadRequestException('ID bình luận cha không hợp lệ');
     }
     const parentComment = await this.commentModel.findById(parentId);
-    if (!parentComment || parentComment.status === CommentStatus.DELETED) {
+    if (
+      !parentComment ||
+      parentComment.status === CommentStatus.DELETED ||
+      (parentComment.status === CommentStatus.HIDDEN && !canModerate)
+    ) {
       throw new NotFoundException(ErrorCode.PARENT_COMMENT_NOT_FOUND);
     }
     if (dto.storyId && parentComment.storyId?.toString() !== dto.storyId) {
@@ -210,7 +217,10 @@ export class CommentsService {
     return parentComment;
   }
 
-  private async resolveCreationReply(dto: CreateCommentDto) {
+  private async resolveCreationReply(
+    dto: CreateCommentDto,
+    canModerate: boolean,
+  ) {
     let parentComment: CommentDocument | null = null;
     let effectiveParentId: Types.ObjectId | null = null;
     let effectiveReplyToUserId: Types.ObjectId | null = null;
@@ -225,7 +235,18 @@ export class CommentsService {
     }
 
     if (dto.parentId) {
-      parentComment = await this.findCreationParent(dto, dto.parentId);
+      parentComment = await this.findCreationParent(
+        dto,
+        dto.parentId,
+        canModerate,
+      );
+      if (parentComment.parentId) {
+        await this.findCreationParent(
+          dto,
+          String(parentComment.parentId),
+          canModerate,
+        );
+      }
 
       // Chuẩn hóa cấu trúc 2 cấp: Nếu reply vào 1 comment con, gán parentId về comment gốc
       effectiveParentId = parentComment.parentId
@@ -244,12 +265,19 @@ export class CommentsService {
   async createComment(
     userId: string,
     dto: CreateCommentDto,
+    userRole?: UserRole,
   ): Promise<CommentDocument> {
     const { story, forumPost, storyObjectId, forumPostObjectId } =
-      await this.resolveCreationTarget(dto);
+      await this.resolveCreationTarget(dto, { _id: userId, role: userRole });
     const chapterObjectId = await this.resolveCreationChapter(dto);
     const { parentComment, effectiveParentId, effectiveReplyToUserId } =
-      await this.resolveCreationReply(dto);
+      await this.resolveCreationReply(
+        dto,
+        this.canModerate(story?.authorId ?? forumPost?.userId, {
+          _id: userId,
+          role: userRole,
+        }),
+      );
 
     const newComment = await this.commentModel.create({
       userId: new Types.ObjectId(userId),

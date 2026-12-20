@@ -22,6 +22,7 @@ import { ChaptersService } from '../services/chapters.service.js';
 import { BulkSubmitChaptersDto } from '../dto/bulk-submit-chapters.dto.js';
 import { CreateChapterDto } from '../dto/create-chapter.dto.js';
 import { QueryChaptersDto } from '../dto/query-chapters.dto.js';
+import { PublicChaptersQueryDto } from '../dto/public-chapters-query.dto.js';
 import { ReorderChaptersDto } from '../dto/reorder-chapters.dto.js';
 import { UpdateChapterDto } from '../dto/update-chapter.dto.js';
 
@@ -114,7 +115,7 @@ export class ChaptersController {
   @ApiOperation({
     summary: 'Lấy danh sách chương theo slug truyện (Công khai)',
     description:
-      'Trả về danh sách tất cả chương (kể cả chưa duyệt) với: số chương, tên, ngày tạo, ngày cập nhật, trạng thái mở khóa',
+      'Danh sách chương đã phát hành liên tục tới độc giả, hỗ trợ tìm kiếm, sắp xếp và phân trang. scope=reader giữ quyền xem mục lục của chủ tác phẩm hoặc người kiểm duyệt.',
   })
   @Public()
   @Get('story/:slug')
@@ -122,17 +123,11 @@ export class ChaptersController {
   async getChaptersBySlug(
     @CurrentUser() user: any,
     @Param('slug') slug: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
-    @Query('order') order?: 'asc' | 'desc',
+    @Query() query: PublicChaptersQueryDto,
   ) {
     const data = await this.chaptersService.getChaptersBySlug(
       slug,
-      {
-        page: page ? parseInt(page, 10) : undefined,
-        limit: limit ? parseInt(limit, 10) : undefined,
-        order: order || 'asc',
-      },
+      query,
       user?._id,
       user?.role,
     );
@@ -156,12 +151,14 @@ export class ChaptersController {
     @Param('slug') slug: string,
     @Param('chapterNumber') chapterNumber: string,
     @CurrentUser() user: any,
+    @Query('includeChapterList') includeChapterList?: string,
   ) {
     const data = await this.chaptersService.getChapterByStorySlugAndNumber(
       slug,
       parseInt(chapterNumber, 10),
       user?._id,
       user?.role,
+      includeChapterList !== 'false',
     );
 
     return {
@@ -346,6 +343,17 @@ export class ChaptersController {
       success: true,
       message: 'Lấy chi tiết chương truyện thành công',
       data,
+    };
+  }
+
+  @ApiOperation({ summary: 'Ghi nhận một lần hiển thị nội dung chương cho người đọc' })
+  @Public()
+  @Post(':id/view')
+  @HttpCode(HttpStatus.OK)
+  async recordChapterView(@Param('id') id: string, @CurrentUser() user: any) {
+    return {
+      success: true,
+      data: await this.chaptersService.recordChapterView(id, user?._id, user?.role),
     };
   }
 

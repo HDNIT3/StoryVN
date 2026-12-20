@@ -56,7 +56,10 @@ it('preserves comment target validation, two-level replies, writes and notificat
     const recorded = (name: string) => vi.fn(async (...args: unknown[]) => { events.push({ name, args }); return null; });
     const populated = { _id: oid(9), content: 'QA content', userId: { _id: oid(4), displayName: 'QA user' } };
     const populatedQuery = { populate: vi.fn(), lean: vi.fn().mockResolvedValue(populated) }; populatedQuery.populate.mockReturnValue(populatedQuery);
-    const comments = { create: vi.fn(async (data: object) => { events.push({ name: 'create', data }); return { _id: oid(9), ...data }; }), findById: vi.fn((id: unknown) => String(id) === parentId ? Promise.resolve(scenario.parent === undefined ? parent : scenario.parent) : populatedQuery), findByIdAndUpdate: recorded('reply-count') };
+    const comments = { create: vi.fn(async (data: object) => { events.push({ name: 'create', data }); return { _id: oid(9), ...data }; }), findById: vi.fn((id: unknown) => {
+      if (String(id) === String(oid(7))) return Promise.resolve({ ...parent, _id: oid(7), parentId: null });
+      return String(id) === parentId ? Promise.resolve(scenario.parent === undefined ? parent : scenario.parent) : populatedQuery;
+    }), findByIdAndUpdate: recorded('reply-count') };
     const stories = { findById: vi.fn().mockReturnValue({ lean: async () => scenario.story === undefined ? story : scenario.story }), findByIdAndUpdate: recorded('story-count') };
     const posts = { findById: vi.fn().mockReturnValue({ lean: async () => scenario.post === undefined ? post : scenario.post }), findByIdAndUpdate: recorded('forum-count') };
     type D = ConstructorParameters<typeof CommentsService>;

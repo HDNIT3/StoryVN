@@ -1,12 +1,13 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model, Types, type PipelineStage } from 'mongoose';
 import { buildPaginationMeta, PaginationQueryDto } from '../../../common/dto/pagination.dto.js';
 import { DateRangeQueryDto } from '../../../common/dto/date-range.dto.js';
 import { dateRangeMatch, resolveDateRange } from '../../../common/utils/date-range.util.js';
 import { toSlug } from '../../../common/utils/slug.util.js';
+import { escapeRegex } from '../../../common/utils/regex.util.js';
 import { QueryReportsDto } from '../../reports/dto/reports.dto.js';
-import { AdminQueryForumPostsDto, CreateForumPostDto, MyQueryForumPostsDto, UpdateForumPostDto } from '../dto/forum.dto.js';
+import { AdminQueryForumPostsDto, CreateForumPostDto, MyQueryForumPostsDto, QueryForumPostsDto, UpdateForumPostDto } from '../dto/forum.dto.js';
 import { ContentReportTargetType } from '../../reports/schemas/content-report.schema.js';
 import { ReportsService } from '../../reports/services/reports.service.js';
 import { editableStatuses, ForumContentFormat, ForumPost, ForumPostDocument, ForumPostStatus } from '../schemas/forum-post.schema.js';
@@ -108,7 +109,7 @@ export class ForumService implements OnModuleInit {
     });
   }
 
-  async list(query: PaginationQueryDto & DateRangeQueryDto & Pick<MyQueryForumPostsDto, 'status'>, userId?: string, viewerId?: string) {
+  async list(query: QueryForumPostsDto & Pick<MyQueryForumPostsDto, 'status'>, userId?: string, viewerId?: string) {
     const filter = userId
       ? { userId: this.objectId(userId), status: query.status ?? { $in: editableStatuses } }
       : { status: ForumPostStatus.VISIBLE };
@@ -119,9 +120,46 @@ export class ForumService implements OnModuleInit {
     return this.listPosts({ status: query.status ?? { $in: Object.values(ForumPostStatus) } }, query, true);
   }
 
-  private async listPosts(filter: Record<string, unknown>, query: PaginationQueryDto & DateRangeQueryDto, admin = false, viewerId?: string) {
+  private async listPosts(filter: Record<string, unknown>, query: QueryForumPostsDto, admin = false, viewerId?: string) {
     if (query.startDate !== undefined || query.endDate !== undefined) {
       Object.assign(filter, dateRangeMatch('createdAt', resolveDateRange(query)));
+    }
+    if (!admin && !filter.userId && (query.search || (query.sortBy && query.sortBy !== 'newest'))) {
+      const stages: PipelineStage[] = [
+        { $match: filter },
+        { $lookup: {
+          from: 'users', localField: 'userId', foreignField: '_id', as: 'author',
+          pipeline: [{ $project: { _id: 1, displayName: 1, avatarUrl: 1 } }],
+        } },
+        { $set: { userId: { $ifNull: [{ $arrayElemAt: ['$author', 0] }, null] } } },
+      ];
+      if (query.search) {
+        const keyword = new RegExp(escapeRegex(query.search), 'i');
+        stages.push({ $match: { $or: [{ title: keyword }, { 'userId.displayName': keyword }] } });
+      }
+      const sort: Record<string, 1 | -1> = {};
+      if (query.sortBy === 'likes') {
+        stages.push({ $set: { likeCount: { $size: { $ifNull: ['$likedBy', []] } } } });
+        sort.likeCount = -1;
+      } else if (query.sortBy === 'views') sort.viewCount = -1;
+      else if (query.sortBy === 'comments') sort.commentCount = -1;
+      sort.createdAt = -1;
+      sort._id = -1;
+      const [result] = await this.posts.aggregate([
+        ...stages,
+        { $facet: {
+          items: [
+            { $sort: sort }, { $skip: query.skip }, { $limit: query.limit },
+            { $project: Object.fromEntries(postFields.split(' ').map((field) => [field, 1])) },
+          ],
+          total: [{ $count: 'count' }],
+        } },
+      ]).exec();
+      return {
+        items: await this.withCounts(result.items, false, query, viewerId),
+        pagination: this.pagination(result.total[0]?.count ?? 0, query),
+        likeCountScope: 'lifetime' as const,
+      };
     }
     const [items, total] = await Promise.all([
       this.posts.find(filter).select(postFields).sort({ createdAt: -1, _id: -1 }).skip(query.skip).limit(query.limit).populate('userId', authorFields).lean(),

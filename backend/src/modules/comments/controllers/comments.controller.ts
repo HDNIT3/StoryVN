@@ -11,11 +11,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiOperation,
-  ApiTags,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator.js';
 import { Public } from '../../../common/decorators/public.decorator.js';
 import { Roles } from '../../../common/decorators/roles.decorator.js';
@@ -49,6 +45,7 @@ export class CommentsController {
     const data = await this.commentsService.createComment(
       user._id.toString(),
       dto,
+      user.role,
     );
     return {
       success: true,
@@ -195,7 +192,10 @@ export class CommentsController {
   @UseGuards(AuthGuard)
   @Public()
   @Get('comments/:id')
-  async getCommentById(@Param('id') commentId: string, @CurrentUser() user?: User & { _id: any }) {
+  async getCommentById(
+    @Param('id') commentId: string,
+    @CurrentUser() user?: User & { _id: any },
+  ) {
     const data = await this.commentsService.getCommentById(commentId, user);
     return {
       success: true,
@@ -203,7 +203,9 @@ export class CommentsController {
     };
   }
 
-  @ApiOperation({ summary: '[Admin/Manager] Lấy danh sách bình luận toàn hệ thống' })
+  @ApiOperation({
+    summary: '[Admin/Manager] Lấy danh sách bình luận toàn hệ thống',
+  })
   @ApiBearerAuth()
   @Roles(UserRole.ADMIN, UserRole.MANAGER)
   @UseGuards(AuthGuard, RolesGuard)
@@ -217,7 +219,9 @@ export class CommentsController {
     };
   }
 
-  @ApiOperation({ summary: '[Admin/Manager] Thống kê số lượng bình luận theo trạng thái' })
+  @ApiOperation({
+    summary: '[Admin/Manager] Thống kê số lượng bình luận theo trạng thái',
+  })
   @ApiBearerAuth()
   @Roles(UserRole.ADMIN, UserRole.MANAGER)
   @UseGuards(AuthGuard, RolesGuard)
@@ -230,7 +234,10 @@ export class CommentsController {
     };
   }
 
-  @ApiOperation({ summary: '[Admin/Manager] Cập nhật trạng thái bình luận (VISIBLE, HIDDEN, DELETED)' })
+  @ApiOperation({
+    summary:
+      '[Admin/Manager] Cập nhật trạng thái bình luận (VISIBLE, HIDDEN, DELETED)',
+  })
   @ApiBearerAuth()
   @Roles(UserRole.ADMIN, UserRole.MANAGER)
   @UseGuards(AuthGuard, RolesGuard)
@@ -239,7 +246,10 @@ export class CommentsController {
     @Param('id') commentId: string,
     @Body() dto: UpdateCommentStatusDto,
   ) {
-    const data = await this.commentsService.adminUpdateCommentStatus(commentId, dto.status);
+    const data = await this.commentsService.adminUpdateCommentStatus(
+      commentId,
+      dto.status,
+    );
     return {
       success: true,
       message: 'Cập nhật trạng thái bình luận thành công',
