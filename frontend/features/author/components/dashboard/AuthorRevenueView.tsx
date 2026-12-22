@@ -42,7 +42,7 @@ function useAuthorRevenueViewState() {
   const [selectedStoryId, setSelectedStoryId] = useState<string | undefined>();
   const [page, setPage] = useState(1);
   const { data: walletData } = useMyWallet();
-  const { data: myStoriesData } = useMyStories({ limit: 100 });
+  const { data: myStoriesData } = useMyStories({ limit: 100 }, { allPages: true });
   const earnings = useEarnings();
   const policy = earnings.data?.policy;
   const {

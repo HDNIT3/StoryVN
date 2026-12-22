@@ -1,3 +1,23 @@
+# Local documentation and generated deliverables
 docs/
+/output/
 
+# Local tooling and generated reports
 .agents
+/.codex/
+/skills-lock.json
+/frontend/AGENTS.md
+/frontend/CLAUDE.md
+node_modules/
+.quality/
+.cache/
+*.log
+
+# Private configuration and keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx

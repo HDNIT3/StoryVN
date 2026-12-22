@@ -32,14 +32,15 @@ export function AuthorRequestForm({
       toast.warning("Vui lòng nhập bút danh");
       return;
     }
+    const optionalValue = (value: string) => value.trim() || (isEditing ? "" : undefined);
     await onSubmit({
       penName: penName.trim(),
-      biography: biography.trim() || undefined,
-      website: website.trim() || undefined,
-      bankName: bankName.trim() || undefined,
-      bankAccountNumber: bankAccountNumber.trim() || undefined,
-      bankAccountName: bankAccountName.trim() || undefined,
-      reason: reason.trim() || undefined,
+      biography: optionalValue(biography),
+      website: optionalValue(website),
+      bankName: optionalValue(bankName),
+      bankAccountNumber: optionalValue(bankAccountNumber),
+      bankAccountName: optionalValue(bankAccountName),
+      reason: optionalValue(reason),
     });
   };
 

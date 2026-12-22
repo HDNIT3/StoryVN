@@ -283,6 +283,13 @@ describe('withdrawals: real MongoDB transactions and unique indexes', () => {
     );
   });
 
+  it('blocks withdrawals for an invalid account already stored in a profile', async () => {
+    await profiles.updateOne({ userId: authorId }, { $set: { bankAccountNumber: 'ABC' } });
+    expect(await service.summary(String(authorId))).toMatchObject({ bankReady: false, canWithdraw: false });
+    await expect(newRequest()).rejects.toThrow('chữ số');
+    expect(await requests.countDocuments()).toBe(0);
+  });
+
   it('rejects missing bank details and below-threshold withdrawals', async () => {
     await profiles.updateOne(
       { userId: authorId },
