@@ -1,4 +1,5 @@
-import { Injectable, Logger, NotFoundException, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { vnMidnight } from '../../common/utils/date-range.util.js';
 import { InjectModel } from '@nestjs/mongoose';
 import { type ClientSession, Model, Types } from 'mongoose';
 import { catchError, concatMap, defer, filter, interval, map, merge, Observable, of, Subject } from 'rxjs';
@@ -64,7 +65,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     await this.chapterStream?.close();
   }
 
-  /** Publish a notification already committed by a financial transaction. */
+  /** Publish only after the caller's transaction has committed. */
   async publishPersisted(id: string): Promise<void> {
     try {
       const notification = await this.notificationModel.findById(id).lean();
@@ -113,7 +114,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     return merge(userStream, heartbeat);
   }
 
-  async create(dto: CreateNotificationDto): Promise<NotificationDocument> {
+  async create(dto: CreateNotificationDto, session?: ClientSession): Promise<NotificationDocument> {
     const notification = new this.notificationModel({
       userId: new Types.ObjectId(dto.userId),
       type: dto.type,
@@ -125,6 +126,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       referenceId: dto.referenceId ?? null,
       isRead: false,
     });
+    if (session) return notification.save({ session });
     const saved = await notification.save();
     let notificationForEvent: any = saved;
     try {
@@ -431,13 +433,27 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
 
     if (type) filter.type = type;
     if (isRead !== undefined) filter.isRead = isRead;
+    const { startDate, endDate } = query;
+    if (startDate && endDate && startDate > endDate) {
+      throw new BadRequestException('Ngày kết thúc phải từ ngày bắt đầu trở đi.');
+    }
+    if (startDate || endDate) {
+      const range: { $gte?: Date; $lt?: Date } = {};
+      if (startDate) range.$gte = vnMidnight(startDate);
+      if (endDate) {
+        const nextDay = vnMidnight(endDate);
+        nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+        range.$lt = nextDay;
+      }
+      filter.createdAt = range;
+    }
 
     const skip = (page - 1) * limit;
 
     const [items, totalItems] = await Promise.all([
       this.notificationModel
         .find(filter)
-        .sort({ createdAt: -1 })
+        .sort({ createdAt: -1, _id: -1 })
         .skip(skip)
         .limit(limit)
         .populate('storyId', 'title slug coverUrl')
@@ -447,6 +463,16 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       this.notificationModel.countDocuments(filter),
     ]);
 
+    // Older report letters included internal IDs. Leave stored records untouched.
+    for (const item of items) {
+      if (item.type === NotificationType.SYSTEM && String(item.referenceId).startsWith('report:') &&
+          /\nMã báo cáo: #[a-f0-9]{8}$/i.test(item.message)) {
+        item.message = item.message
+          .replace(/\nMã báo cáo: #[a-f0-9]{8}$/i, '')
+          .replace(/^Bình luận #[a-f0-9]{8}\n/i, 'Bình luận\n')
+          .replace('\nTrạng thái mới: Đang xem xét', '\n\nBan quản trị đang xem xét báo cáo và chưa có kết luận về vi phạm.');
+      }
+    }
     return {
       items,
       pagination: buildPaginationMeta(totalItems, page, limit),

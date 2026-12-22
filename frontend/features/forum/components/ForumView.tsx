@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useAuth } from "@/lib/context/AuthContext";
 import { toast } from "@/lib/toast";
 import { useForumPosts, useLikePost } from "../queries/useForumQueries";
-import { ForumAuthor, ForumError, ForumPagination } from "./ForumShared";
+import { ForumAuthor, ForumError, ForumPagination, forumStaff, staffRoles } from "./ForumShared";
 import { ForumContent } from "./ForumContent";
 import { ForumShareModal } from "./ForumShareModal";
 import { ReportContentModal } from "@/features/reports";
@@ -17,6 +17,12 @@ import {
   type PublicPeriod,
 } from "@/components/statistics/PublicDateFilter";
 import forumTeahouse from "@/public/image/banners/forum-teahouse.webp";
+
+const AUTHOR_OPTIONS = [
+  { role: undefined, label: "Tất cả" },
+  { role: "ADMIN", label: staffRoles.ADMIN.label },
+  { role: "MANAGER", label: staffRoles.MANAGER.label },
+] as const;
 
 const SORT_OPTIONS = [
   { value: "newest", label: "Mới nhất" },
@@ -36,6 +42,7 @@ function ForumCard({
 }) {
   const { user, isAuthenticated } = useAuth();
   const likeMutation = useLikePost();
+  const staff = forumStaff(post);
   const [localLike, setLocalLike] = useState({
     liked: !!post.likedByMe,
     count: post.likeCount ?? 0,
@@ -72,7 +79,7 @@ function ForumCard({
   };
 
   return (
-    <article className="group min-w-0 space-y-4 rounded-2xl border border-stone-200 bg-white p-4 transition-colors hover:border-emerald-700/40 sm:p-5">
+    <article className={`group min-w-0 space-y-4 rounded-2xl border bg-white p-4 transition-colors sm:p-5 ${staff?.border ?? "border-stone-200 hover:border-emerald-700/40"}`}>
       <div className="flex items-center justify-between gap-2 min-w-0">
         <div className="min-w-0 flex-1">
           <ForumAuthor post={post} />
@@ -229,6 +236,7 @@ function ForumCard({
 
 function hasForumFilters(filters: ForumFeedFilters, period: PublicPeriod) {
   return Boolean(
+    filters.authorRole ||
     filters.search ||
     filters.sortBy !== "newest" ||
     period.startDate ||
@@ -544,15 +552,25 @@ export function ForumView() {
           )}
         </section>
 
-        <aside className="rounded-2xl border border-[#e6dbca] bg-[#f6f1e8] p-4 text-stone-800 lg:sticky lg:top-24">
-          <h2 className="text-base font-bold text-[#0f3d33]">Góc của bạn</h2>
-          <p className="mt-2 text-sm leading-relaxed text-stone-600">
-            Cùng chia sẻ những câu chuyện hay.
-          </p>
+        <aside className="order-first min-w-0 rounded-2xl border border-[#e6dbca] bg-[#f6f1e8] p-3 text-stone-800 lg:sticky lg:top-24 lg:order-last lg:p-4">
+          <h2 className="mb-2 text-sm font-bold text-[#0f3d33] lg:text-base">Lọc theo người đăng</h2>
+          <div role="group" aria-label="Lọc theo người đăng" className="flex flex-wrap gap-1 lg:flex-col">
+            {AUTHOR_OPTIONS.map(({ role, label }) => (
+              <button key={label} type="button" aria-pressed={filters.authorRole === role}
+                onClick={() => {
+                  setFilters({ ...filters, authorRole: role });
+                  setPage(1);
+                }}
+                className="flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-2 text-xs font-semibold hover:bg-white/80 aria-pressed:bg-[#0d5c46] aria-pressed:text-white sm:text-sm lg:flex-auto lg:justify-start lg:px-3">
+                {role && <span aria-hidden="true" className={`hidden size-2 rounded-full ring-1 ring-white/70 sm:block ${role === "ADMIN" ? "bg-emerald-500" : "bg-amber-500"}`} />}
+                {label}
+              </button>
+            ))}
+          </div>
           {isAuthenticated && (
             <Link
               href="/tai-khoan/bai-viet"
-              className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-emerald-800 hover:underline"
+              className="mt-2 inline-flex min-h-10 w-full items-center border-t border-[#e6dbca] pt-2 text-sm font-semibold text-emerald-800 hover:underline"
             >
               Bài viết của tôi →
             </Link>

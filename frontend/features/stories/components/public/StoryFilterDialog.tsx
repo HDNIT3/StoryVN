@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, useSyncExternalStore } from "react";
 import type { CategoryItem } from "@/features/categories";
 import type { TagItem } from "@/features/tags";
 import type { StorySortOption } from "@/features/stories";
@@ -21,10 +21,15 @@ interface Props extends Filters {
 }
 
 const split = (value: string) => [...new Set(value.split(",").filter(Boolean))];
+const subscribe = () => () => {};
 
 export function StoryFilterDialog({
-  genres, tags, loadingTags, progressOptions, sortOptions, genre, tag, progressState, sortBy, onApply,
+  genres: availableGenres, tags: availableTags, loadingTags, progressOptions, sortOptions, genre, tag, progressState, sortBy, onApply,
 }: Props) {
+  // The header can fill the shared category cache before this Suspense boundary hydrates.
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const genres = hydrated ? availableGenres : [];
+  const tags = hydrated ? availableTags : [];
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [active, setActive] = useState<Group>("genre");

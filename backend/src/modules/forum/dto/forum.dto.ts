@@ -60,6 +60,10 @@ export class QueryForumPostsDto extends IntersectionType(PaginationQueryDto, Dat
   @IsIn(['newest', 'views', 'likes', 'comments'])
   sortBy?: 'newest' | 'views' | 'likes' | 'comments';
 
+  @IsOptional()
+  @IsIn(['ADMIN', 'MANAGER'])
+  authorRole?: 'ADMIN' | 'MANAGER';
+
   get skip(): number { return (this.page - 1) * this.limit; }
 }
 

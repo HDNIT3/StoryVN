@@ -38,7 +38,7 @@ function keyFromUtcDate(date: Date): string {
   return `${vn.getUTCFullYear()}-${String(vn.getUTCMonth() + 1).padStart(2, '0')}-${String(vn.getUTCDate()).padStart(2, '0')}`;
 }
 
-function vnMidnight(key: string): Date {
+export function vnMidnight(key: string): Date {
   const { year, month, day } = parseDateKey(key);
   return new Date(Date.UTC(year, month - 1, day) - VN_OFFSET_MS);
 }

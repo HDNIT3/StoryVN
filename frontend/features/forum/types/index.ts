@@ -2,6 +2,7 @@ export type ForumPostStatus = "PENDING" | "VISIBLE" | "HIDDEN" | "REJECTED" | "D
 
 export interface ForumFeedFilters {
   search?: string;
+  authorRole?: "ADMIN" | "MANAGER";
   sortBy?: "newest" | "views" | "likes" | "comments";
 }
 
@@ -9,6 +10,7 @@ export interface ForumUser {
   _id: string;
   displayName?: string;
   avatarUrl?: string;
+  role?: "USER" | "AUTHOR" | "ADMIN" | "MANAGER";
 }
 
 export interface ForumPost {

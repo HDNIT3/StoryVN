@@ -60,6 +60,7 @@ export function AdminReportsView() {
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<ReportStatus | "ALL">("ALL");
   const [resolutionNotes, setResolutionNotes] = useState<Record<string, string>>({});
+  const [replies, setReplies] = useState<Record<string, string>>({});
   const [statuses, setStatuses] = useState<Record<string, ReportStatus>>({});
   const updateReport = useUpdateReportStatus();
 
@@ -241,6 +242,10 @@ export function AdminReportsView() {
               <tbody className="divide-y divide-gray-100">
                 {items.map((report) => {
                   const reporter = report.userId;
+                  const status = statuses[report._id] ?? report.status ?? "PENDING";
+                  const changing = status !== (report.status ?? "PENDING");
+                  const note = resolutionNotes[report._id] ?? report.resolutionNote ?? "";
+                  const closing = status === "ACTION_TAKEN" || status === "REJECTED";
                   const name =
                     reporter?.displayName || "Người dùng";
                   const badge =
@@ -319,11 +324,25 @@ export function AdminReportsView() {
 
                       <td className="py-4 px-5 align-top min-w-[280px]">
                         <div className="space-y-2">
-                          <select value={statuses[report._id] ?? report.status ?? "PENDING"} onChange={(e) => setStatuses((current) => ({ ...current, [report._id]: e.target.value as ReportStatus }))} className="w-full rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-sm">
+                          <select value={status} onChange={(e) => setStatuses((current) => ({ ...current, [report._id]: e.target.value as ReportStatus }))} className="w-full rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-sm">
                             {statusOptions}
                           </select>
-                          <textarea rows={2} value={resolutionNotes[report._id] ?? report.resolutionNote ?? ""} onChange={(e) => setResolutionNotes((current) => ({ ...current, [report._id]: e.target.value }))} placeholder="Ghi kết quả xem xét (bắt buộc khi đóng hồ sơ)" className="w-full resize-y rounded-lg border border-gray-200 px-2 py-1.5 text-sm" />
-                          <button type="button" disabled={updateReport.isPending || (((statuses[report._id] ?? report.status) === "ACTION_TAKEN" || (statuses[report._id] ?? report.status) === "REJECTED") && !(resolutionNotes[report._id] ?? report.resolutionNote)?.trim())} onClick={() => updateReport.mutate({ id: report._id, status: statuses[report._id] ?? report.status ?? "PENDING", resolutionNote: resolutionNotes[report._id] ?? report.resolutionNote ?? "" })} className="rounded-lg bg-admin-brand-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50">{"Lưu cập nhật"}</button>
+                          <textarea rows={2} value={note} onChange={(e) => setResolutionNotes((current) => ({ ...current, [report._id]: e.target.value }))} aria-label="Ghi chú nội bộ" placeholder="Ghi chú nội bộ (bắt buộc khi đóng hồ sơ)" className="w-full resize-y rounded-lg border border-gray-200 px-2 py-1.5 text-sm" />
+                          {changing && (
+                            <label className="block text-xs font-semibold text-gray-700">
+                              Phản hồi gửi người báo cáo và chủ nội dung
+                              <textarea rows={3} maxLength={1000} value={replies[report._id] ?? ""}
+                                onChange={e => setReplies(current => ({ ...current, [report._id]: e.target.value }))}
+                                placeholder="Nêu lý do hoặc cách xử lý. Không ghi thông tin cá nhân."
+                                className="mt-1 w-full resize-y rounded-lg border border-gray-200 px-2 py-1.5 text-sm font-normal" />
+                            </label>
+                          )}
+                          <button type="button" disabled={updateReport.isPending || (closing && !note.trim())}
+                            onClick={() => updateReport.mutate({
+                              id: report._id, status, resolutionNote: note,
+                              publicReply: changing ? replies[report._id]?.trim() : undefined,
+                            }, { onSuccess: () => setReplies(current => ({ ...current, [report._id]: "" })) })}
+                            className="rounded-lg bg-admin-brand-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50">{"Lưu cập nhật"}</button>
                           {report.history?.length ? (
                             <details className="text-xs text-gray-600">
                               <summary className="cursor-pointer font-semibold">Lịch sử xử lý ({report.history.length})</summary>
@@ -332,7 +351,8 @@ export function AdminReportsView() {
                                   <li key={`${entry.createdAt}-${index}`} className="border-l-2 border-gray-200 pl-3">
                                     <p className="font-semibold text-gray-800">{STATUS_LABELS[entry.status] ?? "Chưa rõ trạng thái"}</p>
                                     <p>{entry.actorId?.displayName || "Quản trị viên"} · {reportTime.format(new Date(entry.createdAt))}</p>
-                                    {entry.note && <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{entry.note}</p>}
+                                     {entry.note && <p className="mt-1 whitespace-pre-wrap wrap-anywhere">Nội bộ · {entry.note}</p>}
+                                    {entry.publicReply && <p className="mt-1 whitespace-pre-wrap wrap-anywhere">Đã gửi hai bên · {entry.publicReply}</p>}
                                   </li>
                                 ))}
                               </ol>

@@ -19,10 +19,11 @@ describe('ReportsService', () => {
     populate: vi.fn().mockReturnThis(), lean: vi.fn(),
   };
   const reports = { create: vi.fn(), aggregate: vi.fn(), find: vi.fn(), countDocuments: vi.fn() };
-  const posts = { exists: vi.fn() };
-  const stories = { exists: vi.fn() };
-  const chapters = { exists: vi.fn() };
-  const comments = { exists: vi.fn() };
+  const targetQuery = (value: unknown) => ({ select: () => ({ lean: async () => value }) });
+  const posts = { findOne: vi.fn() };
+  const stories = { findOne: vi.fn(), findById: vi.fn() };
+  const chapters = { findOne: vi.fn() };
+  const comments = { findOne: vi.fn() };
   let service: ReportsService;
 
   beforeEach(() => {
@@ -32,16 +33,18 @@ describe('ReportsService', () => {
     reports.find.mockReturnValue(chain);
     reports.countDocuments.mockResolvedValue(0);
     chain.lean.mockResolvedValue([]);
-    posts.exists.mockResolvedValue({ _id: targetId });
-    stories.exists.mockResolvedValue({ _id: targetId });
-    chapters.exists.mockResolvedValue({ _id: targetId });
-    comments.exists.mockResolvedValue({ _id: targetId });
+    posts.findOne.mockReturnValue(targetQuery({ _id: targetId, title: 'QA', chapterNumber: 3 }));
+    stories.findOne.mockReturnValue(targetQuery({ _id: targetId, title: 'QA', chapterNumber: 3 }));
+    stories.findById.mockReturnValue(targetQuery({ title: 'QA' }));
+    chapters.findOne.mockReturnValue(targetQuery({ _id: targetId, title: 'QA', chapterNumber: 3 }));
+    comments.findOne.mockReturnValue(targetQuery({ _id: targetId, title: 'QA', chapterNumber: 3 }));
     service = new ReportsService(
       reports as unknown as Model<ContentReportDocument>,
       posts as unknown as Model<ForumPostDocument>,
       stories as unknown as Model<StoryDocument>,
       chapters as any,
       comments as any,
+      {} as never,
     );
   });
 
@@ -58,27 +61,27 @@ describe('ReportsService', () => {
     const target = { targetType, targetId: new Types.ObjectId(targetId), userId: new Types.ObjectId(userId) };
     await expect(service.submit(userId, input)).resolves.toEqual({ reported: true });
     await expect(service.submit(userId, { ...input, reason: 'Bổ sung' })).resolves.toEqual({ reported: true });
-    expect(reports.create).toHaveBeenNthCalledWith(1, { ...target, reason: 'spam' });
-    expect(reports.create).toHaveBeenNthCalledWith(2, { ...target, reason: 'Bổ sung' });
+    expect(reports.create).toHaveBeenNthCalledWith(1, expect.objectContaining({ ...target, reason: 'spam' }));
+    expect(reports.create).toHaveBeenNthCalledWith(2, expect.objectContaining({ ...target, reason: 'Bổ sung' }));
     if (targetType === ContentReportTargetType.FORUM_POST) {
-      expect(posts.exists).toHaveBeenCalledWith({ _id: target.targetId, status: ForumPostStatus.VISIBLE });
-      expect(stories.exists).not.toHaveBeenCalled();
+      expect(posts.findOne).toHaveBeenCalledWith({ _id: target.targetId, status: ForumPostStatus.VISIBLE });
+      expect(stories.findOne).not.toHaveBeenCalled();
     }
   });
 
   it('accepts only published public stories', async () => {
     await service.submit(userId, { ...dto, targetType: ContentReportTargetType.STORY });
-    expect(stories.exists).toHaveBeenCalledWith({
+    expect(stories.findOne).toHaveBeenCalledWith({
       _id: new Types.ObjectId(targetId), status: StoryStatus.PUBLISHED, visibility: StoryVisibility.PUBLIC,
     });
-    expect(posts.exists).not.toHaveBeenCalled();
+    expect(posts.findOne).not.toHaveBeenCalled();
   });
 
   it.each(Object.values(ContentReportTargetType))('rejects unavailable %s targets without writing', async (targetType) => {
-    posts.exists.mockResolvedValue(null);
-    stories.exists.mockResolvedValue(null);
-    chapters.exists.mockResolvedValue(null);
-    comments.exists.mockResolvedValue(null);
+    posts.findOne.mockReturnValue(targetQuery(null));
+    stories.findOne.mockReturnValue(targetQuery(null));
+    chapters.findOne.mockReturnValue(targetQuery(null));
+    comments.findOne.mockReturnValue(targetQuery(null));
     await expect(service.submit(userId, { ...dto, targetType })).rejects.toBeInstanceOf(NotFoundException);
     expect(reports.create).not.toHaveBeenCalled();
   });
@@ -91,12 +94,12 @@ describe('ReportsService', () => {
   ])('validates direct service submissions: %j', async (input) => {
     await expect(service.submit(userId, input)).rejects.toBeInstanceOf(BadRequestException);
     expect(reports.create).not.toHaveBeenCalled();
-    expect(posts.exists).not.toHaveBeenCalled();
+    expect(posts.findOne).not.toHaveBeenCalled();
   });
 
   it('validates reporter IDs before querying targets', async () => {
     await expect(service.submit('bad', dto)).rejects.toBeInstanceOf(BadRequestException);
-    expect(posts.exists).not.toHaveBeenCalled();
+    expect(posts.findOne).not.toHaveBeenCalled();
   });
 
   it('never reports success for a failed insert', async () => {
@@ -134,9 +137,9 @@ describe('ReportsService', () => {
 
   it('allows admin target review after hiding or deleting content', async () => {
     await service.listForTarget(dto.targetType, targetId, new PaginationQueryDto());
-    expect(posts.exists).toHaveBeenCalledWith({ _id: new Types.ObjectId(targetId) });
+    expect(posts.findOne).toHaveBeenCalledWith({ _id: new Types.ObjectId(targetId) });
     expect(reports.find).toHaveBeenCalledWith({ targetType: dto.targetType, targetId: new Types.ObjectId(targetId) });
-    posts.exists.mockResolvedValue(null);
+    posts.findOne.mockReturnValue(targetQuery(null));
     await expect(service.listForTarget(dto.targetType, targetId, new PaginationQueryDto())).rejects.toBeInstanceOf(NotFoundException);
   });
 

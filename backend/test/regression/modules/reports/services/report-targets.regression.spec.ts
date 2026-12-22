@@ -12,10 +12,10 @@ function query(value: unknown) {
 function fixture(items: unknown[] = []) {
   const reports = { find: vi.fn(() => query(items)), countDocuments: vi.fn().mockResolvedValue(items.length), create: vi.fn().mockResolvedValue({}) };
   const posts = { findOne: vi.fn(() => query({ _id: ids.post })), exists: vi.fn().mockResolvedValue({}), find: vi.fn(() => query([{ _id: ids.post, title: 'Bài QA', slug: 'bai-qa' }])) };
-  const stories = { findOne: vi.fn(() => query({ _id: ids.story })), exists: vi.fn().mockResolvedValue({}), find: vi.fn(() => query([{ _id: ids.story, title: 'Truyện QA', slug: 'truyen-qa' }])) };
+  const stories = { findById: vi.fn(() => query({ title: 'QA' })), findOne: vi.fn(() => query({ _id: ids.story })), exists: vi.fn().mockResolvedValue({}), find: vi.fn(() => query([{ _id: ids.story, title: 'Truyện QA', slug: 'truyen-qa' }])) };
   const chapters = { findOne: vi.fn(() => query({ _id: ids.chapter })), exists: vi.fn().mockResolvedValue({}), find: vi.fn(() => query([{ _id: ids.chapter, title: 'Chương QA', chapterNumber: 3, storyId: { title: 'Truyện QA', slug: 'truyen-qa' } }])) };
-  const comments = { exists: vi.fn().mockResolvedValue({}), find: vi.fn(() => query([{ _id: ids.comment, content: 'QA bình luận', storyId: { title: 'Truyện QA', slug: 'truyen-qa' }, chapterId: { chapterNumber: 3 } }])) };
-  const service = new ReportsService(reports as never, posts as never, stories as never, chapters as never, comments as never);
+  const comments = { findOne: vi.fn(() => query({ _id: ids.comment })), exists: vi.fn().mockResolvedValue({}), find: vi.fn(() => query([{ _id: ids.comment, content: 'QA bình luận', storyId: { title: 'Truyện QA', slug: 'truyen-qa' }, chapterId: { chapterNumber: 3 } }])) };
+  const service = new ReportsService(reports as never, posts as never, stories as never, chapters as never, comments as never, {} as never);
   return { service, reports, posts, stories, chapters, comments };
 }
 
@@ -31,7 +31,7 @@ describe('report URL resolution and display metadata', () => {
   ] as const)('resolves %s URL %s to the same public report target', async (targetType, targetUrl, id) => {
     const f = fixture();
     expect(await f.service.submit(userId, { targetType, targetUrl, reason: ' QA lý do ' })).toEqual({ reported: true });
-    expect(f.reports.create).toHaveBeenCalledWith({ targetType, targetId: id, userId: new Types.ObjectId(userId), reason: 'QA lý do' });
+    expect(f.reports.create).toHaveBeenCalledWith(expect.objectContaining({ targetType, targetId: id, userId: new Types.ObjectId(userId), reason: 'QA lý do' }));
     if (targetType === Target.STORY || targetType === Target.CHAPTER) expect(f.stories.findOne).toHaveBeenCalledWith({ slug: 'truyen moi', status: 'PUBLISHED', visibility: 'PUBLIC' });
     if (targetType === Target.CHAPTER) expect(f.chapters.findOne).toHaveBeenCalledWith({ storyId: ids.story, chapterNumber: 3, status: 'PUBLISHED' });
     if (targetType === Target.FORUM_POST && !targetUrl.includes(String(ids.post))) expect(f.posts.findOne).toHaveBeenCalledWith({ slug: 'bai moi', status: 'VISIBLE' });
@@ -53,7 +53,7 @@ describe('report URL resolution and display metadata', () => {
     f.stories.findOne.mockReturnValue(query({ _id: ids.story }));
     f.chapters.findOne.mockReturnValue(query(null));
     await expect(f.service.submit(userId, { targetType: Target.CHAPTER, targetUrl: '/truyen/qa/chuong/1', reason: 'QA' })).rejects.toThrow('Không tìm thấy chương truyện tương ứng');
-    const service = new ReportsService(f.reports as never, { exists: f.posts.exists } as never, f.stories as never);
+    const service = new ReportsService(f.reports as never, { exists: f.posts.exists } as never, f.stories as never, {} as never, {} as never, {} as never);
     await expect(service.submit(userId, { targetType: Target.FORUM_POST, targetUrl: '/dien-dan/qa', reason: 'QA' })).rejects.toThrow('Report target not found');
     expect(f.reports.create).not.toHaveBeenCalled();
   });
