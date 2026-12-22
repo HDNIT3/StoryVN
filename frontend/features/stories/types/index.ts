@@ -290,6 +290,7 @@ export interface FilteredStoryAuthor {
 }
 
 export interface FilteredStoryItem {
+  latestChapterAt?: string | null;
   _id: string;
   title: string;
   slug: string;

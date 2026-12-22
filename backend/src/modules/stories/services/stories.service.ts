@@ -1713,6 +1713,7 @@ export class StoriesService {
       genres,
       tags,
       publishedAt: story.publishedAt || story.createdAt,
+      latestChapterAt: liveStats.latestChapterAt,
       updatedAt: story.updatedAt,
     };
   }
@@ -1932,7 +1933,7 @@ export class StoriesService {
    */
   async getLiveStats(
     storyId: Types.ObjectId,
-  ): Promise<{ chapterCount: number; wordCount: number }> {
+  ): Promise<{ chapterCount: number; wordCount: number; latestChapterAt: Date | null }> {
     const firstUnreleased = await this.chapterModel
       .findOne({
         storyId,
@@ -1952,13 +1953,17 @@ export class StoriesService {
 
     const chapters = await this.chapterModel
       .find(countFilter)
-      .select('wordCount content')
+      .select('wordCount content releasedAt createdAt')
       .lean();
 
     let wordCount = 0;
+    let latestChapterAt: Date | null = null;
     const needUpdate: any[] = [];
 
     for (const chapter of chapters as any[]) {
+      // Match the recent-stories feed for chapters published before releasedAt existed.
+      const releasedAt: Date = chapter.releasedAt ?? chapter.createdAt ?? chapter._id.getTimestamp();
+      if (!latestChapterAt || releasedAt > latestChapterAt) latestChapterAt = releasedAt;
       let chapterWordCount = chapter.wordCount;
       if (typeof chapterWordCount !== 'number') {
         chapterWordCount = countWords(chapter.content);
@@ -1976,7 +1981,7 @@ export class StoriesService {
       await this.chapterModel.bulkWrite(needUpdate);
     }
 
-    return { chapterCount: chapters.length, wordCount };
+    return { chapterCount: chapters.length, wordCount, latestChapterAt };
   }
 
   async getLiveContinuousChapterCount(

@@ -26,6 +26,13 @@ export class ContentReport {
   @Prop({ type: Types.ObjectId, required: true })
   targetId: Types.ObjectId;
 
+  // Keep the recipient even if the reported content is later removed.
+  @Prop({ type: Types.ObjectId, ref: User.name, select: false })
+  targetOwnerId?: Types.ObjectId;
+
+  @Prop({ type: String, select: false })
+  targetLabel?: string;
+
   @Prop({ type: Types.ObjectId, ref: User.name, required: true })
   userId: Types.ObjectId;
 
@@ -48,12 +55,13 @@ export class ContentReport {
     type: [{
       status: { type: String, enum: ContentReportStatus, required: true },
       note: { type: String, default: null },
+      publicReply: { type: String, maxlength: 1000 },
       actorId: { type: Types.ObjectId, ref: User.name, required: true },
       createdAt: { type: Date, required: true },
     }],
     default: [],
   })
-  history?: Array<{ status: ContentReportStatus; note?: string | null; actorId: Types.ObjectId; createdAt: Date }>;
+  history?: Array<{ status: ContentReportStatus; note?: string | null; publicReply?: string; actorId: Types.ObjectId; createdAt: Date }>;
 
   createdAt: Date;
   updatedAt: Date;

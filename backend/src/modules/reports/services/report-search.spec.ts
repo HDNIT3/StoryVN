@@ -34,7 +34,7 @@ describe('admin report search', () => {
       { ...common, targetType: 'COMMENT', targetId: commentId, createdAt: new Date('2026-12-19T17:00:00Z') },
       { ...common, targetType: 'FORUM_POST', targetId: postId, createdAt: new Date('2026-12-19T18:00:00Z') },
     ]);
-    service = new ReportsService(reports as never, {} as never, {} as never);
+    service = new ReportsService(reports as never, {} as never, {} as never, {} as never, {} as never, {} as never);
   }, 120000);
 
   it('preserves the initial report and lists submissions two and three after migration', async () => {
@@ -44,7 +44,7 @@ describe('admin report search', () => {
     const posts = isolated.model('ForumPost', new Schema({ status: String, title: String }), 'forum_posts');
     const post = await posts.create({ status: 'VISIBLE', title: 'QA' });
     const reporter = new Types.ObjectId().toString();
-    const local = new ReportsService(reports as never, posts as never, {} as never);
+    const local = new ReportsService(reports as never, posts as never, {} as never, {} as never, {} as never, {} as never);
     const target = { targetType: ContentReportTargetType.FORUM_POST, targetId: post._id.toString() };
     const send = (reason: string) => local.submit(reporter, { ...target, reason });
     await reports.init();

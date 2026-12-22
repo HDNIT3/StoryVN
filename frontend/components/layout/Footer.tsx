@@ -63,7 +63,7 @@ export function Footer() {
             © {new Date().getFullYear()} StoryVN. Bản quyền thuộc về tác giả và
             dịch giả.
           </p>
-          <p>Phát triển bởi nhóm sinh viên SPKT (HCMUTE)</p>
+          <p>Phát triển bởi nhóm sinh viên CNKT (HCMUTE)</p>
         </div>
         <p className="story-footer-disclaimer">
           Lưu ý: Đây là website đồ án phục vụ mục đích học tập, không có giá trị thương mại.

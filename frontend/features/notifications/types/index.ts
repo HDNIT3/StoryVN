@@ -60,6 +60,8 @@ export interface UnreadCountResponse {
 }
 
 export interface QueryNotificationsParams {
+  startDate?: string;
+  endDate?: string;
   type?: NotificationType;
   isRead?: boolean;
   page?: number;

@@ -29,7 +29,7 @@ export interface ContentReportItem {
   resolutionNote?: string | null;
   reviewedAt?: string | null;
   reviewedBy?: { _id: string; displayName?: string } | null;
-  history?: Array<{ status: ReportStatus; note?: string | null; actorId: { _id: string; displayName?: string }; createdAt: string }>;
+  history?: Array<{ status: ReportStatus; note?: string | null; publicReply?: string; actorId: { _id: string; displayName?: string }; createdAt: string }>;
   createdAt: string;
   updatedAt: string;
 }
@@ -60,7 +60,7 @@ export const reportService = {
     return api.post<ApiResponse<{ reported: boolean }>>("/reports", payload);
   },
 
-  updateStatus(id: string, payload: { status: ReportStatus; resolutionNote?: string }) {
+  updateStatus(id: string, payload: { status: ReportStatus; resolutionNote?: string; publicReply?: string }) {
     return api.patch<ApiResponse<ContentReportItem>>(`/admin/reports/${id}/status`, payload);
   },
 

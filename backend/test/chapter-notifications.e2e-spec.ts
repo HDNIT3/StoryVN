@@ -50,6 +50,28 @@ describe('ordered chapter notifications on two independent Mongo connections', (
     await mongo?.stop();
   });
 
+  it('filters the inbox by Vietnamese calendar day before pagination', async () => {
+    const userId = new Types.ObjectId();
+    const startDate = '2026-03-01';
+    const endDate = startDate;
+    const midnight = new Date('2026-03-01T00:00:00+07:00').getTime();
+    const rows = [-1, 0, 86399999, 86400000].map(offset => ({
+      userId, type: NotificationType.SYSTEM, createdAt: new Date(midnight + offset),
+      title: String(offset), message: 'Test',
+    }));
+    const { insertedIds } = await a.db.collection('notifications').insertMany([
+      ...rows, { ...rows[1], userId: new Types.ObjectId() },
+    ]);
+    const list = a.notifications.findAllForUser.bind(a.notifications, String(userId));
+    const result = await list({ startDate, endDate, page: 2, limit: 1 });
+    expect(result.pagination.totalItems).toBe(2);
+    expect(result.items.map(item => item.title)).toEqual(['0']);
+    expect((await list({ startDate })).pagination.totalItems).toBe(3);
+    expect((await list({ endDate })).pagination.totalItems).toBe(3);
+    await expect(list({ startDate, endDate: '2026-02-28' })).rejects.toThrow();
+    await a.inbox.deleteMany({ _id: { $in: Object.values(insertedIds) } });
+  });
+
   async function seed(count: number) {
     const storyId = new Types.ObjectId();
     const authorId = new Types.ObjectId();

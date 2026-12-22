@@ -15,6 +15,7 @@ export const forumService = {
     params.set("page", String(page)); params.set("limit", String(limit));
     if (status) params.set("status", status);
     if (filters?.search?.trim()) params.set("search", filters.search.trim());
+    if (scope === "feed" && filters?.authorRole) params.set("authorRole", filters.authorRole);
     if (scope === "feed" && filters?.sortBy) params.set("sortBy", filters.sortBy);
     return api.get<ApiResponse<ForumPage<ForumPost>>>(`${path}?${params}`);
   },

@@ -13,9 +13,20 @@ export function ForumBanner({ eyebrow, title, description }: { eyebrow: string; 
   </header>;
 }
 
+export const staffRoles = {
+  ADMIN: { label: "Ban quản trị", badge: "bg-emerald-100 text-emerald-900", border: "border-emerald-300 border-l-4 border-l-emerald-700" },
+  MANAGER: { label: "Quản lý", badge: "bg-amber-100 text-amber-900", border: "border-amber-300 border-l-4 border-l-amber-600" },
+} as const;
+
+export function forumStaff(post: ForumPost) {
+  const role = post.userId?.role;
+  return role === "ADMIN" || role === "MANAGER" ? staffRoles[role] : null;
+}
+
 export function ForumAuthor({ post }: { post: ForumPost }) {
   const name = post.userId?.displayName || "Người dùng";
   const avatarUrl = post.userId?.avatarUrl;
+  const staff = forumStaff(post);
   const [imgError, setImgError] = React.useState(false);
 
   return (
@@ -33,7 +44,18 @@ export function ForumAuthor({ post }: { post: ForumPost }) {
         </span>
       )}
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-slate-800">{name}</p>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <p className="truncate text-sm font-semibold text-slate-800">{name}</p>
+          {staff && (
+            <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold ${staff.badge}`}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+                <path d="M12 2 3 6v5c0 5 4 9 9 11 5-2 9-6 9-11V6Z" />
+                <path d="m8 12 3 3 5-6" />
+              </svg>
+              {staff.label}
+            </span>
+          )}
+        </div>
         <p className="mt-0.5 text-xs text-slate-400">{new Date(post.createdAt).toLocaleDateString("vi-VN")}</p>
       </div>
     </div>

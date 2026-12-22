@@ -8,6 +8,7 @@ import { formatRelativeTime, formatNumber } from "./StoryDateUtils";
 
 interface StoryListItemCardProps {
   story: FilteredStoryItem;
+  now: number;
   activeTimeFrame?: StoryViewTimeFrame;
   isFollowing?: boolean;
   isFollowPending?: boolean;
@@ -17,6 +18,7 @@ interface StoryListItemCardProps {
 
 export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
   story,
+  now,
   activeTimeFrame = "all",
   isFollowing = false,
   isFollowPending = false,
@@ -135,7 +137,14 @@ export const StoryListItemCard: React.FC<StoryListItemCardProps> = ({
           )}
           <div className="flex sm:justify-end items-center gap-1.5 text-zinc-500">
             <ClockIcon className="w-3.5 h-3.5 text-zinc-400" />
-            <span>{formatRelativeTime(story.updatedAt)}</span>
+            {story.latestChapterAt ? (
+              <time dateTime={story.latestChapterAt} title="Thời gian đăng chương mới nhất">
+                <span className="sr-only">Chương mới nhất đăng </span>
+                {formatRelativeTime(story.latestChapterAt, now)}
+              </time>
+            ) : (
+              <span>Chưa có chương</span>
+            )}
           </div>
           <div className="pt-0.5 sm:text-right font-medium text-emerald-800 text-[11px]">
             {isCompleted ? "Hoàn thành" : story.progressState === "ON_HOLD" ? "Tạm ngưng" : "Đang ra"}

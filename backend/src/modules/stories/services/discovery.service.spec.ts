@@ -415,6 +415,24 @@ describe('story discovery with isolated MongoDB', () => {
     await expect(service.rankings(Object.assign(new RankingsQueryDto(), { startDate: dates.endDate }))).rejects.toThrow();
   });
 
+  it('shows the most recent accessible chapter release independently of story edits', async () => {
+    const catalog = makeCatalog();
+    const id = await story('release-clock');
+    const read = async () => (await catalog.filterStories(new FilterStoriesDto())).items[0].latestChapterAt;
+    expect(await read()).toBeNull();
+    const first = await chapter(id, 1);
+    const createdAt = new Date('2026-01-01');
+    await connection.collection('chapters').updateOne({ _id: first }, { $set: { createdAt }, $unset: { releasedAt: 1 } });
+    expect(await read()).toEqual(createdAt);
+    const second = await chapter(id, 2);
+    const releasedAt = new Date('2026-02-02');
+    await connection.collection('chapters').updateOne({ _id: second }, { $set: { releasedAt } });
+    await chapter(id, 3, 'DRAFT');
+    await chapter(id, 4);
+    await connection.collection('stories').updateOne({ _id: id }, { $set: { updatedAt: new Date('2026-03-01') } });
+    expect(await read()).toEqual(releasedAt);
+  });
+
   it('uses Vietnam calendar days for publication and latest update filters', async () => {
     const catalog = makeCatalog();
     const id = await story('boundary');

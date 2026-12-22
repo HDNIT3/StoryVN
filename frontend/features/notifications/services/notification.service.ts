@@ -9,6 +9,8 @@ import type { ApiResponse } from "@/lib/api";
 export const notificationService = {
   getMyNotifications(params?: QueryNotificationsParams) {
     const searchParams = new URLSearchParams();
+    if (params?.startDate) searchParams.set("startDate", params.startDate);
+    if (params?.endDate) searchParams.set("endDate", params.endDate);
     if (params?.type) searchParams.set("type", params.type);
     if (params?.isRead !== undefined) searchParams.set("isRead", String(params.isRead));
     if (params?.page) searchParams.set("page", String(params.page));
