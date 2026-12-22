@@ -1092,18 +1092,67 @@ export class StoriesService {
       filter.$or = [{ title: regex }, { slug: regex }];
     }
 
-    const [stories, totalItems] = await Promise.all([
-      this.storyModel
-        .find(filter)
-        .select('title slug genreIds authorId updatedAt')
-        .sort({ updatedAt: -1 })
-        .skip(query.skip)
-        .limit(query.limit)
-        .populate('authorId', 'displayName')
-        .populate('genreIds', 'name slug')
-        .lean()
-        .exec(),
-      this.storyModel.countDocuments(filter),
+    const chapters = this.chapterModel.collection.name;
+    const [page] = await this.storyModel.aggregate<{
+      items: Array<Pick<StoryDocument, '_id' | 'title' | 'slug' | 'authorId' | 'genreIds'> & {
+        latest: { chapterNumber: number; title: string; releasedAt: Date };
+      }>;
+      count: { total: number }[];
+    }>([
+      { $match: filter },
+      { $project: { title: 1, slug: 1, genreIds: 1, authorId: 1 } },
+      // Match the reader's chapter list: do not jump past an unreleased chapter.
+      {
+        $lookup: {
+          from: chapters,
+          localField: '_id',
+          foreignField: 'storyId',
+          pipeline: [
+            { $match: { status: { $ne: ChapterStatus.PUBLISHED } } },
+            { $sort: { chapterNumber: 1 } },
+            { $limit: 1 },
+            { $project: { chapterNumber: 1 } },
+          ],
+          as: 'blocked',
+        },
+      },
+      {
+        $lookup: {
+          from: chapters,
+          localField: '_id',
+          foreignField: 'storyId',
+          let: { cutoff: { $ifNull: [{ $first: '$blocked.chapterNumber' }, Number.MAX_SAFE_INTEGER] } },
+          pipeline: [
+            { $match: { status: ChapterStatus.PUBLISHED, $expr: { $lt: ['$chapterNumber', '$$cutoff'] } } },
+            {
+              $project: {
+                title: 1, chapterNumber: 1,
+                releasedAt: { $ifNull: ['$releasedAt', '$createdAt', { $toDate: '$_id' }] },
+              },
+            },
+            { $sort: { releasedAt: -1, chapterNumber: -1 } },
+            { $limit: 1 },
+          ],
+          as: 'latest',
+        },
+      },
+      { $unwind: '$latest' },
+      {
+        $facet: {
+          items: [
+            { $sort: { 'latest.releasedAt': -1, _id: -1 } },
+            { $skip: query.skip },
+            { $limit: query.limit },
+          ],
+          count: [{ $count: 'total' }],
+        },
+      },
+    ]);
+    const totalItems = page.count[0]?.total ?? 0;
+    const stories = page.items;
+    await this.storyModel.populate(stories, [
+      { path: 'authorId', select: 'displayName', options: { lean: true } },
+      { path: 'genreIds', select: 'name slug', options: { lean: true } },
     ]);
 
     const authorUserIds = Array.from(
@@ -1130,27 +1179,6 @@ export class StoriesService {
       profileMap = new Map(profiles.map((p) => [p.userId.toString(), p]));
     }
 
-    const storyIds = stories.map((s) => s._id);
-    let latestChapterMap = new Map<string, any>();
-    if (storyIds.length > 0) {
-      const latestChapters = await this.chapterModel
-        .find({
-          storyId: { $in: storyIds },
-          status: ChapterStatus.PUBLISHED,
-        })
-        .select('storyId chapterNumber title createdAt')
-        .sort({ chapterNumber: -1 })
-        .lean()
-        .exec();
-
-      for (const ch of latestChapters) {
-        const sId = ch.storyId.toString();
-        if (!latestChapterMap.has(sId)) {
-          latestChapterMap.set(sId, ch);
-        }
-      }
-    }
-
     const items = stories.map((story) => {
       const authorUser = story.authorId as any;
       const authorUserIdStr =
@@ -1173,10 +1201,7 @@ export class StoriesService {
       const primaryGenre =
         genreNames.length > 0 ? genreNames[0] : 'Chưa phân loại';
 
-      const latestChap = latestChapterMap.get(story._id.toString());
-      const latestChapterText = latestChap
-        ? `Chương ${latestChap.chapterNumber}: ${latestChap.title || ''}`.trim()
-        : 'Chưa có chương';
+      const latestChap = story.latest;
 
       return {
         _id: story._id,
@@ -1186,12 +1211,12 @@ export class StoriesService {
         genres,
         genre: primaryGenre,
 
-        latestChapter: latestChapterText,
-        latestChapterNumber: latestChap ? latestChap.chapterNumber : null,
+        latestChapter: `Chương ${latestChap.chapterNumber}: ${latestChap.title || ''}`.trim(),
+        latestChapterNumber: latestChap.chapterNumber,
 
         author: authorName,
 
-        updatedAt: latestChap?.createdAt || story.updatedAt,
+        updatedAt: latestChap.releasedAt,
       };
     });
 
