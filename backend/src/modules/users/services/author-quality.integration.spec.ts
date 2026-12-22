@@ -260,6 +260,20 @@ describe('author quality: isolated real MongoDB regression', () => {
     expect(first.pagination.totalItems).toBe(2);
   });
 
+  it('preserves omitted application fields and clears explicitly emptied ones', async () => {
+    const applicant = await user();
+    const id = String(applicant._id);
+    await expect(requestService.createRequest(id, { penName: 'QA Writer', bankAccountNumber: 'ABC' }))
+      .rejects.toMatchObject({ status: 400 });
+    const request = await requestService.createRequest(id, {
+      penName: 'QA Writer', biography: 'abc', bankAccountNumber: '00123456', reason: 'Test',
+    });
+    await requestService.updatePendingOrRejectedRequest(id, { biography: 'xyz', bankAccountNumber: '' });
+    expect(await requests.findById(request._id)).toMatchObject({
+      biography: 'xyz', bankAccountNumber: null, reason: 'Test',
+    });
+  });
+
   it('009: bracket names register, update, approve and edit without becoming regular expressions', async () => {
     const applicant = await user();
     const request = await requestService.createRequest(String(applicant._id), { penName: 'A[' });

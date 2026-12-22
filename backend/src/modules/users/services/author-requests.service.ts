@@ -13,6 +13,7 @@ import {
 } from '../../../common/dto/pagination.dto.js';
 import { ErrorCode } from '../../../common/enums/error-code.enum.js';
 import { authorSlugBase } from '../author-slug.js';
+import { bankDetailsError } from '../author-bank.js';
 import { MailService } from '../../mail/mail.service.js';
 import { NotificationsService } from '../../notifications/notifications.service.js';
 import { CreateAuthorRequestDto } from '../dto/create-author-request.dto.js';
@@ -144,6 +145,8 @@ export class AuthorRequestsService {
   ) {}
 
   async createRequest(userId: string, dto: CreateAuthorRequestDto) {
+    const bankError = bankDetailsError(dto);
+    if (bankError) throw new BadRequestException(bankError);
     const user = await this.userModel.findById(userId);
     if (!user) {
       throw new NotFoundException(ErrorCode.USER_NOT_FOUND);
@@ -255,6 +258,8 @@ export class AuthorRequestsService {
     userId: string,
     dto: UpdateAuthorRequestDto,
   ) {
+    const bankError = bankDetailsError(dto);
+    if (bankError) throw new BadRequestException(bankError);
     const request = await this.authorRequestModel
       .findOne({ userId: new Types.ObjectId(userId) })
       .sort({ createdAt: -1 });
@@ -323,6 +328,8 @@ export class AuthorRequestsService {
   }
 
   async updateAuthorProfile(userId: string, dto: UpdateAuthorProfileDto) {
+    const bankError = bankDetailsError(dto);
+    if (bankError) throw new BadRequestException(bankError);
     const authorProfile = await this.authorProfileModel.findOne({
       userId: new Types.ObjectId(userId),
     });
@@ -374,8 +381,12 @@ export class AuthorRequestsService {
 
     if (search && search.trim()) {
       const searchRegex = this.literalPattern(search);
+      const matchingUsers = await this.userModel.distinct('_id', {
+        $or: [{ email: searchRegex }, { displayName: searchRegex }],
+      });
       filter.$or = [
         { penName: searchRegex },
+        { userId: { $in: matchingUsers } },
         ...(reviewerRole === UserRole.ADMIN
           ? [
               { bankAccountName: searchRegex },

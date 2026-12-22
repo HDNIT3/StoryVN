@@ -214,7 +214,7 @@ function PostDetailAndReportsModal({
           </div>
 
           <div className="flex items-center gap-2">
-            {post.status !== "VISIBLE" && (
+            {post.status !== "DELETED" && post.status !== "VISIBLE" && (
               <button
                 type="button"
                 disabled={isUpdating}
@@ -228,7 +228,7 @@ function PostDetailAndReportsModal({
               </button>
             )}
 
-            {post.status !== "REJECTED" && (
+            {post.status !== "DELETED" && post.status !== "REJECTED" && (
               <button
                 type="button"
                 disabled={isUpdating}
@@ -287,20 +287,17 @@ export function AdminForumView() {
   const setPage = (next: number) => setPageState({ key: filterKey, page: next });
 
   const statusParam = tab === "ALL" ? undefined : tab;
-  const posts = useForumPosts("admin", page, statusParam, dateRange.range);
+  const posts = useForumPosts("admin", page, statusParam, dateRange.range, { search: search.trim() });
   const statsQuery = useForumStats(dateRange.range);
   const mutation = useForumMutation();
   const busy = mutation.isPending || exporting;
 
   const stats = statsQuery.data;
 
-  const filteredPosts = (posts.data?.items ?? []).filter((post) => {
-    if (!search.trim()) return true;
-    const q = search.trim().toLowerCase();
-    const titleMatch = post.title.toLowerCase().includes(q);
-    const authorMatch = (post.userId?.displayName || "").toLowerCase().includes(q);
-    return titleMatch || authorMatch;
-  });
+  const filteredPosts = posts.data?.items ?? [];
+  if (posts.isSuccess && !posts.isFetching && page > Math.max(1, posts.data.pagination.totalPages)) {
+    setPage(Math.max(1, posts.data.pagination.totalPages));
+  }
 
   const handleUpdateStatus = async (id: string, newStatus: ForumPostStatus) => {
     try {
@@ -633,7 +630,7 @@ export function AdminForumView() {
 
                       <td className="py-4 px-5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {post.status !== "VISIBLE" && (
+                          {post.status !== "DELETED" && post.status !== "VISIBLE" && (
                             <button
                               type="button"
                               disabled={busy}
@@ -647,7 +644,7 @@ export function AdminForumView() {
                             </button>
                           )}
 
-                          {post.status !== "REJECTED" && (
+                          {post.status !== "DELETED" && post.status !== "REJECTED" && (
                             <button
                               type="button"
                               disabled={busy}
