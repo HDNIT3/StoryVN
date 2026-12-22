@@ -66,7 +66,7 @@ describe('QA regressions: real HTTP guards, queries and persistence', () => {
     const userId = users[role]._id;
     if (withProfile) await db.model('AuthorProfile').create({ userId, penName: 'QA_TEST_PERSONAL_' + role,
       slug: 'qa-test-personal-' + role.toLowerCase(), bankName: 'QA_TEST_BANK',
-      bankAccountNumber: 'QA_TEST_ACCOUNT', bankAccountName: 'QA_TEST_OWNER' });
+      bankAccountNumber: '0012345678', bankAccountName: 'QA_TEST_OWNER' });
     const story = await db.model('Story').create({ authorId: userId, title: 'QA_TEST personal story',
       slug: 'qa-test-personal-' + randomUUID(), status: 'PUBLISHED' });
     const chapter = await db.model('Chapter').create({ storyId: story._id, chapterNumber: 1,
@@ -293,6 +293,12 @@ describe('QA regressions: real HTTP guards, queries and persistence', () => {
     expect(JSON.stringify(manager.body)).not.toContain('QA_TEST_PRIVATE_OWNER');
     const inferred = await get('MANAGER', '/users/author-requests?search=QA_TEST_PRIVATE_BANK').expect(200);
     expect(inferred.body.data.items).toHaveLength(0);
+  });
+  it.each(['ADMIN', 'MANAGER'])('finds author applications by email and display name for %s', async role => {
+    for (const keyword of ['qa_test_other@example.invalid', 'QA_TEST_OTHER']) {
+      const result = await get(role, '/users/author-requests?search=' + encodeURIComponent(keyword)).expect(200);
+      expect(result.body.data.items.map((item: { penName: string }) => item.penName)).toEqual(['QA_TEST_PEN']);
+    }
   });
   it.each(['/admin/users', '/admin/stories', '/admin/chapters', '/coin-packages/admin', '/payments/admin/transactions', '/categories', '/tags', '/admin/comments', '/admin/ratings', '/wallet/admin'])('handles literal regex characters in %s', async url => {
     await get('ADMIN', url + '?search=%5B').expect(200);

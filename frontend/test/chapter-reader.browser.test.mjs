@@ -117,7 +117,13 @@ before(async () => {
       if (url.searchParams.has('page') || around) items = items.slice((pageNumber - 1) * limit, pageNumber * limit);
       return route.fulfill({ json: { success: true, data: { items, total, page: pageNumber, limit, totalPages, stats: publicList ? undefined : { totalChapters: 201, published: 0, pending: 0, draft: 201 }, story: { _id: 'story-1', title: 'Truyện thử', slug: 'reader-test' } } } });
     }
-    if (url.pathname === '/api/stories/my') return route.fulfill({ json: { success: true, data: { items: [{ _id: 'story-1', slug: 'reader-test', title: 'Truyện thử', status: 'PUBLISHED', stats: { chapterCount: 201 } }], total: 1 } } });
+    if (url.pathname === '/api/stories/my') {
+      const page = Number(url.searchParams.get('page') || 1);
+      const items = page === 1
+        ? Array.from({ length: 100 }, (_, i) => ({ _id: 'other-' + i, slug: 'other-' + i, title: 'Other ' + i, status: 'PUBLISHED' }))
+        : [{ _id: 'story-1', slug: 'reader-test', title: 'Truyện thử', status: 'PUBLISHED', stats: { chapterCount: 201 } }];
+      return route.fulfill({ json: { success: true, data: { items, pagination: { page, limit: 100, totalItems: 101, totalPages: 2, hasNextPage: page < 2, hasPrevPage: page > 1 } } } });
+    }
     if (url.pathname === '/api/stories/reader-test') return route.fulfill({ json: { success: true, data: { _id: 'story-1', slug: 'reader-test', title: 'Truyện thử', description: 'Giới thiệu truyện', genres: [], tags: [], author: { _id: 'author', displayName: 'Tác giả' }, stats: { chapterCount: 201, viewCount: 0, ratingCount: 0 }, sameGenreStories: [] } } });
     if (url.pathname.includes('recommendations')) return route.fulfill({ json: { success: true, data: { items: [] } } });
     if (url.pathname === '/api/support/tickets/me') {
@@ -335,10 +341,11 @@ test('story contents paginate ten rows and keep read-from-start stable during gl
 test('author chapters paginate twenty rows, reset search page and load all chapters only for reorder/delete', async () => {
   errors.length = 0; requests = [];
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto(origin + '/author-list');
+  await page.goto(origin + '/author-list?story=reader-test');
   await page.addStyleTag({ url: origin + '/style.css' });
   await page.getByText('Hành trình 20', { exact: true }).waitFor();
   const pager = page.getByRole('navigation', { name: 'Phân trang chương của tác giả' });
+  assert.ok(requests.some(req => req.path === '/api/stories/my' && new URLSearchParams(req.search).get('page') === '2'));
   assert.equal(await page.locator('tbody tr').count(), 20);
   await page.getByRole('checkbox').nth(1).check();
   await pager.getByRole('button', { name: 'Sau', exact: true }).click();

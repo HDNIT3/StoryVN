@@ -29,18 +29,17 @@ export function MyForumPostsView() {
   const setPage = (next: number) => setPageState({ key: filterKey, page: next });
 
   const statusParam = tab === "ALL" ? undefined : tab;
-  const posts = useForumPosts("me", page, statusParam, dateRange.range);
+  const posts = useForumPosts("me", page, statusParam, dateRange.range, { search: search.trim() });
   const statsQuery = useMyForumStats(dateRange.range);
   const mutation = useForumMutation();
   const busy = mutation.isPending;
 
   const stats = statsQuery.data;
 
-  const filteredItems = (posts.data?.items ?? []).filter((item) => {
-    if (!search.trim()) return true;
-    const q = search.trim().toLowerCase();
-    return item.title.toLowerCase().includes(q);
-  });
+  const filteredItems = posts.data?.items ?? [];
+  if (posts.isSuccess && !posts.isFetching && page > Math.max(1, posts.data.pagination.totalPages)) {
+    setPage(Math.max(1, posts.data.pagination.totalPages));
+  }
 
   const handleDelete = async (postId: string) => {
     if (!await confirmAction({

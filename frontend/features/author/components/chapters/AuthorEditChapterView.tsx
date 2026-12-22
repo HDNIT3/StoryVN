@@ -50,7 +50,7 @@ export function AuthorEditChapterView({ chapterId }: AuthorEditChapterViewProps)
   const { data: chapter, isLoading, isError } = useChapterDetail(chapterId);
   const hasOfficialVersion = chapter?.status === "PUBLISHED" || chapter?.status === "HIDDEN" || !!chapter?.pendingRevision;
 
-  const { data: storiesData } = useMyStories({ limit: 100 });
+  const { data: storiesData } = useMyStories({ limit: 100 }, { allPages: true });
   const story = useMemo(
     () => storiesData?.items.find((s) => (s._id || s.id) === chapter?.storyId),
     [storiesData, chapter?.storyId]

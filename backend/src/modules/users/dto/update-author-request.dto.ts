@@ -24,8 +24,6 @@ export class UpdateAuthorRequestDto {
   })
   @IsOptional()
   @IsString({ message: 'Tiểu sử phải là chuỗi ký tự' })
-  @IsNotEmpty({ message: 'Tiểu sử không được để trống' })
-  @MinLength(10, { message: 'Tiểu sử phải có ít nhất 10 ký tự' })
   biography?: string;
 
   @ApiPropertyOptional({
@@ -50,7 +48,6 @@ export class UpdateAuthorRequestDto {
   })
   @IsOptional()
   @IsString({ message: 'Tên ngân hàng phải là chuỗi ký tự' })
-  @IsNotEmpty({ message: 'Tên ngân hàng không được để trống' })
   bankName?: string;
 
   @ApiPropertyOptional({
@@ -59,7 +56,6 @@ export class UpdateAuthorRequestDto {
   })
   @IsOptional()
   @IsString({ message: 'Số tài khoản ngân hàng phải là chuỗi ký tự' })
-  @IsNotEmpty({ message: 'Số tài khoản ngân hàng không được để trống' })
   bankAccountNumber?: string;
 
   @ApiPropertyOptional({
@@ -68,7 +64,6 @@ export class UpdateAuthorRequestDto {
   })
   @IsOptional()
   @IsString({ message: 'Tên chủ tài khoản phải là chuỗi ký tự' })
-  @IsNotEmpty({ message: 'Tên chủ tài khoản không được để trống' })
   bankAccountName?: string;
 
   @ApiPropertyOptional({

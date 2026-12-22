@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { OnModuleInit } from '@nestjs/common';
+import { bankDetailsError } from '../../users/author-bank.js';
 import { InjectConnection, InjectModel } from '@nestjs/mongoose';
 import { Types } from 'mongoose';
 import type { ClientSession, Connection, Model, PipelineStage } from 'mongoose';
@@ -122,7 +123,7 @@ export class WithdrawalsService implements OnModuleInit {
       bankAccountNumber: profile?.bankAccountNumber?.trim() ?? '',
       bankAccountName: profile?.bankAccountName?.trim() ?? '',
     };
-    const bankReady = Object.values(bank).every(Boolean);
+    const bankReady = bankDetailsError(bank, true) === null;
     const activeRequest = await this.requests
       .findOne({ authorId, status: { $in: OPEN_STATUSES } })
       .select('_id status')
@@ -206,10 +207,8 @@ export class WithdrawalsService implements OnModuleInit {
         throw new ConflictException(
           'Doanh thu cần được đối soát. Vui lòng liên hệ quản lý.',
         );
-      if (!summary.bankReady)
-        throw new BadRequestException(
-          'Vui lòng điền đầy đủ ngân hàng, số tài khoản và tên chủ tài khoản trong hồ sơ',
-        );
+      const bankError = bankDetailsError(summary.bank, true);
+      if (bankError) throw new BadRequestException(bankError);
       if (
         summary.availableCoins <= 0 ||
         summary.availableAmount < summary.policy.minimumAmount

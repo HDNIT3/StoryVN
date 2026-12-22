@@ -124,7 +124,10 @@ export class ForumService implements OnModuleInit {
     if (query.startDate !== undefined || query.endDate !== undefined) {
       Object.assign(filter, dateRangeMatch('createdAt', resolveDateRange(query)));
     }
-    if (!admin && !filter.userId && (query.search || (query.sortBy && query.sortBy !== 'newest'))) {
+    if (filter.userId && query.search) {
+      filter.title = new RegExp(escapeRegex(query.search), 'i');
+    }
+    if (!filter.userId && (query.search || (!admin && query.sortBy && query.sortBy !== 'newest'))) {
       const stages: PipelineStage[] = [
         { $match: filter },
         { $lookup: {
@@ -156,7 +159,7 @@ export class ForumService implements OnModuleInit {
         } },
       ]).exec();
       return {
-        items: await this.withCounts(result.items, false, query, viewerId),
+        items: await this.withCounts(result.items, admin, query, viewerId),
         pagination: this.pagination(result.total[0]?.count ?? 0, query),
         likeCountScope: 'lifetime' as const,
       };
@@ -286,7 +289,9 @@ export class ForumService implements OnModuleInit {
   }
 
   async stats(query: DateRangeQueryDto, userId?: string) {
-    const filter: Record<string, unknown> = userId ? { userId: this.objectId(userId) } : {};
+    const filter: Record<string, unknown> = userId
+      ? { userId: this.objectId(userId), status: { $in: editableStatuses } }
+      : {};
     if (query.startDate !== undefined || query.endDate !== undefined) {
       Object.assign(filter, dateRangeMatch('createdAt', resolveDateRange(query)));
     }

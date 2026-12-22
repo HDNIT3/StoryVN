@@ -20,7 +20,7 @@ function useAuthorNewChapterViewState() {
   const { data: storiesData, isLoading: isLoadingStories, isError: storiesError, refetch: refetchStories } = useMyStories({
     limit: 100,
     sortBy: "updatedAt",
-  });
+  }, { allPages: true });
   const stories = useMemo(() => storiesData?.items || [], [storiesData]);
 
   const currentStory = selectedChapterStory(stories, storyParam);

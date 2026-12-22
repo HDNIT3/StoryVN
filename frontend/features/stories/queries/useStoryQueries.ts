@@ -18,6 +18,7 @@ import type {
   QueryMyStoriesParams,
   QueryRecentStoriesParams,
   StoryAction,
+  StoryItem,
   UpdateStoryPayload,
 } from "../types";
 
@@ -96,13 +97,35 @@ export function useSameGenreStories(slug: string, limit = 6, enabled = true) {
   });
 }
 
-export function useMyStories(params?: QueryMyStoriesParams) {
+async function* myStoryPages(params?: QueryMyStoriesParams) {
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const { data } = await storyService.getMyStories({ ...params, page });
+    if (page === 1) totalPages = data.pagination?.totalPages ?? 1;
+    yield data;
+    page++;
+  } while (page <= totalPages);
+}
+
+export function useMyStories(params?: QueryMyStoriesParams, { allPages = false } = {}) {
   const { user } = useAuth();
+  const keyParams = allPages ? { ...params, allPages } : params && { ...params };
   return useQuery({
-    queryKey: [...storyKeys.myList(params && { ...params }), user?._id],
+    queryKey: [...storyKeys.myList(keyParams), user?._id],
     queryFn: async () => {
-      const res = await storyService.getMyStories(params);
-      return res.data;
+      if (!allPages) return (await storyService.getMyStories(params)).data;
+
+      // Selectors need the whole catalog. The management table stays paginated.
+      const items: StoryItem[] = [];
+      for await (const data of myStoryPages(params)) items.push(...data.items);
+      return {
+        items,
+        pagination: {
+          page: 1, limit: items.length, totalItems: items.length, totalPages: 1,
+          hasNextPage: false, hasPrevPage: false,
+        },
+      };
     },
     enabled: Boolean(user?._id),
     refetchOnMount: "always",
@@ -124,14 +147,13 @@ export function useMyStoryDetail(slugOrId: string) {
   return useQuery({
     queryKey: [...storyKeys.detail(slugOrId), user?._id],
     queryFn: async () => {
-      const res = await storyService.getMyStories({ limit: 100 });
-      const found = res.data?.items?.find(
-        (s) => s.slug === slugOrId || s._id === slugOrId || s.id === slugOrId
-      );
-      if (!found) {
-        throw new Error("Không tìm thấy tác phẩm trong danh sách của bạn");
+      for await (const data of myStoryPages({ limit: 100 })) {
+        const found = data.items.find(
+          (s) => s.slug === slugOrId || s._id === slugOrId || s.id === slugOrId
+        );
+        if (found) return found;
       }
-      return found;
+      throw new Error("Không tìm thấy tác phẩm trong danh sách của bạn");
     },
     enabled: Boolean(slugOrId && user?._id),
     refetchOnMount: "always",
