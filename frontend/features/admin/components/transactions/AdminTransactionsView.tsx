@@ -5,7 +5,6 @@ import Image from "next/image";
 import { useAdminTransactions } from "@/features/admin/queries/useAdminTransactionQueries";
 import { DateRangeToolbar, useDateRange } from "@/components/statistics";
 import { toast } from "@/lib/toast";
-import type { PaymentEnvironment } from "@/features/payments/types";
 import { AdminStatCard } from "@/features/admin/components/common/AdminStatCard";
 import { AdminAreaChart, AdminDonutChart } from "../charts";
 import type { AdminTransactionItem, TransactionStatus } from "@/features/payments";
@@ -22,7 +21,6 @@ export function AdminTransactionsView() {
   const [showCharts, setShowCharts] = useState(true);
 
   const dates = useDateRange();
-  const [environment, setEnvironment] = useState<PaymentEnvironment | "">("");
   const [exporting, setExporting] = useState<"pdf" | "xlsx" | null>(null);
   const dateRange = {
     ...dates,
@@ -32,7 +30,6 @@ export function AdminTransactionsView() {
   };
   const filters = {
     ...dates.range,
-    environment: environment || undefined,
     search: search.trim() || undefined,
     status: status || undefined,
     sortBy: "reportAt",
@@ -57,7 +54,6 @@ export function AdminTransactionsView() {
   const items = data?.items || [];
   const meta = data?.meta || { page: 1, limit: 10, total: 0, totalPages: 1 };
   const stats = data?.stats || {
-    liveAmount: 0, sandboxCount: 0, unknownCount: 0, missingPaidAt: 0,
     totalRevenue: 0,
     totalTransactions: 0,
     successCount: 0,
@@ -78,7 +74,6 @@ export function AdminTransactionsView() {
 
   const handleReset = () => {
     dates.setMode("all");
-    setEnvironment("");
     setSearch("");
     setStatus("");
     setPage(1);
@@ -141,15 +136,6 @@ export function AdminTransactionsView() {
       <section className="space-y-3">
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-1 basis-80"><DateRangeToolbar dateRange={dateRange} allowQuarter /></div>
-          <label className="text-xs font-semibold text-gray-600">Môi trường
-            <select className="mt-1 block rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm" value={environment}
-              onChange={e => { setEnvironment(e.target.value as PaymentEnvironment | ""); setPage(1); }}>
-              <option value="">Tất cả môi trường</option>
-              <option value="live">Thanh toán thật</option>
-              <option value="sandbox">Thử nghiệm</option>
-              <option value="unknown">Chưa xác định</option>
-            </select>
-          </label>
           <div className="flex gap-2">
             {(["xlsx", "pdf"] as const).map(format => (
               <button key={format} type="button" onClick={() => download(format)}
@@ -160,21 +146,13 @@ export function AdminTransactionsView() {
             ))}
           </div>
         </div>
-      <TransactionFilterBar
-        search={search}
-        onSearchChange={handleSearchChange}
-        status={status}
-        onStatusChange={handleStatusChange}
-        onReset={handleReset}
-      />
-
-        <div className="space-y-1 text-xs leading-relaxed text-gray-600">
-          <p>Chỉ cộng đơn thành công theo thời điểm thanh toán VNPay. Đơn khác tính theo ngày tạo. Báo cáo chưa trừ phí, hoàn tiền hoặc tính thuế.</p>
-          {stats.sandboxCount + stats.unknownCount > 0 && <p className="rounded-lg bg-amber-50 px-3 py-2 font-medium text-amber-900">
-            <strong>Tiền nạp thật trong bộ lọc {formatCurrency(stats.liveAmount)}.</strong> Kết quả có {stats.sandboxCount} đơn thử nghiệm và {stats.unknownCount} đơn chưa rõ nguồn. Chọn “Thanh toán thật” để tách riêng khi đối soát.
-          </p>}
-          {stats.missingPaidAt > 0 && <p className="text-amber-800">{stats.missingPaidAt} đơn thành công thiếu giờ thanh toán, tạm tính theo ngày tạo. Cần đối chiếu lại với VNPay.</p>}
-        </div>
+        <TransactionFilterBar
+          search={search}
+          onSearchChange={handleSearchChange}
+          status={status}
+          onStatusChange={handleStatusChange}
+          onReset={handleReset}
+        />
       </section>
 
       {isError && <p role="alert">Không tải được giao dịch. Vui lòng làm mới.</p>}
@@ -223,7 +201,7 @@ export function AdminTransactionsView() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <AdminStatCard
-          label={stats.sandboxCount + stats.unknownCount ? "Tổng nạp gồm mọi nguồn đã lọc" : "Tiền nạp thành công"}
+          label="Tiền nạp thành công"
           value={formatCurrency(stats.totalRevenue)}
           icon={
             <svg className="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">

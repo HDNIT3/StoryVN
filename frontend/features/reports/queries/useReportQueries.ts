@@ -51,7 +51,7 @@ export function useAdminReports(params?: AdminReportFilters, enabled = true) {
 export function useUpdateReportStatus() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, status, resolutionNote }: { id: string; status: ReportStatus; resolutionNote?: string }) => reportService.updateStatus(id, { status, resolutionNote }),
+    mutationFn: ({ id, ...payload }: { id: string; status: ReportStatus; resolutionNote?: string; publicReply?: string }) => reportService.updateStatus(id, payload),
     onSuccess: () => {
       toast.success("\u0110\u00e3 c\u1eadp nh\u1eadt tr\u1ea1ng th\u00e1i v\u00e0 l\u01b0u k\u1ebft qu\u1ea3 xem x\u00e9t");
       queryClient.invalidateQueries({ queryKey: reportKeys.all });

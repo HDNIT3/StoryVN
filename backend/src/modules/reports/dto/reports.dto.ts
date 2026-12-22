@@ -68,4 +68,10 @@ export class UpdateReportStatusDto {
   @IsString()
   @MaxLength(2000)
   resolutionNote?: string;
+
+  @ApiPropertyOptional({ maxLength: 1000, description: 'Phản hồi gửi cả hai bên khi đổi trạng thái' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  publicReply?: string;
 }

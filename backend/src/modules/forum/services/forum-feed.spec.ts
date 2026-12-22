@@ -47,7 +47,7 @@ describe('forum feed filters with isolated MongoDB', () => {
     const author = await service.list(input({ search: '[A]', page: 2 }), undefined, String(reader));
     expect(author.pagination.total).toBe(13);
     expect(author.items).toHaveLength(3);
-    expect(author.items[0].userId).toEqual({ _id: writer, displayName: 'Người kể [A]' });
+    expect(author.items[0]).toHaveProperty('userId', { _id: writer, displayName: 'Người kể [A]' });
     expect(author.items[0]).not.toHaveProperty('likedBy');
     expect(author.items[0]).not.toHaveProperty('sharedBy');
     expect(author.items[0]).not.toHaveProperty('reportCount');
@@ -65,6 +65,19 @@ describe('forum feed filters with isolated MongoDB', () => {
     }
     const pages = await Promise.all([1, 2, 3].map(page => service.list(input({ sortBy, page, limit: 5 }))));
     expect(new Set(pages.flatMap(page => page.items.map(row => String(row._id)))).size).toBe(13);
+  });
+
+  it('filters by the current author role before counting and paginating', async () => {
+    await db.collection('users').updateOne({ _id: writer }, { $set: { role: 'ADMIN' } });
+    await db.collection('users').insertOne({ _id: reader, displayName: 'Manager', role: 'MANAGER' });
+    await db.collection('forum_posts').updateOne({ title: 'Bài viết 0' }, { $set: { userId: reader } });
+    const managers = await service.list(input({ authorRole: 'MANAGER', limit: 1 }));
+    expect(managers.pagination.total).toBe(1);
+    expect(managers.items[0]).toMatchObject({ title: 'Bài viết 0', userId: { role: 'MANAGER' } });
+    const admins = await service.list(input({ authorRole: 'ADMIN', search: '[A]', sortBy: 'views', limit: 1 }));
+    expect(admins.pagination.total).toBe(12);
+    expect(admins.items[0]).toMatchObject({ title: 'Bài viết 1', userId: { role: 'ADMIN' } });
+    expect((await service.list(input())).items[0].userId).toHaveProperty('role', 'ADMIN');
   });
 
   it('combines author search, sort and inclusive Vietnam posting dates before counting', async () => {
@@ -86,7 +99,7 @@ describe('forum feed filters with isolated MongoDB', () => {
     const result = await new ForumController(service).list(query);
     expect(result.data.items[0].title).toBe('Bài viết 3');
     expect(result.data.pagination.total).toBe(13);
-    for (const invalid of [{ sortBy: 'invalid' }, { search: 'a'.repeat(201) }, { search: { $ne: '' } }, { page: '0' }]) {
+    for (const invalid of [{ authorRole: 'OTHER' }, { sortBy: 'invalid' }, { search: 'a'.repeat(201) }, { search: { $ne: '' } }, { page: '0' }]) {
       await expect(pipe.transform(invalid, metadata)).rejects.toBeInstanceOf(BadRequestException);
     }
   });

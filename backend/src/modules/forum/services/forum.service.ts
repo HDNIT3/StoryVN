@@ -10,16 +10,16 @@ import { QueryReportsDto } from '../../reports/dto/reports.dto.js';
 import { AdminQueryForumPostsDto, CreateForumPostDto, MyQueryForumPostsDto, QueryForumPostsDto, UpdateForumPostDto } from '../dto/forum.dto.js';
 import { ContentReportTargetType } from '../../reports/schemas/content-report.schema.js';
 import { ReportsService } from '../../reports/services/reports.service.js';
-import { editableStatuses, ForumContentFormat, ForumPost, ForumPostDocument, ForumPostStatus } from '../schemas/forum-post.schema.js';
+import { editableStatuses, ForumContentFormat, ForumPost, ForumPostStatus } from '../schemas/forum-post.schema.js';
 import { prepareForumContent } from './forum-content.js';
 
-const authorFields = '_id displayName avatarUrl';
+const authorFields = '_id displayName avatarUrl role';
 const postFields = '_id slug title content contentFormat status userId likedBy sharedBy viewCount shareCount commentCount createdAt updatedAt';
 
 @Injectable()
 export class ForumService implements OnModuleInit {
   constructor(
-    @InjectModel(ForumPost.name) private readonly posts: Model<ForumPostDocument>,
+    @InjectModel(ForumPost.name) private readonly posts: Model<ForumPost>,
     private readonly contentReports: ReportsService,
   ) { }
 
@@ -127,15 +127,17 @@ export class ForumService implements OnModuleInit {
     if (filter.userId && query.search) {
       filter.title = new RegExp(escapeRegex(query.search), 'i');
     }
-    if (!filter.userId && (query.search || (!admin && query.sortBy && query.sortBy !== 'newest'))) {
+    const authorRole = !admin && !filter.userId ? query.authorRole : undefined;
+    if (!filter.userId && (authorRole || query.search || (!admin && query.sortBy && query.sortBy !== 'newest'))) {
       const stages: PipelineStage[] = [
         { $match: filter },
         { $lookup: {
           from: 'users', localField: 'userId', foreignField: '_id', as: 'author',
-          pipeline: [{ $project: { _id: 1, displayName: 1, avatarUrl: 1 } }],
+          pipeline: [{ $project: { _id: 1, displayName: 1, avatarUrl: 1, role: 1 } }],
         } },
         { $set: { userId: { $ifNull: [{ $arrayElemAt: ['$author', 0] }, null] } } },
       ];
+      if (authorRole) stages.push({ $match: { 'userId.role': authorRole } });
       if (query.search) {
         const keyword = new RegExp(escapeRegex(query.search), 'i');
         stages.push({ $match: { $or: [{ title: keyword }, { 'userId.displayName': keyword }] } });

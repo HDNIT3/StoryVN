@@ -21,6 +21,7 @@ interface NotificationDropdownProps {
   onDelete: (id: string) => void;
   onNavigate: (notification: Notification) => void;
   onClose?: () => void;
+  onOpenInbox: () => void;
 }
 
 export function NotificationDropdown({
@@ -39,6 +40,7 @@ export function NotificationDropdown({
   onDelete,
   onNavigate,
   onClose,
+  onOpenInbox,
 }: NotificationDropdownProps) {
   const hasRead = notifications.some((n) => n.isRead);
 
@@ -120,7 +122,7 @@ export function NotificationDropdown({
         </div>
       </div>
 
-      <div className="max-h-[420px] overflow-y-auto overscroll-contain divide-y divide-zinc-50">
+      <div className="max-h-[min(420px,calc(100dvh-195px))] overflow-y-auto overscroll-contain divide-y divide-zinc-50">
         {isLoading ? (
           <div className="divide-y divide-zinc-50">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -168,11 +170,9 @@ export function NotificationDropdown({
       </div>
 
       <div className="px-4 py-2.5 border-t border-zinc-100 bg-zinc-50/70 flex items-center justify-between gap-2">
-        <span className="text-[11px] text-zinc-400">
-          {notifications.length > 0
-            ? `Hiển thị ${notifications.length} thông báo gần nhất`
-            : "Cập nhật theo dõi truyện"}
-        </span>
+        <button type="button" onClick={onOpenInbox} className="text-xs font-bold text-sky-700 hover:underline">
+          Mở hộp thư
+        </button>
         <Link
           href="/tai-khoan/theo-doi?tab=chuong-moi"
           onClick={onClose}

@@ -435,6 +435,11 @@ function StoryCatalogEmpty({
 
 export const PublicStoriesListView: React.FC = () => {
   const catalog = usePublicStoryCatalog();
+  const [now, setNow] = useState(Date.now);
+  React.useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const {
     forYou,
     searchInput,
@@ -523,6 +528,7 @@ export const PublicStoriesListView: React.FC = () => {
                 <StoryListItemCard
                   key={story._id}
                   story={story}
+                  now={now}
                   activeTimeFrame={
                     selectedSort === "views" ? selectedTimeFrame : "all"
                   }

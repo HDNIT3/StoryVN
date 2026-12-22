@@ -25,6 +25,7 @@ it('preserves history ownership filters, selector resolution, revision metadata,
       findOne: vi.fn(filter => { calls.push(['story', filter]); return chain(filter.slug === 'missing' ? null : story); }),
     };
     const chapterModel = {
+      populate: vi.fn(async (items: unknown[]) => items),
       find: vi.fn(filter => { calls.push(['chapters', filter]); return chain(chapters); }),
       findOne: vi.fn(filter => { calls.push(['chapter', filter]); return chain(filter.chapterNumber === 0 ? null : { _id: id(2) }); }),
     };

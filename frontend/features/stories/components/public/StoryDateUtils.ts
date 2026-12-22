@@ -16,11 +16,11 @@ export function formatDateTime(dateStr?: string | null): string {
   }
 }
 
-export function formatRelativeTime(dateStr?: string | null): string {
+export function formatRelativeTime(dateStr?: string | null, now = Date.now()): string {
   if (!dateStr) return "Vừa xong";
   try {
     const d = new Date(dateStr);
-    const diffMs = Date.now() - d.getTime();
+    const diffMs = now - d.getTime();
     if (diffMs < 0) return "Vừa xong";
 
     const diffMinutes = Math.floor(diffMs / (1000 * 60));

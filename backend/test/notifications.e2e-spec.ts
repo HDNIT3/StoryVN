@@ -47,6 +47,13 @@ describe('Notification routes', () => {
     await app?.close();
   });
 
+  it('passes calendar filters through validation and rejects invalid dates', async () => {
+    const range = { startDate: '2026-02-28', endDate: '2026-03-01' };
+    await request(app.getHttpServer()).get('/notifications').query(range).expect(200);
+    expect(notifications.findAllForUser).toHaveBeenLastCalledWith(userId, expect.objectContaining(range));
+    await request(app.getHttpServer()).get('/notifications?startDate=2026-02-30').expect(400);
+  });
+
   it.each([
     ['false', false],
     ['true', true],

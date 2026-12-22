@@ -12,6 +12,34 @@ import { Story, StoryDocument, StoryStatus, StoryVisibility } from '../../storie
 import { AdminQueryReportsDto, QueryReportsDto, SubmitReportDto, UpdateReportStatusDto } from '../dto/reports.dto.js';
 import { ContentReport, ContentReportDocument, ContentReportStatus, ContentReportTargetType } from '../schemas/content-report.schema.js';
 import { UserDocument } from '../../users/schemas/user.schema.js';
+import { NotificationsService } from '../../notifications/notifications.service.js';
+import { NotificationType } from '../../notifications/schemas/notification.schema.js';
+
+const statusLabels: Record<ContentReportStatus, string> = {
+  PENDING: 'Ban quản trị đã đưa báo cáo trở lại danh sách chờ xử lý.',
+  IN_REVIEW: 'Ban quản trị đang xem xét báo cáo và chưa có kết luận về vi phạm.',
+  ACTION_TAKEN: 'Ban quản trị đã xác nhận và xử lý vi phạm.',
+  REJECTED: 'Ban quản trị đã xem xét và từ chối báo cáo này.',
+};
+
+// Both submission forms prefix the private details with a bracketed category.
+// Only send fixed descriptions to the owner, never the reporter’s free text.
+function reportedIssue(reason: string): string {
+  const category = /^\[([^\]]+)\]/u.exec(reason)?.[1] ?? '';
+  if (/bản quyền|đạo văn/iu.test(category)) return 'có dấu hiệu vi phạm bản quyền';
+  if (/spam|truyện rác/iu.test(category)) return 'có dấu hiệu spam hoặc quảng cáo';
+  if (/tiết lộ/iu.test(category)) return 'tiết lộ tình tiết truyện mà không cảnh báo';
+  if (/xúc phạm|công kích/iu.test(category)) return 'có ngôn từ xúc phạm hoặc công kích người khác';
+  if (/thiếu chữ|lỗi hiển thị/iu.test(category)) return 'bị lỗi hiển thị, thiếu đoạn hoặc sai nội dung';
+  if (/gian lận/iu.test(category)) return 'có dấu hiệu gian lận khi thu phí mở khóa chương';
+  if (/sai thông tin/iu.test(category)) return 'ghi sai thể loại hoặc cảnh báo độ tuổi';
+  if (/đồi trụy|nhạy cảm/iu.test(category)) return 'có nội dung nhạy cảm hoặc không phù hợp';
+  return 'có thể vi phạm quy định cộng đồng';
+}
+
+function readableTarget(label?: string) {
+  return label?.replace(/^Bình luận #[a-f0-9]{8}$/i, 'Bình luận') || 'Nội dung được báo cáo';
+}
 
 interface ReportTargetMeta { title: string; subtitle?: string; url?: string }
 interface ReportTargetMaps {
@@ -24,8 +52,9 @@ export class ReportsService {
     @InjectModel(ContentReport.name) private readonly reports: Model<ContentReportDocument>,
     @InjectModel(ForumPost.name) private readonly posts: Model<ForumPostDocument>,
     @InjectModel(Story.name) private readonly stories: Model<StoryDocument>,
-    @InjectModel(Chapter.name) private readonly chapters?: Model<ChapterDocument>,
-    @InjectModel(Comment.name) private readonly comments?: Model<CommentDocument>,
+    @InjectModel(Chapter.name) private readonly chapters: Model<ChapterDocument>,
+    @InjectModel(Comment.name) private readonly comments: Model<CommentDocument>,
+    private readonly notifications: NotificationsService,
   ) {}
 
   private objectId(id: string | Types.ObjectId) {
@@ -119,17 +148,35 @@ export class ReportsService {
     throw new NotFoundException('Report target not found');
   }
 
-  private async findTarget(targetType: ContentReportTargetType, targetId: Types.ObjectId, publicOnly: boolean): Promise<unknown> {
+  private async findTarget(targetType: ContentReportTargetType, targetId: Types.ObjectId, publicOnly: boolean) {
     const filter = { _id: targetId };
     switch (targetType) {
-      case ContentReportTargetType.FORUM_POST:
-        return this.posts.exists({ ...filter, ...(publicOnly ? { status: ForumPostStatus.VISIBLE } : {}) });
-      case ContentReportTargetType.STORY:
-        return this.stories.exists({ ...filter, ...(publicOnly ? { status: StoryStatus.PUBLISHED, visibility: StoryVisibility.PUBLIC } : {}) });
-      case ContentReportTargetType.CHAPTER:
-        return this.chapters ? this.chapters.exists({ ...filter, ...(publicOnly ? { status: ChapterStatus.PUBLISHED } : {}) }) : filter;
-      case ContentReportTargetType.COMMENT:
-        return this.comments ? this.comments.exists({ ...filter, ...(publicOnly ? { status: CommentStatus.VISIBLE } : {}) }) : filter;
+      case ContentReportTargetType.FORUM_POST: {
+        const post = await this.posts.findOne({ ...filter, ...(publicOnly ? { status: ForumPostStatus.VISIBLE } : {}) })
+          .select('userId title').lean();
+        return post && { targetOwnerId: post.userId, targetLabel: `Bài viết “${post.title}”` };
+      }
+      case ContentReportTargetType.STORY: {
+        const story = await this.stories.findOne({ ...filter, ...(publicOnly ? { status: StoryStatus.PUBLISHED, visibility: StoryVisibility.PUBLIC } : {}) })
+          .select('authorId title').lean();
+        return story && { targetOwnerId: story.authorId, targetLabel: `Truyện “${story.title}”` };
+      }
+      case ContentReportTargetType.CHAPTER: {
+        const chapter = await this.chapters.findOne({ ...filter, ...(publicOnly ? { status: ChapterStatus.PUBLISHED } : {}) })
+          .select('storyId chapterNumber').lean();
+        if (!chapter) return null;
+        const story = await this.stories.findById(chapter.storyId).select('authorId title').lean();
+        return { targetOwnerId: story?.authorId, targetLabel: `Chương ${chapter.chapterNumber}${story ? ` của truyện “${story.title}”` : ''}` };
+      }
+      case ContentReportTargetType.COMMENT: {
+        const comment = await this.comments.findOne({ ...filter, ...(publicOnly ? { status: CommentStatus.VISIBLE } : {}) })
+          .select('userId content').lean();
+        const preview = comment?.content?.trim().replace(/\s+/g, ' ');
+        return comment && {
+          targetOwnerId: comment.userId,
+          targetLabel: preview ? `Bình luận “${preview.slice(0, 80)}${preview.length > 80 ? '…' : ''}”` : 'Bình luận',
+        };
+      }
       default: return null;
     }
   }
@@ -149,7 +196,28 @@ export class ReportsService {
     if (!target) throw new NotFoundException('Report target not found');
 
     try {
-      await this.reports.create({ targetType: dto.targetType, targetId, userId: reporterId, reason });
+      const data = { targetType: dto.targetType, targetId, userId: reporterId, reason, ...target };
+      const owner = target.targetOwnerId;
+      if (!owner || reporterId.equals(owner)) {
+        await this.reports.create(data);
+      } else {
+        const notificationId = await this.reports.db.transaction(async session => {
+          const subject = target.targetLabel.replace(/^./u, first => first.toLowerCase());
+          const [report] = await this.reports.create([data], { session });
+          const notification = await this.notifications.create({
+            userId: String(owner),
+            type: NotificationType.SYSTEM,
+            title: 'Nội dung của bạn vừa được báo cáo',
+            message: [
+              `Một người dùng đã báo cáo rằng ${subject} của bạn ${reportedIssue(reason)}.`,
+              'Báo cáo đang chờ xem xét. Ban quản trị chưa kết luận bạn vi phạm.',
+            ].join('\n\n'),
+            referenceId: `report:${report._id}`,
+          }, session);
+          return String(notification._id);
+        });
+        await this.notifications.publishPersisted(notificationId);
+      }
     } catch (error) {
       const { code, keyPattern } = error as { code?: number; keyPattern?: Record<string, number> };
       if (code === 11000 && keyPattern?.targetType === 1 && keyPattern.targetId === 1 && keyPattern.userId === 1) {
@@ -185,21 +253,54 @@ export class ReportsService {
     if ([ContentReportStatus.ACTION_TAKEN, ContentReportStatus.REJECTED].includes(dto.status) && !dto.resolutionNote?.trim()) {
       throw new BadRequestException('Vui lòng ghi rõ kết quả xử lý trước khi đóng báo cáo');
     }
-    const report = await this.reports.findById(reportId);
-    if (!report) throw new NotFoundException('Không tìm thấy báo cáo vi phạm');
-    const reviewedAt = new Date();
-    report.status = dto.status;
-    report.resolutionNote = dto.resolutionNote?.trim() || null;
-    report.reviewedBy = actor._id;
-    report.reviewedAt = reviewedAt;
-    report.history = [...(report.history ?? []), {
-      status: dto.status,
-      note: dto.resolutionNote?.trim() || null,
-      actorId: actor._id,
-      createdAt: reviewedAt,
-    }];
-    await report.save();
-    return report.toObject();
+    const { result, notificationIds } = await this.reports.db.transaction(async session => {
+      const report = await this.reports.findById(reportId).select('+targetOwnerId +targetLabel').session(session);
+      if (!report) throw new NotFoundException('Không tìm thấy báo cáo vi phạm');
+      const changed = report.status !== dto.status;
+      const publicReply = changed ? dto.publicReply?.trim() || undefined : undefined;
+      const reviewedAt = new Date();
+      report.status = dto.status;
+      report.resolutionNote = dto.resolutionNote?.trim() || null;
+      report.reviewedBy = actor._id;
+      report.reviewedAt = reviewedAt;
+      report.history = [...(report.history ?? []), {
+        status: dto.status, note: report.resolutionNote, publicReply, actorId: actor._id, createdAt: reviewedAt,
+      }];
+
+      // Older reports predate the owner snapshot. Hidden content still has an owner.
+      if (changed && !report.targetOwnerId) {
+        const target = await this.findTarget(report.targetType, report.targetId, false);
+        if (target) report.set(target);
+      }
+      await report.save({ session });
+
+      const notificationIds: string[] = [];
+      if (changed) {
+        const recipients = new Set([String(report.userId)]);
+        if (report.targetOwnerId) recipients.add(String(report.targetOwnerId));
+        for (const userId of recipients) {
+          const title = userId === String(report.userId)
+            ? 'Cập nhật báo cáo bạn đã gửi'
+            : 'Cập nhật báo cáo về nội dung của bạn';
+          const notification = await this.notifications.create({
+            userId, title, type: NotificationType.SYSTEM,
+            message: [
+              readableTarget(report.targetLabel),
+              statusLabels[dto.status],
+              publicReply && `Phản hồi của ban quản trị\n${publicReply}`,
+            ].filter(Boolean).join('\n\n'),
+            referenceId: `report:${reportId}`,
+          }, session);
+          notificationIds.push(String(notification._id));
+        }
+      }
+      const result = report.toObject();
+      delete result.targetOwnerId;
+      delete result.targetLabel;
+      return { result, notificationIds };
+    });
+    await Promise.all(notificationIds.map(key => this.notifications.publishPersisted(key)));
+    return result;
   }
 
   private async searchReports(filter: Record<string, unknown>, query: AdminQueryReportsDto, term: string) {

@@ -3,6 +3,8 @@ import {
   IsBoolean,
   IsEnum,
   IsInt,
+  IsDateString,
+  Matches,
   IsOptional,
   Max,
   Min,
@@ -10,6 +12,16 @@ import {
 import { NotificationType } from '../schemas/notification.schema.js';
 
 export class QueryNotificationsDto {
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsDateString({ strict: true })
+  startDate?: string;
+
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsDateString({ strict: true })
+  endDate?: string;
+
   @IsOptional()
   @IsEnum(NotificationType)
   type?: NotificationType;

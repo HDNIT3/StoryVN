@@ -82,6 +82,7 @@ describe('chapter writing lifecycle — isolated HTTP/database', () => {
     await approve(first).expect(200);
     const second = (await schedule(2, earlier).expect(201)).body.data._id;
     await approve(second).expect(200);
+    const approvals = await stored();
     await due(second);
     await tick();
     expect((await stored()).map(row => row.status)).toEqual(['SCHEDULED', 'SCHEDULED']);
@@ -100,6 +101,14 @@ describe('chapter writing lifecycle — isolated HTTP/database', () => {
     const rows = await stored();
     expect(rows.map(row => row.status)).toEqual(['PUBLISHED', 'PUBLISHED']);
     expect(rows.map(row => row.revisions.length)).toEqual([1, 1]);
+    rows.forEach((row, index) => {
+      expect(approvals[index].scheduledReviewedAt).toBeInstanceOf(Date);
+      expect(row.revisions[0]).toMatchObject({
+        reviewerId: ids.admin, reviewedAt: approvals[index].scheduledReviewedAt,
+      });
+      expect(row).not.toHaveProperty('scheduledReviewerId');
+      expect(row).not.toHaveProperty('scheduledReviewedAt');
+    });
     await tick();
     expect((await stored())[0].releasedAt).toEqual(rows[0].releasedAt);
     await api('get', '/chapters/story/chapter-writing-qa/chapter/2', 'reader').expect(200);
@@ -133,7 +142,10 @@ describe('chapter writing lifecycle — isolated HTTP/database', () => {
     await api('patch', path).send(change).expect(409);
     await api('patch', path).send({ scheduleAction: 'CANCEL_TO_DRAFT', expectedUpdatedAt: (await stored())[0].updatedAt }).expect(200);
     await tick();
-    expect((await stored())[0]).toMatchObject({ status: 'DRAFT', publishAt: null });
+    const draft = (await stored())[0];
+    expect(draft).toMatchObject({ status: 'DRAFT', publishAt: null });
+    expect(draft).not.toHaveProperty('scheduledReviewerId');
+    expect(draft).not.toHaveProperty('scheduledReviewedAt');
   });
 
   it('keeps drafts and pending chapters private, and releases a waiting successor without a date', async () => {

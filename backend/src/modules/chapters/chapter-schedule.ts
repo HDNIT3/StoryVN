@@ -34,8 +34,11 @@ function manageApprovedSchedule(chapter: ChapterDocument, dto: UpdateChapterDto)
     chapter.publishAt = futureDate(dto.publishAt);
   } else if (dto.scheduleAction === 'CANCEL_TO_DRAFT') {
     chapter.publishAt = null;
-    if (initial) chapter.status = ChapterStatus.DRAFT;
-    else if (revision) {
+    if (initial) {
+      chapter.status = ChapterStatus.DRAFT;
+      chapter.scheduledReviewerId = undefined;
+      chapter.scheduledReviewedAt = undefined;
+    } else if (revision) {
       revision.status = RevisionStatus.DRAFT;
       revision.reviewedAt = null;
       revision.reviewerId = null;

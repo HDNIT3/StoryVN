@@ -177,7 +177,7 @@ export function TransactionTable({
                     </td>
 
                     <td className="py-4 px-5 text-gray-600 whitespace-nowrap">
-                      {formatDate(tx.reportAt)}<span className="block text-xs text-gray-500">{tx.environment === "live" ? "Thật" : tx.environment === "sandbox" ? "Thử nghiệm" : "Chưa rõ nguồn"}{tx.status === "SUCCESS" && !tx.paidAt && " · Thiếu giờ trả tiền"}</span>
+                      {formatDate(tx.reportAt)}
                     </td>
 
                     <td className="py-4 px-5 text-center">
@@ -285,7 +285,7 @@ export function TransactionTable({
                     {tx.userId?.displayName || "Ẩn danh"}
                   </span>
                 </div>
-                <span className="text-xs text-gray-400">{formatDate(tx.reportAt)}<span className="block text-xs text-gray-500">{tx.environment === "live" ? "Thật" : tx.environment === "sandbox" ? "Thử nghiệm" : "Chưa rõ nguồn"}{tx.status === "SUCCESS" && !tx.paidAt && " · Thiếu giờ trả tiền"}</span></span>
+                <span className="text-xs text-gray-400">{formatDate(tx.reportAt)}</span>
               </div>
 
               <button

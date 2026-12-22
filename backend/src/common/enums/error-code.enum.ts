@@ -327,7 +327,7 @@ export const ErrorCode = {
   },
   CHAPTER_PREVIOUS_REQUIRED: {
     error: 'CHAPTER_PREVIOUS_REQUIRED',
-    message: 'Bạn cần mở khóa chương trả phí liền trước trước khi mua chương này',
+    message: 'Bạn cần mở khóa chương trả phí gần nhất ở phía trước.',
   },
   CHAPTER_AUTHOR_NO_NEED_UNLOCK: {
     error: 'CHAPTER_AUTHOR_NO_NEED_UNLOCK',

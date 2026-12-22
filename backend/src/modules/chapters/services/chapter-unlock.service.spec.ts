@@ -362,7 +362,7 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     expect(mockChapterUnlockModel.deleteOne).not.toHaveBeenCalled();
   });
 
-  it('chặn mở khóa nếu chương bật requirePreviousChapter mà chương trả phí liền trước chưa mở khóa', async () => {
+  it('chặn mở khóa nếu chương bật requirePreviousChapter mà chương trả phí gần nhất chưa mở khóa', async () => {
     mockChapterModel.findById.mockResolvedValue({
       _id: chapter2Id,
       storyId,
@@ -405,6 +405,48 @@ describe('ChaptersService - Task 1: Mua & Mở khóa chương bằng Xu', () => 
     ).rejects.toThrow(BadRequestException);
 
     expect(mockWalletService.debit).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { previous: 2, unlocked: false, required: true, blocked: true },
+    { previous: 2, unlocked: true, required: true, blocked: false },
+    { previous: null, unlocked: false, required: true, blocked: false },
+    { previous: 2, unlocked: false, required: false, blocked: false },
+  ])('mua chương 4 sau chương 3 miễn phí: %o', async ({ previous, unlocked, required, blocked }) => {
+    const id = new Types.ObjectId();
+    mockChapterModel.findById.mockResolvedValue({
+      _id: id, storyId, chapterNumber: 4, status: ChapterStatus.PUBLISHED,
+      isFree: false, coinPrice: 20, requirePreviousChapter: required, content: 'Nội dung',
+    });
+    const nearest = createChainQuery(previous ? {
+      _id: chapter2Id, chapterNumber: previous, title: 'Ngày trở về',
+    } : null);
+    mockChapterModel.findOne.mockReturnValueOnce(createChainQuery(null)).mockReturnValueOnce(nearest);
+    mockChapterUnlockModel.findOne.mockImplementation(({ chapterId }: { chapterId: Types.ObjectId }) =>
+      createChainQuery(unlocked && chapterId.equals(chapter2Id) ? { _id: unlockRecordId } : null),
+    );
+    mockWalletService.getMyWallet.mockResolvedValue({ balance: 100 });
+    mockChapterUnlockModel.create.mockResolvedValue([{ _id: unlockRecordId, chapterId: id }]);
+    mockWalletService.debitInSession.mockResolvedValue({ balance: 80 });
+
+    const purchase = service.unlockChapter(readerId, String(id), UserRole.USER);
+    if (blocked) {
+      await expect(purchase).rejects.toThrow('Chương 2');
+      expect(mockWalletService.debitInSession).not.toHaveBeenCalled();
+      expect(mockChapterUnlockModel.create).not.toHaveBeenCalled();
+    } else {
+      await expect(purchase).resolves.toMatchObject({ chapter: { isUnlocked: true } });
+      expect(mockWalletService.debitInSession).toHaveBeenCalledTimes(1);
+    }
+    if (required) {
+      expect(mockChapterModel.findOne).toHaveBeenNthCalledWith(2, {
+        storyId, chapterNumber: { $lt: 4 }, status: ChapterStatus.PUBLISHED,
+        isFree: false, coinPrice: { $gt: 0 },
+      });
+      expect(nearest.sort).toHaveBeenCalledWith({ chapterNumber: -1 });
+    } else {
+      expect(mockChapterModel.findOne).toHaveBeenCalledTimes(1);
+    }
   });
 
   it('ẩn nội dung chương trả phí trên API đọc chương khi độc giả chưa mở khóa', async () => {

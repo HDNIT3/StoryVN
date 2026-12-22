@@ -13,6 +13,7 @@ import {
 import type { Notification } from "@/features/notifications";
 import { useNotificationNavigation } from "@/features/notifications/hooks/useNotificationNavigation";
 import { NotificationDropdown } from "./NotificationDropdown";
+import { NotificationInbox } from "./NotificationInbox";
 
 function BellIcon({ className = "" }: { className?: string }) {
   return (
@@ -47,6 +48,7 @@ export function NotificationBell({
   const [isRinging, setIsRinging] = useState(false);
   const ringTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const [inbox, setInbox] = useState<{ selected?: Notification } | null>(null);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -136,9 +138,9 @@ export function NotificationBell({
   );
 
   const navigateNotification = useNotificationNavigation();
-  const handleNavigate = (notification: Notification) => {
+  const openInbox = (selected?: Notification) => {
     setIsOpen(false);
-    void navigateNotification(notification);
+    setInbox({ selected });
   };
 
   const iconSize = {
@@ -236,10 +238,25 @@ export function NotificationBell({
             isDeletingRead={deleteReadMutation.isPending}
             onMarkRead={handleMarkRead}
             onDelete={handleDelete}
-            onNavigate={handleNavigate}
+            onNavigate={openInbox}
+            onOpenInbox={() => openInbox()}
             onClose={() => setIsOpen(false)}
           />
         </>
+      )}
+      {inbox && (
+        <NotificationInbox
+          initial={inbox.selected}
+          onMarkRead={handleMarkRead}
+          onClose={() => {
+            setInbox(null);
+            dropdownRef.current?.querySelector("button")?.focus();
+          }}
+          onNavigate={(item) => {
+            setInbox(null);
+            void navigateNotification(item);
+          }}
+        />
       )}
     </div>
   );

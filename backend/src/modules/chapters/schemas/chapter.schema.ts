@@ -149,6 +149,13 @@ export class Chapter {
   @Prop({ type: Date, default: null })
   publishAt?: Date | null;
 
+  // Only used until the first scheduled release creates its approved revision.
+  @Prop({ type: Types.ObjectId, select: false })
+  scheduledReviewerId?: Types.ObjectId;
+
+  @Prop({ type: Date, select: false })
+  scheduledReviewedAt?: Date;
+
   @Prop({
     type: Date,
     default: null,

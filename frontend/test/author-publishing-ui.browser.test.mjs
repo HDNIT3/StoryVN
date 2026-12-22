@@ -212,3 +212,40 @@ test('unlock UI: one unchanged top-up link when short, unchanged cancel/close an
   }
   assert.deepEqual(errors, []);
 });
+
+test('revision header shows only the chapter number and wraps actions in a narrow panel', async () => {
+  const revision = {
+    _id: 'revision', status: 'PENDING_REVIEW', isActive: true,
+    storyId: { title: 'Hẹn gặp lại ngày hôm qua' },
+    chapterId: { _id: 'chapter', chapterNumber: 1 },
+    title: 'Ngày tôi thức giấc', content: '<p>Nội dung</p>', isFree: true,
+  };
+  await show({ mode: 'revision-detail', revision });
+  const heading = page.getByRole('heading', { name: 'Chương 1', exact: true });
+  const header = heading.locator('../..');
+  assert.doesNotMatch(await header.innerText(), /Hẹn gặp lại ngày hôm qua|Ngày tôi thức giấc/);
+  for (const width of [320, 640, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert.ok(await heading.evaluate(el => el.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight))));
+    assert.ok(await header.evaluate(el => el.scrollWidth <= el.clientWidth));
+  }
+  await header.getByRole('button', { name: 'Rút bản chờ duyệt để sửa' }).click();
+  assert.deepEqual(await page.evaluate(() => window.uiEvents), [{ type: 'withdraw', id: revision._id }]);
+});
+
+test('earnings movements show the purchased chapter and gray zero deltas', async () => {
+  const note = 'Hẹn gặp lại ngày hôm qua · Chương 1: Ngày tôi thức giấc';
+  await show({ mode: 'author-revenue', role: 'AUTHOR', earnings: earnings(100),
+    revenue: { items: [], summary: { totalCoinsEarned: 100, storiesBreakdown: [] }, meta: { page: 1, totalPages: 1 } },
+    movements: [
+      { _id: 'purchase', type: 'REVENUE', coinDelta: 100, reservedDelta: 0, note },
+      { _id: 'transfer', type: 'PROCESSING', coinDelta: 0, reservedDelta: 0 },
+    ],
+  });
+  await page.getByRole('tab', { name: 'Biến động', exact: true }).click();
+  const panel = page.locator('#revenue-panel-movements');
+  assert.equal(await panel.getByText(note, { exact: true }).count(), 1);
+  assert.equal(await panel.getByText('Độc giả mua chương', { exact: true }).count(), 1);
+  assert.equal(await panel.getByText('+100 Xu', { exact: true }).count(), 1);
+  assert.equal(await panel.locator('td.text-zinc-400').filter({ hasText: /^0 Xu$/ }).count(), 3);
+});

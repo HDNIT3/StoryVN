@@ -674,7 +674,9 @@ export class ChaptersService {
 
     const chapter = await this.chapterModel
       .findById(chapterId)
-      .select('+revisions');
+      .select(dto.scheduleAction === 'CANCEL_TO_DRAFT'
+        ? '+revisions +scheduledReviewerId +scheduledReviewedAt'
+        : '+revisions');
     if (!chapter) {
       throw new NotFoundException(ErrorCode.CHAPTER_NOT_FOUND);
     }
@@ -1964,13 +1966,16 @@ export class ChaptersService {
       const prevChapter = await this.chapterModel
         .findOne({
           storyId,
-          chapterNumber: chapter.chapterNumber - 1,
+          chapterNumber: { $lt: chapter.chapterNumber },
           status: ChapterStatus.PUBLISHED,
+          isFree: false,
+          coinPrice: { $gt: 0 },
         })
-        .select('_id chapterNumber title isFree coinPrice')
+        .sort({ chapterNumber: -1 })
+        .select('_id chapterNumber title')
         .lean();
 
-      if (prevChapter && !prevChapter.isFree && prevChapter.coinPrice > 0) {
+      if (prevChapter) {
         const prevUnlocked = await this.isChapterUnlockedByUser(
           prevChapter._id,
           userObjectId,
@@ -2604,7 +2609,7 @@ export class ChaptersService {
       (chapter.revisions || []) as any[],
     )?._id?.toString();
 
-    return [...((chapter.revisions || []) as any[])]
+    const items = [...((chapter.revisions || []) as any[])]
       .reverse()
       .map((revision) =>
         this.buildRevisionHistoryItem(
@@ -2614,6 +2619,17 @@ export class ChaptersService {
           activeRevisionId,
         ),
       );
+    return this.populateRevisionReviewers(items);
+  }
+
+  private async populateRevisionReviewers(items: any[]) {
+    await this.chapterModel.populate(items, {
+      path: 'reviewerId',
+      model: 'User',
+      select: 'displayName',
+      options: { lean: true },
+    });
+    return items;
   }
 
   private chapterRevisionHistory(
@@ -2779,7 +2795,7 @@ export class ChaptersService {
     const total = records.length;
 
     return {
-      items: records.slice(skip, skip + limit),
+      items: await this.populateRevisionReviewers(records.slice(skip, skip + limit)),
       total,
       page,
       limit,

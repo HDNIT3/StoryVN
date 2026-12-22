@@ -46,7 +46,7 @@ export function buildOverviewTimeline({ allTime, range, firstActivity, revenueBy
     ...revenueByDayMap.keys(),
     ...userByDayMap.keys(),
     ...viewsByDayMap.keys(),
-  ].filter((key) => typeof key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(key) && key <= todayKey).sort();
+  ].filter((key) => typeof key === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(key) && key <= todayKey).sort((a, b) => a.localeCompare(b));
   const timelineStart = allTime ? (recordedDates[0] || todayKey) : range.startDate;
   const timelineEnd = allTime ? todayKey : range.endDate;
   const timelineKeys: string[] = [];
