@@ -351,6 +351,11 @@ test('author forms/history preserve field values, scheduling, revisions and unch
   const actual = {};
   for (const [index, scenario] of scenarios.entries()) {
     const dom = await show(scenario);
+    if (scenario.mode === 'chapter-history' && scenario.chapterHistory?.items.length) {
+      const heading = page.getByRole('heading', { level: 2, name: 'Chương 2', exact: true });
+      assert.equal(await heading.count(), 1);
+      assert.ok(await heading.evaluate(el => el.parentElement.classList.contains('whitespace-nowrap')));
+    }
     if (scenario.mode === 'story-form' && scenario.edit) {
       await assertStoryEditContract(scenario);
       continue;

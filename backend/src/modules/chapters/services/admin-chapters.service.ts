@@ -438,6 +438,8 @@ export class AdminChaptersService {
     const now = new Date();
     if (waitingForPrevious || waitForSchedule) {
       chapter.status = ChapterStatus.SCHEDULED;
+      chapter.scheduledReviewerId = new Types.ObjectId(reviewerId);
+      chapter.scheduledReviewedAt = now;
       chapter.rejectReason = null;
       chapter.notifyFollowersPending = false;
       return this.confirmSchedule(chapter, story.authorId, reviewerId, 'Chương đã duyệt và đang chờ phát hành.');
@@ -461,6 +463,8 @@ export class AdminChaptersService {
           requirePreviousChapter: chapter.requirePreviousChapter,
         },
         status: RevisionStatus.APPROVED,
+        reviewerId: new Types.ObjectId(reviewerId),
+        reviewedAt: now,
         createdAt: now,
         updatedAt: now,
       } as any);

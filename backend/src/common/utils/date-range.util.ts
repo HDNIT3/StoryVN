@@ -97,7 +97,7 @@ export function dateRangeKeys(range: DateRange): string[] {
 
 export function recordedDateRange(dates: string[], now = new Date()): DateRange {
   const today = keyFromUtcDate(now);
-  const first = dates.filter((key) => /^\d{4}-\d{2}-\d{2}$/.test(key) && key <= today).sort()[0] || today;
+  const first = dates.filter((key) => /^\d{4}-\d{2}-\d{2}$/.test(key) && key <= today).sort((a, b) => a.localeCompare(b))[0] || today;
   const start = vnMidnight(first);
   const endExclusive = new Date(vnMidnight(today).getTime() + DAY_MS);
   return { startDate: first, endDate: today, start, endExclusive, dayCount: Math.round((endExclusive.getTime() - start.getTime()) / DAY_MS) };

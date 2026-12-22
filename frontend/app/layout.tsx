@@ -1,41 +1,12 @@
 import type { Metadata } from "next";
-import {
-  Be_Vietnam_Pro,
-  Geist_Mono,
-  Plus_Jakarta_Sans,
-  Lora,
-} from "next/font/google";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/600.css";
+import "@fontsource/be-vietnam-pro/700.css";
+import "@fontsource-variable/geist-mono";
+import "@fontsource-variable/lora";
 import "./globals.css";
 import { ClientProviders } from "./providers";
-
-const plusJakarta = Plus_Jakarta_Sans({
-  weight: ["400", "500", "600", "700", "800"],
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-plus-jakarta",
-  display: "swap",
-  preload: true,
-});
-
-const beVietnamPro = Be_Vietnam_Pro({
-  weight: ["400", "600", "700"],
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-be-vietnam-pro",
-  display: "swap",
-  preload: false,
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  display: "swap",
-  preload: false,
-});
-
-const lora = Lora({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-story-serif",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -56,10 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="vi"
-      className={`${plusJakarta.variable} ${beVietnamPro.variable} ${geistMono.variable} ${lora.variable} antialiased`}
-    >
+    <html lang="vi" className="antialiased">
       <body className="min-h-screen flex flex-col font-sans">
         <ClientProviders>{children}</ClientProviders>
       </body>

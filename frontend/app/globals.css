@@ -14,6 +14,10 @@
 }
 
 :root {
+  --font-plus-jakarta: "Plus Jakarta Sans Variable";
+  --font-be-vietnam-pro: "Be Vietnam Pro";
+  --font-geist-mono: "Geist Mono Variable";
+  --font-story-serif: "Lora Variable";
   --background: #fbf6ee;
   --foreground: #36271f;
 }

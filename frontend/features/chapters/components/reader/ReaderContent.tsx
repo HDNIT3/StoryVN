@@ -351,7 +351,7 @@ export const ReaderContent: React.FC<ReaderContentProps> = ({
             </p>
             {requirePreviousChapter && Number(chapterNumber) > 1 && (
               <p className="text-xs text-amber-600 font-medium">
-                Lưu ý: Chương này yêu cầu đã mở khóa chương trả phí liền trước.
+                Nếu có chương trả phí trước đó, bạn cần mở khóa chương trả phí gần nhất. Các chương miễn phí được bỏ qua.
               </p>
             )}
           </div>

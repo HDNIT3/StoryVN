@@ -118,11 +118,11 @@ export function ChapterPricingFields({
               />
               <div className="text-xs text-zinc-700">
                 <label htmlFor={previousId} className="cursor-pointer font-semibold">
-                  Yêu cầu mở khóa chương liền trước
+                  Yêu cầu mở khóa chương trả phí gần nhất phía trước
                 </label>
                 <p id={`${previousId}-help`} className="mt-1 text-zinc-500">
                   {chapterNumber > 1
-                    ? `Chỉ áp dụng nếu Chương ${chapterNumber - 1} đã xuất bản và có giá mở khóa.`
+                    ? "Bỏ qua các chương miễn phí. Nếu chưa có chương trả phí nào được xuất bản trước chương này, độc giả có thể mua trực tiếp."
                     : "Tùy chọn này chỉ áp dụng từ Chương 2."}
                 </p>
               </div>

@@ -47,7 +47,7 @@ describe('forum feed filters with isolated MongoDB', () => {
     const author = await service.list(input({ search: '[A]', page: 2 }), undefined, String(reader));
     expect(author.pagination.total).toBe(13);
     expect(author.items).toHaveLength(3);
-    expect(author.items[0].userId).toEqual({ _id: writer, displayName: 'Người kể [A]' });
+    expect(author.items[0]).toHaveProperty('userId', { _id: writer, displayName: 'Người kể [A]' });
     expect(author.items[0]).not.toHaveProperty('likedBy');
     expect(author.items[0]).not.toHaveProperty('sharedBy');
     expect(author.items[0]).not.toHaveProperty('reportCount');

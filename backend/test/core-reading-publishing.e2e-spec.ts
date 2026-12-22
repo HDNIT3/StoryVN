@@ -261,8 +261,16 @@ describe('core publishing and reading with isolated persistence', () => {
     expect((await chapters.getChapterDetail(String(chapter._id), author)).pendingRevision.title).toBe('QA Bản sửa');
     await adminChapters.approveChapter(String(chapter._id), String(moderator));
     expect((await chapters.getChapterDetail(String(chapter._id))).title).toBe('QA Bản sửa');
-    expect(await chapters.getChapterUpdatesHistory(String(chapter._id), author)).toBeDefined();
-    expect(await chapters.getAllChapterUpdatesHistory(author, undefined, { storyId: String(story._id) })).toBeDefined();
+    const history = await chapters.getChapterUpdatesHistory(String(chapter._id), author);
+    const all = await chapters.getAllChapterUpdatesHistory(author, undefined, { storyId: String(story._id) });
+    for (const entries of [history, all.items]) {
+      expect(entries).toHaveLength(2);
+      for (const entry of entries) {
+        expect(entry.reviewerId).toMatchObject({ _id: moderator, displayName: 'QA Manager' });
+        expect(entry.reviewerId.email).toBeUndefined();
+        expect(entry.reviewedAt).toBeInstanceOf(Date);
+      }
+    }
   });
 
   it('reorders and deletes only drafts, retaining contiguous chapter numbers', async () => {
