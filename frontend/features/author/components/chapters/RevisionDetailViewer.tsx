@@ -68,11 +68,6 @@ export function RevisionDetailViewer({
     );
   }
 
-  const storyTitle =
-    typeof selectedRevision.storyId === "object"
-      ? selectedRevision.storyId.title
-      : "Tác phẩm";
-
   const chapterNumber =
     typeof selectedRevision.chapterId === "object"
       ? selectedRevision.chapterId.chapterNumber
@@ -86,24 +81,19 @@ export function RevisionDetailViewer({
   return (
     <div className="flex flex-col h-[750px]">
       <div className="p-4 sm:p-5 border-b border-zinc-200 bg-zinc-50/50">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold text-sky-600 mb-1">
-              <span>{storyTitle}</span>
-              <span>•</span>
-              <span>{chapterNumber ? `Chương #${chapterNumber}` : "Chương"}</span>
-              {selectedRevision.isActive && (
-                <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
-                  Đang mở
-                </span>
-              )}
-            </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 whitespace-nowrap">
             <h2 className="text-base sm:text-lg font-bold text-zinc-900 leading-tight">
-              {selectedRevision.title}
+              {chapterNumber != null ? `Chương ${chapterNumber}` : "Chương"}
             </h2>
+            {selectedRevision.isActive && (
+              <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                Đang mở
+              </span>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-auto">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             {selectedRevision.isActive &&
               selectedRevision.status === "PENDING_REVIEW" && (
                 <button

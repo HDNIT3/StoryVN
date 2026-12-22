@@ -26,7 +26,11 @@ function applyScheduledContent(chapter: ChapterDocument, now: Date) {
     chapter.revisions.push({
       snapshot: { title, content, isFree, coinPrice, requirePreviousChapter },
       status: RevisionStatus.APPROVED, createdAt: now, updatedAt: now,
+      reviewerId: chapter.scheduledReviewerId,
+      reviewedAt: chapter.scheduledReviewedAt,
     });
+    chapter.scheduledReviewerId = undefined;
+    chapter.scheduledReviewedAt = undefined;
     chapter.status = ChapterStatus.PUBLISHED;
     chapter.releasedAt ??= now;
     chapter.notifyFollowersPending = !chapter.followerNotifiedAt;
@@ -73,7 +77,7 @@ export async function publishDueChapters(
       hiddenByModerator: { $ne: true },
     }).session(session);
     if (!story) return;
-    const candidates = await chapters.find(filter).select('+revisions').sort({ chapterNumber: 1 }).session(session);
+    const candidates = await chapters.find(filter).select('+revisions +scheduledReviewerId +scheduledReviewedAt').sort({ chapterNumber: 1 }).session(session);
     const changed = await applyDuePrefix(chapters, candidates, storyId, now, session);
     if (!changed) return;
     const { chapterCount, wordCount } = changed;

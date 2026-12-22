@@ -6,4 +6,4 @@ export const useWithdrawals = (_admin, filters) => {
 export const useWithdrawal = () => queryState(window.uiScenario.request);
 export const useWithdrawalAction = () => ({ isPending: Boolean(window.uiScenario.actionPending), mutateAsync: async variables => { window.uiEvents.push({ type: 'withdrawal-action', variables }); return window.uiScenario.request; } });
 export const useEarnings = () => queryState(window.uiScenario.earnings);
-export const useMovements = () => queryState({ items: [], pagination: { page: 1, limit: 10, totalItems: 0, totalPages: 1 } });
+export const useMovements = () => queryState({ items: window.uiScenario.movements || [], pagination: { page: 1, limit: 10, totalItems: window.uiScenario.movements?.length || 0, totalPages: 1 } });

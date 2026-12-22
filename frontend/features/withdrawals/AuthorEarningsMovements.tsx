@@ -147,16 +147,12 @@ export function AuthorEarningsMovements() {
                   <td
                     className={`${revenueCell} whitespace-nowrap text-right text-xs font-semibold tabular-nums ${item.coinDelta > 0 ? "text-emerald-600" : item.coinDelta < 0 ? "text-rose-600" : "text-zinc-400"}`}
                   >
-                    {item.coinDelta === 0
-                      ? "—"
-                      : `${item.coinDelta > 0 ? "+" : ""}${coins(item.coinDelta)}`}
+                    {item.coinDelta > 0 ? "+" : ""}{coins(item.coinDelta)}
                   </td>
                   <td
                     className={`${revenueCell} whitespace-nowrap text-right text-xs tabular-nums ${item.reservedDelta === 0 ? "text-zinc-400" : "text-zinc-600"}`}
                   >
-                    {item.reservedDelta === 0
-                      ? "—"
-                      : `${item.reservedDelta > 0 ? "+" : ""}${coins(item.reservedDelta)}`}
+                    {item.reservedDelta > 0 ? "+" : ""}{coins(item.reservedDelta)}
                   </td>
                   <td
                     className={`${revenueCell} whitespace-nowrap text-right text-[11px] text-zinc-500`}

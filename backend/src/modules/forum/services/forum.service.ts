@@ -10,7 +10,7 @@ import { QueryReportsDto } from '../../reports/dto/reports.dto.js';
 import { AdminQueryForumPostsDto, CreateForumPostDto, MyQueryForumPostsDto, QueryForumPostsDto, UpdateForumPostDto } from '../dto/forum.dto.js';
 import { ContentReportTargetType } from '../../reports/schemas/content-report.schema.js';
 import { ReportsService } from '../../reports/services/reports.service.js';
-import { editableStatuses, ForumContentFormat, ForumPost, ForumPostDocument, ForumPostStatus } from '../schemas/forum-post.schema.js';
+import { editableStatuses, ForumContentFormat, ForumPost, ForumPostStatus } from '../schemas/forum-post.schema.js';
 import { prepareForumContent } from './forum-content.js';
 
 const authorFields = '_id displayName avatarUrl';
@@ -19,7 +19,7 @@ const postFields = '_id slug title content contentFormat status userId likedBy s
 @Injectable()
 export class ForumService implements OnModuleInit {
   constructor(
-    @InjectModel(ForumPost.name) private readonly posts: Model<ForumPostDocument>,
+    @InjectModel(ForumPost.name) private readonly posts: Model<ForumPost>,
     private readonly contentReports: ReportsService,
   ) { }
 

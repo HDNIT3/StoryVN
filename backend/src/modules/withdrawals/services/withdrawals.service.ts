@@ -489,7 +489,7 @@ export class WithdrawalsService implements OnModuleInit {
           type: { $literal: 'REVENUE' },
           coinDelta: '$coinPrice',
           reservedDelta: { $literal: 0 },
-          note: { $literal: 'Độc giả mua chương' },
+          chapterId: 1,
         },
       },
       {
@@ -563,8 +563,35 @@ export class WithdrawalsService implements OnModuleInit {
       },
     ];
     const [result] = await this.unlocks.aggregate(pipeline);
+    const items: Array<{
+      type: 'REVENUE' | S;
+      chapterId?: {
+        storyId: Pick<Story, 'title'> | null;
+        chapterNumber: number;
+        title: string;
+      } | null;
+      coinDelta: number;
+      reservedDelta: number;
+      note?: string;
+      at: Date;
+      _id: Types.ObjectId | string;
+      requestId?: Types.ObjectId;
+    }> = result?.items ?? [];
+    // Resolve only purchases on this page, after sorting and pagination.
+    await this.unlocks.populate(items, {
+      path: 'chapterId',
+      select: 'storyId chapterNumber title',
+      options: { lean: true },
+      populate: { path: 'storyId', select: 'title', match: { authorId } },
+    });
     return {
-      items: result?.items ?? [],
+      items: items.map(({ chapterId, ...item }) => {
+        if (item.type !== 'REVENUE') return item;
+        const note = chapterId?.storyId?.title
+          ? `${chapterId.storyId.title} · Chương ${chapterId.chapterNumber}: ${chapterId.title}`
+          : 'Không còn thông tin chương';
+        return { ...item, note };
+      }),
       pagination: buildPaginationMeta(
         result?.count[0]?.total ?? 0,
         query.page,
