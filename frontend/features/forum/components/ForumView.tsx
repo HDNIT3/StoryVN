@@ -312,6 +312,18 @@ export function ForumView() {
   const posts = useForumPosts("feed", page, undefined, period, filters);
   const displayedPosts = posts.data?.items ?? [];
 
+  function sharePost(post: ForumPost, onUpdated: (count?: number) => void) {
+    void triggerForumShare({
+      post,
+      onShared: () => {
+        if (isAuthenticated) {
+          shareMutation.mutate(post._id, { onSuccess: data => onUpdated(data?.shareCount) });
+        }
+      },
+      onFallback: () => setSharingState({ post, onUpdated }),
+    });
+  }
+
   return (
     <div className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:px-6">
       <header
@@ -520,15 +532,7 @@ export function ForumView() {
                   <ForumCard
                     key={post._id}
                     post={post}
-                    onSharePost={(p, cb) =>
-                      void triggerForumShare({
-                        post: p,
-                        onShared: () => {
-                          if (isAuthenticated) shareMutation.mutate(p._id, { onSuccess: data => cb(data?.shareCount) });
-                        },
-                        onFallback: () => setSharingState({ post: p, onUpdated: cb }),
-                      })
-                    }
+                    onSharePost={sharePost}
                     onReportPost={(p) => setReportingPost(p)}
                   />
                 ))}

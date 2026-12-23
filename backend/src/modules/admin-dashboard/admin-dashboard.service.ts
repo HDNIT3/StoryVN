@@ -19,6 +19,8 @@ import { DateRangeQueryDto } from '../../common/dto/date-range.dto.js';
 import { OPEN_STATUSES, WithdrawalStatus } from '../withdrawals/enums/withdrawal-status.enum.js';
 import { WithdrawalDocument, WithdrawalRequest } from '../withdrawals/schemas/withdrawal-request.schema.js';
 import { ContentStatisticsQueryDto } from './content-statistics-query.dto.js';
+import { AuthorSearchQueryDto } from './author-search-query.dto.js';
+import { addActivity, authorCandidates, authorPage, type AuthorMetrics } from './author-search.js';
 import { RevisionStatus } from '../../common/enums/revision-status.enum.js';
 import { AuthorProfile, AuthorProfileDocument } from '../users/schemas/author-profile.schema.js';
 import { dateRangeKeys, dateRangeMatch, previousDateRange, resolveDateRange } from '../../common/utils/date-range.util.js';
@@ -71,22 +73,79 @@ export class AdminDashboardService {
     return { forum, authors, stories, chapters, reports, support, withdrawals, transactions };
   }
 
+  private async authorDirectory() {
+    const [applications, profiles, storyAuthors] = await Promise.all([
+      this.authorRequestModel.find({ status: AuthorRequestStatus.PENDING })
+        .select('userId penName').sort({ createdAt: 1, _id: 1 }).lean(),
+      this.authorProfileModel.find().select('userId penName').lean(),
+      this.storyModel.distinct('authorId'),
+    ]);
+    const authors = await this.userModel.find({
+      $or: [
+        { role: UserRole.AUTHOR },
+        { _id: { $in: applications.map(item => item.userId) } },
+        { _id: { $in: storyAuthors } },
+      ],
+    }).select('_id displayName').sort({ displayName: 1, _id: 1 }).lean();
+    const names = new Map([...applications, ...profiles].map(item => [item.userId.toString(), item.penName]));
+    return authors.map(author => {
+      const _id = author._id.toString();
+      const penName = names.get(_id) || null;
+      return { _id, displayName: author.displayName, penName, name: `${author.displayName} - ${penName || 'Chưa có bút danh'}` };
+    });
+  }
+
+  async searchAuthors(query: AuthorSearchQueryDto) {
+    const allTime = query.days === undefined && query.startDate === undefined && query.endDate === undefined;
+    const range = allTime ? null : resolveDateRange(query);
+    const authors = authorCandidates(await this.authorDirectory(), query);
+    const metrics = new Map<string, AuthorMetrics>();
+    for (const author of authors) {
+      metrics.set(author._id, { ...author, stories: 0, chapters: 0, views: 0 });
+    }
+    if (!metrics.size) return authorPage([], query);
+    const stories = await this.storyModel.find({ authorId: { $in: [...metrics.keys()] } })
+      .select('_id authorId status').lean();
+    const owners = new Map<string, AuthorMetrics>();
+    for (const story of stories) {
+      const owner = metrics.get(story.authorId.toString());
+      if (!owner) continue;
+      owners.set(story._id.toString(), owner);
+      if (story.status === StoryStatus.PUBLISHED) owner.stories++;
+    }
+    const storyId = { $in: stories.map(story => story._id) };
+    type Total = { _id: Types.ObjectId; count: number };
+    const [chapters, views] = await Promise.all([
+      this.chapterModel.aggregate<Total>([
+        { $match: { storyId, ...(range && dateRangeMatch('createdAt', range)) } },
+        { $group: { _id: '$storyId', count: { $sum: 1 } } },
+      ]),
+      this.storyDailyViewModel.aggregate<Total>([
+        { $match: { storyId, ...(range && { date: { $gte: range.startDate, $lte: range.endDate } }) } },
+        { $group: { _id: '$storyId', count: { $sum: '$views' } } },
+      ]),
+    ]);
+    addActivity(owners, 'chapters', chapters);
+    addActivity(owners, 'views', views);
+    return authorPage([...metrics.values()], query);
+  }
+
   async getContentStatistics(query: ContentStatisticsQueryDto = {}) {
     const allTime = query.days === undefined && query.startDate === undefined && query.endDate === undefined;
     const range = resolveDateRange(allTime ? { days: 1 } : query);
     const withinRange = (field: string) => allTime ? {} : dateRangeMatch(field, range);
     const authorId = query.authorId ? new Types.ObjectId(query.authorId) : undefined;
     // Scope chapters by their parent story, including stories created before the selected period.
-    const [stories, pendingAuthorIds, storyAuthorIds] = await Promise.all([
+    const requestFilter = { status: AuthorRequestStatus.PENDING, ...(authorId ? { userId: authorId } : {}), ...withinRange('createdAt') };
+    const [stories, pendingRequests, authors] = await Promise.all([
       this.storyModel.find(authorId ? { authorId } : {})
         .select('_id title slug authorId genreIds status createdAt').lean(),
-      this.authorRequestModel.distinct('userId', { status: AuthorRequestStatus.PENDING }),
-      this.storyModel.distinct('authorId'),
+      this.authorRequestModel.find(requestFilter).sort({ createdAt: 1 }).limit(5).lean(),
+      this.authorDirectory(),
     ]);
     const storyIds = stories.map((story) => story._id);
     const chapterFilter = { storyId: { $in: storyIds }, ...withinRange('createdAt') };
-    const requestFilter = { status: AuthorRequestStatus.PENDING, ...(authorId ? { userId: authorId } : {}), ...withinRange('createdAt') };
-    const [ratingGroups, chapterGroups, viewGroups, authors, genres, pendingStories, pendingChapters, pendingRequests, requestCount, authorProfiles, authorApplications] = await Promise.all([
+    const [ratingGroups, chapterGroups, viewGroups, genres, pendingStories, pendingChapters, requestCount] = await Promise.all([
       this.ratingModel.aggregate<{ _id: number; count: number }>([
         { $match: { ...withinRange('createdAt'), ...(authorId ? { storyId: { $in: storyIds } } : {}) } },
         { $group: { _id: '$rating', count: { $sum: 1 } } },
@@ -102,9 +161,6 @@ export class AdminDashboardService {
         { $match: { storyId: { $in: storyIds }, ...(allTime ? {} : { date: { $gte: range.startDate, $lte: range.endDate } }) } },
         { $group: { _id: { storyId: '$storyId', date: '$date' }, views: { $sum: '$views' } } },
       ]),
-      // Keep options independent of the active filters, including pending applicants.
-      this.userModel.find({ $or: [ { role: UserRole.AUTHOR }, { _id: { $in: pendingAuthorIds } }, { _id: { $in: storyAuthorIds } } ] })
-        .select('_id displayName').sort({ displayName: 1, _id: 1 }).lean(),
       this.genreModel.find().select('_id name').lean(),
       this.storyModel.find({ ...(authorId ? { authorId } : {}), status: StoryStatus.PENDING_REVIEW, ...withinRange('createdAt') })
         .sort({ createdAt: 1 }).limit(5).lean(),
@@ -112,16 +168,9 @@ export class AdminDashboardService {
         { status: ChapterStatus.PENDING_REVIEW },
         { 'revisions.status': RevisionStatus.PENDING_REVIEW },
       ] }).sort({ createdAt: 1 }).limit(5).lean(),
-      this.authorRequestModel.find(requestFilter).sort({ createdAt: 1 }).limit(5).lean(),
       this.authorRequestModel.countDocuments(requestFilter),
-      this.authorProfileModel.find().select('userId penName').lean(),
-      this.authorRequestModel.find({ status: AuthorRequestStatus.PENDING })
-        .select('userId penName').sort({ createdAt: 1 }).lean(),
     ]);
-    const penNames = new Map(authorApplications.map((request) => [request.userId.toString(), request.penName]));
-    // Approved profiles hold the current pen name; applicants use the submitted pen name.
-    for (const profile of authorProfiles) penNames.set(profile.userId.toString(), profile.penName);
-    const authorNames = new Map(authors.map((author) => [author._id.toString(), author.displayName]));
+    const authorNames = new Map(authors.map(author => [author._id, author.displayName]));
     const genreNames = new Map(genres.map((genre) => [genre._id.toString(), genre.name]));
     const storyNames = new Map(stories.map((story) => [story._id.toString(), story.title]));
     const timeline = new Map<string, { date: string; label: string; stories: number; chapters: number; views: number }>();
@@ -148,10 +197,7 @@ export class AdminDashboardService {
     }
     return {
       counts, storyStatuses, chapterStatuses, ratings,
-      authors: authors.map((author) => {
-        const penName = penNames.get(author._id.toString()) || null;
-        return { _id: author._id.toString(), penName, name: `${author.displayName} - ${penName || 'Chưa có bút danh'}` };
-      }),
+      authors: authors.map(({ _id, name, penName }) => ({ _id, name, penName })),
       timeline: [...timeline.values()].sort((a, b) => a.date.localeCompare(b.date)),
       categories: [...categories].map(([id, count]) => ({ id, name: genreNames.get(id) || 'Khác', count, percentage: categoryTotal ? Math.round(count / categoryTotal * 100) : 0 })),
       stories: activeRows,

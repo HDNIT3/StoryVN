@@ -56,6 +56,19 @@ beforeAll(async () => {
 afterAll(async () => { vi.useRealTimers(); await fixture?.close(); });
 
 describe('dashboard contract with isolated real MongoDB aggregates', () => {
+  it('keeps published totals across periods and matches the selected author dashboard', async () => {
+    const service = fixture.app.get(AdminDashboardService);
+    const range = { startDate: '2026-12-10', endDate: '2026-12-10' };
+    const result = await service.searchAuthors({ ...range, q: 'approved', minStories: 1, maxChapters: 0, minViews: 20 });
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]).toMatchObject({ _id: String(id(1)), stories: 1, chapters: 0, views: 20 });
+    const selected = await service.getContentStatistics({ ...range, authorId: result.items[0]._id });
+    expect(selected.counts).toMatchObject({ chapters: 0, views: 20 });
+    expect((await service.searchAuthors({ q: 'old application' })).items).toEqual([]);
+    expect((await service.searchAuthors({ maxStories: 0 })).items).toMatchObject([{ penName: 'QA Pending', chapters: 1, views: 5 }]);
+    expect((await service.searchAuthors({})).items[0]).toMatchObject({ chapters: 2, views: 30 });
+  });
+
   it('retains complete overview/content payloads for all-time, explicit range, author and numeric range queries', async () => {
     const service = fixture.app.get(AdminDashboardService);
     const range = { startDate: '2026-12-08', endDate: '2026-12-10' };

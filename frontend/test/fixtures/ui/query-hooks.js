@@ -1,7 +1,19 @@
 export * from '../../../node_modules/@tanstack/react-query/build/modern/index.js';
 
-export const useQuery = ({ queryKey: [domain, action] }) => {
+export const useQuery = ({ queryKey: [domain, action, filters] }) => {
   const scenario = window.uiScenario;
+  if (domain === 'admin' && action === 'author-search') {
+    window.uiEvents.push({ type: action, filters });
+    return {
+      ...publicState(scenario, scenario.authorPages?.[filters.page - 1]),
+      isError: Boolean(scenario.authorError),
+      refetch: () => window.uiEvents.push({ type: 'retry-authors' }),
+    };
+  }
+  if (domain === 'admin' && action === 'content-statistics' && scenario.authorPages) {
+    window.uiEvents.push({ type: action, filters });
+    return publicState(scenario, scenario.selectedStatistics?.[filters.authorId] ?? scenario.contentStatistics);
+  }
   if (domain === 'payment-return') return { data: scenario.transaction ? { data: scenario.transaction } : undefined, isPending: Boolean(scenario.pending), isError: Boolean(scenario.queryError), error: scenario.queryError, isRefetching: Boolean(scenario.refreshing), refetch: async () => { window.uiEvents.push({ type: 'payment-refetch' }); return { data: { data: scenario.transaction } }; } };
   return readingQuery(domain, action, scenario)
     ?? communityQuery(domain, action, scenario)

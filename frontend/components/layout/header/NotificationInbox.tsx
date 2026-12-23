@@ -50,6 +50,40 @@ export function NotificationInbox({ initial, onClose, onMarkRead, onNavigate }: 
     changePage(1);
   }
 
+  function renderMessages() {
+    if (invalid) return null;
+    if (query.isError) {
+      return (
+        <div className="p-5 text-sm">Không thể tải thông báo.
+          <button type="button" className={action} onClick={() => void query.refetch()}>Thử lại</button>
+        </div>
+      );
+    }
+    if (!data) return <p role="status" className="p-5 text-sm">Đang tải thư…</p>;
+    if (!data.items.length) {
+      return (
+        <p role="status" className="p-5 text-sm text-zinc-600">
+          {startDate || endDate ? "Không có thông báo trong khoảng ngày này." : "Chưa có thông báo."}
+        </p>
+      );
+    }
+    return data.items.map(item => (
+      <button key={item._id} type="button" aria-pressed={selected?._id === item._id}
+        onClick={() => {
+          setSelected(item);
+          if (!item.isRead) onMarkRead(item._id);
+        }}
+        className="block w-full border-l-4 border-transparent px-4 py-4 text-left hover:bg-zinc-50 aria-pressed:border-sky-600 aria-pressed:bg-sky-50">
+        <span className="flex items-center gap-2 text-xs text-zinc-500">
+          {!item.isRead && <span className="font-bold text-sky-700">● Chưa đọc</span>}
+          {timestamp.format(new Date(item.createdAt))}
+        </span>
+        <span className={`mt-1 block truncate text-sm ${item.isRead ? "font-medium" : "font-bold"}`}>{item.title}</span>
+        <span className="block truncate text-sm text-zinc-600">{item.message}</span>
+      </button>
+    ));
+  }
+
   return (
     <dialog ref={dialog} aria-labelledby="inbox-title" onCancel={onClose}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}
@@ -75,28 +109,7 @@ export function NotificationInbox({ initial, onClose, onMarkRead, onNavigate }: 
         <div className="flex min-h-0 flex-1">
           <section aria-label="Danh sách thông báo" className={`${selected ? "hidden md:flex" : "flex"} w-full flex-col md:w-[38%] md:border-r md:border-zinc-200`}>
             <div key={JSON.stringify([page, startDate, endDate])} className="min-h-0 flex-1 divide-y divide-zinc-100 overflow-y-auto overscroll-contain">
-              {invalid ? null : query.isError ? (
-                <div className="p-5 text-sm">Không thể tải thông báo.
-                  <button type="button" className={action} onClick={() => void query.refetch()}>Thử lại</button>
-                </div>
-              ) : !data ? <p role="status" className="p-5 text-sm">Đang tải thư…</p>
-                : !data.items.length ? <p role="status" className="p-5 text-sm text-zinc-600">
-                  {startDate || endDate ? "Không có thông báo trong khoảng ngày này." : "Chưa có thông báo."}
-                </p> : data.items.map(item => (
-                  <button key={item._id} type="button" aria-pressed={selected?._id === item._id}
-                    onClick={() => {
-                      setSelected(item);
-                      if (!item.isRead) onMarkRead(item._id);
-                    }}
-                    className="block w-full border-l-4 border-transparent px-4 py-4 text-left hover:bg-zinc-50 aria-pressed:border-sky-600 aria-pressed:bg-sky-50">
-                    <span className="flex items-center gap-2 text-xs text-zinc-500">
-                      {!item.isRead && <span className="font-bold text-sky-700">● Chưa đọc</span>}
-                      {timestamp.format(new Date(item.createdAt))}
-                    </span>
-                    <span className={`mt-1 block truncate text-sm ${item.isRead ? "font-medium" : "font-bold"}`}>{item.title}</span>
-                    <span className="block truncate text-sm text-zinc-600">{item.message}</span>
-                  </button>
-                ))}
+              {renderMessages()}
             </div>
             {data && data.pagination.totalPages > 1 && (
               <footer className="flex items-center justify-between border-t border-zinc-200 p-2 text-xs">

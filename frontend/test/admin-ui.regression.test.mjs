@@ -154,6 +154,83 @@ test('author management preserves notification, revenue, registration and list s
   assertCoverSnapshot(actual, expected, fixture);
 });
 
+function pickerScenario() {
+  const first = { _id: 'a', name: 'Đỗ An - Hạ Vũ', stories: 2, chapters: 4, views: 1234 };
+  const second = { _id: 'b', name: 'Trần Anh - Lam', stories: 1, chapters: 0, views: 20 };
+  const contentStatistics = {
+    stories: [], counts: { stories: 3, chapters: 4, authors: 2, views: 1254 }, timeline: [],
+    storyStatuses: {}, chapterStatuses: {}, categories: [], authors: [first, second],
+    urgentQueue: { stories: [], chapters: [], authorRequests: [] },
+    pending: { stories: 0, chapters: 0, authorRequests: 0 },
+  };
+  return {
+    mode: 'admin-content-statistics', contentStatistics,
+    authorPages: [first, second].map((item, index) => ({ items: [item], page: index + 1, totalPages: 2, total: 2 })),
+    selectedStatistics: { b: { ...contentStatistics, counts: { stories: 1, chapters: 0, authors: 1, views: 20 } } },
+  };
+}
+
+test('author picker searches by unaccented name and pen name, applies only on selection and clears', async () => {
+  await show(pickerScenario());
+  const picker = page.getByRole('combobox', { name: 'Tác giả', exact: true });
+  await picker.fill('do an');
+  assert.equal(await page.getByRole('option', { name: 'Đỗ An - Hạ Vũ' }).count(), 1);
+  await picker.fill('HA VU');
+  assert.equal(await page.getByRole('option', { name: 'Đỗ An - Hạ Vũ' }).count(), 1);
+  await picker.press('Escape');
+  await picker.fill('khong co');
+  assert.ok(await page.getByText('Không tìm thấy tác giả.').isVisible());
+  await picker.fill('lam');
+  assert.equal(await page.evaluate(() => window.uiEvents.some(e => e.filters?.authorId)), false);
+  await picker.press('Enter');
+  assert.equal(await picker.inputValue(), 'Trần Anh - Lam');
+  assert.equal(await page.evaluate(() => window.uiEvents.at(-1).filters.authorId), 'b');
+  await page.getByText('Xóa lọc tác giả').click();
+  assert.equal(await picker.inputValue(), '');
+  assert.equal(await page.evaluate(() => window.uiEvents.at(-1).filters.authorId), undefined);
+});
+
+test('author picker validates ranges, sorts, pages, resets and applies the chosen author', async () => {
+  await show(pickerScenario());
+  await page.getByText('Lọc nâng cao').click();
+  const modal = page.getByRole('dialog');
+  await modal.getByLabel('Tác phẩm từ').fill('3');
+  await modal.getByLabel('Tác phẩm đến').fill('2');
+  const search = modal.getByRole('button', { name: 'Tìm tác giả' });
+  await search.click();
+  assert.match(await modal.getByRole('alert').innerText(), /không được lớn hơn/);
+  await modal.getByLabel('Tác phẩm từ').fill('1');
+  await modal.getByLabel('Lượt đọc từ').fill('0');
+  await modal.getByLabel('Sắp xếp theo').selectOption('chapters');
+  await modal.getByLabel('Thứ tự').selectOption('asc');
+  await search.click();
+  assert.deepEqual(await page.evaluate(() => window.uiEvents.at(-1).filters), {
+    q: '', minStories: 1, maxStories: 2, minViews: 0, sort: 'chapters', direction: 'asc', page: 1,
+  });
+  await modal.getByText('Đặt lại').click();
+  assert.equal(await modal.getByLabel('Tác phẩm từ').inputValue(), '');
+  await modal.getByText('Sau', { exact: true }).click();
+  assert.equal(await page.evaluate(() => window.uiEvents.at(-1).filters.page), 2);
+  assert.equal(await page.evaluate(() => window.uiEvents.some(e => e.filters?.authorId)), false);
+  await modal.getByRole('button', { name: 'Chọn Trần Anh - Lam' }).click();
+  assert.equal(await modal.count(), 0);
+  assert.equal(await page.evaluate(() => window.uiEvents.at(-1).filters.authorId), 'b');
+});
+
+test('author picker supports retry, empty results and dismissing without selection', async () => {
+  await show({ ...pickerScenario(), authorError: true });
+  await page.getByText('Lọc nâng cao').click();
+  await page.getByRole('dialog').getByText('Thử lại').click();
+  assert.equal(await page.evaluate(() => window.uiEvents.at(-1).type), 'retry-authors');
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({ state: 'detached' });
+  await show({ ...pickerScenario(), authorPages: [{ items: [], total: 0, totalPages: 0, page: 1 }] });
+  await page.getByText('Lọc nâng cao').click();
+  assert.ok(await page.getByText('Không tìm thấy tác giả phù hợp.').isVisible());
+  await page.getByRole('button', { name: 'Đóng', exact: true }).click();
+  assert.equal(await page.getByText('Xóa lọc tác giả').count(), 0);
+});
+
 test('content statistics preserve empty/error/loading and populated aggregation DOM', async () => {
   const actual = {};
   const contentStatistics = { stories: [], counts: { stories: 0, chapters: 0, authors: 0, views: 0 }, timeline: [], storyStatuses: {}, chapterStatuses: {}, categories: [], authors: [], urgentQueue: { stories: [], chapters: [], authorRequests: [] }, pending: { stories: 0, chapters: 0, authorRequests: 0 } };

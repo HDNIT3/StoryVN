@@ -12,9 +12,25 @@ import { ContentReportTargetType } from '../../reports/schemas/content-report.sc
 import { ReportsService } from '../../reports/services/reports.service.js';
 import { editableStatuses, ForumContentFormat, ForumPost, ForumPostStatus } from '../schemas/forum-post.schema.js';
 import { prepareForumContent } from './forum-content.js';
+import type { User } from '../../users/schemas/user.schema.js';
 
 const authorFields = '_id displayName avatarUrl role';
 const postFields = '_id slug title content contentFormat status userId likedBy sharedBy viewCount shareCount commentCount createdAt updatedAt';
+
+type PostAuthor = Pick<User, 'displayName' | 'avatarUrl' | 'role'> & { _id: Types.ObjectId };
+type FeedPost = Omit<ForumPost, 'userId'> & { _id: Types.ObjectId; userId: PostAuthor | null };
+
+function feedSort(stages: PipelineStage[], sortBy: QueryForumPostsDto['sortBy']) {
+  const sort: Record<string, 1 | -1> = {};
+  if (sortBy === 'likes') {
+    stages.push({ $set: { likeCount: { $size: { $ifNull: ['$likedBy', []] } } } });
+    sort.likeCount = -1;
+  } else if (sortBy === 'views') sort.viewCount = -1;
+  else if (sortBy === 'comments') sort.commentCount = -1;
+  sort.createdAt = -1;
+  sort._id = -1;
+  return sort;
+}
 
 @Injectable()
 export class ForumService implements OnModuleInit {
@@ -142,15 +158,8 @@ export class ForumService implements OnModuleInit {
         const keyword = new RegExp(escapeRegex(query.search), 'i');
         stages.push({ $match: { $or: [{ title: keyword }, { 'userId.displayName': keyword }] } });
       }
-      const sort: Record<string, 1 | -1> = {};
-      if (query.sortBy === 'likes') {
-        stages.push({ $set: { likeCount: { $size: { $ifNull: ['$likedBy', []] } } } });
-        sort.likeCount = -1;
-      } else if (query.sortBy === 'views') sort.viewCount = -1;
-      else if (query.sortBy === 'comments') sort.commentCount = -1;
-      sort.createdAt = -1;
-      sort._id = -1;
-      const [result] = await this.posts.aggregate([
+      const sort = feedSort(stages, query.sortBy);
+      const [result] = await this.posts.aggregate<{ items: FeedPost[]; total: { count: number }[] }>([
         ...stages,
         { $facet: {
           items: [
@@ -167,7 +176,7 @@ export class ForumService implements OnModuleInit {
       };
     }
     const [items, total] = await Promise.all([
-      this.posts.find(filter).select(postFields).sort({ createdAt: -1, _id: -1 }).skip(query.skip).limit(query.limit).populate('userId', authorFields).lean(),
+      this.posts.find(filter).select(postFields).sort({ createdAt: -1, _id: -1 }).skip(query.skip).limit(query.limit).populate<{ userId: PostAuthor | null }>('userId', authorFields).lean(),
       this.posts.countDocuments(filter),
     ]);
     return { items: await this.withCounts(items, admin, query, viewerId), pagination: this.pagination(total, query), likeCountScope: 'lifetime' as const };
