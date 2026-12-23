@@ -62,6 +62,27 @@ describe('QA regressions: real HTTP guards, queries and persistence', () => {
   afterAll(async () => { await app?.close(); await replica?.stop(); vi.unstubAllEnvs(); });
   const get = (role: string, url: string) => request(app.getHttpServer()).get('/api' + url).set('Authorization', 'Bearer ' + tokens[role]);
 
+  const searchPath = '/admin/dashboard/content/authors';
+  it('allows staff to find pending applicants without exposing private data', async () => {
+    for (const role of [UserRole.ADMIN, UserRole.MANAGER]) {
+      const response = await get(role, searchPath + '?q=qa_test_pen&maxStories=0&page=1&sort=views&direction=asc').expect(200);
+      expect(response.body.data.items).toEqual([{
+        _id: users.OTHER._id.toString(), displayName: 'QA_TEST_OTHER', penName: 'QA_TEST_PEN',
+        name: 'QA_TEST_OTHER - QA_TEST_PEN', stories: 0, chapters: 0, views: 0,
+      }]);
+    }
+  });
+  it('rejects anonymous and non-staff author searches', async () => {
+    await request(app.getHttpServer()).get('/api' + searchPath).expect(401);
+    for (const role of [UserRole.USER, UserRole.AUTHOR]) await get(role, searchPath).expect(403);
+  });
+  it.each(['minStories=-1', 'maxViews=1.5', 'page=0', 'minViews=10&maxViews=9',
+    'sort=email', 'direction=x', 'minChapters=', 'maxStories=1&maxStories=2',
+    'startDate=2026-01-02', 'q=' + 'a'.repeat(101), 'authorId=invalid',
+  ])('rejects invalid author lookup %s', async query => {
+    await get(UserRole.ADMIN, searchPath + '?' + query).expect(400);
+  });
+
   async function personalAuthorFixture(role: UserRole, withProfile: boolean) {
     const userId = users[role]._id;
     if (withProfile) await db.model('AuthorProfile').create({ userId, penName: 'QA_TEST_PERSONAL_' + role,

@@ -49,7 +49,11 @@ function setup() {
     undefined,
     dailyViews as never,
   );
-  vi.spyOn(service, 'getLiveStats').mockResolvedValue({ chapterCount: 0, wordCount: 0 });
+  vi.spyOn(service, 'getLiveStats').mockResolvedValue({
+    chapterCount: 0,
+    wordCount: 0,
+    latestChapterAt: null,
+  });
 
   return { genreId, tagId, tags, stories, results, tagModel, service };
 }

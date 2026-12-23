@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useAuth } from "@/lib/context/AuthContext";
 import { toast } from "@/lib/toast";
 import { useSharePost } from "../queries/useForumQueries";
 
@@ -21,6 +22,7 @@ export function ForumShareModal({
   post,
   onShareSuccess,
 }: ForumShareModalProps) {
+  const { isAuthenticated } = useAuth();
   const shareMutation = useSharePost();
   const [copied, setCopied] = useState(false);
 
@@ -30,6 +32,7 @@ export function ForumShareModal({
   const postUrl = `${origin}/dien-dan/${post.slug || post._id}`;
 
   const trackShare = () => {
+    if (!isAuthenticated) return;
     shareMutation.mutate(post._id, {
       onSuccess: (data) => {
         if (onShareSuccess) {

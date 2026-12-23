@@ -80,7 +80,7 @@ before(async () => {
     export const API_BASE_URL = location.origin + '/api';
     export const getApiErrorMessage = (error, fallback) => error.message || fallback;
     const send = async (method, url, body) => { const response = await fetch('/api' + url, { method, headers: { 'content-type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }); if(!response.ok) throw new Error('API error'); return response.json(); };
-    export default { get: url => send('GET', url), post: (url, body) => send('POST', url, body), patch: (url, body) => send('PATCH', url, body), delete: url => send('DELETE', url) };
+    export default { upload: async (url, body) => (await fetch('/api' + url, { method: 'POST', body })).json(), get: url => send('GET', url), post: (url, body) => send('POST', url, body), patch: (url, body) => send('PATCH', url, body), delete: url => send('DELETE', url) };
   `);
   const hooks = ['@/lib/context/AuthContext', '@/lib/hooks/useLoginHref', '@/features/wallet', '@/features/follows', '@/features/reading-history', '@/components/ui/ConfirmDialog', '@/features/reports', 'next/navigation', 'next/dynamic'];
   server = await createServer({ configFile: false, root: fixture, cacheDir: path.join(fixture, '.vite'),
@@ -313,6 +313,94 @@ test('reader chapter menu requests ten rows, opens at the current chapter and se
   await dialog.getByRole('link', { name: /Chương 201:/ }).waitFor();
   await page.screenshot({ path: path.join(evidence, 'pagination-reader-mobile.png') });
   assert.deepEqual(errors, []);
+});
+
+test('native story sharing sends the current link without opening the community editor', async () => {
+  await page.goto(origin + '/story-list?tab=chapters');
+  await page.evaluate(() => {
+    window.sharedLinks = [];
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async data => { window.sharedLinks.push(data.url); },
+    });
+  });
+  await page.getByRole('button', { name: 'Chia sẻ', exact: true }).click();
+  assert.deepEqual(await page.evaluate(() => window.sharedLinks), [page.url()]);
+  assert.equal(await page.getByRole('dialog', { name: 'Chia sẻ lên cộng đồng' }).count(), 0);
+});
+
+test('community sharing previews and submits the selected story or chapter only on confirmation', async () => {
+  const posts = [];
+  let uploads = 0;
+  const imageEndpoint = '**/api/upload/image**';
+  await page.route(imageEndpoint, route => {
+    uploads++;
+    return route.fulfill({ json: { success: true, data: { url: '/uploads/test.png' } } });
+  });
+  const endpoint = '**/api/forum/posts';
+  await page.route(endpoint, route => {
+    posts.push(route.request().postDataJSON());
+    return route.fulfill({ json: { success: true, data: { status: 'PENDING' } } });
+  });
+  try {
+    await page.goto(origin + '/story-list?tab=chapters');
+    await page.addStyleTag({ url: origin + '/style.css' });
+    const dialog = page.getByRole('dialog', { name: 'Chia sẻ lên cộng đồng' });
+    for (const [button, suffix] of [['Chia sẻ lên cộng đồng', ''], ['Chia sẻ chương 2 lên cộng đồng', '/chuong/2']]) {
+      await page.getByRole('button', { name: button, exact: true }).click();
+      const path = '/truyen/reader-test' + suffix;
+      assert.equal(await dialog.getByRole('link').getAttribute('href'), path);
+      const editor = dialog.getByRole('textbox', { name: 'Nội dung bài viết' });
+      await editor.click();
+      await dialog.getByRole('button', { name: 'In đậm' }).click();
+      await dialog.locator('[contenteditable="true"]:focus').waitFor({ timeout: 3000 });
+      await page.keyboard.insertText('Hay <b> & vui');
+      await editor.locator('strong').waitFor({ timeout: 3000 });
+      await dialog.locator('input[type=file]').setInputFiles({
+        name: 'test.png', mimeType: 'image/png',
+        buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64'),
+      });
+      await editor.locator('img[src^="blob:"]').waitFor({ state: 'attached', timeout: 3000 });
+      assert.equal(uploads, posts.length);
+      assert.equal(posts.length, suffix ? 1 : 0);
+      await dialog.getByRole('button', { name: 'Gửi duyệt' }).click();
+      await page.getByRole('button', { name: 'Quay lại truyện' }).click();
+      assert.ok(posts.at(-1).content.includes('href="' + origin + path + '"'));
+      assert.ok(posts.at(-1).content.includes('<strong>Hay &lt;b&gt; &amp; vui</strong>'), posts.at(-1).content);
+      assert.ok(posts.at(-1).content.includes('/uploads/test.png'));
+      assert.ok(!posts.at(-1).content.includes('blob:'));
+    }
+    assert.equal(posts.length, 2);
+    assert.equal(uploads, 2);
+    await page.getByRole('button', { name: 'Chia sẻ lên cộng đồng', exact: true }).click();
+    const editor = dialog.getByRole('textbox', { name: 'Nội dung bài viết' });
+    await editor.click();
+    for (const type of ['paste', 'drop']) {
+      await editor.evaluate((element, type) => {
+        const data = new DataTransfer();
+        data.items.add(new File(['preview'], type + '.png', { type: 'image/png' }));
+        const rect = element.getBoundingClientRect();
+        element.dispatchEvent(type === 'paste'
+          ? new ClipboardEvent(type, { clipboardData: data, bubbles: true, cancelable: true })
+          : new DragEvent(type, { dataTransfer: data, clientX: rect.left + 30, clientY: rect.top + 25, bubbles: true, cancelable: true }));
+      }, type);
+      await editor.locator('img[alt="' + type + '.png"]').waitFor({ state: 'attached', timeout: 3000 });
+    }
+    await dialog.getByRole('button', { name: 'Hủy' }).click();
+    assert.equal(uploads, 2);
+    assert.equal(posts.length, 2);
+    await page.getByRole('button', { name: 'Chia sẻ lên cộng đồng', exact: true }).click();
+    await editor.waitFor();
+    await dialog.getByRole('button', { name: 'Gửi duyệt' }).click();
+    await page.getByRole('button', { name: 'Quay lại truyện' }).click();
+    assert.equal(posts.length, 3);
+    assert.ok(posts.at(-1).content.includes('href="' + origin + '/truyen/reader-test"'));
+    assert.ok(!posts.at(-1).content.includes('<img'));
+  } finally {
+    await page.unroute(imageEndpoint);
+    await page.unroute(endpoint);
+  }
 });
 
 test('story contents paginate ten rows and keep read-from-start stable during global search', async () => {

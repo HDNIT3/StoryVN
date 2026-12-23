@@ -8,7 +8,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import uploadService from "@/features/upload/services/upload.service";
 import { forumContentClass, resolveForumUrl, safeForumUrl, sanitizeForumHtml } from "./ForumContent";
 
-export interface ForumEditorHandle { prepare: () => Promise<string>; unlock: () => void }
+export interface ForumEditorHandle { prepare: (attachment?: { href: string; label: string }) => Promise<string>; unlock: () => void }
 type LocalImage = { file: File; uploaded?: string };
 
 function Icon({ children }: { children: string }) {
@@ -54,8 +54,19 @@ export function ForumEditor({ initialHtml, disabled, editorRef }: {
     editorProps: {
       attributes: { class: `${forumContentClass} min-h-72 px-5 py-4 outline-none`, role: "textbox", "aria-label": "Nội dung bài viết", "aria-multiline": "true" },
       transformPastedHTML: html => sanitizeForumHtml(html),
-      handleDrop: (_view, event) => { if (event.dataTransfer?.files.length) { event.preventDefault(); return true; } return false; },
-      handlePaste: (_view, event) => { if (event.clipboardData?.files.length) { event.preventDefault(); return true; } return false; },
+      handleDrop: (view, event) => {
+        if (!event.dataTransfer?.files.length) return false;
+        event.preventDefault();
+        const position = view.posAtCoords({ left: event.clientX, top: event.clientY });
+        selectFiles(event.dataTransfer.files, position?.pos);
+        return true;
+      },
+      handlePaste: (_view, event) => {
+        if (!event.clipboardData?.files.length) return false;
+        event.preventDefault();
+        selectFiles(event.clipboardData.files);
+        return true;
+      },
     },
   });
   useEffect(() => { if (editor) editor.commands.setContent(sanitizeForumHtml(initialHtml)); }, [editor, initialHtml]);
@@ -65,7 +76,7 @@ export function ForumEditor({ initialHtml, disabled, editorRef }: {
 
   useImperativeHandle(editorRef, () => ({
     unlock() { editor?.setEditable(true); },
-    async prepare() {
+    async prepare(attachment) {
       if (!editor || preparing.current) throw new Error("Trình soạn thảo chưa sẵn sàng.");
       preparing.current = true;
       editor.setEditable(false);
@@ -73,6 +84,15 @@ export function ForumEditor({ initialHtml, disabled, editorRef }: {
       try {
         const container = document.createElement("div");
         container.innerHTML = sanitizeForumHtml(editor.getHTML(), new Set(images.current.keys()));
+        if (attachment) {
+          const link = document.createElement("a");
+          link.href = attachment.href;
+          link.textContent = attachment.label;
+          const paragraph = document.createElement("p");
+          paragraph.append(link);
+          if (!container.textContent?.trim() && !container.querySelector("img")) container.replaceChildren();
+          container.append(paragraph);
+        }
         const nodes = [...container.querySelectorAll("img")];
         const active = new Set(nodes.map(node => node.getAttribute("src") || "").filter(src => images.current.has(src)));
         if (active.size > 3) throw new Error("Mỗi lần lưu chỉ được tải tối đa 3 ảnh từ thiết bị.");
@@ -90,8 +110,8 @@ export function ForumEditor({ initialHtml, disabled, editorRef }: {
     },
   }));
 
-  function selectFiles(files: FileList | null) {
-    if (!editor || disabled || !files) return;
+  function selectFiles(files: FileList | null, position?: number) {
+    if (!editor?.isEditable || preparing.current || !files?.length) return;
     setError("");
     const selected = [...files];
     const active = new Set<string>();
@@ -99,7 +119,9 @@ export function ForumEditor({ initialHtml, disabled, editorRef }: {
     if (active.size + selected.length > 3) { setError("Chỉ được chọn tối đa 3 ảnh từ thiết bị trong mỗi lần lưu. Xóa bớt ảnh trước khi chọn thêm."); return; }
     if (selected.some(file => !["image/jpeg", "image/jpg", "image/png", "image/webp", "image/gif"].includes(file.type.toLowerCase()) || file.size > 5 * 1024 * 1024)) { setError("Chỉ chấp nhận JPG, PNG, WEBP, GIF; mỗi ảnh tối đa 5MB."); return; }
     const nodes = selected.map(file => { const blob = URL.createObjectURL(file); images.current.set(blob, { file }); return { type: "image", attrs: { src: blob, alt: file.name } }; });
-    editor.chain().focus().insertContent(nodes).run();
+    const chain = editor.chain().focus();
+    if (position === undefined) chain.insertContent(nodes).run();
+    else chain.insertContentAt(position, nodes).run();
   }
 
   const toolClass = "min-h-10 min-w-10 rounded-lg px-2 text-sm font-medium text-slate-600 hover:bg-sky-100 hover:text-sky-800 disabled:opacity-40 aria-pressed:bg-sky-100 aria-pressed:text-sky-800";
@@ -119,7 +141,7 @@ export function ForumEditor({ initialHtml, disabled, editorRef }: {
       <select aria-label="Căn lề" className={`${toolClass} border border-slate-200 bg-white`} disabled={disabled || !editor} value={["left", "center", "right", "justify"].find(value => editor?.isActive({ textAlign: value })) || "left"} onChange={event => editor?.chain().focus().setTextAlign(event.target.value).run()}><option value="left">Căn trái</option><option value="center">Căn giữa</option><option value="right">Căn phải</option><option value="justify">Căn đều</option></select>
        <button type="button" title="Liên kết" aria-label="Chèn liên kết" className={toolClass} disabled={disabled || !editor} onClick={() => { setInsertMode("link"); setUrl(editor?.getAttributes("link").href || ""); setError(""); }}><Icon>↗</Icon></button>
        <button type="button" title="Ảnh từ URL" aria-label="Chèn ảnh từ URL" className={toolClass} disabled={disabled || !editor} onClick={() => { setInsertMode("image"); setUrl(""); setError(""); }}><Icon>▧</Icon></button>
-       <button type="button" title="Chọn ảnh từ thiết bị" aria-label="Chọn ảnh từ thiết bị" className={`${toolClass} text-sky-700`} disabled={disabled || !editor} onClick={() => fileInput.current?.click()}><Icon>＋</Icon></button>
+       <button type="button" title="Chọn ảnh từ thiết bị" aria-label="Chọn ảnh từ thiết bị" className={`${toolClass} inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800`} disabled={disabled || !editor} onClick={() => fileInput.current?.click()}><Icon>＋</Icon>Thêm ảnh</button>
       <input ref={fileInput} type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" disabled={disabled} onChange={event => { selectFiles(event.target.files); event.target.value = ""; }} />
     </div>
     {insertMode && <div className="flex flex-wrap gap-2 border-b border-slate-200 bg-sky-50 p-3">
@@ -137,7 +159,7 @@ export function ForumEditor({ initialHtml, disabled, editorRef }: {
     </div>}
     <EditorContent editor={editor} />
     <div className="flex flex-wrap justify-between gap-2 border-t border-slate-100 bg-slate-50 px-4 py-3 text-xs text-slate-500"><span>JPG, PNG, WEBP, GIF · Tối đa 5MB/ảnh, 3 ảnh/lần lưu</span><span>Dung lượng nội dung: {Math.ceil((state?.html.length || 0) / 20000 * 100)}%</span></div>
-    <p className="px-4 pb-3 text-xs text-slate-500">Ảnh từ thiết bị chỉ được tải lên khi bạn đăng hoặc lưu bài viết.</p>
+    <p className="px-4 pb-3 text-xs text-slate-500">Bạn có thể kéo thả hoặc dán ảnh vào bài viết. Ảnh từ thiết bị chỉ được tải lên khi gửi bài hoặc lưu thay đổi.</p>
     {error && <p role="alert" className="px-4 pb-3 text-sm text-rose-700">{error}</p>}
   </div>;
 }

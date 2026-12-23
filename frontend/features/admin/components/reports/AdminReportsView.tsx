@@ -64,6 +64,10 @@ export function AdminReportsView() {
   const [statuses, setStatuses] = useState<Record<string, ReportStatus>>({});
   const updateReport = useUpdateReportStatus();
 
+  function clearReply(id: string) {
+    setReplies(current => ({ ...current, [id]: "" }));
+  }
+
   const reportsQuery = useAdminReports({
     page,
     limit: 15,
@@ -341,7 +345,7 @@ export function AdminReportsView() {
                             onClick={() => updateReport.mutate({
                               id: report._id, status, resolutionNote: note,
                               publicReply: changing ? replies[report._id]?.trim() : undefined,
-                            }, { onSuccess: () => setReplies(current => ({ ...current, [report._id]: "" })) })}
+                            }, { onSuccess: () => clearReply(report._id) })}
                             className="rounded-lg bg-admin-brand-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50">{"Lưu cập nhật"}</button>
                           {report.history?.length ? (
                             <details className="text-xs text-gray-600">

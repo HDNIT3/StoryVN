@@ -2,7 +2,16 @@
 
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { adminDashboardService } from "../services/admin-dashboard.service";
+import { adminDashboardService, type AuthorSearchFilters } from "../services/admin-dashboard.service";
+
+export function useAuthorSearch(filters: AuthorSearchFilters) {
+  return useQuery({
+    queryKey: ["admin", "author-search", filters],
+    queryFn: async () => (await adminDashboardService.searchAuthors(filters)).data,
+    staleTime: 60_000,
+    retry: false,
+  });
+}
 
 export function useAdminPendingCounts(role?: string) {
   const client = useQueryClient();
