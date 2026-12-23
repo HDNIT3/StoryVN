@@ -148,6 +148,27 @@ export class ReportsService {
     throw new NotFoundException('Report target not found');
   }
 
+  private async findChapterTarget(targetId: Types.ObjectId, publicOnly: boolean) {
+    const chapter = await this.chapters.findOne({ _id: targetId, ...(publicOnly ? { status: ChapterStatus.PUBLISHED } : {}) })
+      .select('storyId chapterNumber').lean();
+    if (!chapter) return null;
+    const story = await this.stories.findById(chapter.storyId).select('authorId title').lean();
+    const suffix = story ? ` của truyện “${story.title}”` : '';
+    return { targetOwnerId: story?.authorId, targetLabel: `Chương ${chapter.chapterNumber}${suffix}` };
+  }
+
+  private async findCommentTarget(targetId: Types.ObjectId, publicOnly: boolean) {
+    const comment = await this.comments.findOne({ _id: targetId, ...(publicOnly ? { status: CommentStatus.VISIBLE } : {}) })
+      .select('userId content').lean();
+    if (!comment) return null;
+    const preview = comment.content?.trim().replace(/\s+/g, ' ');
+    const excerpt = preview && preview.length > 80 ? preview.slice(0, 80) + '…' : preview;
+    return {
+      targetOwnerId: comment.userId,
+      targetLabel: excerpt ? `Bình luận “${excerpt}”` : 'Bình luận',
+    };
+  }
+
   private async findTarget(targetType: ContentReportTargetType, targetId: Types.ObjectId, publicOnly: boolean) {
     const filter = { _id: targetId };
     switch (targetType) {
@@ -161,22 +182,10 @@ export class ReportsService {
           .select('authorId title').lean();
         return story && { targetOwnerId: story.authorId, targetLabel: `Truyện “${story.title}”` };
       }
-      case ContentReportTargetType.CHAPTER: {
-        const chapter = await this.chapters.findOne({ ...filter, ...(publicOnly ? { status: ChapterStatus.PUBLISHED } : {}) })
-          .select('storyId chapterNumber').lean();
-        if (!chapter) return null;
-        const story = await this.stories.findById(chapter.storyId).select('authorId title').lean();
-        return { targetOwnerId: story?.authorId, targetLabel: `Chương ${chapter.chapterNumber}${story ? ` của truyện “${story.title}”` : ''}` };
-      }
-      case ContentReportTargetType.COMMENT: {
-        const comment = await this.comments.findOne({ ...filter, ...(publicOnly ? { status: CommentStatus.VISIBLE } : {}) })
-          .select('userId content').lean();
-        const preview = comment?.content?.trim().replace(/\s+/g, ' ');
-        return comment && {
-          targetOwnerId: comment.userId,
-          targetLabel: preview ? `Bình luận “${preview.slice(0, 80)}${preview.length > 80 ? '…' : ''}”` : 'Bình luận',
-        };
-      }
+      case ContentReportTargetType.CHAPTER:
+        return this.findChapterTarget(targetId, publicOnly);
+      case ContentReportTargetType.COMMENT:
+        return this.findCommentTarget(targetId, publicOnly);
       default: return null;
     }
   }

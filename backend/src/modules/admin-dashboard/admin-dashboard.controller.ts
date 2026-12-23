@@ -15,6 +15,7 @@ import { UserRole } from '../users/schemas/user.schema.js';
 import { DateRangeQueryDto } from '../../common/dto/date-range.dto.js';
 import { AdminDashboardService } from './admin-dashboard.service.js';
 import { ContentStatisticsQueryDto } from './content-statistics-query.dto.js';
+import { AuthorSearchQueryDto } from './author-search-query.dto.js';
 
 @ApiTags('Admin Dashboard')
 @ApiBearerAuth()
@@ -42,6 +43,16 @@ export class AdminDashboardController {
       success: true,
       message: 'Lấy tổng quan tài chính thành công',
       data: await this.adminDashboardService.getFinancialSummary(),
+    };
+  }
+
+  @Get('content/authors')
+  @ApiOperation({ summary: 'Tìm tác giả theo tổng truyện đã xuất bản, chương mới và lượt đọc trong kỳ' })
+  async searchAuthors(@Query() query: AuthorSearchQueryDto) {
+    return {
+      success: true,
+      message: 'Tìm tác giả thành công',
+      data: await this.adminDashboardService.searchAuthors(query),
     };
   }
 

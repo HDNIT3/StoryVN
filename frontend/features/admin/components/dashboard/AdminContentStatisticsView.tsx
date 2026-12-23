@@ -10,6 +10,7 @@ import {
 } from "@/components/statistics";
 import { toast } from "@/lib/toast";
 import { useAdminContentStatistics } from "../../queries/useAdminDashboardQueries";
+import { StatisticsAuthorPicker } from "./StatisticsAuthorPicker";
 import {
   AdminAreaChart,
   AdminBarChart,
@@ -247,6 +248,7 @@ const { author, setAuthor } = view;
 return (author.id && (
             <button
               type="button"
+              disabled={view.exporting}
               onClick={() => setAuthor({ id: "", name: "Tất cả tác giả" })}
               className="text-sm font-semibold text-admin-brand-600"
             >
@@ -310,31 +312,13 @@ export function AdminContentStatisticsView({ title = "Truyện & tác giả", ov
           exportDisabled={!ready}
         />
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-3">
-          <label className="text-xs font-semibold text-gray-600">
-            Tác giả
-            <select
-              value={author.id}
-              disabled={exporting}
-              onChange={(event) =>
-                setAuthor({
-                  id: event.target.value,
-                  name: event.target.selectedOptions[0].text,
-                })
-              }
-              className="ml-3 max-w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700"
-            >
-              <option value="">Tất cả tác giả</option>
-              {author.id &&
-                !data?.authors.some((item) => item._id === author.id) && (
-                  <option value={author.id}>{author.name}</option>
-                )}
-              {data?.authors.map((item) => (
-                <option key={item._id} value={item._id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <StatisticsAuthorPicker
+            author={author}
+            options={data?.authors}
+            onSelect={setAuthor}
+            range={dateRange.range}
+            disabled={exporting || !dateRange.isValid}
+          />
           {contentAuthorFilter(view)}
         </div>
       </div>

@@ -315,6 +315,21 @@ test('reader chapter menu requests ten rows, opens at the current chapter and se
   assert.deepEqual(errors, []);
 });
 
+test('native story sharing sends the current link without opening the community editor', async () => {
+  await page.goto(origin + '/story-list?tab=chapters');
+  await page.evaluate(() => {
+    window.sharedLinks = [];
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async data => { window.sharedLinks.push(data.url); },
+    });
+  });
+  await page.getByRole('button', { name: 'Chia sẻ', exact: true }).click();
+  assert.deepEqual(await page.evaluate(() => window.sharedLinks), [page.url()]);
+  assert.equal(await page.getByRole('dialog', { name: 'Chia sẻ lên cộng đồng' }).count(), 0);
+});
+
 test('community sharing previews and submits the selected story or chapter only on confirmation', async () => {
   const posts = [];
   let uploads = 0;

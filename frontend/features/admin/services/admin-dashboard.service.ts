@@ -19,7 +19,37 @@ export interface PendingCounts {
   transactions?: number;
 }
 
+export interface AuthorSearchFilters {
+  startDate?: string;
+  endDate?: string;
+  q?: string;
+  page: number;
+  sort: "views" | "chapters" | "stories";
+  direction: "asc" | "desc";
+  minStories?: number;
+  maxStories?: number;
+  minChapters?: number;
+  maxChapters?: number;
+  minViews?: number;
+  maxViews?: number;
+}
+
+interface AuthorSearchPage {
+  items: Array<{ _id: string; name: string; stories: number; chapters: number; views: number }>;
+  total: number;
+  totalPages: number;
+  page: number;
+}
+
 export const adminDashboardService = {
+  searchAuthors(filters: AuthorSearchFilters) {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(filters)) {
+      if (value !== undefined && value !== "") params.set(key, String(value));
+    }
+    return api.get<AdminDashboardApiResponse<AuthorSearchPage>>(`/admin/dashboard/content/authors?${params}`);
+  },
+
   getPendingCounts() {
     return api.get<AdminDashboardApiResponse<PendingCounts>>("/admin/dashboard/pending-counts");
   },
