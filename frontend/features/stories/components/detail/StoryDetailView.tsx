@@ -13,6 +13,7 @@ import type { SameGenreStoryItem, StoryDetailData } from "@/features/stories";
 import { StoryDetailHeader } from "./StoryDetailHeader";
 import { StoryDetailTabs } from "./StoryDetailTabs";
 import { StoryChapterList } from "./StoryChapterList";
+import { CommunityShareDialog, type SharedChapter } from "./CommunityShareDialog";
 import { AuthorSidebarCard } from "./AuthorSidebarCard";
 import { SameGenreStoriesWidget } from "./SameGenreStoriesWidget";
 import { useRecommendations } from "../../queries/useRecommendations";
@@ -149,8 +150,17 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
   };
 
   const router = useRouter();
+  const [shareTarget, setShareTarget] = useState<{ chapter?: SharedChapter } | null>(null);
+  const shareToCommunity = (chapter?: SharedChapter) => {
+    if (!isAuthenticated) {
+      const target = window.location.pathname + (chapter ? "?tab=chapters" : "");
+      router.push(`/dang-nhap?returnUrl=${encodeURIComponent(target)}`);
+      return;
+    }
+    setShareTarget({ chapter });
+  };
 
-  const { data: followStoryStatus, isLoading: isLoadingFollowStory } = useFollowStatus(
+  const { data: followStoryStatus } = useFollowStatus(
     "STORY",
     story?._id || "",
     Boolean(isAuthenticated && story?._id)
@@ -197,9 +207,6 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
     });
   };
 
-  const handleFunctionPlaceholder = (featureName: string) => {
-    toast.info(`Chức năng "${featureName}" đang được hoàn thiện trong các giai đoạn kế tiếp.`);
-  };
 
   if (isLoading) {
     return (
@@ -281,6 +288,14 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
   return (
     <div className="min-h-screen bg-paper pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+        {shareTarget && currentUser && (
+          <CommunityShareDialog
+            key={currentUser._id}
+            story={story}
+            chapter={shareTarget.chapter}
+            onClose={() => setShareTarget(null)}
+          />
+        )}
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-zinc-500 mb-6 overflow-hidden">
           <Link href="/" className="hover:text-emerald-700 transition-colors shrink-0">
             Trang chủ
@@ -302,7 +317,7 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
               firstChapter={firstChapter}
               readingContext={recommendations?.readingContext}
               onShare={handleShare}
-              onPlaceholder={handleFunctionPlaceholder}
+              onCommunityShare={() => shareToCommunity()}
               isFollowing={isFollowingStory}
               isFollowPending={isPendingFollow}
               onToggleFollow={handleToggleFollowStory}
@@ -316,6 +331,7 @@ export const StoryDetailView: React.FC<StoryDetailViewProps> = ({
               publicChapterCount={publicChapterCount}
             >
               <StoryChapterList
+                onCommunityShare={shareToCommunity}
                 chapters={chapters}
                 publicChapterCount={publicChapterCount}
                 chapterOrder={chapterOrder}

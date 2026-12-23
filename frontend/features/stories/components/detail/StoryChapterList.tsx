@@ -8,6 +8,7 @@ interface StoryChapterListProps {
   publicChapterCount: number;
   chapterOrder: "asc" | "desc";
   onToggleOrder: () => void;
+  onCommunityShare: (chapter: PublicChapterItem) => void;
   isLoading: boolean;
   isError: boolean;
   slugParam: string;
@@ -48,6 +49,7 @@ export const StoryChapterList: React.FC<StoryChapterListProps> = ({
   publicChapterCount,
   chapterOrder,
   onToggleOrder,
+  onCommunityShare,
   isLoading,
   isError,
   slugParam,
@@ -120,10 +122,10 @@ export const StoryChapterList: React.FC<StoryChapterListProps> = ({
             const isUnlocked = isFree || Boolean(chapter.isUnlocked);
 
             return (
+              <div key={chapter._id} className="flex items-center pr-2 sm:pr-4">
               <Link
-                key={chapter._id}
                 href={`/truyen/${slugParam}/chuong/${chapter.chapterNumber}`}
-                className="group flex items-center justify-between gap-4 px-4 sm:px-6 py-3.5 hover:bg-emerald-50/40 border-l-2 border-l-transparent hover:border-l-emerald-600 transition-all duration-150"
+                className="group flex min-w-0 flex-1 flex-col gap-2 px-3 py-3.5 hover:bg-emerald-50/40 border-l-2 border-l-transparent hover:border-l-emerald-600 transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pl-6"
               >
                 <div className="min-w-0 flex-1 flex flex-wrap items-center gap-2.5">
                   <span className="shrink-0 text-sm sm:text-base font-bold text-slate-900 tabular-nums group-hover:text-emerald-700 transition-colors">
@@ -189,6 +191,19 @@ export const StoryChapterList: React.FC<StoryChapterListProps> = ({
                   </span>
                 </div>
               </Link>
+              <button
+                type="button"
+                aria-label={`Chia sẻ chương ${chapter.chapterNumber} lên cộng đồng`}
+                title="Chia sẻ lên cộng đồng"
+                onClick={() => onCommunityShare(chapter)}
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-emerald-800 hover:bg-emerald-50 focus-visible:ring-2 focus-visible:ring-emerald-600"
+              >
+                <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <circle cx="6" cy="12" r="3" /><circle cx="18" cy="5" r="3" /><circle cx="18" cy="19" r="3" />
+                  <path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4" />
+                </svg>
+              </button>
+              </div>
             );
           })}
         </div>

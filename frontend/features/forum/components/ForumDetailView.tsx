@@ -1,5 +1,6 @@
 "use client";
 
+import { ShareButton } from "@/components/ui/ShareButton";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/context/AuthContext";
@@ -8,9 +9,11 @@ import {
   useForumPost,
   useLikePost,
   useViewPost,
+  useSharePost,
 } from "../queries/useForumQueries";
 import { ForumAuthor, ForumError, ForumStatus } from "./ForumShared";
 import { ForumContent } from "./ForumContent";
+import { triggerForumShare } from "../services/forum-share";
 import { ForumShareModal } from "./ForumShareModal";
 import { ForumCommentsSection } from "@/features/comments";
 import { ReportContentModal } from "@/features/reports";
@@ -23,9 +26,14 @@ export function ForumDetailView({ id }: { id: string }) {
   const viewedPost = useRef<string | null>(null);
 
   const [reporting, setReporting] = useState(false);
+  const shareMutation = useSharePost();
   const [sharing, setSharing] = useState(false);
   const [localLike, setLocalLike] = useState<{ liked: boolean; count: number } | null>(null);
   const [localShare, setLocalShare] = useState<number | null>(null);
+
+  const updateShareCount = (count?: number) => {
+    setLocalShare(previous => count ?? (previous ?? 0) + 1);
+  };
 
   const post = postQuery.data;
 
@@ -206,21 +214,18 @@ export function ForumDetailView({ id }: { id: string }) {
               <span>{(post.commentCount ?? 0).toLocaleString("vi-VN")} Bình luận</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setSharing(true)}
-              className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 cursor-pointer"
+            <ShareButton
+              title="Chia sẻ bài viết"
+              onClick={() => void triggerForumShare({
+                post,
+                onShared: () => {
+                  if (isAuthenticated) shareMutation.mutate(post._id, { onSuccess: data => updateShareCount(data?.shareCount) });
+                },
+                onFallback: () => setSharing(true),
+              })}
             >
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.8}
-                  d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
-                />
-              </svg>
-              <span>{localShare !== null ? localShare.toLocaleString("vi-VN") : 0} Chia sẻ</span>
-            </button>
+              {(localShare ?? 0).toLocaleString("vi-VN")} Chia sẻ
+            </ShareButton>
           </div>
 
           {!isOwner && (
@@ -249,13 +254,7 @@ export function ForumDetailView({ id }: { id: string }) {
         isOpen={sharing}
         onClose={() => setSharing(false)}
         post={{ _id: post._id, slug: post.slug, title: post.title }}
-        onShareSuccess={(newCount) => {
-          if (typeof newCount === "number") {
-            setLocalShare(newCount);
-          } else {
-            setLocalShare((prev) => (prev ?? 0) + 1);
-          }
-        }}
+        onShareSuccess={updateShareCount}
       />
 
       <ReportContentModal

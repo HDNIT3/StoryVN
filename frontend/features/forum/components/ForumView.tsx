@@ -1,13 +1,15 @@
 "use client";
 
+import { ShareButton } from "@/components/ui/ShareButton";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/lib/context/AuthContext";
 import { toast } from "@/lib/toast";
-import { useForumPosts, useLikePost } from "../queries/useForumQueries";
+import { useForumPosts, useLikePost, useSharePost } from "../queries/useForumQueries";
 import { ForumAuthor, ForumError, ForumPagination, forumStaff, staffRoles } from "./ForumShared";
 import { ForumContent } from "./ForumContent";
+import { triggerForumShare } from "../services/forum-share";
 import { ForumShareModal } from "./ForumShareModal";
 import { ReportContentModal } from "@/features/reports";
 import type { ForumFeedFilters, ForumPost } from "../types";
@@ -200,27 +202,9 @@ function ForumCard({
             </span>
           </Link>
 
-          <button
-            type="button"
-            onClick={handleShare}
-            className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 transition hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
-            title="Chia sẻ bài viết"
-          >
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={1.8}
-                d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
-              />
-            </svg>
-            <span>{localShareCount.toLocaleString("vi-VN")} Chia sẻ</span>
-          </button>
+          <ShareButton onClick={handleShare} title="Chia sẻ bài viết">
+            {localShareCount.toLocaleString("vi-VN")} Chia sẻ
+          </ShareButton>
         </div>
 
         <Link
@@ -318,6 +302,7 @@ export function ForumView() {
     setPeriod({});
     setPage(1);
   };
+  const shareMutation = useSharePost();
   const [sharingState, setSharingState] = useState<{
     post: ForumPost;
     onUpdated: (count?: number) => void;
@@ -536,7 +521,13 @@ export function ForumView() {
                     key={post._id}
                     post={post}
                     onSharePost={(p, cb) =>
-                      setSharingState({ post: p, onUpdated: cb })
+                      void triggerForumShare({
+                        post: p,
+                        onShared: () => {
+                          if (isAuthenticated) shareMutation.mutate(p._id, { onSuccess: data => cb(data?.shareCount) });
+                        },
+                        onFallback: () => setSharingState({ post: p, onUpdated: cb }),
+                      })
                     }
                     onReportPost={(p) => setReportingPost(p)}
                   />
